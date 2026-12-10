@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <title>Jason Gillan® — Beyond the Job Title</title>
+
 <style>
 :root{
   --bg:#090a0c;
@@ -50,6 +51,7 @@ button{font-family:inherit}
 .outline-text{-webkit-text-stroke:1px rgba(255,255,255,.65);color:transparent}
 .lime{color:var(--lime)}
 .rule{height:1px;background:var(--line)}
+
 /* INTRO */
 .intro{
   position:fixed;inset:0;background:var(--lime);color:#090a0c;z-index:999;
@@ -61,6 +63,7 @@ button{font-family:inherit}
 .intro-caption{font-size:10px;letter-spacing:.35em;text-transform:uppercase;margin-top:25px}
 @keyframes introText{from{transform:translateY(110%)}to{transform:translateY(0)}}
 @keyframes introAway{to{transform:translateY(-110%);visibility:hidden}}
+
 /* NAV */
 .header{position:fixed;top:0;left:0;width:100%;z-index:100;transition:.3s}
 .header.scrolled{background:rgba(9,10,12,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
@@ -74,6 +77,7 @@ button{font-family:inherit}
 .navlinks a:hover{color:var(--lime)}
 .nav-contact{border:1px solid var(--lime);padding:12px 17px;color:var(--lime)!important}
 .menu{display:none;background:none;color:white;border:1px solid var(--line);padding:10px 13px}
+
 /* HERO */
 .hero{min-height:100svh;position:relative;display:flex;align-items:center;padding:145px 0 90px;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1fr 380px;gap:35px;align-items:center}
@@ -105,6 +109,7 @@ button{font-family:inherit}
 .art-cross.one{top:80px;left:15px}
 .art-cross.two{bottom:85px;right:10px}
 .hero-index{position:absolute;bottom:28px;left:0;color:#62666a;font-size:9px;letter-spacing:.2em}
+
 /* TICKER */
 .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;background:#ffffff03}
 .ticker-track{display:flex;width:max-content;animation:marquee 32s linear infinite}
@@ -112,6 +117,7 @@ button{font-family:inherit}
 .ticker-item b{color:var(--lime);font-size:17px;margin-right:25px}
 @keyframes marquee{to{transform:translateX(-50%)}}
 @keyframes rotate{to{transform:rotate(360deg)}}
+
 /* ABOUT */
 .about-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:100px}
 .about-side{position:relative}
@@ -121,6 +127,7 @@ button{font-family:inherit}
 .about-main p{font-size:15px;line-height:2;color:#a5a8a7;margin-bottom:18px;max-width:720px}
 .about-main strong{color:white;font-weight:500}
 .about-statement{margin-top:45px;padding:27px 30px;border-left:2px solid var(--lime);background:linear-gradient(90deg,#d7ff6410,transparent);font-size:17px;line-height:1.6}
+
 /* TWO WORLDS */
 .worlds{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
 .world{background:var(--bg);min-height:440px;padding:45px;position:relative;overflow:hidden;transition:.4s}
@@ -132,6 +139,7 @@ button{font-family:inherit}
 .world-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:25px}
 .world-tags span{font-size:9px;text-transform:uppercase;letter-spacing:.1em;padding:8px 10px;border:1px solid var(--line);color:#c5c6c1}
 .world-watermark{position:absolute;right:-15px;bottom:-65px;font-size:220px;line-height:1;font-weight:900;letter-spacing:-.12em;color:#ffffff05;pointer-events:none}
+
 /* CAREER */
 .career-intro{display:flex;justify-content:space-between;gap:30px;margin-bottom:40px}
 .career-intro p{max-width:390px;color:var(--muted);font-size:13px;line-height:1.8}
@@ -144,6 +152,7 @@ button{font-family:inherit}
 .career-content p{font-size:12px;line-height:1.8;color:var(--muted);max-width:700px;margin-top:12px}
 .career-arrow{color:#555;font-size:20px;transition:.3s}
 .career-row:hover .career-arrow{color:var(--lime);transform:translate(4px,-4px)}
+
 /* PROJECTS */
 .project-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
 .filter{background:none;border:1px solid var(--line);color:#a4a6a4;padding:11px 16px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;cursor:pointer;transition:.25s}
@@ -168,6 +177,119 @@ button{font-family:inherit}
 .project-points{margin:18px 0 24px;padding-left:16px;color:#b6b8b5;font-size:11px;line-height:2}
 .project-link{display:inline-flex;gap:12px;align-items:center;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--lime);border-bottom:1px solid #d7ff6455;padding-bottom:7px}
 .project-link:hover{border-color:var(--lime)}
+
+/* =====================================================
+   JG ARCADE — ADDITIONAL FEATURES
+   Original portfolio styling above remains unchanged.
+===================================================== */
+.arcade-section{background:linear-gradient(180deg,transparent,#11131655,transparent)}
+.arcade-intro-line{display:flex;align-items:center;gap:12px;margin-bottom:30px}
+.arcade-status{font-size:9px;color:var(--lime);letter-spacing:.17em;text-transform:uppercase}
+.arcade-status:before{content:"";display:inline-block;width:7px;height:7px;background:var(--lime);border-radius:50%;margin-right:9px;box-shadow:0 0 12px var(--lime)}
+.arcade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.arcade-card{background:var(--panel);border:1px solid var(--line);padding:28px;position:relative;overflow:hidden;min-width:0;transition:border-color .3s,transform .3s}
+.arcade-card:hover{border-color:#d7ff6455;transform:translateY(-3px)}
+.arcade-card.wide{grid-column:1/-1}
+.arcade-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+.arcade-card-head h3{font-size:25px;letter-spacing:-.06em;font-weight:500}
+.arcade-card-head p{font-size:11px;color:var(--muted);line-height:1.7;margin-top:7px}
+.arcade-index{font-size:9px;color:var(--lime);letter-spacing:.15em;white-space:nowrap}
+.arcade-scoreline{display:flex;gap:25px;flex-wrap:wrap;margin:18px 0;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em}
+.arcade-scoreline strong{color:var(--white);font-size:15px;margin-left:6px}
+.arcade-button{border:1px solid var(--lime);background:var(--lime);color:#090a0c;padding:12px 18px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:.2s}
+.arcade-button:hover{background:transparent;color:var(--lime)}
+.arcade-button.secondary{background:transparent;color:var(--white);border-color:var(--line)}
+.arcade-button.secondary:hover{border-color:var(--lime);color:var(--lime)}
+.arcade-button:disabled{opacity:.35;cursor:not-allowed}
+.arcade-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.arcade-message{min-height:22px;margin-top:14px;font-size:11px;line-height:1.6;color:var(--muted)}
+.arcade-message.good{color:var(--lime)}
+.arcade-message.bad{color:#ff8585}
+
+/* Snake */
+.snake-wrap{background:#080b0d;border:1px solid var(--line);padding:12px;position:relative}
+#snakeCanvas{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:4/3;margin:auto;background:#0d1114;border:1px solid #ffffff0b;touch-action:none}
+.snake-mobile-controls{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:5px;justify-content:center;margin-top:15px}
+.snake-mobile-controls button{background:#171a1e;border:1px solid var(--line);color:var(--lime);font-size:18px;cursor:pointer}
+.snake-mobile-controls button:active{background:var(--lime);color:#090a0c}
+.snake-mobile-controls .up{grid-column:2}
+.snake-mobile-controls .left{grid-column:1;grid-row:2}
+.snake-mobile-controls .down{grid-column:2;grid-row:2}
+.snake-mobile-controls .right{grid-column:3;grid-row:2}
+
+/* Reaction game */
+.reaction-stage{min-height:210px;background:#0c0f12;border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:25px;transition:background .2s}
+.reaction-stage p{font-size:12px;color:var(--muted);line-height:1.7}
+.reaction-stage strong{display:block;font-size:clamp(24px,4vw,42px);letter-spacing:-.06em;margin-bottom:9px;color:var(--white)}
+.reaction-stage.waiting{background:#252016}
+.reaction-stage.ready{background:#18251a}
+.reaction-stage.ready strong{color:var(--lime)}
+.reaction-stage.early{background:#2a1518}
+.reaction-stage.early strong{color:#ff8585}
+
+/* Memory game */
+.memory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:360px;margin:0 auto}
+.memory-pad{height:100px;border:1px solid #ffffff22;border-radius:3px;cursor:pointer;opacity:.7;transition:opacity .15s,transform .15s,filter .15s}
+.memory-pad:active{transform:scale(.97)}
+.memory-pad.lit{opacity:1;filter:brightness(1.8);transform:scale(.97);box-shadow:0 0 30px currentColor}
+.memory-pad.p1{background:#25364d;color:#6b91ff}
+.memory-pad.p2{background:#35421c;color:#d7ff64}
+.memory-pad.p3{background:#402a3a;color:#ff8ac2}
+.memory-pad.p4{background:#3d3421;color:#ffc76b}
+
+/* Typing challenge */
+.typing-quote{background:#0c0f12;border:1px solid var(--line);padding:20px;font-size:16px;line-height:1.9;letter-spacing:.02em;margin-bottom:15px;min-height:100px}
+.typing-quote .typed-correct{color:var(--lime)}
+.typing-quote .typed-wrong{color:#ff8585;text-decoration:underline}
+.typing-input{width:100%;background:#090a0c;border:1px solid var(--line);color:var(--white);font:13px var(--font);padding:15px;outline:none;resize:vertical;min-height:75px}
+.typing-input:focus{border-color:var(--lime)}
+.typing-input:disabled{opacity:.5}
+.arcade-smallprint{font-size:9px;color:#666c70;line-height:1.7;margin-top:15px}
+
+/* Achievement system */
+.achievement-panel{margin-top:35px;border:1px solid var(--line);background:#0e1013;padding:28px}
+.achievement-top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}
+.achievement-top h3{font-size:21px;letter-spacing:-.05em;font-weight:500}
+.achievement-count{font-size:10px;color:var(--lime);letter-spacing:.12em}
+.achievement-progress{height:4px;background:#ffffff12;margin-bottom:23px;overflow:hidden}
+.achievement-progress span{display:block;height:100%;width:0;background:var(--lime);transition:width .5s}
+.achievement-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.achievement{padding:16px 12px;background:#15181c;border:1px solid var(--line);min-height:115px;opacity:.42;transition:.25s}
+.achievement.unlocked{opacity:1;border-color:#d7ff6466;background:linear-gradient(145deg,#d7ff6410,#15181c)}
+.achievement-icon{font-size:22px;margin-bottom:10px}
+.achievement h4{font-size:10px;letter-spacing:.02em;font-weight:500}
+.achievement p{font-size:9px;color:var(--muted);line-height:1.5;margin-top:5px}
+.achievement.unlocked .achievement-icon{filter:drop-shadow(0 0 8px #d7ff6466)}
+.achievement-toast{position:fixed;right:24px;bottom:85px;z-index:300;background:#171d14;border:1px solid #d7ff6480;padding:17px 20px;max-width:290px;box-shadow:0 15px 50px #0008;transform:translateY(20px);opacity:0;pointer-events:none;transition:.3s}
+.achievement-toast.show{transform:translateY(0);opacity:1}
+.achievement-toast small{display:block;color:var(--lime);font-size:9px;letter-spacing:.15em;margin-bottom:6px}
+.achievement-toast strong{font-size:13px;font-weight:500}
+
+/* Exploration */
+.explore-panel{margin-top:18px;padding:22px;background:linear-gradient(110deg,#151a20,#101215);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px}
+.explore-panel h3{font-size:16px;font-weight:500;letter-spacing:-.03em}
+.explore-panel p{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.6}
+.explore-number{font-size:34px;color:var(--lime);font-weight:600;letter-spacing:-.08em;white-space:nowrap}
+.explore-number small{font-size:13px;color:var(--muted);font-weight:400}
+
+/* Secret terminal */
+.terminal-launch{display:inline-flex;align-items:center;gap:10px;background:transparent;border:1px solid var(--line);padding:11px 15px;color:#b7bbb7;font-size:9px;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;transition:.25s}
+.terminal-launch:hover{border-color:var(--lime);color:var(--lime)}
+.terminal-modal{position:fixed;inset:0;z-index:500;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(10px)}
+.terminal-modal.open{display:flex}
+.terminal-window{width:min(650px,100%);background:#0c0f11;border:1px solid #d7ff6455;box-shadow:0 30px 100px #000b}
+.terminal-bar{height:43px;background:#171a1e;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 15px}
+.terminal-bar span{font-size:9px;letter-spacing:.15em;color:var(--muted)}
+.terminal-close{background:none;border:0;color:#aaa;font-size:20px;cursor:pointer;padding:5px 9px}
+.terminal-close:hover{color:var(--lime)}
+.terminal-output{height:290px;overflow:auto;padding:20px;font:12px/1.9 monospace;color:#b7c1b1;white-space:pre-wrap}
+.terminal-output .terminal-lime{color:var(--lime)}
+.terminal-output .terminal-blue{color:var(--blue)}
+.terminal-input-line{display:flex;align-items:center;gap:10px;padding:14px 20px;border-top:1px solid var(--line)}
+.terminal-prompt{font:12px monospace;color:var(--lime)}
+.terminal-input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font:12px monospace}
+.terminal-hint{padding:0 20px 15px;font-size:9px;color:#646b6e}
+
 /* SKILLS */
 .skills-layout{display:grid;grid-template-columns:1fr 1fr;gap:70px}
 .skills-copy h3{font-size:clamp(35px,5vw,60px);letter-spacing:-.07em;line-height:1.02}
@@ -176,17 +298,20 @@ button{font-family:inherit}
 .skill-line{padding:17px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;align-items:center}
 .skill-line span:first-child{font-size:13px}
 .skill-line span:last-child{font-size:9px;color:var(--lime);letter-spacing:.15em;text-transform:uppercase}
+
 /* EDUCATION */
 .education-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .edu{border:1px solid var(--line);padding:25px;background:var(--panel);min-height:185px}
 .edu small{color:var(--lime);font-size:9px;letter-spacing:.15em;text-transform:uppercase}
 .edu h3{font-size:17px;line-height:1.3;margin:18px 0 9px;font-weight:500}
 .edu p{font-size:11px;color:var(--muted);line-height:1.7}
+
 /* PRESS */
 .press{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;border:1px solid var(--line);padding:40px;background:linear-gradient(110deg,#151a20,#101215)}
 .press h3{font-size:clamp(28px,4vw,46px);letter-spacing:-.06em;margin:13px 0}
 .press p{font-size:13px;color:var(--muted);line-height:1.8;max-width:620px}
 .press-mark{font-size:50px;font-weight:900;letter-spacing:-.1em;color:var(--lime)}
+
 /* CONTACT */
 .contact{padding:150px 0 110px}
 .contact-box{background:var(--lime);color:#090a0c;padding:clamp(35px,7vw,95px);position:relative;overflow:hidden}
@@ -199,14 +324,16 @@ button{font-family:inherit}
 .contact-button:hover{background:#30382a;transform:translateY(-3px)}
 .contact-button.alt{background:transparent;color:#090a0c;border:1px solid #090a0c66}
 .contact-button.alt:hover{background:#090a0c;color:var(--lime)}
+
 /* FOOTER */
 .footer{padding:35px 0}
 .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 .footer-brand{font-size:13px;font-weight:700;letter-spacing:-.03em}
 .footer-note{font-size:10px;color:var(--muted)}
-.footer-links{display:flex;gap:20px}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
 .footer-links a{font-size:10px;color:#a4a6a4}
 .footer-links a:hover{color:var(--lime)}
+
 /* MOTION */
 .reveal{opacity:0;transform:translateY(35px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .reveal.show{opacity:1;transform:translateY(0)}
@@ -215,11 +342,14 @@ button{font-family:inherit}
 .scroll-line{position:fixed;top:0;left:0;height:2px;background:var(--lime);z-index:200;width:0}
 .backtop{position:fixed;bottom:25px;right:25px;width:44px;height:44px;border:1px solid var(--lime);background:#090a0c;color:var(--lime);display:grid;place-items:center;z-index:50;opacity:0;pointer-events:none;transition:.3s}
 .backtop.show{opacity:1;pointer-events:auto}
+
+/* RESPONSIVE */
 @media(max-width:1000px){
  .hero-grid{grid-template-columns:1fr 290px}
  .art-ring.r3{width:340px;height:340px}.art-ring{width:300px;height:300px}.art-ring.r2{width:235px;height:235px}
  .art-core{width:170px;height:170px}
  .about-grid{gap:50px}
+ .achievement-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:760px){
  .container{width:calc(100% - 38px)}
@@ -256,6 +386,11 @@ button{font-family:inherit}
  .press{grid-template-columns:1fr;padding:28px}
  .press-mark{font-size:35px}
  .contact{padding:90px 0 70px}
+ .arcade-grid{grid-template-columns:1fr}
+ .arcade-card.wide{grid-column:auto}
+ .arcade-card{padding:21px}
+ .achievement-grid{grid-template-columns:repeat(2,1fr)}
+ .explore-panel{align-items:flex-start}
 }
 @media(max-width:440px){
  .hero h1{font-size:17vw}
@@ -266,6 +401,10 @@ button{font-family:inherit}
  .career-content{grid-column:1}
  .career-arrow{grid-column:2;grid-row:2}
  .footer-inner{align-items:flex-start;flex-direction:column}
+ .achievement-grid{grid-template-columns:1fr 1fr}
+ .achievement{padding:12px 9px}
+ .arcade-card-head h3{font-size:22px}
+ .explore-number{font-size:28px}
 }
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -274,6 +413,7 @@ button{font-family:inherit}
 }
 </style>
 </head>
+
 <body>
 
 <div class="intro" aria-hidden="true">
@@ -297,6 +437,7 @@ button{font-family:inherit}
       <a href="#about">About</a>
       <a href="#experience">Experience</a>
       <a href="#projects">Selected work</a>
+      <a href="#arcade">JG Arcade</a>
       <a href="#skills">Capabilities</a>
       <a href="#contact" class="nav-contact">Get in touch ↗</a>
     </nav>
@@ -353,7 +494,7 @@ button{font-family:inherit}
   </div>
 </div>
 
-<section class="section" id="about">
+<section class="section" id="about" data-explore="about">
   <div class="container">
     <div class="section-head reveal">
       <div><div class="kicker">01 / THE PERSON</div><h2>MORE THAN<br><span class="outline-text">ONE THING.</span></h2></div>
@@ -405,7 +546,7 @@ button{font-family:inherit}
   </div>
 </section>
 
-<section class="section" id="experience">
+<section class="section" id="experience" data-explore="experience">
   <div class="container">
     <div class="section-head reveal">
       <div><div class="kicker">03 / THE JOURNEY</div><h2>BUILT THROUGH<br><span class="outline-text">EXPERIENCE.</span></h2></div>
@@ -462,7 +603,7 @@ button{font-family:inherit}
 
 <div class="rule"></div>
 
-<section class="section" id="projects">
+<section class="section" id="projects" data-explore="projects">
   <div class="container">
     <div class="section-head reveal">
       <div><div class="kicker">04 / THE WORK</div><h2>MADE WITH<br><span class="outline-text">CURIOSITY.</span></h2></div>
@@ -520,7 +661,209 @@ button{font-family:inherit}
   </div>
 </section>
 
-<section class="section" id="skills">
+<!-- NEW: JG ARCADE -->
+<section class="section arcade-section" id="arcade" data-explore="arcade">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <div class="kicker">BONUS LEVEL / INTERACTIVE EXPERIENCE</div>
+        <h2>WELCOME TO<br><span class="outline-text">JG ARCADE.</span></h2>
+      </div>
+      <p>A little break from the usual portfolio. Four mini challenges, personal bests and a few things to discover along the way.</p>
+    </div>
+
+    <div class="arcade-intro-line reveal">
+      <span class="arcade-status">ARCADE SYSTEM ONLINE</span>
+    </div>
+
+    <div class="arcade-grid">
+
+      <!-- SNAKE -->
+      <article class="arcade-card reveal">
+        <div class="arcade-card-head">
+          <div>
+            <h3>01 / Snake</h3>
+            <p>How long can you survive? Collect the dots and avoid yourself.</p>
+          </div>
+          <span class="arcade-index">CLASSIC</span>
+        </div>
+
+        <div class="snake-wrap">
+          <canvas id="snakeCanvas" width="480" height="360" aria-label="Snake game area"></canvas>
+        </div>
+
+        <div class="arcade-scoreline">
+          <span>SCORE <strong id="snakeScore">0</strong></span>
+          <span>BEST <strong id="snakeBest">0</strong></span>
+        </div>
+
+        <div class="arcade-controls">
+          <button class="arcade-button" id="snakeStart">START GAME</button>
+          <button class="arcade-button secondary" id="snakePause">PAUSE</button>
+        </div>
+
+        <div class="snake-mobile-controls" aria-label="Snake direction controls">
+          <button class="up" data-direction="up" aria-label="Up">↑</button>
+          <button class="left" data-direction="left" aria-label="Left">←</button>
+          <button class="down" data-direction="down" aria-label="Down">↓</button>
+          <button class="right" data-direction="right" aria-label="Right">→</button>
+        </div>
+        <p class="arcade-message" id="snakeMessage" aria-live="polite">Press start. Use arrow keys, WASD or the controls.</p>
+      </article>
+
+      <!-- REACTION -->
+      <article class="arcade-card reveal delay1">
+        <div class="arcade-card-head">
+          <div>
+            <h3>02 / Reaction</h3>
+            <p>Wait for the signal. Tap as quickly as you can. Don't jump the gun.</p>
+          </div>
+          <span class="arcade-index">REFLEX</span>
+        </div>
+
+        <div class="reaction-stage" id="reactionStage">
+          <div>
+            <strong id="reactionHeadline">READY?</strong>
+            <p id="reactionInstruction">Press start when you're ready.</p>
+          </div>
+        </div>
+
+        <div class="arcade-scoreline">
+          <span>LAST <strong id="reactionLast">—</strong></span>
+          <span>BEST <strong id="reactionBest">—</strong></span>
+        </div>
+
+        <div class="arcade-controls">
+          <button class="arcade-button" id="reactionStart">START TEST</button>
+          <button class="arcade-button secondary" id="reactionTap" disabled>TAP!</button>
+        </div>
+        <p class="arcade-message" id="reactionMessage" aria-live="polite">Your best reaction time is saved on this device.</p>
+      </article>
+
+      <!-- MEMORY -->
+      <article class="arcade-card reveal">
+        <div class="arcade-card-head">
+          <div>
+            <h3>03 / Memory</h3>
+            <p>Watch the sequence. Repeat it in the right order. Each round gets harder.</p>
+          </div>
+          <span class="arcade-index">FOCUS</span>
+        </div>
+
+        <div class="memory-grid" id="memoryGrid">
+          <button class="memory-pad p1" data-pad="0" aria-label="Memory pad one"></button>
+          <button class="memory-pad p2" data-pad="1" aria-label="Memory pad two"></button>
+          <button class="memory-pad p3" data-pad="2" aria-label="Memory pad three"></button>
+          <button class="memory-pad p4" data-pad="3" aria-label="Memory pad four"></button>
+        </div>
+
+        <div class="arcade-scoreline">
+          <span>LEVEL <strong id="memoryLevel">0</strong></span>
+          <span>BEST <strong id="memoryBest">0</strong></span>
+        </div>
+
+        <div class="arcade-controls">
+          <button class="arcade-button" id="memoryStart">START SEQUENCE</button>
+        </div>
+        <p class="arcade-message" id="memoryMessage" aria-live="polite">Watch the lights, then repeat the pattern.</p>
+      </article>
+
+      <!-- TYPING -->
+      <article class="arcade-card reveal delay1">
+        <div class="arcade-card-head">
+          <div>
+            <h3>04 / Typing</h3>
+            <p>Test your typing speed. Complete the phrase as quickly and accurately as possible.</p>
+          </div>
+          <span class="arcade-index">ACCURACY</span>
+        </div>
+
+        <div class="typing-quote" id="typingQuote">Curiosity is part of the job.</div>
+        <textarea class="typing-input" id="typingInput" placeholder="Click start, then type the phrase here..." disabled aria-label="Typing challenge input"></textarea>
+
+        <div class="arcade-scoreline">
+          <span>SPEED <strong id="typingSpeed">—</strong></span>
+          <span>BEST <strong id="typingBest">—</strong></span>
+        </div>
+
+        <div class="arcade-controls">
+          <button class="arcade-button" id="typingStart">START CHALLENGE</button>
+          <button class="arcade-button secondary" id="typingReset">RESET</button>
+        </div>
+        <p class="arcade-message" id="typingMessage" aria-live="polite">Your words per minute will appear when you finish.</p>
+      </article>
+
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div class="achievement-panel reveal">
+      <div class="achievement-top">
+        <h3>THE ACHIEVEMENT WALL</h3>
+        <span class="achievement-count" id="achievementCount">0 / 8 UNLOCKED</span>
+      </div>
+      <div class="achievement-progress"><span id="achievementProgress"></span></div>
+      <div class="achievement-grid" id="achievementGrid">
+        <article class="achievement" data-achievement="first-game">
+          <div class="achievement-icon">🎮</div>
+          <h4>Player One</h4>
+          <p>Play your first game.</p>
+        </article>
+        <article class="achievement" data-achievement="snake-score">
+          <div class="achievement-icon">🐍</div>
+          <h4>Snake Charmer</h4>
+          <p>Score 5 points in Snake.</p>
+        </article>
+        <article class="achievement" data-achievement="quick-reflex">
+          <div class="achievement-icon">⚡</div>
+          <h4>Quick Reflex</h4>
+          <p>React in under 300ms.</p>
+        </article>
+        <article class="achievement" data-achievement="memory-five">
+          <div class="achievement-icon">🧠</div>
+          <h4>Sharp Memory</h4>
+          <p>Reach memory level 5.</p>
+        </article>
+        <article class="achievement" data-achievement="typing">
+          <div class="achievement-icon">⌨️</div>
+          <h4>Word Machine</h4>
+          <p>Finish the typing challenge.</p>
+        </article>
+        <article class="achievement" data-achievement="terminal">
+          <div class="achievement-icon">▣</div>
+          <h4>System Explorer</h4>
+          <p>Discover the secret terminal.</p>
+        </article>
+        <article class="achievement" data-achievement="explorer">
+          <div class="achievement-icon">🧭</div>
+          <h4>Explorer</h4>
+          <p>Explore the main sections.</p>
+        </article>
+        <article class="achievement" data-achievement="completionist">
+          <div class="achievement-icon">✳</div>
+          <h4>Completionist</h4>
+          <p>Unlock every other achievement.</p>
+        </article>
+      </div>
+    </div>
+
+    <!-- EXPLORATION TRACKER -->
+    <div class="explore-panel reveal">
+      <div>
+        <h3>HOW MUCH HAVE YOU DISCOVERED?</h3>
+        <p>Explore the portfolio and see how much of the experience you've uncovered. Progress is saved locally.</p>
+      </div>
+      <div class="explore-number"><span id="explorePercent">0</span><small>%</small></div>
+    </div>
+
+    <div class="reveal" style="margin-top:25px">
+      <button class="terminal-launch" id="terminalLaunch"><span>⌘</span> OPEN SECRET TERMINAL <span>↗</span></button>
+    </div>
+
+    <p class="arcade-smallprint">JG ARCADE · Scores and achievements are stored locally in this browser. No account required. No game data is sent to a server.</p>
+  </div>
+</section>
+
+<section class="section" id="skills" data-explore="skills">
   <div class="container">
     <div class="section-head reveal">
       <div><div class="kicker">05 / CAPABILITIES</div><h2>WHAT I<br><span class="outline-text">BRING.</span></h2></div>
@@ -551,7 +894,7 @@ button{font-family:inherit}
 
 <div class="rule"></div>
 
-<section class="section" id="education">
+<section class="section" id="education" data-explore="education">
   <div class="container">
     <div class="section-head reveal">
       <div><div class="kicker">06 / LEARNING</div><h2>KNOWLEDGE IN<br><span class="outline-text">MOTION.</span></h2></div>
@@ -569,7 +912,7 @@ button{font-family:inherit}
   </div>
 </section>
 
-<section class="section">
+<section class="section" data-explore="recognition">
   <div class="container">
     <div class="section-head reveal">
       <div><div class="kicker">07 / RECOGNITION</div><h2>GLASGOW<br><span class="outline-text">LIVES.</span></h2></div>
@@ -587,7 +930,7 @@ button{font-family:inherit}
   </div>
 </section>
 
-<section class="contact" id="contact">
+<section class="contact" id="contact" data-explore="contact">
   <div class="container">
     <div class="contact-box reveal">
       <div class="kicker">THE NEXT CHAPTER STARTS WITH A CONVERSATION</div>
@@ -611,6 +954,7 @@ button{font-family:inherit}
         <a href="mailto:jasongillam6@gmail.com">EMAIL</a>
         <a href="https://github.com/MrJasonDEX" target="_blank" rel="noopener">GITHUB</a>
         <a href="https://www.linkedin.com/in/jason-gillan-6074182a6/" target="_blank" rel="noopener">LINKEDIN</a>
+        <a href="#arcade">PLAY ARCADE</a>
         <a href="#home">BACK TO TOP ↑</a>
       </div>
       <div class="footer-note">© <span id="year"></span> JG. ALL RIGHTS RESERVED.</div>
@@ -619,6 +963,30 @@ button{font-family:inherit}
 </footer>
 
 <a href="#home" class="backtop" id="backtop" aria-label="Back to top">↑</a>
+
+<!-- SECRET TERMINAL WINDOW -->
+<div class="terminal-modal" id="terminalModal" role="dialog" aria-modal="true" aria-label="JG secret terminal">
+  <div class="terminal-window">
+    <div class="terminal-bar">
+      <span>JG SYSTEMS / INTERACTIVE TERMINAL</span>
+      <button class="terminal-close" id="terminalClose" aria-label="Close terminal">×</button>
+    </div>
+    <div class="terminal-output" id="terminalOutput" aria-live="polite"><span class="terminal-lime">JG SYSTEMS TERMINAL [VERSION 1.0]</span>
+Welcome. A little corner of the portfolio for the curious.
+
+Type <span class="terminal-blue">help</span> to see available commands.</div>
+    <form class="terminal-input-line" id="terminalForm">
+      <span class="terminal-prompt">visitor@jg:~$</span>
+      <input class="terminal-input" id="terminalInput" autocomplete="off" spellcheck="false" aria-label="Terminal command">
+    </form>
+    <div class="terminal-hint">Try: help · about · projects · skills · contact · coffee · secret · clear</div>
+  </div>
+</div>
+
+<div class="achievement-toast" id="achievementToast" role="status" aria-live="polite">
+  <small>ACHIEVEMENT UNLOCKED</small>
+  <strong id="achievementToastName">Player One</strong>
+</div>
 
 <script>
 const $ = (s, root=document) => root.querySelector(s);
@@ -706,6 +1074,691 @@ if(matchMedia("(pointer:fine)").matches){
     glow.style.left=e.clientX+"px";
     glow.style.top=e.clientY+"px";
   },{passive:true});
+}
+
+/* =====================================================
+   JG ARCADE JAVASCRIPT
+===================================================== */
+
+// Safe local storage wrapper
+const JGStore = {
+  get(key, fallback){
+    try{
+      const value=localStorage.getItem("jg_"+key);
+      return value===null ? fallback : JSON.parse(value);
+    }catch(e){return fallback;}
+  },
+  set(key,value){
+    try{localStorage.setItem("jg_"+key,JSON.stringify(value));}
+    catch(e){}
+  }
+};
+
+// Achievements
+const achievementNames = {
+  "first-game":"Player One",
+  "snake-score":"Snake Charmer",
+  "quick-reflex":"Quick Reflex",
+  "memory-five":"Sharp Memory",
+  "typing":"Word Machine",
+  "terminal":"System Explorer",
+  "explorer":"Explorer",
+  "completionist":"Completionist"
+};
+
+let unlocked = JGStore.get("achievements",[]);
+let toastTimer;
+
+function unlockAchievement(id){
+  if(!achievementNames[id] || unlocked.includes(id)) return;
+
+  unlocked.push(id);
+
+  // Completionist is earned after every other badge.
+  if(
+    id!=="completionist" &&
+    ["first-game","snake-score","quick-reflex","memory-five","typing","terminal","explorer"].every(x=>unlocked.includes(x)) &&
+    !unlocked.includes("completionist")
+  ){
+    unlocked.push("completionist");
+  }
+
+  JGStore.set("achievements",unlocked);
+  renderAchievements();
+
+  const toast=$("#achievementToast");
+  const name=$("#achievementToastName");
+  name.textContent=achievementNames[id];
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove("show"),3200);
+
+  if(id!=="completionist" && unlocked.includes("completionist")){
+    setTimeout(()=>{
+      name.textContent=achievementNames.completionist;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>toast.classList.remove("show"),3200);
+    },3400);
+  }
+}
+
+function renderAchievements(){
+  $$(".achievement").forEach(card=>{
+    card.classList.toggle("unlocked",unlocked.includes(card.dataset.achievement));
+  });
+  const count=unlocked.length;
+  $("#achievementCount").textContent=count+" / 8 UNLOCKED";
+  $("#achievementProgress").style.width=(count/8*100)+"%";
+}
+renderAchievements();
+
+// Mark first game achievement
+function playedGame(){
+  unlockAchievement("first-game");
+}
+
+// Exploration progress
+const exploreSections=["about","experience","projects","arcade","skills","education","recognition","contact"];
+let explored=JGStore.get("explored",[]);
+
+function updateExplore(){
+  const percentage=Math.round(explored.length/exploreSections.length*100);
+  $("#explorePercent").textContent=percentage;
+  if(explored.length>=5) unlockAchievement("explorer");
+}
+
+const exploreObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const id=entry.target.dataset.explore;
+      if(id && !explored.includes(id)){
+        explored.push(id);
+        JGStore.set("explored",explored);
+        updateExplore();
+      }
+    }
+  });
+},{threshold:.25});
+
+$$("[data-explore]").forEach(section=>exploreObserver.observe(section));
+updateExplore();
+
+/* SNAKE GAME */
+const snakeCanvas=$("#snakeCanvas");
+const snakeCtx=snakeCanvas.getContext("2d");
+const cell=24;
+const cols=snakeCanvas.width/cell;
+const rows=snakeCanvas.height/cell;
+
+let snake=[];
+let snakeFood={x:10,y:7};
+let snakeDirection={x:1,y:0};
+let nextDirection={x:1,y:0};
+let snakeTimer=null;
+let snakeRunning=false;
+let snakePaused=false;
+let snakeScore=0;
+let snakeBest=JGStore.get("snakeBest",0);
+let snakeGameOver=false;
+
+$("#snakeBest").textContent=snakeBest;
+
+function randomFood(){
+  let pos;
+  do{
+    pos={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)};
+  }while(snake.some(part=>part.x===pos.x && part.y===pos.y));
+  return pos;
+}
+
+function drawSnake(){
+  snakeCtx.fillStyle="#0d1114";
+  snakeCtx.fillRect(0,0,snakeCanvas.width,snakeCanvas.height);
+
+  // Subtle grid
+  snakeCtx.strokeStyle="rgba(255,255,255,.035)";
+  snakeCtx.lineWidth=1;
+  for(let x=0;x<=snakeCanvas.width;x+=cell){
+    snakeCtx.beginPath();snakeCtx.moveTo(x,0);snakeCtx.lineTo(x,snakeCanvas.height);snakeCtx.stroke();
+  }
+  for(let y=0;y<=snakeCanvas.height;y+=cell){
+    snakeCtx.beginPath();snakeCtx.moveTo(0,y);snakeCtx.lineTo(snakeCanvas.width,y);snakeCtx.stroke();
+  }
+
+  // Food
+  snakeCtx.fillStyle="#6b91ff";
+  snakeCtx.shadowColor="#6b91ff";
+  snakeCtx.shadowBlur=15;
+  snakeCtx.beginPath();
+  snakeCtx.arc(snakeFood.x*cell+cell/2,snakeFood.y*cell+cell/2,7,0,Math.PI*2);
+  snakeCtx.fill();
+  snakeCtx.shadowBlur=0;
+
+  // Snake
+  snake.forEach((part,index)=>{
+    snakeCtx.fillStyle=index===0 ? "#d7ff64" : "#8ca83e";
+    snakeCtx.beginPath();
+    snakeCtx.roundRect(part.x*cell+2,part.y*cell+2,cell-4,cell-4,5);
+    snakeCtx.fill();
+  });
+
+  if(!snakeRunning && !snakeGameOver){
+    snakeCtx.fillStyle="rgba(9,10,12,.65)";
+    snakeCtx.fillRect(0,0,snakeCanvas.width,snakeCanvas.height);
+    snakeCtx.fillStyle="#f4f3ed";
+    snakeCtx.textAlign="center";
+    snakeCtx.font="600 22px Rubik, sans-serif";
+    snakeCtx.fillText("JG SNAKE",snakeCanvas.width/2,snakeCanvas.height/2-7);
+    snakeCtx.font="11px Rubik, sans-serif";
+    snakeCtx.fillStyle="#d7ff64";
+    snakeCtx.fillText("PRESS START TO PLAY",snakeCanvas.width/2,snakeCanvas.height/2+20);
+  }
+
+  if(snakePaused){
+    snakeCtx.fillStyle="rgba(9,10,12,.65)";
+    snakeCtx.fillRect(0,0,snakeCanvas.width,snakeCanvas.height);
+    snakeCtx.fillStyle="#d7ff64";
+    snakeCtx.textAlign="center";
+    snakeCtx.font="600 22px Rubik, sans-serif";
+    snakeCtx.fillText("PAUSED",snakeCanvas.width/2,snakeCanvas.height/2);
+  }
+}
+
+function startSnake(){
+  clearInterval(snakeTimer);
+  snake=[
+    {x:5,y:7},
+    {x:4,y:7},
+    {x:3,y:7}
+  ];
+  snakeFood=randomFood();
+  snakeDirection={x:1,y:0};
+  nextDirection={x:1,y:0};
+  snakeScore=0;
+  snakeRunning=true;
+  snakePaused=false;
+  snakeGameOver=false;
+  $("#snakeScore").textContent="0";
+  $("#snakeMessage").textContent="Game on. Collect the blue dots.";
+  $("#snakeMessage").className="arcade-message";
+  $("#snakePause").textContent="PAUSE";
+  playedGame();
+  drawSnake();
+  snakeTimer=setInterval(snakeStep,125);
+}
+
+function snakeStep(){
+  if(!snakeRunning || snakePaused) return;
+
+  snakeDirection=nextDirection;
+  const head={
+    x:snake[0].x+snakeDirection.x,
+    y:snake[0].y+snakeDirection.y
+  };
+
+  const hitWall=head.x<0 || head.y<0 || head.x>=cols || head.y>=rows;
+  const hitSelf=snake.some((part,index)=>index!==snake.length-1 && part.x===head.x && part.y===head.y);
+
+  if(hitWall || hitSelf){
+    endSnake();
+    return;
+  }
+
+  snake.unshift(head);
+
+  if(head.x===snakeFood.x && head.y===snakeFood.y){
+    snakeScore++;
+    $("#snakeScore").textContent=snakeScore;
+    snakeFood=randomFood();
+
+    if(snakeScore>=5) unlockAchievement("snake-score");
+
+    if(snakeScore>snakeBest){
+      snakeBest=snakeScore;
+      JGStore.set("snakeBest",snakeBest);
+      $("#snakeBest").textContent=snakeBest;
+    }
+  }else{
+    snake.pop();
+  }
+  drawSnake();
+}
+
+function endSnake(){
+  clearInterval(snakeTimer);
+  snakeRunning=false;
+  snakeGameOver=true;
+  drawSnake();
+  $("#snakeMessage").textContent="Game over. You scored "+snakeScore+". Try again?";
+  $("#snakeMessage").className="arcade-message bad";
+}
+
+function setSnakeDirection(direction){
+  const dirs={
+    up:{x:0,y:-1},
+    down:{x:0,y:1},
+    left:{x:-1,y:0},
+    right:{x:1,y:0}
+  };
+  const d=dirs[direction];
+  if(!d) return;
+
+  // Prevent a direct 180-degree turn.
+  if(d.x===-snakeDirection.x && d.y===-snakeDirection.y) return;
+  nextDirection=d;
+}
+
+$("#snakeStart").addEventListener("click",startSnake);
+
+$("#snakePause").addEventListener("click",()=>{
+  if(!snakeRunning) return;
+  snakePaused=!snakePaused;
+  $("#snakePause").textContent=snakePaused?"RESUME":"PAUSE";
+  $("#snakeMessage").textContent=snakePaused?"Game paused.":"Back in the game.";
+  drawSnake();
+});
+
+$$("[data-direction]").forEach(button=>{
+  button.addEventListener("click",()=>setSnakeDirection(button.dataset.direction));
+});
+
+addEventListener("keydown",e=>{
+  const target=e.target;
+  if(target && ["INPUT","TEXTAREA","SELECT"].includes(target.tagName)) return;
+  if(!$("#arcade")) return;
+
+  const rect=$("#arcade").getBoundingClientRect();
+  const visible=rect.top<innerHeight && rect.bottom>0;
+  if(!visible || !snakeRunning) return;
+
+  const keys={
+    ArrowUp:"up",w:"up",W:"up",
+    ArrowDown:"down",s:"down",S:"down",
+    ArrowLeft:"left",a:"left",A:"left",
+    ArrowRight:"right",d:"right",D:"right"
+  };
+  if(keys[e.key]){
+    e.preventDefault();
+    setSnakeDirection(keys[e.key]);
+  }
+});
+
+drawSnake();
+
+/* REACTION TEST */
+let reactionTimeout=null;
+let reactionStartedAt=0;
+let reactionState="idle";
+let reactionBest=JGStore.get("reactionBest",null);
+
+$("#reactionBest").textContent=reactionBest===null?"—":reactionBest+"ms";
+
+function reactionReset(){
+  clearTimeout(reactionTimeout);
+  reactionState="idle";
+  $("#reactionStage").className="reaction-stage";
+  $("#reactionHeadline").textContent="READY?";
+  $("#reactionInstruction").textContent="Press start when you're ready.";
+  $("#reactionTap").disabled=true;
+}
+
+$("#reactionStart").addEventListener("click",()=>{
+  clearTimeout(reactionTimeout);
+  reactionState="waiting";
+  $("#reactionStage").className="reaction-stage waiting";
+  $("#reactionHeadline").textContent="WAIT...";
+  $("#reactionInstruction").textContent="Wait for the green signal. Don't tap yet.";
+  $("#reactionTap").disabled=false;
+  $("#reactionMessage").textContent="Stay focused...";
+  playedGame();
+
+  const delay=1500+Math.random()*3500;
+  reactionTimeout=setTimeout(()=>{
+    if(reactionState!=="waiting") return;
+    reactionState="ready";
+    reactionStartedAt=performance.now();
+    $("#reactionStage").className="reaction-stage ready";
+    $("#reactionHeadline").textContent="NOW!";
+    $("#reactionInstruction").textContent="Tap the button as quickly as possible!";
+  },delay);
+});
+
+$("#reactionTap").addEventListener("click",()=>{
+  if(reactionState==="waiting"){
+    clearTimeout(reactionTimeout);
+    reactionState="early";
+    $("#reactionStage").className="reaction-stage early";
+    $("#reactionHeadline").textContent="TOO EARLY!";
+    $("#reactionInstruction").textContent="You jumped the signal. Try again.";
+    $("#reactionTap").disabled=true;
+    $("#reactionMessage").textContent="Wait for green next time.";
+    $("#reactionMessage").className="arcade-message bad";
+    return;
+  }
+
+  if(reactionState==="ready"){
+    const result=Math.round(performance.now()-reactionStartedAt);
+    reactionState="done";
+    $("#reactionLast").textContent=result+"ms";
+    $("#reactionStage").className="reaction-stage";
+    $("#reactionHeadline").textContent=result+"ms";
+    $("#reactionInstruction").textContent=result<200?"Lightning fast.":result<300?"Very sharp.":"Nice try. Can you beat that?";
+    $("#reactionTap").disabled=true;
+    $("#reactionMessage").textContent="Your reaction time: "+result+" milliseconds.";
+    $("#reactionMessage").className="arcade-message good";
+
+    if(reactionBest===null || result<reactionBest){
+      reactionBest=result;
+      JGStore.set("reactionBest",reactionBest);
+      $("#reactionBest").textContent=result+"ms";
+    }
+    if(result<300) unlockAchievement("quick-reflex");
+  }
+});
+
+/* MEMORY GAME */
+const memoryPads=$$(".memory-pad");
+let memorySequence=[];
+let memoryInput=[];
+let memoryLevel=0;
+let memoryPlaying=false;
+let memoryShowing=false;
+let memoryBest=JGStore.get("memoryBest",0);
+let memoryTimeouts=[];
+
+$("#memoryBest").textContent=memoryBest;
+
+function memoryWait(ms){
+  return new Promise(resolve=>{
+    const id=setTimeout(resolve,ms);
+    memoryTimeouts.push(id);
+  });
+}
+
+function clearMemoryTimers(){
+  memoryTimeouts.forEach(clearTimeout);
+  memoryTimeouts=[];
+}
+
+async function flashMemoryPad(index){
+  const pad=memoryPads[index];
+  pad.classList.add("lit");
+  await memoryWait(330);
+  pad.classList.remove("lit");
+  await memoryWait(150);
+}
+
+async function showMemorySequence(){
+  memoryShowing=true;
+  memoryInput=[];
+  $("#memoryMessage").textContent="Watch the sequence...";
+  await memoryWait(450);
+
+  for(const item of memorySequence){
+    if(!memoryPlaying) return;
+    await flashMemoryPad(item);
+  }
+
+  memoryShowing=false;
+  $("#memoryMessage").textContent="Your turn. Repeat the sequence.";
+  $("#memoryMessage").className="arcade-message good";
+}
+
+function startMemory(){
+  clearMemoryTimers();
+  memorySequence=[];
+  memoryInput=[];
+  memoryLevel=0;
+  memoryPlaying=true;
+  memoryShowing=false;
+  $("#memoryLevel").textContent="0";
+  $("#memoryMessage").textContent="Get ready...";
+  $("#memoryMessage").className="arcade-message";
+  playedGame();
+  nextMemoryRound();
+}
+
+async function nextMemoryRound(){
+  if(!memoryPlaying) return;
+  memoryLevel++;
+  $("#memoryLevel").textContent=memoryLevel;
+  memorySequence.push(Math.floor(Math.random()*4));
+  await showMemorySequence();
+}
+
+function memoryFail(){
+  memoryPlaying=false;
+  memoryShowing=false;
+  clearMemoryTimers();
+  $("#memoryMessage").textContent="Not quite. You reached level "+Math.max(0,memoryLevel-1)+". Try again.";
+  $("#memoryMessage").className="arcade-message bad";
+}
+
+memoryPads.forEach(pad=>{
+  pad.addEventListener("click",async()=>{
+    if(!memoryPlaying || memoryShowing) return;
+    const index=Number(pad.dataset.pad);
+    pad.classList.add("lit");
+    setTimeout(()=>pad.classList.remove("lit"),150);
+
+    const expected=memorySequence[memoryInput.length];
+    if(index!==expected){
+      memoryFail();
+      return;
+    }
+
+    memoryInput.push(index);
+
+    if(memoryInput.length===memorySequence.length){
+      if(memoryLevel>memoryBest){
+        memoryBest=memoryLevel;
+        JGStore.set("memoryBest",memoryBest);
+        $("#memoryBest").textContent=memoryBest;
+      }
+
+      if(memoryLevel>=5) unlockAchievement("memory-five");
+
+      $("#memoryMessage").textContent="Correct. Next round...";
+      memoryShowing=true;
+      await memoryWait(550);
+      if(memoryPlaying) nextMemoryRound();
+    }
+  });
+});
+
+$("#memoryStart").addEventListener("click",startMemory);
+
+/* TYPING CHALLENGE */
+const typingPhrases=[
+  "Curiosity is part of the job.",
+  "People ideas systems always in progress.",
+  "The best experience is what you learn next.",
+  "Different perspectives create better solutions."
+];
+
+let typingTarget="";
+let typingStartTime=0;
+let typingActive=false;
+let typingBest=JGStore.get("typingBest",0);
+
+$("#typingBest").textContent=typingBest?typingBest+" WPM":"—";
+
+function renderTyping(){
+  const value=$("#typingInput").value;
+  let html="";
+
+  for(let i=0;i<typingTarget.length;i++){
+    const char=typingTarget[i];
+    if(i<value.length){
+      html+=value[i]===char
+        ?'<span class="typed-correct">'+escapeHtml(char)+'</span>'
+        :'<span class="typed-wrong">'+escapeHtml(char)+'</span>';
+    }else{
+      html+=escapeHtml(char);
+    }
+  }
+  $("#typingQuote").innerHTML=html;
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function startTyping(){
+  typingTarget=typingPhrases[Math.floor(Math.random()*typingPhrases.length)];
+  typingActive=true;
+  typingStartTime=performance.now();
+  $("#typingInput").value="";
+  $("#typingInput").disabled=false;
+  $("#typingInput").focus();
+  $("#typingMessage").textContent="Go! Type the phrase exactly as shown.";
+  $("#typingMessage").className="arcade-message";
+  $("#typingSpeed").textContent="—";
+  renderTyping();
+  playedGame();
+}
+
+$("#typingStart").addEventListener("click",startTyping);
+
+$("#typingReset").addEventListener("click",()=>{
+  typingActive=false;
+  $("#typingInput").value="";
+  $("#typingInput").disabled=true;
+  $("#typingQuote").textContent="Curiosity is part of the job.";
+  $("#typingSpeed").textContent="—";
+  $("#typingMessage").textContent="Press start when you're ready.";
+  $("#typingMessage").className="arcade-message";
+});
+
+$("#typingInput").addEventListener("input",()=>{
+  if(!typingActive) return;
+  const value=$("#typingInput").value;
+  renderTyping();
+
+  if(value.length>=typingTarget.length){
+    typingActive=false;
+    $("#typingInput").disabled=true;
+
+    const elapsed=(performance.now()-typingStartTime)/60000;
+    const correct=[...typingTarget].filter((char,i)=>value[i]===char).length;
+    const accuracy=Math.round(correct/typingTarget.length*100);
+    const wpm=Math.round((correct/5)/elapsed);
+
+    $("#typingSpeed").textContent=wpm+" WPM";
+    $("#typingMessage").textContent="Completed at "+wpm+" WPM with "+accuracy+"% accuracy.";
+    $("#typingMessage").className="arcade-message good";
+
+    if(wpm>typingBest){
+      typingBest=wpm;
+      JGStore.set("typingBest",typingBest);
+      $("#typingBest").textContent=wpm+" WPM";
+    }
+
+    if(accuracy===100) unlockAchievement("typing");
+  }
+});
+
+/* SECRET TERMINAL */
+const terminalModal=$("#terminalModal");
+const terminalOutput=$("#terminalOutput");
+const terminalInput=$("#terminalInput");
+const terminalForm=$("#terminalForm");
+
+function openTerminal(){
+  terminalModal.classList.add("open");
+  terminalInput.focus();
+  unlockAchievement("terminal");
+}
+
+function closeTerminal(){
+  terminalModal.classList.remove("open");
+  $("#terminalLaunch").focus();
+}
+
+$("#terminalLaunch").addEventListener("click",openTerminal);
+$("#terminalClose").addEventListener("click",closeTerminal);
+
+terminalModal.addEventListener("click",e=>{
+  if(e.target===terminalModal) closeTerminal();
+});
+
+addEventListener("keydown",e=>{
+  if(e.key==="Escape" && terminalModal.classList.contains("open")){
+    closeTerminal();
+  }
+});
+
+function terminalWrite(content){
+  const line=document.createElement("div");
+  line.innerHTML=content;
+  terminalOutput.appendChild(line);
+  terminalOutput.scrollTop=terminalOutput.scrollHeight;
+}
+
+const terminalCommands={
+  help:()=>{
+    terminalWrite('<span class="terminal-lime">AVAILABLE COMMANDS</span>');
+    terminalWrite('about       — Who is Jason?');
+    terminalWrite('projects    — View selected projects');
+    terminalWrite('skills      — Explore capabilities');
+    terminalWrite('contact     — Contact information');
+    terminalWrite('experience  — Career overview');
+    terminalWrite('coffee      — A very important question');
+    terminalWrite('secret      — A little surprise');
+    terminalWrite('clear       — Clear terminal');
+    terminalWrite('whoami      — Identify yourself');
+  },
+  about:()=>terminalWrite("Jason Gillan. Hospitality professional, technology enthusiast and independent project builder. Glasgow, Scotland."),
+  projects:()=>terminalWrite('Selected work: PSN Unfriender Tool · Articulate Hub · Home Technology Lab · Personal portfolio. Explore the Projects section for details.'),
+  skills:()=>terminalWrite('Hospitality · Operations · Customer service · Team support · HTML · CSS · JavaScript · Python · IT troubleshooting · Networking.'),
+  contact:()=>terminalWrite('Email: <span class="terminal-lime">jasongillam6@gmail.com</span><br>Website: <span class="terminal-blue">https://alljason.co.uk/</span>'),
+  experience:()=>terminalWrite('A varied journey across hospitality, stadium events, kitchens, digital support, cleaning operations and technology. Scroll to the Experience section.'),
+  coffee:()=>terminalWrite('Coffee status: essential. Productivity status: loading... ☕'),
+  secret:()=>terminalWrite('You found the hidden terminal. Curiosity looks good on you. Keep exploring. ✳'),
+  whoami:()=>terminalWrite('visitor@jg — Curious individual. Potential explorer. Definitely not a robot.'),
+  clear:()=>{terminalOutput.innerHTML='';}
+};
+
+terminalForm.addEventListener("submit",e=>{
+  e.preventDefault();
+  const command=terminalInput.value.trim().toLowerCase();
+  if(!command) return;
+
+  terminalWrite('<span class="terminal-lime">visitor@jg:~$</span> '+escapeHtml(command));
+
+  if(terminalCommands[command]){
+    terminalCommands[command]();
+  }else{
+    terminalWrite('<span style="color:#ff8585">Command not recognised.</span> Type <span class="terminal-blue">help</span> to see what you can do.');
+  }
+
+  terminalInput.value="";
+});
+
+/* Small keyboard Easter egg: type JASON outside form fields. */
+let easterEggBuffer="";
+addEventListener("keydown",e=>{
+  const target=e.target;
+  if(target && ["INPUT","TEXTAREA","SELECT"].includes(target.tagName)) return;
+  if(e.ctrlKey || e.altKey || e.metaKey) return;
+
+  if(e.key.length===1){
+    easterEggBuffer=(easterEggBuffer+e.key.toLowerCase()).slice(-5);
+    if(easterEggBuffer==="jason"){
+      terminalWriteIfOpen();
+      easterEggBuffer="";
+      openTerminal();
+      terminalWrite('<span class="terminal-lime">EASTER EGG FOUND.</span> Hello, explorer.');
+    }
+  }
+});
+
+function terminalWriteIfOpen(){
+  if(!terminalModal.classList.contains("open")) return;
+  terminalOutput.scrollTop=terminalOutput.scrollHeight;
 }
 </script>
 </body>

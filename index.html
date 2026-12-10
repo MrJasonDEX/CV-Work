@@ -1,38 +1,44 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101722">
-  <meta name="description" content="Jason Gillan — Hospitality professional with experience in pubs, restaurants, stadium events, team leadership and operations.">
-  <title>Jason Gillan | Hospitality & Operations Professional</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- Online fonts -->
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="description" content="Jason Gillan — Hospitality, events and operations professional with nearly 10 years of experience across pubs, restaurants, stadiums and business operations.">
+
+  <meta property="og:title" content="Jason Gillan | Hospitality & Operations">
+  <meta property="og:description" content="Nearly 10 years of experience across hospitality, events, leadership and operations.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://alljason.co.uk/">
+
+  <title>Jason Gillan | Hospitality, Events & Operations</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg: #101722;
-      --bg-deep: #0b111a;
-      --panel: #172231;
-      --panel-light: #1c2a3b;
-      --gold: #e7bd72;
-      --gold-light: #f4d9a5;
-      --text: #f4f5f7;
-      --muted: #a7b2c0;
-      --line: rgba(255,255,255,.10);
-      --green: #8bd5ae;
+      --bg: #0b0d10;
+      --surface: #11151b;
+      --card: #151b23;
+      --card-hover: #1a222c;
+      --gold: #d9b477;
+      --gold-light: #f0d6a5;
+      --white: #f5f3ef;
+      --muted: #9ba4af;
+      --line: rgba(255,255,255,.09);
+      --green: #9bd8b3;
+      --max: 1160px;
       --radius: 18px;
-      --width: 1120px;
     }
 
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
+      box-sizing: border-box;
     }
 
     html {
@@ -42,48 +48,69 @@
 
     body {
       background: var(--bg);
-      color: var(--text);
+      color: var(--white);
       font-family: "DM Sans", sans-serif;
       line-height: 1.7;
       overflow-x: hidden;
     }
 
     a {
-      color: inherit;
       text-decoration: none;
+      color: inherit;
     }
 
     button {
       font: inherit;
     }
 
+    ::selection {
+      background: var(--gold);
+      color: #111;
+    }
+
     .container {
-      width: min(var(--width), calc(100% - 40px));
+      width: min(var(--max), calc(100% - 48px));
       margin: auto;
     }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 10px;
+      z-index: 100;
+      padding: 12px;
+      background: var(--gold);
+      color: #111;
+    }
+
+    .skip-link:focus {
+      left: 10px;
+    }
+
+    /* NAVIGATION */
 
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(11,17,26,.91);
-      backdrop-filter: blur(16px);
+      z-index: 50;
+      background: rgba(11,13,16,.88);
+      backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--line);
     }
 
     .nav {
-      min-height: 72px;
+      min-height: 76px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 24px;
+      justify-content: space-between;
+      gap: 20px;
     }
 
     .brand {
       font-family: Manrope, sans-serif;
-      font-weight: 800;
-      letter-spacing: -.7px;
       font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -1px;
     }
 
     .brand span {
@@ -93,72 +120,89 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 27px;
-      color: var(--muted);
-      font-size: 13px;
+      gap: 30px;
+      font-size: 12px;
       font-weight: 600;
+      color: var(--muted);
+    }
+
+    .nav-links a {
+      transition: color .2s;
     }
 
     .nav-links a:hover {
       color: var(--gold);
     }
 
-    .nav-contact {
-      border: 1px solid rgba(231,189,114,.5);
+    .nav-cta {
       color: var(--gold) !important;
+      border: 1px solid rgba(217,180,119,.45);
       border-radius: 100px;
-      padding: 9px 17px;
+      padding: 10px 17px;
     }
+
+    .menu-toggle {
+      display: none;
+      color: var(--white);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    /* HERO */
 
     .hero {
       position: relative;
-      padding: 105px 0 95px;
+      padding: 115px 0 105px;
       overflow: hidden;
       background:
-        radial-gradient(ellipse at 82% 20%, rgba(231,189,114,.13), transparent 35%),
-        radial-gradient(ellipse at 5% 90%, rgba(53,103,143,.15), transparent 38%),
+        radial-gradient(ellipse at 82% 20%, rgba(217,180,119,.13), transparent 34%),
+        radial-gradient(ellipse at 5% 95%, rgba(62,94,125,.12), transparent 35%),
         var(--bg);
     }
 
-    .hero::after {
+    .hero::before {
       content: "";
       position: absolute;
-      width: 470px;
-      height: 470px;
       right: -180px;
-      bottom: -260px;
-      border: 1px solid rgba(231,189,114,.13);
+      top: 80px;
+      width: 530px;
+      height: 530px;
+      border: 1px solid rgba(217,180,119,.10);
       border-radius: 50%;
-      box-shadow: 0 0 0 45px rgba(231,189,114,.025),
-                  0 0 0 90px rgba(231,189,114,.02);
+      box-shadow:
+        0 0 0 55px rgba(217,180,119,.018),
+        0 0 0 110px rgba(217,180,119,.014);
       pointer-events: none;
     }
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.5fr .8fr;
+      grid-template-columns: 1.4fr .75fr;
       align-items: center;
-      gap: 65px;
+      gap: 85px;
       position: relative;
       z-index: 1;
     }
 
     .eyebrow {
-      color: var(--gold);
-      text-transform: uppercase;
-      letter-spacing: 2.5px;
-      font-size: 11px;
-      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 11px;
-      margin-bottom: 22px;
+      gap: 12px;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      margin-bottom: 23px;
     }
 
     .eyebrow::before {
       content: "";
-      height: 1px;
       width: 28px;
+      height: 1px;
       background: var(--gold);
     }
 
@@ -168,28 +212,36 @@
     }
 
     h1 {
-      font-size: clamp(43px, 7vw, 76px);
-      letter-spacing: -3.5px;
+      font-size: clamp(55px, 8vw, 100px);
+      letter-spacing: -6px;
+      line-height: .99;
+      margin-bottom: 26px;
       font-weight: 800;
-      margin-bottom: 19px;
     }
 
     h1 span {
       color: var(--gold);
     }
 
+    .hero-role {
+      font-size: 16px;
+      color: var(--gold-light);
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
     .hero-description {
-      color: var(--muted);
-      font-size: 17px;
       max-width: 650px;
-      line-height: 1.85;
+      font-size: 15px;
+      line-height: 1.95;
+      color: var(--muted);
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 13px;
-      margin-top: 34px;
+      margin-top: 35px;
     }
 
     .btn {
@@ -197,22 +249,23 @@
       justify-content: center;
       align-items: center;
       gap: 10px;
-      padding: 13px 21px;
+      min-height: 48px;
+      padding: 12px 21px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
-      transition: .2s ease;
-      cursor: pointer;
       border: 1px solid transparent;
+      cursor: pointer;
+      transition: .25s ease;
     }
 
     .btn:hover {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
     }
 
     .btn-primary {
       background: var(--gold);
-      color: #171b21;
+      color: #111;
     }
 
     .btn-primary:hover {
@@ -220,9 +273,9 @@
     }
 
     .btn-outline {
-      border-color: rgba(255,255,255,.2);
-      color: var(--text);
       background: rgba(255,255,255,.025);
+      color: var(--white);
+      border-color: rgba(255,255,255,.18);
     }
 
     .btn-outline:hover {
@@ -230,141 +283,192 @@
       color: var(--gold);
     }
 
-    .hero-card {
-      background: linear-gradient(145deg, #1d2b3d, #121c29);
-      border: 1px solid rgba(231,189,114,.24);
-      border-radius: 22px;
-      padding: 30px;
-      box-shadow: 0 25px 80px rgba(0,0,0,.2);
+    .hero-note {
+      margin-top: 29px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 11px;
     }
 
-    .initials {
-      width: 65px;
-      height: 65px;
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(155,216,179,.45);
+    }
+
+    /* PROFILE CARD */
+
+    .profile-card {
+      position: relative;
+      padding: 30px;
+      border-radius: 20px;
+      border: 1px solid rgba(217,180,119,.23);
+      background: linear-gradient(145deg, #1a222c, #10151c);
+      box-shadow: 0 30px 90px rgba(0,0,0,.35);
+    }
+
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 27px;
+    }
+
+    .monogram {
+      width: 67px;
+      height: 67px;
       display: grid;
       place-items: center;
       border-radius: 17px;
-      background: rgba(231,189,114,.13);
-      border: 1px solid rgba(231,189,114,.35);
+      background: rgba(217,180,119,.12);
+      border: 1px solid rgba(217,180,119,.35);
       color: var(--gold);
       font-family: Manrope, sans-serif;
-      font-weight: 800;
       font-size: 23px;
-      margin-bottom: 23px;
+      font-weight: 800;
     }
 
-    .hero-card h3 {
-      font-size: 20px;
-      margin-bottom: 8px;
-    }
-
-    .hero-card > p {
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 23px;
-    }
-
-    .quick-fact {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 0;
-      border-top: 1px solid var(--line);
-      font-size: 13px;
-    }
-
-    .quick-fact .symbol {
+    .profile-label {
       color: var(--gold);
-      width: 22px;
+      font-size: 9px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .profile-card h3 {
+      font-size: 21px;
+      margin-bottom: 5px;
+    }
+
+    .profile-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 25px;
+    }
+
+    .profile-detail {
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+      font-size: 12px;
+    }
+
+    .profile-detail .symbol {
+      color: var(--gold);
+      width: 19px;
       text-align: center;
     }
 
-    .quick-fact span:last-child {
+    .profile-detail strong {
+      display: block;
+      color: var(--white);
+      font-size: 11px;
+    }
+
+    .profile-detail span:last-child {
       color: var(--muted);
+      overflow-wrap: anywhere;
     }
 
-    .quick-fact strong {
-      color: var(--text);
-      font-weight: 600;
-    }
+    /* CREDENTIAL STRIP */
 
-    .highlights {
-      background: var(--bg-deep);
+    .credentials {
+      background: #0e1217;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
 
-    .highlight-grid {
+    .credential-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
     }
 
-    .highlight {
-      padding: 25px 18px;
+    .credential {
       text-align: center;
+      padding: 27px 15px;
       border-right: 1px solid var(--line);
     }
 
-    .highlight:last-child {
+    .credential:last-child {
       border-right: 0;
     }
 
-    .highlight strong {
+    .credential strong {
       display: block;
       color: var(--gold);
       font-family: Manrope, sans-serif;
-      font-size: 17px;
-      margin-bottom: 4px;
+      font-size: 21px;
+      margin-bottom: 3px;
     }
 
-    .highlight span {
+    .credential span {
+      font-size: 10px;
       color: var(--muted);
-      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 1.2px;
+      letter-spacing: 1.1px;
     }
 
-    section.content-section {
-      padding: 88px 0;
+    /* GENERAL SECTIONS */
+
+    .section {
+      padding: 100px 0;
+    }
+
+    .section-dark {
+      background: #0e1217;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
     }
 
     .section-heading {
-      margin-bottom: 38px;
+      max-width: 740px;
+      margin-bottom: 43px;
     }
 
     .section-heading .eyebrow {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .section-heading h2 {
-      font-size: clamp(29px, 4vw, 42px);
-      letter-spacing: -1.5px;
-      margin-bottom: 12px;
+      font-size: clamp(32px, 5vw, 49px);
+      letter-spacing: -2.2px;
+      margin-bottom: 15px;
     }
 
     .section-heading p {
       color: var(--muted);
-      max-width: 680px;
       font-size: 14px;
+      line-height: 1.85;
     }
+
+    /* ABOUT */
 
     .about-grid {
       display: grid;
       grid-template-columns: 1.25fr .75fr;
-      gap: 25px;
+      gap: 22px;
     }
 
     .panel {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 30px;
+      padding: 33px;
     }
 
     .about-copy p {
       color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 15px;
+      font-size: 13px;
+      line-height: 1.95;
+      margin-bottom: 17px;
     }
 
     .about-copy p:last-child {
@@ -372,46 +476,43 @@
     }
 
     .about-copy strong {
-      color: var(--text);
+      color: var(--white);
     }
 
-    .values-list {
+    .strengths {
       display: grid;
-      gap: 18px;
+      gap: 22px;
     }
 
-    .value-item {
+    .strength {
       display: flex;
-      gap: 13px;
       align-items: flex-start;
+      gap: 14px;
     }
 
-    .value-icon {
-      flex: 0 0 34px;
-      height: 34px;
+    .strength-icon {
+      flex: 0 0 37px;
+      height: 37px;
       display: grid;
       place-items: center;
+      background: rgba(217,180,119,.10);
+      border-radius: 10px;
       color: var(--gold);
-      background: rgba(231,189,114,.1);
-      border-radius: 9px;
-      font-size: 15px;
+      font-size: 16px;
     }
 
-    .value-item h3 {
-      font-size: 14px;
-      margin-bottom: 4px;
+    .strength h3 {
+      font-size: 13px;
+      margin-bottom: 5px;
     }
 
-    .value-item p {
+    .strength p {
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
+      line-height: 1.7;
     }
 
-    .experience {
-      background: var(--bg-deep);
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
+    /* EXPERIENCE */
 
     .timeline {
       position: relative;
@@ -421,16 +522,16 @@
     .timeline::before {
       content: "";
       position: absolute;
-      top: 8px;
-      bottom: 15px;
       left: 7px;
+      top: 9px;
+      bottom: 15px;
       width: 1px;
-      background: rgba(231,189,114,.35);
+      background: rgba(217,180,119,.35);
     }
 
     .job {
       position: relative;
-      padding: 0 0 34px 35px;
+      padding: 0 0 29px 37px;
     }
 
     .job:last-child {
@@ -441,20 +542,26 @@
       content: "";
       position: absolute;
       left: 0;
-      top: 7px;
+      top: 8px;
       width: 15px;
       height: 15px;
       border-radius: 50%;
-      background: var(--bg-deep);
+      background: #0e1217;
       border: 3px solid var(--gold);
       z-index: 1;
     }
 
     .job-card {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 15px;
-      padding: 24px 26px;
+      padding: 27px 30px;
+      transition: border-color .25s, transform .25s;
+    }
+
+    .job-card:hover {
+      border-color: rgba(217,180,119,.35);
+      transform: translateX(4px);
     }
 
     .job-top {
@@ -462,7 +569,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 15px;
-      margin-bottom: 13px;
+      margin-bottom: 15px;
     }
 
     .job h3 {
@@ -472,45 +579,48 @@
 
     .company {
       color: var(--gold);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
     }
 
-    .job-date {
-      color: var(--muted);
+    .job-label {
       border: 1px solid var(--line);
-      padding: 5px 10px;
       border-radius: 100px;
-      font-size: 10px;
+      color: var(--muted);
+      font-size: 9px;
+      padding: 6px 11px;
       white-space: nowrap;
     }
 
-    .job-card p {
+    .job-card > p {
       color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 12px;
+      font-size: 12px;
+      line-height: 1.85;
+      margin-bottom: 17px;
     }
 
     .job-card ul {
       list-style: none;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px 20px;
+      gap: 10px 22px;
     }
 
     .job-card li {
-      color: #c3ccd6;
-      font-size: 12px;
-      padding-left: 17px;
       position: relative;
+      padding-left: 17px;
+      color: #c6cdd5;
+      font-size: 11px;
     }
 
     .job-card li::before {
       content: "↗";
-      color: var(--gold);
       position: absolute;
       left: 0;
+      color: var(--gold);
     }
+
+    /* SKILLS */
 
     .skills-grid {
       display: grid;
@@ -519,122 +629,135 @@
     }
 
     .skill-card {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 15px;
-      padding: 23px;
-      transition: .2s ease;
+      padding: 25px;
+      transition: .25s;
     }
 
     .skill-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(231,189,114,.4);
+      transform: translateY(-5px);
+      border-color: rgba(217,180,119,.4);
+      background: var(--card-hover);
     }
 
-    .skill-card .skill-icon {
-      color: var(--gold);
-      font-size: 22px;
-      margin-bottom: 14px;
+    .skill-icon {
+      font-size: 23px;
+      margin-bottom: 15px;
     }
 
     .skill-card h3 {
-      font-size: 15px;
-      margin-bottom: 8px;
+      font-size: 14px;
+      margin-bottom: 9px;
     }
 
     .skill-card p {
       color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
+      font-size: 11px;
+      line-height: 1.85;
     }
 
-    .tag-list {
+    .skill-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 9px;
-      margin-top: 24px;
+      margin-top: 28px;
     }
 
     .tag {
-      color: #d6deea;
-      background: var(--panel-light);
+      padding: 7px 12px;
       border: 1px solid var(--line);
       border-radius: 100px;
-      padding: 7px 12px;
-      font-size: 11px;
+      background: var(--card);
+      color: #d1d7de;
+      font-size: 10px;
     }
 
-    .why-me {
+    /* DIFFERENCE */
+
+    .difference {
       background:
-        radial-gradient(ellipse at 100% 0%, rgba(231,189,114,.10), transparent 40%),
-        var(--bg-deep);
+        radial-gradient(ellipse at 100% 0%, rgba(217,180,119,.09), transparent 40%),
+        #0e1217;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
 
-    .why-grid {
+    .difference-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 17px;
     }
 
-    .why-card {
-      padding: 25px;
-      border: 1px solid var(--line);
+    .difference-card {
+      padding: 29px;
       background: rgba(255,255,255,.025);
+      border: 1px solid var(--line);
       border-radius: 15px;
     }
 
-    .why-card .number {
+    .difference-number {
       color: var(--gold);
       font-family: Manrope, sans-serif;
-      font-size: 27px;
+      font-size: 30px;
       font-weight: 800;
-      margin-bottom: 14px;
+      margin-bottom: 17px;
     }
 
-    .why-card h3 {
+    .difference-card h3 {
       font-size: 15px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
     }
 
-    .why-card p {
+    .difference-card p {
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
+      line-height: 1.9;
     }
+
+    /* CONTACT */
 
     .contact-section {
-      padding: 90px 0;
+      padding: 100px 0;
     }
 
     .contact-box {
+      position: relative;
+      overflow: hidden;
       text-align: center;
-      padding: 55px 30px;
-      border-radius: 22px;
-      border: 1px solid rgba(231,189,114,.28);
+      padding: 70px 30px;
+      border: 1px solid rgba(217,180,119,.27);
+      border-radius: 23px;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(231,189,114,.12), transparent 60%),
-        var(--panel);
+        radial-gradient(ellipse at 50% 0%, rgba(217,180,119,.13), transparent 65%),
+        var(--card);
+    }
+
+    .contact-box .eyebrow {
+      justify-content: center;
     }
 
     .contact-box h2 {
-      font-size: clamp(30px, 5vw, 44px);
-      letter-spacing: -1.5px;
-      margin-bottom: 14px;
+      font-size: clamp(33px, 5vw, 52px);
+      letter-spacing: -2.5px;
+      margin-bottom: 16px;
     }
 
     .contact-box > p {
+      max-width: 610px;
+      margin: auto;
       color: var(--muted);
-      max-width: 590px;
-      margin: 0 auto 26px;
-      font-size: 14px;
+      font-size: 13px;
+      line-height: 1.9;
     }
 
     .contact-actions {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 13px;
+      margin-top: 30px;
     }
 
     .contact-details {
@@ -642,28 +765,30 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 25px;
-      margin-top: 30px;
+      margin-top: 33px;
+      font-size: 11px;
       color: var(--muted);
-      font-size: 12px;
     }
 
     .contact-details a:hover {
       color: var(--gold);
     }
 
+    /* FOOTER */
+
     footer {
-      padding: 25px 0;
+      background: #080a0d;
       border-top: 1px solid var(--line);
-      background: var(--bg-deep);
-      color: var(--muted);
-      font-size: 11px;
+      padding: 25px 0;
     }
 
     .footer-inner {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 15px;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 10px;
     }
 
     .footer-inner strong {
@@ -674,9 +799,11 @@
       color: var(--gold);
     }
 
+    /* ANIMATIONS */
+
     .reveal {
       opacity: 0;
-      transform: translateY(18px);
+      transform: translateY(22px);
       transition: opacity .65s ease, transform .65s ease;
     }
 
@@ -685,60 +812,105 @@
       transform: translateY(0);
     }
 
-    @media (max-width: 800px) {
+    /* MOBILE */
+
+    @media(max-width: 850px) {
       .hero-grid,
       .about-grid {
         grid-template-columns: 1fr;
       }
 
-      .hero {
-        padding: 75px 0;
+      .hero-grid {
+        gap: 50px;
       }
 
-      .hero-card {
-        max-width: 500px;
+      .profile-card {
+        max-width: 520px;
       }
 
       .skills-grid {
         grid-template-columns: repeat(2, 1fr);
       }
 
-      .why-grid {
+      .difference-grid {
         grid-template-columns: 1fr;
       }
 
-      .nav-links {
-        gap: 13px;
-      }
-
-      .nav-links a:not(.nav-contact) {
-        display: none;
+      .hero {
+        padding: 85px 0;
       }
     }
 
-    @media (max-width: 540px) {
+    @media(max-width: 600px) {
       .container {
-        width: min(100% - 28px, var(--width));
+        width: calc(100% - 30px);
+      }
+
+      .nav {
+        min-height: 67px;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 67px;
+        left: 0;
+        right: 0;
+        padding: 20px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 19px;
+        background: #10151c;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 5px;
+      }
+
+      .nav-cta {
+        text-align: center;
       }
 
       h1 {
-        letter-spacing: -2px;
+        font-size: clamp(55px, 15vw, 75px);
+        letter-spacing: -3.5px;
       }
 
       .hero-description {
-        font-size: 15px;
+        font-size: 13px;
       }
 
-      .highlight-grid {
+      .hero {
+        padding: 70px 0;
+      }
+
+      .credential-grid {
         grid-template-columns: 1fr 1fr;
       }
 
-      .highlight:nth-child(2) {
+      .credential:nth-child(2) {
         border-right: 0;
       }
 
-      .highlight:nth-child(-n+2) {
+      .credential:nth-child(-n+2) {
         border-bottom: 1px solid var(--line);
+      }
+
+      .section {
+        padding: 70px 0;
+      }
+
+      .section-heading h2 {
+        letter-spacing: -1.4px;
       }
 
       .skills-grid {
@@ -749,20 +921,25 @@
         flex-direction: column;
       }
 
+      .job-card {
+        padding: 21px;
+      }
+
       .job-card ul {
         grid-template-columns: 1fr;
       }
 
       .panel {
-        padding: 22px;
-      }
-
-      section.content-section {
-        padding: 65px 0;
+        padding: 23px;
       }
 
       .contact-box {
-        padding: 40px 20px;
+        padding: 45px 19px;
+      }
+
+      .contact-details {
+        flex-direction: column;
+        gap: 10px;
       }
 
       .footer-inner {
@@ -771,81 +948,172 @@
       }
     }
 
-    /* Print / Save as PDF */
+    /* ACCESSIBILITY */
+
+    @media(prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* PROFESSIONAL CV PRINT VERSION */
+
     @media print {
+      @page {
+        size: A4;
+        margin: 13mm;
+      }
+
       :root {
-        --bg: #ffffff;
-        --bg-deep: #ffffff;
-        --panel: #ffffff;
-        --panel-light: #f2f2f2;
-        --text: #151515;
-        --muted: #444444;
-        --line: #dddddd;
-        --gold: #98702e;
+        --bg: #fff;
+        --surface: #fff;
+        --card: #fff;
+        --card-hover: #fff;
+        --white: #171717;
+        --muted: #444;
+        --gold: #89662d;
+        --line: #ddd;
       }
 
       body {
-        background: white !important;
-        color: #151515 !important;
-        font-size: 11px;
+        background: #fff !important;
+        color: #171717 !important;
+        font-size: 9pt;
       }
 
       .topbar,
+      .credentials,
+      .hero::before,
       .hero-actions,
-      .contact-actions,
-      .back-top,
-      footer,
-      .hero::after {
+      .hero-note,
+      .contact-section,
+      footer {
         display: none !important;
       }
 
+      .container {
+        width: 100%;
+      }
+
       .hero {
-        padding: 25px 0;
+        padding: 0 0 15px;
         background: white !important;
       }
 
       .hero-grid {
-        grid-template-columns: 1.5fr .8fr;
-        gap: 20px;
+        display: block;
       }
 
       h1 {
-        font-size: 38px;
-        color: #151515;
+        font-size: 37pt;
+        letter-spacing: -2px;
+        margin-bottom: 10px;
       }
 
-      .hero-card,
+      .hero-role {
+        font-size: 12pt;
+      }
+
+      .hero-description {
+        font-size: 9pt;
+        line-height: 1.55;
+      }
+
+      .profile-card {
+        display: none;
+      }
+
+      .section {
+        padding: 17px 0;
+        background: white !important;
+      }
+
+      .section-heading {
+        margin-bottom: 15px;
+      }
+
+      .section-heading h2 {
+        font-size: 19pt;
+        color: #171717;
+      }
+
+      .section-heading p {
+        font-size: 9pt;
+      }
+
       .panel,
       .job-card,
       .skill-card,
-      .why-card,
-      .contact-box {
+      .difference-card {
         background: white !important;
-        box-shadow: none !important;
         border: 1px solid #ddd !important;
+        box-shadow: none !important;
         break-inside: avoid;
       }
 
-      .highlights {
-        background: white;
+      .about-grid {
+        grid-template-columns: 1fr;
       }
 
-      .highlight {
-        padding: 12px;
+      .about-copy p {
+        font-size: 9pt;
       }
 
-      section.content-section,
-      .contact-section {
-        padding: 25px 0;
-      }
-
-      .experience,
-      .why-me {
-        background: white !important;
+      .strengths {
+        grid-template-columns: 1fr 1fr;
       }
 
       .job {
         break-inside: avoid;
+        padding-bottom: 12px;
+      }
+
+      .job-card {
+        padding: 13px;
+      }
+
+      .job-card li,
+      .job-card > p {
+        font-size: 8pt;
+        color: #444 !important;
+      }
+
+      .job h3,
+      .skill-card h3,
+      .difference-card h3 {
+        color: #171717 !important;
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+      }
+
+      .skill-card {
+        padding: 12px;
+      }
+
+      .skill-card p,
+      .difference-card p {
+        color: #444 !important;
+      }
+
+      .skill-tags {
+        margin-top: 12px;
+      }
+
+      .tag {
+        color: #333;
+        background: white;
       }
 
       .reveal {
@@ -853,40 +1121,8 @@
         transform: none !important;
       }
 
-      .hero-description,
-      .hero-card > p,
-      .quick-fact span:last-child,
-      .about-copy p,
-      .value-item p,
-      .job-card p,
-      .job-card li,
-      .skill-card p,
-      .why-card p,
-      .section-heading p,
-      .contact-box > p {
-        color: #444 !important;
-      }
-
-      .quick-fact strong,
-      .value-item h3,
-      .job h3,
-      .skill-card h3,
-      .why-card h3,
-      .section-heading h2,
-      .contact-box h2 {
-        color: #151515 !important;
-      }
-
-      .container {
-        width: 100%;
-      }
-
       a {
-        color: #151515 !important;
-      }
-
-      @page {
-        margin: 14mm;
+        color: #171717 !important;
       }
     }
   </style>
@@ -894,522 +1130,743 @@
 
 <body>
 
-  <header class="topbar">
-    <div class="container nav">
-      <a class="brand" href="#home">JASON <span>GILLAN.</span></a>
+<a class="skip-link" href="#main">Skip to content</a>
 
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#experience">Experience</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact" class="nav-contact">Contact me ↗</a>
-      </nav>
-    </div>
-  </header>
+<header class="topbar">
+  <div class="container nav">
 
-  <main id="home">
+    <a class="brand" href="#home">
+      JASON <span>GILLAN.</span>
+    </a>
 
-    <!-- HERO -->
-    <section class="hero">
-      <div class="container hero-grid">
+    <button class="menu-toggle"
+            aria-label="Open navigation"
+            aria-expanded="false"
+            aria-controls="navigation">
+      ☰
+    </button>
 
-        <div class="reveal">
-          <div class="eyebrow">Professional profile · Glasgow</div>
+    <nav class="nav-links" id="navigation" aria-label="Main navigation">
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Expertise</a>
+      <a href="#difference">What I bring</a>
+      <a href="#contact" class="nav-cta">Get in touch ↗</a>
+    </nav>
 
-          <h1>Jason<br><span>Gillan.</span></h1>
+  </div>
+</header>
 
-          <p class="hero-description">
-            Hospitality professional with a hands-on approach, a strong
-            understanding of customer service and experience across pubs,
-            restaurants, stadium events, team leadership and business
-            operations.
-            <br><br>
-            I bring energy, reliability and a willingness to get involved —
-            whether that's behind the bar, supporting a team, managing stock
-            or helping a business deliver a better experience for its customers.
-          </p>
+<main id="main">
 
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#contact">Let's talk ↗</a>
-            <button class="btn btn-outline" onclick="window.print()">
-              Download CV / Save PDF ↓
-            </button>
-          </div>
+  <!-- HERO -->
+
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+
+      <div class="reveal">
+
+        <div class="eyebrow">
+          Professional portfolio · Glasgow, Scotland
         </div>
 
-        <aside class="hero-card reveal">
-          <div class="initials">JG</div>
-          <h3>Jason Gillan</h3>
-          <p>Hospitality · Customer Experience · Operations</p>
+        <h1>
+          Jason<br>
+          <span>Gillan.</span>
+        </h1>
 
-          <div class="quick-fact">
-            <span class="symbol">⌖</span>
-            <span><strong>Location</strong> · Glasgow East End</span>
+        <div class="hero-role">
+          Hospitality · Events · Leadership · Operations
+        </div>
+
+        <p class="hero-description">
+          Nearly a decade of hands-on experience across hospitality,
+          pubs, restaurants, stadium events and business operations.
+
+          From serving customers and leading teams to managing stock,
+          coordinating deliveries and understanding the operational
+          details behind a successful business, I bring a practical,
+          adaptable approach to every role.
+
+          I enjoy being involved, taking responsibility and finding
+          ways to make a positive difference.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-primary">
+            Let's have a conversation ↗
+          </a>
+
+          <button class="btn btn-outline" onclick="window.print()">
+            Save professional CV ↓
+          </button>
+        </div>
+
+        <div class="hero-note">
+          <span class="status-dot"></span>
+          Open to discussing new opportunities
+        </div>
+
+      </div>
+
+      <aside class="profile-card reveal">
+
+        <div class="profile-top">
+          <div class="monogram">JG</div>
+          <div class="profile-label">Professional profile</div>
+        </div>
+
+        <h3>Jason Gillan</h3>
+        <p class="profile-subtitle">
+          Hospitality & Operations Professional
+        </p>
+
+        <div class="profile-detail">
+          <span class="symbol">⌖</span>
+          <span>
+            <strong>Based in</strong>
+            Garthamlock, Glasgow
+          </span>
+        </div>
+
+        <div class="profile-detail">
+          <span class="symbol">☎</span>
+          <span>
+            <strong>Telephone</strong>
+            <a href="tel:+447796546694">07796 546694</a>
+          </span>
+        </div>
+
+        <div class="profile-detail">
+          <span class="symbol">✉</span>
+          <span>
+            <strong>Email</strong>
+            <a href="mailto:jasongillam6@gmail.com">
+              jasongillam6@gmail.com
+            </a>
+          </span>
+        </div>
+
+        <div class="profile-detail">
+          <span class="symbol">✓</span>
+          <span>
+            <strong>Professional interests</strong>
+            Hospitality, management and operations
+          </span>
+        </div>
+
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- EXPERIENCE HIGHLIGHTS -->
+
+  <section class="credentials">
+    <div class="container credential-grid">
+
+      <div class="credential">
+        <strong>Nearly 10</strong>
+        <span>Years in hospitality</span>
+      </div>
+
+      <div class="credential">
+        <strong>Multiple</strong>
+        <span>Hospitality environments</span>
+      </div>
+
+      <div class="credential">
+        <strong>Major venues</strong>
+        <span>Stadium & event experience</span>
+      </div>
+
+      <div class="credential">
+        <strong>Versatile</strong>
+        <span>Operations & leadership</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+
+  <section class="section" id="about">
+    <div class="container">
+
+      <div class="section-heading reveal">
+        <div class="eyebrow">01 / Introduction</div>
+        <h2>More than one skill set.</h2>
+        <p>
+          A career built around people, practical experience,
+          responsibility and understanding how businesses operate.
+        </p>
+      </div>
+
+      <div class="about-grid">
+
+        <article class="panel about-copy reveal">
+
+          <p>
+            I started working in hospitality at 16 and have since
+            developed experience across <strong>pubs, restaurants,
+            stadiums, events and customer-facing environments.</strong>
+            Having worked in different settings, I've learned how
+            important it is to understand customers, work well with
+            colleagues and maintain high standards.
+          </p>
+
+          <p>
+            My experience goes beyond bar service. I've been involved
+            in <strong>stocktakes, beverage ordering, deliveries,
+            cash handling, food service, setup, maintenance and
+            supporting teams during busy operations.</strong>
+            I've also taken on team-leading and management
+            responsibilities.
+          </p>
+
+          <p>
+            Outside traditional hospitality, I established and
+            operated Cleaning Ninja Scotland Ltd, providing
+            commercial office and event cleaning. This added
+            another dimension to my experience, including
+            organisation, customer expectations and business
+            responsibility.
+          </p>
+
+          <p>
+            I also have an interest and practical experience in
+            digital technology, including HTML, CSS, IT systems
+            and Adobe Creative Cloud.
+          </p>
+
+          <p>
+            I'm interested in opportunities where I can bring
+            together my experience, take on responsibility and
+            continue developing professionally.
+          </p>
+
+        </article>
+
+        <aside class="panel strengths reveal">
+
+          <div class="strength">
+            <div class="strength-icon">★</div>
+            <div>
+              <h3>Customer experience</h3>
+              <p>
+                Understanding the importance of welcoming
+                customers and delivering consistent service.
+              </p>
+            </div>
           </div>
 
-          <div class="quick-fact">
-            <span class="symbol">☎</span>
-            <span><strong>Phone</strong> · 07796 546694</span>
+          <div class="strength">
+            <div class="strength-icon">↗</div>
+            <div>
+              <h3>Leadership & teamwork</h3>
+              <p>
+                Supporting colleagues, setting an example
+                and taking responsibility when needed.
+              </p>
+            </div>
           </div>
 
-          <div class="quick-fact">
-            <span class="symbol">✉</span>
-            <span><strong>Email</strong> · jasongillam6@gmail.com</span>
+          <div class="strength">
+            <div class="strength-icon">◎</div>
+            <div>
+              <h3>Operational understanding</h3>
+              <p>
+                Appreciating the importance of stock,
+                organisation, cleanliness and standards.
+              </p>
+            </div>
           </div>
 
-          <div class="quick-fact">
-            <span class="symbol">✓</span>
-            <span><strong>Open to opportunities</strong></span>
+          <div class="strength">
+            <div class="strength-icon">◆</div>
+            <div>
+              <h3>Adaptability</h3>
+              <p>
+                Comfortable working across different
+                environments, responsibilities and teams.
+              </p>
+            </div>
           </div>
+
+          <div class="strength">
+            <div class="strength-icon">⌘</div>
+            <div>
+              <h3>Digital confidence</h3>
+              <p>
+                Bringing an additional understanding of
+                technology and creative digital tools.
+              </p>
+            </div>
+          </div>
+
         </aside>
 
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- HIGHLIGHTS -->
-    <div class="highlights">
-      <div class="container highlight-grid">
-        <div class="highlight">
-          <strong>Hospitality</strong>
-          <span>Front of house experience</span>
-        </div>
-        <div class="highlight">
-          <strong>Events</strong>
-          <span>Stadium & functions</span>
-        </div>
-        <div class="highlight">
-          <strong>Leadership</strong>
-          <span>Team support & supervision</span>
-        </div>
-        <div class="highlight">
-          <strong>Business</strong>
-          <span>Independent experience</span>
-        </div>
+  <!-- EXPERIENCE -->
+
+  <section class="section section-dark" id="experience">
+    <div class="container">
+
+      <div class="section-heading reveal">
+        <div class="eyebrow">02 / Career history</div>
+        <h2>Experience across different environments.</h2>
+        <p>
+          From local pubs to major stadium events and independent
+          business operations, each experience has developed
+          a different part of my professional skill set.
+        </p>
+      </div>
+
+      <div class="timeline">
+
+        <!-- CHAPMANS -->
+
+        <article class="job reveal">
+          <div class="job-card">
+
+            <div class="job-top">
+              <div>
+                <h3>Bar & Hospitality Team Member</h3>
+                <div class="company">Chapmans · Rutherglen</div>
+              </div>
+              <span class="job-label">Current position</span>
+            </div>
+
+            <p>
+              Supporting day-to-day pub operations, delivering
+              customer service and contributing to the smooth
+              running of bar and beverage operations.
+            </p>
+
+            <ul>
+              <li>Bar service and customer interaction</li>
+              <li>Stocktakes and stock management</li>
+              <li>Spirit and beverage ordering</li>
+              <li>Beer lines and cellar-related duties</li>
+              <li>Maintaining cleanliness and presentation</li>
+              <li>Supporting colleagues during busy shifts</li>
+            </ul>
+
+          </div>
+        </article>
+
+        <!-- DUG & DUCK -->
+
+        <article class="job reveal">
+          <div class="job-card">
+
+            <div class="job-top">
+              <div>
+                <h3>Bar & Hospitality Team Member</h3>
+                <div class="company">Dug & Duck</div>
+              </div>
+              <span class="job-label">Previous experience</span>
+            </div>
+
+            <p>
+              Experience in a local pub environment, building
+              customer relationships and developing an understanding
+              of the day-to-day running of a community-focused venue.
+            </p>
+
+            <ul>
+              <li>Customer service and bar operations</li>
+              <li>Building relationships with regular customers</li>
+              <li>Supporting daily pub operations</li>
+              <li>Maintaining service and presentation standards</li>
+              <li>Working as part of a hospitality team</li>
+              <li>Understanding customer expectations</li>
+            </ul>
+
+          </div>
+        </article>
+
+        <!-- SODEXO -->
+
+        <article class="job reveal">
+          <div class="job-card">
+
+            <div class="job-top">
+              <div>
+                <h3>Hospitality, Events & Team Leadership</h3>
+                <div class="company">Sodexo · Celtic Park & Hampden Park</div>
+              </div>
+              <span class="job-label">Previous experience</span>
+            </div>
+
+            <p>
+              Worked across major Scottish sporting venues,
+              supporting stadium hospitality, kiosks, functions
+              and event operations. Developed experience in
+              fast-paced environments with significant customer
+              demand and operational requirements.
+            </p>
+
+            <ul>
+              <li>Stadium bars, kiosks and hospitality</li>
+              <li>VIP and event hospitality</li>
+              <li>Cash handling and customer service</li>
+              <li>Food and beverage service</li>
+              <li>Stocktakes and deliveries</li>
+              <li>Venue setup and maintenance</li>
+              <li>Team-leading responsibilities</li>
+              <li>Supporting operational management</li>
+            </ul>
+
+          </div>
+        </article>
+
+        <!-- CLEANING NINJA -->
+
+        <article class="job reveal">
+          <div class="job-card">
+
+            <div class="job-top">
+              <div>
+                <h3>Business Owner / Operations</h3>
+                <div class="company">Cleaning Ninja Scotland Ltd</div>
+              </div>
+              <span class="job-label">Business ownership</span>
+            </div>
+
+            <p>
+              Established and operated an independent cleaning
+              business specialising in commercial office and
+              event cleaning, taking responsibility for
+              professional service delivery.
+            </p>
+
+            <ul>
+              <li>Commercial office cleaning</li>
+              <li>Event cleaning operations</li>
+              <li>Planning and organising work</li>
+              <li>Customer requirements and expectations</li>
+              <li>Maintaining professional standards</li>
+              <li>Taking responsibility for service delivery</li>
+            </ul>
+
+          </div>
+        </article>
+
+        <!-- OTHER EXPERIENCE -->
+
+        <article class="job reveal">
+          <div class="job-card">
+
+            <div class="job-top">
+              <div>
+                <h3>Additional Hospitality Experience</h3>
+                <div class="company">Restaurants, Venues & Events</div>
+              </div>
+              <span class="job-label">Additional experience</span>
+            </div>
+
+            <p>
+              Further experience across restaurant, kitchen,
+              counter-service and temporary hospitality
+              environments, developing transferable skills
+              across different workplaces.
+            </p>
+
+            <ul>
+              <li>Restaurant and food service</li>
+              <li>Kitchen and counter duties</li>
+              <li>Customer-facing responsibilities</li>
+              <li>Working with different teams</li>
+              <li>Adapting to changing workloads</li>
+              <li>Maintaining workplace standards</li>
+            </ul>
+
+          </div>
+        </article>
+
       </div>
     </div>
+  </section>
 
-    <!-- ABOUT -->
-    <section class="content-section" id="about">
-      <div class="container">
+  <!-- EXPERTISE -->
 
-        <div class="section-heading reveal">
-          <div class="eyebrow">01 / About me</div>
-          <h2>More than just bar experience.</h2>
-          <p>
-            A practical, adaptable professional who understands what it takes
-            to keep a business running and customers coming back.
-          </p>
-        </div>
+  <section class="section" id="skills">
+    <div class="container">
 
-        <div class="about-grid">
-
-          <article class="panel about-copy reveal">
-            <p>
-              My experience spans <strong>pubs, restaurants, stadium hospitality,
-              events and independent business ownership.</strong> I've worked
-              in busy customer-facing environments where communication,
-              organisation and teamwork make a real difference.
-            </p>
-
-            <p>
-              I've developed experience in bar operations, stock taking,
-              ordering, beer lines, customer service and supporting teams
-              during busy services. I've also taken on leadership
-              responsibilities and understand the importance of setting
-              standards through practical example.
-            </p>
-
-            <p>
-              Running my own cleaning business has given me additional
-              experience in organisation, responsibility, customer
-              expectations and delivering work to a professional standard.
-            </p>
-
-            <p>
-              I'm always interested in opportunities where I can contribute,
-              learn, take responsibility and become a valuable part of a team.
-            </p>
-          </article>
-
-          <aside class="panel values-list reveal">
-
-            <div class="value-item">
-              <div class="value-icon">★</div>
-              <div>
-                <h3>Customer focused</h3>
-                <p>Creating a welcoming experience and treating customers properly.</p>
-              </div>
-            </div>
-
-            <div class="value-item">
-              <div class="value-icon">↗</div>
-              <div>
-                <h3>Hands-on attitude</h3>
-                <p>Happy to get involved and help wherever the business needs me.</p>
-              </div>
-            </div>
-
-            <div class="value-item">
-              <div class="value-icon">◎</div>
-              <div>
-                <h3>Operational awareness</h3>
-                <p>Understanding stock, standards, service and the details behind a smooth shift.</p>
-              </div>
-            </div>
-
-            <div class="value-item">
-              <div class="value-icon">◆</div>
-              <div>
-                <h3>Adaptable</h3>
-                <p>Experience across different workplaces, teams and working environments.</p>
-              </div>
-            </div>
-
-          </aside>
-        </div>
+      <div class="section-heading reveal">
+        <div class="eyebrow">03 / Skills & expertise</div>
+        <h2>A broader professional skill set.</h2>
+        <p>
+          Practical hospitality experience combined with
+          operational, organisational, leadership and digital skills.
+        </p>
       </div>
-    </section>
 
-    <!-- EXPERIENCE -->
-    <section class="content-section experience" id="experience">
-      <div class="container">
+      <div class="skills-grid">
 
-        <div class="section-heading reveal">
-          <div class="eyebrow">02 / Career history</div>
-          <h2>Experience that makes a difference.</h2>
+        <article class="skill-card reveal">
+          <div class="skill-icon">🍸</div>
+          <h3>Bar & Beverage Operations</h3>
           <p>
-            A varied background across hospitality, events, customer service,
-            business ownership and operations.
+            Bartending, beer lines, cellar duties, beverage
+            knowledge, service standards and maintaining
+            organised bar operations.
           </p>
-        </div>
+        </article>
 
-        <div class="timeline">
-
-          <article class="job reveal">
-            <div class="job-card">
-              <div class="job-top">
-                <div>
-                  <h3>Bar & Hospitality Team Member</h3>
-                  <div class="company">Chapmans · Rutherglen</div>
-                </div>
-                <span class="job-date">Current role</span>
-              </div>
-
-              <p>
-                Working in a pub environment, supporting daily service and
-                helping maintain smooth bar operations.
-              </p>
-
-              <ul>
-                <li>Bar service and customer experience</li>
-                <li>Stock taking and stock ordering</li>
-                <li>Beer line and cellar-related duties</li>
-                <li>Spirit and beverage orders</li>
-                <li>Maintaining cleanliness and standards</li>
-                <li>Supporting busy shifts and team operations</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="job reveal">
-            <div class="job-card">
-              <div class="job-top">
-                <div>
-                  <h3>Bar & Hospitality Team Member</h3>
-                  <div class="company">Dug & Duck</div>
-                </div>
-                <span class="job-date">Previous role</span>
-              </div>
-
-              <p>
-                Experience in a local pub environment, developing knowledge
-                of regular customers, day-to-day service and the importance
-                of a welcoming atmosphere.
-              </p>
-
-              <ul>
-                <li>Bar service and customer interaction</li>
-                <li>Working as part of a hospitality team</li>
-                <li>Supporting day-to-day pub operations</li>
-                <li>Maintaining service and presentation standards</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="job reveal">
-            <div class="job-card">
-              <div class="job-top">
-                <div>
-                  <h3>Hospitality & Events</h3>
-                  <div class="company">Sodexo · Stadiums & Events</div>
-                </div>
-                <span class="job-date">Previous experience</span>
-              </div>
-
-              <p>
-                Hospitality experience across major venues and event
-                environments, including work at Celtic Park and Hampden Park.
-                Responsibilities included bar work and supporting teams
-                during busy events.
-              </p>
-
-              <ul>
-                <li>Stadium bar and kiosk service</li>
-                <li>Hospitality and event operations</li>
-                <li>Team leader and management responsibilities</li>
-                <li>Working in fast-paced environments</li>
-                <li>Customer service during major events</li>
-                <li>Supporting colleagues and service delivery</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="job reveal">
-            <div class="job-card">
-              <div class="job-top">
-                <div>
-                  <h3>Founder / Owner</h3>
-                  <div class="company">Cleaning Ninja Scotland Ltd</div>
-                </div>
-                <span class="job-date">Business ownership</span>
-              </div>
-
-              <p>
-                Established and operated an independent cleaning business
-                specialising in commercial office and event cleaning.
-              </p>
-
-              <ul>
-                <li>Commercial cleaning services</li>
-                <li>Office and event cleaning</li>
-                <li>Organisation and work planning</li>
-                <li>Maintaining professional standards</li>
-                <li>Understanding customer requirements</li>
-                <li>Taking responsibility for delivery</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="job reveal">
-            <div class="job-card">
-              <div class="job-top">
-                <div>
-                  <h3>Restaurant & Hospitality Experience</h3>
-                  <div class="company">Restaurants & Other Venues</div>
-                </div>
-                <span class="job-date">Previous experience</span>
-              </div>
-
-              <p>
-                Additional hospitality experience in restaurant, kitchen,
-                counter and temporary customer-facing roles.
-              </p>
-
-              <ul>
-                <li>Restaurant and food service</li>
-                <li>Kitchen and counter duties</li>
-                <li>Customer-facing service</li>
-                <li>Working with different teams</li>
-                <li>Adapting to changing workloads</li>
-              </ul>
-            </div>
-          </article>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- SKILLS -->
-    <section class="content-section" id="skills">
-      <div class="container">
-
-        <div class="section-heading reveal">
-          <div class="eyebrow">03 / Skills & strengths</div>
-          <h2>A versatile skill set.</h2>
+        <article class="skill-card reveal">
+          <div class="skill-icon">👥</div>
+          <h3>Leadership & Teamwork</h3>
           <p>
-            Practical experience and transferable skills that can contribute
-            to a hospitality business or wider operation.
+            Team-leading responsibilities, supporting
+            colleagues, communication and helping teams
+            maintain standards during busy services.
           </p>
-        </div>
+        </article>
 
-        <div class="skills-grid">
+        <article class="skill-card reveal">
+          <div class="skill-icon">📦</div>
+          <h3>Stock & Supply Operations</h3>
+          <p>
+            Stocktakes, ordering, deliveries, beverage
+            management and understanding the importance
+            of accurate stock control.
+          </p>
+        </article>
 
-          <article class="skill-card reveal">
-            <div class="skill-icon">🍸</div>
-            <h3>Bar Operations</h3>
-            <p>Bar service, beverage knowledge, beer lines, cellar duties and maintaining a clean, organised bar.</p>
-          </article>
+        <article class="skill-card reveal">
+          <div class="skill-icon">🤝</div>
+          <h3>Customer Experience</h3>
+          <p>
+            Customer service, cash handling, communication,
+            hospitality standards and creating a welcoming
+            environment.
+          </p>
+        </article>
 
-          <article class="skill-card reveal">
-            <div class="skill-icon">👥</div>
-            <h3>Team Leadership</h3>
-            <p>Supporting colleagues, taking responsibility and helping teams deliver during busy services.</p>
-          </article>
+        <article class="skill-card reveal">
+          <div class="skill-icon">⚙️</div>
+          <h3>Business & Operations</h3>
+          <p>
+            Organisation, problem-solving, setup, maintenance,
+            commercial cleaning and understanding operational
+            responsibilities.
+          </p>
+        </article>
 
-          <article class="skill-card reveal">
-            <div class="skill-icon">📦</div>
-            <h3>Stock & Ordering</h3>
-            <p>Stock taking, beverage orders, monitoring supplies and understanding the importance of stock control.</p>
-          </article>
-
-          <article class="skill-card reveal">
-            <div class="skill-icon">🤝</div>
-            <h3>Customer Service</h3>
-            <p>Communicating with customers, creating a welcoming atmosphere and handling service professionally.</p>
-          </article>
-
-          <article class="skill-card reveal">
-            <div class="skill-icon">⚙️</div>
-            <h3>Business Operations</h3>
-            <p>Practical problem-solving, organisation, standards and understanding what keeps a workplace running.</p>
-          </article>
-
-          <article class="skill-card reveal">
-            <div class="skill-icon">💻</div>
-            <h3>Digital & IT Skills</h3>
-            <p>HTML, CSS, digital tools, IT systems and Adobe Creative Cloud experience.</p>
-          </article>
-
-        </div>
-
-        <div class="tag-list reveal">
-          <span class="tag">Hospitality</span>
-          <span class="tag">Bartending</span>
-          <span class="tag">Stock Control</span>
-          <span class="tag">Ordering</span>
-          <span class="tag">Team Leadership</span>
-          <span class="tag">Customer Service</span>
-          <span class="tag">Event Operations</span>
-          <span class="tag">Commercial Cleaning</span>
-          <span class="tag">HTML</span>
-          <span class="tag">CSS</span>
-          <span class="tag">Adobe Creative Cloud</span>
-          <span class="tag">Problem Solving</span>
-        </div>
+        <article class="skill-card reveal">
+          <div class="skill-icon">💻</div>
+          <h3>Digital & IT</h3>
+          <p>
+            HTML, CSS, IT systems, digital problem-solving,
+            Adobe Creative Cloud and practical technology skills.
+          </p>
+        </article>
 
       </div>
-    </section>
 
-    <!-- WHY ME -->
-    <section class="content-section why-me">
-      <div class="container">
-
-        <div class="section-heading reveal">
-          <div class="eyebrow">04 / What I bring</div>
-          <h2>Someone who gets stuck in.</h2>
-          <p>
-            I believe good hospitality is about more than completing a shift.
-            It's about the people, the standards and the experience customers
-            remember.
-          </p>
-        </div>
-
-        <div class="why-grid">
-
-          <article class="why-card reveal">
-            <div class="number">01</div>
-            <h3>Experience in different environments</h3>
-            <p>
-              From local pubs and restaurants to large stadium events,
-              I've experienced different styles of service and different
-              customer expectations.
-            </p>
-          </article>
-
-          <article class="why-card reveal">
-            <div class="number">02</div>
-            <h3>Understanding the bigger picture</h3>
-            <p>
-              Stock, cleanliness, teamwork, customer service and organisation
-              all matter. I understand how the smaller details contribute
-              to a successful operation.
-            </p>
-          </article>
-
-          <article class="why-card reveal">
-            <div class="number">03</div>
-            <h3>Willingness to take responsibility</h3>
-            <p>
-              My leadership experience and business ownership have helped
-              develop a practical approach to responsibility, standards
-              and getting things done.
-            </p>
-          </article>
-
-        </div>
+      <div class="skill-tags reveal">
+        <span class="tag">Hospitality</span>
+        <span class="tag">Bartending</span>
+        <span class="tag">Stock Control</span>
+        <span class="tag">Beverage Ordering</span>
+        <span class="tag">Team Leadership</span>
+        <span class="tag">Cash Handling</span>
+        <span class="tag">Customer Service</span>
+        <span class="tag">Stadium Operations</span>
+        <span class="tag">Event Hospitality</span>
+        <span class="tag">Commercial Cleaning</span>
+        <span class="tag">HTML</span>
+        <span class="tag">CSS</span>
+        <span class="tag">IT</span>
+        <span class="tag">Adobe Creative Cloud</span>
+        <span class="tag">Problem Solving</span>
       </div>
-    </section>
 
-    <!-- CONTACT -->
-    <section class="contact-section" id="contact">
-      <div class="container">
-
-        <div class="contact-box reveal">
-          <div class="eyebrow" style="justify-content:center;">05 / Get in touch</div>
-
-          <h2>Let's start a conversation.</h2>
-
-          <p>
-            Interested in bringing someone with practical hospitality
-            experience, a positive attitude and a willingness to contribute
-            to your team? I'd be happy to hear from you.
-          </p>
-
-          <div class="contact-actions">
-            <a class="btn btn-primary"
-               href="mailto:jasongillam6@gmail.com?subject=Employment%20Opportunity">
-              Email Jason ↗
-            </a>
-
-            <a class="btn btn-outline" href="tel:+447796546694">
-              Call Jason ☎
-            </a>
-          </div>
-
-          <div class="contact-details">
-            <a href="mailto:jasongillam6@gmail.com">jasongillam6@gmail.com</a>
-            <a href="tel:+447796546694">07796 546694</a>
-            <span>Glasgow, Scotland</span>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-  </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <div>© <span id="year"></span> <strong>Jason Gillan</strong> · Professional Portfolio</div>
-      <a href="#home" class="back-top">Back to top ↑</a>
     </div>
-  </footer>
+  </section>
 
-  <script>
-    // Automatically update the copyright year
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
+  <!-- WHAT I BRING -->
 
-    // Smooth reveal animations as sections enter the screen
-    const revealItems = document.querySelectorAll(".reveal");
+  <section class="section difference" id="difference">
+    <div class="container">
 
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, {
-        threshold: 0.12
+      <div class="section-heading reveal">
+        <div class="eyebrow">04 / What I bring</div>
+        <h2>Not just another pair of hands.</h2>
+        <p>
+          I understand that successful businesses depend on
+          people who care about the bigger picture, not just
+          the individual tasks in front of them.
+        </p>
+      </div>
+
+      <div class="difference-grid">
+
+        <article class="difference-card reveal">
+          <div class="difference-number">01</div>
+          <h3>Real-world experience</h3>
+          <p>
+            Nearly 10 years across pubs, restaurants, major
+            stadiums and event environments has given me
+            experience with different customers, teams
+            and operational challenges.
+          </p>
+        </article>
+
+        <article class="difference-card reveal">
+          <div class="difference-number">02</div>
+          <h3>Understanding the bigger picture</h3>
+          <p>
+            Good service is only part of running a successful
+            venue. Stock, deliveries, cleanliness, presentation,
+            organisation and teamwork all contribute to
+            the customer experience.
+          </p>
+        </article>
+
+        <article class="difference-card reveal">
+          <div class="difference-number">03</div>
+          <h3>Willingness to take responsibility</h3>
+          <p>
+            My team-leading experience and business ownership
+            have developed my understanding of responsibility,
+            professional standards and getting things done.
+          </p>
+        </article>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+
+  <section class="contact-section" id="contact">
+    <div class="container">
+
+      <div class="contact-box reveal">
+
+        <div class="eyebrow">05 / Let's connect</div>
+
+        <h2>Let's have a conversation.</h2>
+
+        <p>
+          Whether you're looking for someone with hospitality
+          experience, operational knowledge, leadership potential
+          or a versatile approach to business, I'd welcome
+          the opportunity to speak with you.
+
+          Sometimes the best way to start is simply with a chat.
+        </p>
+
+        <div class="contact-actions">
+
+          <a class="btn btn-primary"
+             href="mailto:jasongillam6@gmail.com?subject=Employment%20Opportunity">
+            Email Jason ↗
+          </a>
+
+          <a class="btn btn-outline"
+             href="tel:+447796546694">
+            Call Jason ☎
+          </a>
+
+        </div>
+
+        <div class="contact-details">
+          <a href="mailto:jasongillam6@gmail.com">
+            jasongillam6@gmail.com
+          </a>
+
+          <a href="tel:+447796546694">
+            07796 546694
+          </a>
+
+          <span>Glasgow, Scotland</span>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+
+    <div>
+      © <span id="year"></span>
+      <strong>Jason Gillan</strong>
+      · Professional Portfolio
+    </div>
+
+    <a href="#home" class="back-top">
+      Back to top ↑
+    </a>
+
+  </div>
+</footer>
+
+<script>
+  // Copyright year
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+  // Mobile navigation
+  const menuButton = document.querySelector(".menu-toggle");
+  const navigation = document.querySelector(".nav-links");
+
+  menuButton.addEventListener("click", () => {
+    const isOpen = navigation.classList.toggle("open");
+
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+    menuButton.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation" : "Open navigation"
+    );
+
+    menuButton.textContent = isOpen ? "✕" : "☰";
+  });
+
+  // Close mobile navigation after selecting a section
+  navigation.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      navigation.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open navigation");
+      menuButton.textContent = "☰";
+    });
+  });
+
+  // Scroll reveal animations
+  const revealItems = document.querySelectorAll(".reveal");
+
+  if (
+    "IntersectionObserver" in window &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
       });
+    }, {
+      threshold: 0.08
+    });
 
-      revealItems.forEach((item) => observer.observe(item));
-    } else {
-      revealItems.forEach((item) => item.classList.add("visible"));
-    }
-  </script>
+    revealItems.forEach(item => observer.observe(item));
+  } else {
+    revealItems.forEach(item => item.classList.add("visible"));
+  }
+</script>
 
 </body>
 </html>

@@ -1,16 +1,210 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>404 Not Found - Jason Gillan Portfolio</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#09070f">
+    <meta name="description" content="STOCKROOM - Page not found">
+    <title>404 | STOCKROOM</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #09070f;
+            color: #f5f1ff;
+            font-family: 'Rubik', sans-serif;
+        }
+
+        .error-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background:
+                radial-gradient(
+                    circle at 50% 40%,
+                    rgba(133,61,255,.16),
+                    transparent 50%
+                ),
+                #09070f;
+        }
+
+        .error-card {
+            width: 100%;
+            max-width: 520px;
+            padding: 50px 35px;
+            text-align: center;
+            background: #14101e;
+            border: 1px solid #302440;
+            border-radius: 22px;
+            box-shadow: 0 25px 80px rgba(0,0,0,.5);
+            animation: appear .6s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #853dff;
+            color: white;
+        }
+
+        .purple {
+            color: #a56aff;
+        }
+
+        .error-number {
+            margin-top: 38px;
+            font-size: clamp(100px, 22vw, 150px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -9px;
+            background: linear-gradient(
+                135deg,
+                #ffffff,
+                #853dff 65%,
+                #a56aff
+            );
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .error-divider {
+            width: 55px;
+            height: 4px;
+            margin: 25px auto;
+            border-radius: 10px;
+            background: #853dff;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .description {
+            max-width: 370px;
+            margin: auto;
+            color: #a59bb5;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .error-button {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            background: #853dff;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .25s ease;
+        }
+
+        .error-button:hover {
+            background: #a56aff;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(133,61,255,.3);
+        }
+
+        .error-footer {
+            margin-top: 40px;
+            padding-top: 22px;
+            border-top: 1px solid #302440;
+            color: #756b84;
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        @media(max-width:480px) {
+            .error-card {
+                padding: 40px 22px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <main class="container text-center py-5">
-    <h1>404</h1>
-    <p>Sorry, that page doesn't exist.</p>
-    <a href="index.html" class="btn btn-primary">Back to Home</a>
-  </main>
+
+    <main class="error-page">
+
+        <div class="error-card">
+
+            <div class="error-brand">
+                <div class="brand-icon">S</div>
+                <div>
+                    STOCK<span class="purple">ROOM</span>
+                </div>
+            </div>
+
+            <div class="error-number">404</div>
+
+            <div class="error-divider"></div>
+
+            <h1>Page not found</h1>
+
+            <p class="description">
+                Looks like this page has gone missing.
+                The page you're looking for may have been
+                moved, deleted or never existed.
+            </p>
+
+            <a href="index.html" class="error-button">
+                Back to dashboard →
+            </a>
+
+            <div class="error-footer">
+                STOCKROOM INVENTORY MANAGEMENT
+                <br><br>
+                © 2026 STOCKROOM
+            </div>
+
+        </div>
+
+    </main>
+
 </body>
 </html>

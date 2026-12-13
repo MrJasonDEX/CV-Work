@@ -1,0 +1,1666 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090811">
+<meta name="description" content="NEXORA - Free everyday tools, calculators, live information and hospitality resources.">
+<meta name="keywords" content="free tools, calculators, pub toolkit, currency converter, weather, NEXORA">
+<meta name="author" content="NEXORA">
+<title>NEXORA — Tools for Everyday Life</title>
+
+<!-- Google Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #090811;
+    --surface: #12101e;
+    --surface2: #191629;
+    --purple: #8b5cf6;
+    --purple2: #a78bfa;
+    --pink: #d946ef;
+    --text: #f5f3ff;
+    --muted: #a5a0b8;
+    --border: rgba(255,255,255,.09);
+    --success: #34d399;
+    --danger: #fb7185;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rubik', sans-serif;
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+}
+
+.navbar {
+    background: rgba(9,8,17,.92);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    color: white !important;
+    font-weight: 900;
+    font-size: 1.65rem;
+    letter-spacing: 2px;
+}
+
+.brand-x {
+    color: var(--purple2);
+}
+
+.nav-link {
+    color: var(--muted) !important;
+    font-size: .9rem;
+    margin: 0 8px;
+    transition: .2s;
+}
+
+.nav-link:hover {
+    color: white !important;
+}
+
+.hero {
+    min-height: 490px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 80% 30%, rgba(139,92,246,.22), transparent 45%),
+        radial-gradient(ellipse at 15% 80%, rgba(217,70,239,.12), transparent 40%);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-label {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid rgba(167,139,250,.35);
+    background: rgba(139,92,246,.1);
+    color: var(--purple2);
+    border-radius: 30px;
+    font-size: .8rem;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -3px;
+}
+
+.gradient-text {
+    background: linear-gradient(100deg, #a78bfa, #d946ef);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: var(--muted);
+    max-width: 600px;
+    font-size: 1.08rem;
+    line-height: 1.8;
+}
+
+.btn-purple {
+    background: linear-gradient(110deg, var(--purple), var(--pink));
+    border: 0;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.btn-purple:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(139,92,246,.25);
+}
+
+.btn-outline-purple {
+    color: var(--purple2);
+    border: 1px solid rgba(167,139,250,.4);
+    border-radius: 10px;
+    padding: 11px 20px;
+}
+
+.btn-outline-purple:hover {
+    background: rgba(139,92,246,.15);
+    color: white;
+}
+
+.section {
+    padding: 75px 0;
+}
+
+.section-heading {
+    margin-bottom: 35px;
+}
+
+.section-heading h2 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 700;
+}
+
+.section-heading p {
+    color: var(--muted);
+}
+
+.eyebrow {
+    color: var(--purple2);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.tool-card {
+    height: 100%;
+    background: linear-gradient(145deg, var(--surface), #100e1a);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 24px;
+    transition: .25s;
+}
+
+.tool-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(167,139,250,.45);
+    box-shadow: 0 12px 35px rgba(0,0,0,.2);
+}
+
+.tool-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    color: var(--purple2);
+    background: rgba(139,92,246,.15);
+    font-size: 1.2rem;
+    margin-bottom: 18px;
+}
+
+.tool-card h4 {
+    font-size: 1.08rem;
+    font-weight: 600;
+}
+
+.tool-card p {
+    color: var(--muted);
+    font-size: .88rem;
+    line-height: 1.6;
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 25px;
+    height: 100%;
+}
+
+.panel h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.form-label {
+    color: #d8d3e8;
+    font-size: .85rem;
+}
+
+.form-control, .form-select {
+    background: #0d0b17;
+    border: 1px solid var(--border);
+    color: white;
+    border-radius: 9px;
+    padding: 11px 13px;
+}
+
+.form-control:focus, .form-select:focus {
+    background: #0d0b17;
+    color: white;
+    border-color: var(--purple);
+    box-shadow: 0 0 0 .2rem rgba(139,92,246,.15);
+}
+
+.form-control::placeholder {
+    color: #777188;
+}
+
+.form-select option {
+    background: #12101e;
+    color: white;
+}
+
+.result-box {
+    background: rgba(139,92,246,.1);
+    border: 1px solid rgba(139,92,246,.2);
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    min-height: 55px;
+}
+
+.result-value {
+    color: var(--purple2);
+    font-size: 1.45rem;
+    font-weight: 700;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.small-note {
+    font-size: .78rem;
+    color: var(--muted);
+}
+
+.live-card {
+    background:
+        radial-gradient(circle at 100% 0%, rgba(139,92,246,.2), transparent 50%),
+        var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 25px;
+    height: 100%;
+}
+
+.weather-temp {
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+.weather-icon {
+    font-size: 2.3rem;
+    color: var(--purple2);
+}
+
+.data-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .88rem;
+}
+
+.data-row:last-child {
+    border-bottom: 0;
+}
+
+.table-dark {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--border);
+    --bs-table-color: var(--text);
+}
+
+.table-responsive {
+    border-radius: 10px;
+}
+
+.ad-slot {
+    min-height: 95px;
+    border: 1px dashed rgba(167,139,250,.22);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #777188;
+    font-size: .75rem;
+    letter-spacing: 1px;
+    margin: 25px 0;
+}
+
+.deal-card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    color: white;
+    height: 100%;
+    transition: .2s;
+}
+
+.deal-card:hover {
+    border-color: var(--purple);
+    transform: translateY(-3px);
+    color: white;
+}
+
+.deal-card i {
+    color: var(--purple2);
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.notice {
+    color: var(--muted);
+    background: rgba(139,92,246,.08);
+    border: 1px solid rgba(139,92,246,.18);
+    padding: 13px;
+    border-radius: 10px;
+    font-size: .82rem;
+}
+
+footer {
+    background: #07060d;
+    border-top: 1px solid var(--border);
+    padding: 45px 0 25px;
+}
+
+footer a {
+    color: var(--muted);
+}
+
+footer a:hover {
+    color: var(--purple2);
+}
+
+.footer-brand {
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+footer p {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+#toastMessage {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    background: #211b36;
+    border: 1px solid rgba(167,139,250,.4);
+    color: white;
+    padding: 14px 18px;
+    border-radius: 10px;
+    display: none;
+    max-width: 90vw;
+}
+
+@media(max-width:767px) {
+    .hero {
+        min-height: 430px;
+        padding: 55px 0;
+    }
+
+    .hero h1 {
+        letter-spacing: -1.5px;
+    }
+
+    .section {
+        padding: 55px 0;
+    }
+
+    .panel {
+        padding: 19px;
+    }
+}
+</style>
+</head>
+<body>
+
+
+<!-- NAVIGATION -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+<div class="container">
+<a class="navbar-brand" href="#home">NE<span class="brand-x">X</span>ORA</a>
+
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+<span class="navbar-toggler-icon"></span>
+</button>
+
+<div class="collapse navbar-collapse" id="mainNav">
+<ul class="navbar-nav ms-auto align-items-lg-center">
+<li class="nav-item"><a class="nav-link" href="#tools">Tools</a></li>
+<li class="nav-item"><a class="nav-link" href="#live">Live data</a></li>
+<li class="nav-item"><a class="nav-link" href="#pubtoolkit">PubToolkit</a></li>
+<li class="nav-item"><a class="nav-link" href="#deals">DealFinder</a></li>
+<li class="nav-item ms-lg-3">
+<a class="btn btn-purple btn-sm" href="#tools">Explore tools</a>
+</li>
+</ul>
+</div>
+</div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="home">
+<div class="container hero-content">
+<div class="hero-label"><i class="fa-solid fa-bolt me-2"></i>YOUR EVERYDAY DIGITAL TOOLKIT</div>
+<h1>Make life a little<br><span class="gradient-text">easier.</span></h1>
+<p>
+Useful tools, live information and practical resources, all in one place.
+No complicated sign-ups. No unnecessary clutter.
+</p>
+<div class="d-flex flex-wrap gap-3 mt-4">
+<a href="#tools" class="btn btn-purple">Explore the tools <i class="fa-solid fa-arrow-right ms-2"></i></a>
+<a href="#pubtoolkit" class="btn btn-outline-purple">Explore PubToolkit</a>
+</div>
+</div>
+</header>
+
+<!-- AD PLACEHOLDER -->
+<div class="container">
+<div class="ad-slot">ADVERTISEMENT SPACE</div>
+</div>
+
+<!-- TOOLS -->
+<section class="section" id="tools">
+<div class="container">
+<div class="section-heading">
+<div class="eyebrow">The toolbox</div>
+<h2>Tools that get things done.</h2>
+<p>Simple, practical calculators for everyday situations.</p>
+</div>
+
+<div class="row g-4">
+<div class="col-md-6 col-lg-4">
+<a href="#paycalc" class="tool-card d-block text-white">
+<div class="tool-icon"><i class="fa-solid fa-wallet"></i></div>
+<h4>Pay calculator</h4>
+<p>Estimate your take-home pay before deductions.</p>
+</a>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<a href="#overtime" class="tool-card d-block text-white">
+<div class="tool-icon"><i class="fa-solid fa-clock"></i></div>
+<h4>Overtime calculator</h4>
+<p>Work out overtime pay and additional earnings.</p>
+</a>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<a href="#vat" class="tool-card d-block text-white">
+<div class="tool-icon"><i class="fa-solid fa-receipt"></i></div>
+<h4>VAT calculator</h4>
+<p>Add or remove VAT from a price.</p>
+</a>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<a href="#discount" class="tool-card d-block text-white">
+<div class="tool-icon"><i class="fa-solid fa-tags"></i></div>
+<h4>Discount calculator</h4>
+<p>See what you'll save during a sale.</p>
+</a>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<a href="#split" class="tool-card d-block text-white">
+<div class="tool-icon"><i class="fa-solid fa-people-group"></i></div>
+<h4>Bill splitter</h4>
+<p>Split a bill between friends or colleagues.</p>
+</a>
+</div>
+
+<div class="col-md-6 col-lg-4">
+<a href="#live" class="tool-card d-block text-white">
+<div class="tool-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+<h4>Live information</h4>
+<p>Check weather, currency rates and holidays.</p>
+</a>
+</div>
+</div>
+</div>
+</section>
+
+<!-- CALCULATORS -->
+<section class="section" id="calculators" style="background:#0d0b16">
+<div class="container">
+<div class="section-heading">
+<div class="eyebrow">Everyday calculators</div>
+<h2>Quick calculations.</h2>
+<p>Enter your figures and get an instant estimate.</p>
+</div>
+
+<div class="row g-4">
+
+<!-- PAY -->
+<div class="col-lg-6" id="paycalc">
+<div class="panel">
+<h3><i class="fa-solid fa-wallet me-2 text-info"></i>Pay calculator</h3>
+<label class="form-label">Hourly rate (£)</label>
+<input class="form-control mb-3" type="number" id="payRate" placeholder="12.50" min="0" step="0.01">
+
+<label class="form-label">Hours per week</label>
+<input class="form-control mb-3" type="number" id="payHours" placeholder="35" min="0" step="0.25">
+
+<label class="form-label">Weeks worked</label>
+<input class="form-control mb-3" type="number" id="payWeeks" value="52" min="1" max="52">
+
+<button class="btn btn-purple w-100" onclick="calculatePay()">Calculate pay</button>
+<div class="result-box" id="payResult" aria-live="polite">Your estimated pay will appear here.</div>
+<p class="small-note mt-2">Gross estimate only. Tax, National Insurance, pension and other deductions are not included.</p>
+</div>
+</div>
+
+<!-- OVERTIME -->
+<div class="col-lg-6" id="overtime">
+<div class="panel">
+<h3><i class="fa-solid fa-clock me-2 text-info"></i>Overtime calculator</h3>
+<label class="form-label">Hourly rate (£)</label>
+<input class="form-control mb-3" type="number" id="otRate" placeholder="12.50" min="0" step="0.01">
+
+<label class="form-label">Overtime hours</label>
+<input class="form-control mb-3" type="number" id="otHours" placeholder="5" min="0" step="0.25">
+
+<label class="form-label">Overtime multiplier</label>
+<select class="form-select mb-3" id="otMultiplier">
+<option value="1">Normal rate (1x)</option>
+<option value="1.25">Time and a quarter (1.25x)</option>
+<option value="1.5" selected>Time and a half (1.5x)</option>
+<option value="2">Double time (2x)</option>
+</select>
+
+<button class="btn btn-purple w-100" onclick="calculateOvertime()">Calculate overtime</button>
+<div class="result-box" id="otResult" aria-live="polite">Your overtime estimate will appear here.</div>
+</div>
+</div>
+
+<!-- VAT -->
+<div class="col-lg-6" id="vat">
+<div class="panel">
+<h3><i class="fa-solid fa-receipt me-2 text-info"></i>VAT calculator</h3>
+<label class="form-label">Amount (£)</label>
+<input class="form-control mb-3" type="number" id="vatAmount" placeholder="100" min="0" step="0.01">
+
+<label class="form-label">VAT rate</label>
+<select class="form-select mb-3" id="vatRate">
+<option value="20">20% — Standard</option>
+<option value="5">5% — Reduced</option>
+<option value="0">0% — Zero rate</option>
+</select>
+
+<div class="d-flex gap-2">
+<button class="btn btn-purple flex-fill" onclick="calculateVAT('add')">Add VAT</button>
+<button class="btn btn-outline-purple flex-fill" onclick="calculateVAT('remove')">Remove VAT</button>
+</div>
+<div class="result-box" id="vatResult" aria-live="polite">VAT calculation will appear here.</div>
+</div>
+</div>
+
+<!-- DISCOUNT -->
+<div class="col-lg-6" id="discount">
+<div class="panel">
+<h3><i class="fa-solid fa-tags me-2 text-info"></i>Discount calculator</h3>
+<label class="form-label">Original price (£)</label>
+<input class="form-control mb-3" type="number" id="discountPrice" placeholder="100" min="0" step="0.01">
+
+<label class="form-label">Discount (%)</label>
+<input class="form-control mb-3" type="number" id="discountPercent" placeholder="20" min="0" max="100" step="0.01">
+
+<button class="btn btn-purple w-100" onclick="calculateDiscount()">Calculate discount</button>
+<div class="result-box" id="discountResult" aria-live="polite">Your saving will appear here.</div>
+</div>
+</div>
+
+<!-- BILL SPLIT -->
+<div class="col-lg-6" id="split">
+<div class="panel">
+<h3><i class="fa-solid fa-people-group me-2 text-info"></i>Bill splitter</h3>
+<label class="form-label">Total bill (£)</label>
+<input class="form-control mb-3" type="number" id="billTotal" placeholder="120" min="0" step="0.01">
+
+<label class="form-label">Number of people</label>
+<input class="form-control mb-3" type="number" id="billPeople" value="2" min="1" step="1">
+
+<label class="form-label">Tip (%)</label>
+<input class="form-control mb-3" type="number" id="billTip" value="0" min="0" step="0.1">
+
+<button class="btn btn-purple w-100" onclick="calculateSplit()">Split the bill</button>
+<div class="result-box" id="splitResult" aria-live="polite">Each person's share will appear here.</div>
+</div>
+</div>
+
+<!-- DATE DIFFERENCE -->
+<div class="col-lg-6">
+<div class="panel">
+<h3><i class="fa-solid fa-calendar-days me-2 text-info"></i>Days between dates</h3>
+<label class="form-label">Start date</label>
+<input class="form-control mb-3" type="date" id="dateStart">
+
+<label class="form-label">End date</label>
+<input class="form-control mb-3" type="date" id="dateEnd">
+
+<button class="btn btn-purple w-100" onclick="calculateDays()">Calculate days</button>
+<div class="result-box" id="daysResult" aria-live="polite">The difference will appear here.</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- LIVE INFORMATION -->
+<section class="section" id="live">
+<div class="container">
+<div class="section-heading">
+<div class="eyebrow">Connected to the world</div>
+<h2>Live information.</h2>
+<p>Useful information powered by free public APIs.</p>
+</div>
+
+<div class="row g-4">
+
+<!-- WEATHER -->
+<div class="col-lg-6">
+<div class="live-card">
+<h3 class="h5 mb-3"><i class="fa-solid fa-cloud-sun me-2" style="color:var(--purple2)"></i>Weather</h3>
+<div class="input-group mb-3">
+<input class="form-control" id="weatherCity" value="Glasgow" placeholder="Enter a town or city">
+<button class="btn btn-purple" onclick="loadWeather()">Search</button>
+</div>
+<div id="weatherResult">
+<div class="muted">Loading weather...</div>
+</div>
+<p class="small-note mt-3">Weather data provided by Open-Meteo.</p>
+</div>
+</div>
+
+<!-- CURRENCY -->
+<div class="col-lg-6">
+<div class="live-card">
+<h3 class="h5 mb-3"><i class="fa-solid fa-money-bill-transfer me-2" style="color:var(--purple2)"></i>Currency converter</h3>
+<label class="form-label">Amount</label>
+<input class="form-control mb-3" type="number" id="currencyAmount" value="100" min="0" step="0.01">
+
+<div class="row g-2">
+<div class="col-5">
+<label class="form-label">From</label>
+<select class="form-select" id="currencyFrom">
+<option>GBP</option><option>EUR</option><option>USD</option><option>PLN</option><option>INR</option><option>AUD</option><option>CAD</option><option>JPY</option><option>CHF</option>
+</select>
+</div>
+<div class="col-2 d-flex align-items-end justify-content-center pb-2">
+<i class="fa-solid fa-arrow-right-arrow-left" style="color:var(--purple2)"></i>
+</div>
+<div class="col-5">
+<label class="form-label">To</label>
+<select class="form-select" id="currencyTo">
+<option>EUR</option><option>GBP</option><option>USD</option><option>PLN</option><option>INR</option><option>AUD</option><option>CAD</option><option>JPY</option><option>CHF</option>
+</select>
+</div>
+</div>
+
+<button class="btn btn-purple w-100 mt-3" onclick="convertCurrency()">Convert currency</button>
+<div class="result-box" id="currencyResult" aria-live="polite">Exchange result will appear here.</div>
+<p class="small-note mt-3">Rates from Frankfurter. Indicative rates, not a guaranteed transaction price.</p>
+</div>
+</div>
+
+<!-- HOLIDAYS -->
+<div class="col-12">
+<div class="panel">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+<h3 class="mb-0"><i class="fa-solid fa-calendar-check me-2" style="color:var(--purple2)"></i>Public holidays</h3>
+<div class="d-flex gap-2">
+<select class="form-select" id="holidayCountry" style="width:auto">
+<option value="GB">United Kingdom</option>
+<option value="US">United States</option>
+<option value="IE">Ireland</option>
+<option value="FR">France</option>
+<option value="DE">Germany</option>
+<option value="ES">Spain</option>
+<option value="PL">Poland</option>
+<option value="AU">Australia</option>
+<option value="CA">Canada</option>
+</select>
+<button class="btn btn-purple" onclick="loadHolidays()">Load</button>
+</div>
+</div>
+<div id="holidayResult" class="muted">Select a country and load its public holidays.</div>
+<p class="small-note mt-3">Data from Nager.Date. Check official government sources for local or regional variations.</p>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- PUBTOOLKIT -->
+<section class="section" id="pubtoolkit" style="background:#0d0b16">
+<div class="container">
+<div class="section-heading">
+<div class="eyebrow">Hospitality tools</div>
+<h2>PubToolkit.</h2>
+<p>Practical tools for pub teams, stock control and ordering.</p>
+</div>
+
+<div class="row g-4">
+<div class="col-lg-5">
+<div class="panel">
+<h3><i class="fa-solid fa-boxes-stacked me-2" style="color:var(--purple2)"></i>Add stock item</h3>
+
+<label class="form-label">Item name</label>
+<input class="form-control mb-3" id="stockName" placeholder="e.g. Guinness">
+
+<label class="form-label">Category</label>
+<select class="form-select mb-3" id="stockCategory">
+<option>Beer</option>
+<option>Lager</option>
+<option>Cider</option>
+<option>Spirits</option>
+<option>Wine</option>
+<option>Soft Drinks</option>
+<option>Other</option>
+</select>
+
+<label class="form-label">Current quantity</label>
+<input class="form-control mb-3" type="number" id="stockQuantity" placeholder="0" min="0" step="0.01">
+
+<label class="form-label">Unit</label>
+<select class="form-select mb-3" id="stockUnit">
+<option>Units</option>
+<option>Bottles</option>
+<option>Cans</option>
+<option>Cases</option>
+<option>Kegs</option>
+<option>Litres</option>
+</select>
+
+<button class="btn btn-purple w-100" onclick="addStock()">Add to stocktake</button>
+</div>
+</div>
+
+<div class="col-lg-7">
+<div class="panel">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<h3 class="mb-0">Current stocktake</h3>
+<div class="d-flex gap-2">
+<button class="btn btn-outline-purple btn-sm" onclick="exportStock()">Export CSV</button>
+<button class="btn btn-outline-danger btn-sm" onclick="clearStock()">Clear all</button>
+</div>
+</div>
+
+<div class="table-responsive">
+<table class="table table-dark align-middle">
+<thead>
+<tr><th>Item</th><th>Category</th><th>Quantity</th><th></th></tr>
+</thead>
+<tbody id="stockTable">
+<tr><td colspan="4" class="muted text-center">No stock items added yet.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="small-note">Your stocktake is saved in this browser on this device. It is not shared with other devices.</div>
+</div>
+</div>
+
+<!-- KEG ORDER -->
+<div class="col-lg-6">
+<div class="panel">
+<h3><i class="fa-solid fa-beer-mug-empty me-2" style="color:var(--purple2)"></i>Keg order calculator</h3>
+
+<label class="form-label">Product</label>
+<input class="form-control mb-3" id="kegName" placeholder="e.g. Tennents">
+
+<label class="form-label">Current full kegs</label>
+<input class="form-control mb-3" type="number" id="kegCurrent" min="0" value="0">
+
+<label class="form-label">Desired full kegs</label>
+<input class="form-control mb-3" type="number" id="kegDesired" min="0" value="3">
+
+<button class="btn btn-purple w-100" onclick="calculateKegs()">Calculate order</button>
+<div class="result-box" id="kegResult" aria-live="polite">Your order quantity will appear here.</div>
+</div>
+</div>
+
+<!-- SPIRIT COUNT -->
+<div class="col-lg-6">
+<div class="panel">
+<h3><i class="fa-solid fa-wine-bottle me-2" style="color:var(--purple2)"></i>Spirit bottle count</h3>
+
+<label class="form-label">Bottle size (ml)</label>
+<select class="form-select mb-3" id="spiritBottle">
+<option value="700">700ml</option>
+<option value="750">750ml</option>
+<option value="1000">1 litre</option>
+</select>
+
+<label class="form-label">Full bottles</label>
+<input class="form-control mb-3" type="number" id="spiritFull" min="0" value="0">
+
+<label class="form-label">Part bottle remaining (ml)</label>
+<input class="form-control mb-3" type="number" id="spiritRemaining" min="0" value="0">
+
+<button class="btn btn-purple w-100" onclick="calculateSpirits()">Calculate total</button>
+<div class="result-box" id="spiritResult" aria-live="polite">Your total spirit volume will appear here.</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- DEAL FINDER -->
+<section class="section" id="deals">
+<div class="container">
+<div class="section-heading">
+<div class="eyebrow">Discover</div>
+<h2>DealFinder.</h2>
+<p>Quick links to popular shopping categories and product searches.</p>
+</div>
+
+<div class="row g-3">
+<div class="col-6 col-lg-3">
+<a class="deal-card" href="https://www.amazon.co.uk/s?k=home+technology" target="_blank" rel="noopener noreferrer">
+<i class="fa-solid fa-laptop d-block"></i>
+<h5 class="h6">Technology</h5>
+<p class="small-note mb-0">Explore tech products.</p>
+</a>
+</div>
+
+<div class="col-6 col-lg-3">
+<a class="deal-card" href="https://www.amazon.co.uk/s?k=home+and+kitchen" target="_blank" rel="noopener noreferrer">
+<i class="fa-solid fa-house d-block"></i>
+<h5 class="h6">Home & living</h5>
+<p class="small-note mb-0">Ideas for your home.</p>
+</a>
+</div>
+
+<div class="col-6 col-lg-3">
+<a class="deal-card" href="https://www.amazon.co.uk/s?k=fitness+equipment" target="_blank" rel="noopener noreferrer">
+<i class="fa-solid fa-dumbbell d-block"></i>
+<h5 class="h6">Fitness</h5>
+<p class="small-note mb-0">Fitness and exercise gear.</p>
+</a>
+</div>
+
+<div class="col-6 col-lg-3">
+<a class="deal-card" href="https://www.amazon.co.uk/s?k=gaming+accessories" target="_blank" rel="noopener noreferrer">
+<i class="fa-solid fa-gamepad d-block"></i>
+<h5 class="h6">Gaming</h5>
+<p class="small-note mb-0">Gaming accessories.</p>
+</a>
+</div>
+</div>
+
+<div class="notice mt-4">
+<strong>Shopping disclosure:</strong> These are ordinary shopping links, not affiliate links. NEXORA does not currently earn commission from purchases.
+</div>
+</div>
+</section>
+
+<!-- CHART / INSIGHTS -->
+<section class="section" style="background:#0d0b16">
+<div class="container">
+<div class="section-heading">
+<div class="eyebrow">Insights</div>
+<h2>Make the numbers clearer.</h2>
+<p>Visualise how a bill is divided between people.</p>
+</div>
+<div class="panel">
+<div class="row align-items-center g-4">
+<div class="col-lg-5">
+<h3>Example bill breakdown</h3>
+<p class="muted">This example chart is illustrative. Use the bill splitter above for your own figures.</p>
+<div class="data-row"><span>Food and drinks</span><strong>£80</strong></div>
+<div class="data-row"><span>Service charge</span><strong>£10</strong></div>
+<div class="data-row"><span>Tip</span><strong>£10</strong></div>
+</div>
+<div class="col-lg-7">
+<canvas id="exampleChart" height="190"></canvas>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+<div class="container">
+<div class="row g-4">
+<div class="col-lg-5">
+<div class="footer-brand">NE<span class="brand-x">X</span>ORA</div>
+<p class="mt-3">Useful tools. Live information. Everyday simplicity.</p>
+</div>
+<div class="col-6 col-lg-3">
+<h6>Explore</h6>
+<p><a href="#tools">Tools</a></p>
+<p><a href="#live">Live information</a></p>
+<p><a href="#pubtoolkit">PubToolkit</a></p>
+</div>
+<div class="col-6 col-lg-4">
+<h6>Information</h6>
+<p><a href="#privacy">Privacy information</a></p>
+<p><a href="#disclaimer">Disclaimer</a></p>
+</div>
+</div>
+
+<hr style="border-color:var(--border)" class="my-4">
+
+<div id="privacy" class="small-note mb-3">
+<strong>Privacy:</strong> NEXORA does not require an account for these tools. Stocktake information is stored locally in your browser. Public API features send the search information you enter to their respective providers. This website does not currently operate its own user database.
+</div>
+
+<div id="disclaimer" class="small-note mb-3">
+<strong>Disclaimer:</strong> Calculations and live data are provided for general information. Always verify important financial, tax, employment, stock and holiday information with the relevant official source.
+</div>
+
+<div class="d-flex flex-wrap justify-content-between gap-2 small-note">
+<span>© <span id="year"></span> NEXORA. All rights reserved.</span>
+<span>Built for everyday life.</span>
+</div>
+</div>
+</footer>
+
+<div id="toastMessage" role="status" aria-live="polite"></div>
+
+
+
+<script>
+"use strict";
+
+/* --------------------------------
+   GENERAL HELPERS
+--------------------------------- */
+
+const $ = id => document.getElementById(id);
+
+function numberValue(id) {
+    const value = Number($(id).value);
+    return Number.isFinite(value) ? value : 0;
+}
+
+function money(value) {
+    return new Intl.NumberFormat("en-GB", {
+        style: "currency",
+        currency: "GBP"
+    }).format(value);
+}
+
+function showResult(id, html) {
+    $(id).innerHTML = html;
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function notify(message) {
+    const toast = $("toastMessage");
+    toast.textContent = message;
+    toast.style.display = "block";
+
+    clearTimeout(notify.timer);
+    notify.timer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 3000);
+}
+
+function validNonNegative(...values) {
+    return values.every(value => Number.isFinite(value) && value >= 0);
+}
+
+/* --------------------------------
+   PAY CALCULATOR
+--------------------------------- */
+
+function calculatePay() {
+    const rate = numberValue("payRate");
+    const hours = numberValue("payHours");
+    const weeks = numberValue("payWeeks");
+
+    if (!validNonNegative(rate, hours, weeks) || weeks > 52 || weeks === 0) {
+        showResult("payResult", "Please enter a valid hourly rate, hours and number of weeks (1–52).");
+        return;
+    }
+
+    const weekly = rate * hours;
+    const monthly = weekly * weeks / 12;
+    const annual = weekly * weeks;
+
+    showResult("payResult", `
+        <div class="muted small">Estimated weekly gross pay</div>
+        <div class="result-value">${money(weekly)}</div>
+        <div class="data-row"><span>Average monthly</span><strong>${money(monthly)}</strong></div>
+        <div class="data-row"><span>Annual gross</span><strong>${money(annual)}</strong></div>
+    `);
+}
+
+/* --------------------------------
+   OVERTIME CALCULATOR
+--------------------------------- */
+
+function calculateOvertime() {
+    const rate = numberValue("otRate");
+    const hours = numberValue("otHours");
+    const multiplier = numberValue("otMultiplier");
+
+    if (!validNonNegative(rate, hours, multiplier) || multiplier === 0) {
+        showResult("otResult", "Please enter valid figures.");
+        return;
+    }
+
+    const overtimeRate = rate * multiplier;
+    const total = overtimeRate * hours;
+
+    showResult("otResult", `
+        <div class="muted small">Overtime hourly rate</div>
+        <div class="result-value">${money(overtimeRate)}</div>
+        <div class="data-row"><span>Overtime hours</span><strong>${hours}</strong></div>
+        <div class="data-row"><span>Total overtime pay</span><strong>${money(total)}</strong></div>
+    `);
+}
+
+/* --------------------------------
+   VAT CALCULATOR
+--------------------------------- */
+
+function calculateVAT(action) {
+    const amount = numberValue("vatAmount");
+    const rate = numberValue("vatRate");
+
+    if (!validNonNegative(amount, rate)) {
+        showResult("vatResult", "Please enter a valid amount.");
+        return;
+    }
+
+    let net;
+    let vat;
+    let gross;
+
+    if (action === "add") {
+        net = amount;
+        vat = net * rate / 100;
+        gross = net + vat;
+    } else {
+        gross = amount;
+        net = gross / (1 + rate / 100);
+        vat = gross - net;
+    }
+
+    showResult("vatResult", `
+        <div class="data-row"><span>Net amount</span><strong>${money(net)}</strong></div>
+        <div class="data-row"><span>VAT (${rate}%)</span><strong>${money(vat)}</strong></div>
+        <div class="result-value mt-2">Total: ${money(gross)}</div>
+    `);
+}
+
+/* --------------------------------
+   DISCOUNT CALCULATOR
+--------------------------------- */
+
+function calculateDiscount() {
+    const price = numberValue("discountPrice");
+    const percent = numberValue("discountPercent");
+
+    if (!validNonNegative(price, percent) || percent > 100) {
+        showResult("discountResult", "Enter a valid price and discount between 0 and 100%.");
+        return;
+    }
+
+    const saving = price * percent / 100;
+    const finalPrice = price - saving;
+
+    showResult("discountResult", `
+        <div class="data-row"><span>Original price</span><strong>${money(price)}</strong></div>
+        <div class="data-row"><span>You save</span><strong>${money(saving)}</strong></div>
+        <div class="result-value mt-2">New price: ${money(finalPrice)}</div>
+    `);
+}
+
+/* --------------------------------
+   BILL SPLITTER
+--------------------------------- */
+
+function calculateSplit() {
+    const total = numberValue("billTotal");
+    const people = numberValue("billPeople");
+    const tip = numberValue("billTip");
+
+    if (!validNonNegative(total, tip) || people < 1 || !Number.isInteger(people)) {
+        showResult("splitResult", "Enter a valid bill, tip and whole number of people.");
+        return;
+    }
+
+    const tipAmount = total * tip / 100;
+    const finalTotal = total + tipAmount;
+    const each = finalTotal / people;
+
+    showResult("splitResult", `
+        <div class="data-row"><span>Original bill</span><strong>${money(total)}</strong></div>
+        <div class="data-row"><span>Tip</span><strong>${money(tipAmount)}</strong></div>
+        <div class="data-row"><span>Total bill</span><strong>${money(finalTotal)}</strong></div>
+        <div class="result-value mt-2">Each person pays: ${money(each)}</div>
+    `);
+}
+
+/* --------------------------------
+   DATE CALCULATOR
+--------------------------------- */
+
+function calculateDays() {
+    const start = $("dateStart").value;
+    const end = $("dateEnd").value;
+
+    if (!start || !end) {
+        showResult("daysResult", "Please select both dates.");
+        return;
+    }
+
+    const startDate = new Date(start + "T00:00:00Z");
+    const endDate = new Date(end + "T00:00:00Z");
+
+    const difference = Math.round((endDate - startDate) / 86400000);
+
+    if (difference < 0) {
+        showResult("daysResult", "The end date must be after the start date.");
+        return;
+    }
+
+    showResult("daysResult", `
+        <div class="result-value">${difference} days</div>
+        <div class="muted small">Inclusive of both dates: ${difference + 1} days.</div>
+    `);
+}
+
+/* --------------------------------
+   WEATHER API — OPEN-METEO
+   No API key required.
+--------------------------------- */
+
+function weatherDescription(code) {
+    const descriptions = {
+        0: ["Clear sky", "fa-sun"],
+        1: ["Mainly clear", "fa-cloud-sun"],
+        2: ["Partly cloudy", "fa-cloud-sun"],
+        3: ["Overcast", "fa-cloud"],
+        45: ["Fog", "fa-smog"],
+        48: ["Depositing rime fog", "fa-smog"],
+        51: ["Light drizzle", "fa-cloud-rain"],
+        53: ["Drizzle", "fa-cloud-rain"],
+        55: ["Heavy drizzle", "fa-cloud-rain"],
+        61: ["Light rain", "fa-cloud-showers-heavy"],
+        63: ["Rain", "fa-cloud-showers-heavy"],
+        65: ["Heavy rain", "fa-cloud-showers-heavy"],
+        71: ["Light snow", "fa-snowflake"],
+        73: ["Snow", "fa-snowflake"],
+        75: ["Heavy snow", "fa-snowflake"],
+        80: ["Rain showers", "fa-cloud-showers-heavy"],
+        81: ["Rain showers", "fa-cloud-showers-heavy"],
+        82: ["Heavy showers", "fa-cloud-showers-heavy"],
+        95: ["Thunderstorm", "fa-cloud-bolt"],
+        96: ["Thunderstorm with hail", "fa-cloud-bolt"],
+        99: ["Heavy thunderstorm", "fa-cloud-bolt"]
+    };
+
+    return descriptions[code] || ["Current conditions", "fa-cloud"];
+}
+
+async function loadWeather() {
+    const city = $("weatherCity").value.trim();
+
+    if (!city) {
+        showResult("weatherResult", "Enter a town or city.");
+        return;
+    }
+
+    showResult("weatherResult", '<span class="muted">Finding weather information...</span>');
+
+    try {
+        const geoURL = "https://geocoding-api.open-meteo.com/v1/search?name="
+            + encodeURIComponent(city)
+            + "&count=1&language=en&format=json";
+
+        const geoResponse = await fetch(geoURL);
+
+        if (!geoResponse.ok) throw new Error("Location search failed.");
+
+        const geoData = await geoResponse.json();
+
+        if (!geoData.results || !geoData.results.length) {
+            throw new Error("Location not found. Try another town or city.");
+        }
+
+        const place = geoData.results[0];
+
+        const weatherURL =
+            "https://api.open-meteo.com/v1/forecast"
+            + "?latitude=" + encodeURIComponent(place.latitude)
+            + "&longitude=" + encodeURIComponent(place.longitude)
+            + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m"
+            + "&timezone=auto";
+
+        const weatherResponse = await fetch(weatherURL);
+
+        if (!weatherResponse.ok) throw new Error("Weather service unavailable.");
+
+        const data = await weatherResponse.json();
+        const current = data.current;
+        const description = weatherDescription(current.weather_code);
+
+        showResult("weatherResult", `
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="muted">${escapeHTML(place.name)}, ${escapeHTML(place.country || "")}</div>
+                    <div class="weather-temp">${Math.round(current.temperature_2m)}°C</div>
+                    <div>${description[0]}</div>
+                </div>
+                <div class="weather-icon"><i class="fa-solid ${description[1]}"></i></div>
+            </div>
+            <div class="data-row"><span>Feels like</span><strong>${current.apparent_temperature}°C</strong></div>
+            <div class="data-row"><span>Humidity</span><strong>${current.relative_humidity_2m}%</strong></div>
+            <div class="data-row"><span>Wind speed</span><strong>${current.wind_speed_10m} km/h</strong></div>
+            <div class="data-row"><span>Precipitation</span><strong>${current.precipitation} mm</strong></div>
+            <div class="small-note mt-2">Updated: ${escapeHTML(current.time.replace("T", " "))}</div>
+        `);
+
+    } catch (error) {
+        showResult("weatherResult", escapeHTML(error.message || "Unable to load weather."));
+    }
+}
+
+/* --------------------------------
+   CURRENCY API — FRANKFURTER
+   No API key required.
+--------------------------------- */
+
+async function convertCurrency() {
+    const amount = numberValue("currencyAmount");
+    const from = $("currencyFrom").value;
+    const to = $("currencyTo").value;
+
+    if (!Number.isFinite(amount) || amount < 0) {
+        showResult("currencyResult", "Enter a valid amount.");
+        return;
+    }
+
+    if (from === to) {
+        showResult("currencyResult", `
+            <div class="result-value">${amount.toFixed(2)} ${to}</div>
+            <div class="small-note">Both currencies are the same.</div>
+        `);
+        return;
+    }
+
+    showResult("currencyResult", '<span class="muted">Getting latest available rate...</span>');
+
+    try {
+        const url = "https://api.frankfurter.dev/v2/rate/"
+            + encodeURIComponent(from) + "/"
+            + encodeURIComponent(to);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Exchange rate unavailable for this currency pair.");
+        }
+
+        const data = await response.json();
+        const converted = amount * data.rate;
+
+        showResult("currencyResult", `
+            <div class="muted small">${amount.toLocaleString("en-GB")} ${from} converted to</div>
+            <div class="result-value">${converted.toLocaleString("en-GB", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })} ${to}</div>
+            <div class="small-note">Rate: 1 ${from} = ${Number(data.rate).toFixed(5)} ${to}</div>
+            <div class="small-note">Rate date: ${escapeHTML(data.date || "Not supplied")}</div>
+        `);
+
+    } catch (error) {
+        showResult("currencyResult", escapeHTML(error.message || "Unable to convert currency."));
+    }
+}
+
+/* --------------------------------
+   PUBLIC HOLIDAYS — NAGER.DATE
+   No API key required.
+--------------------------------- */
+
+async function loadHolidays() {
+    const country = $("holidayCountry").value;
+    const year = new Date().getFullYear();
+
+    showResult("holidayResult", '<span class="muted">Loading public holidays...</span>');
+
+    try {
+        const url = `https://date.nager.at/api/v3/PublicHolidays/${year}/${encodeURIComponent(country)}`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Holiday information is currently unavailable.");
+        }
+
+        const holidays = await response.json();
+
+        if (!Array.isArray(holidays) || holidays.length === 0) {
+            throw new Error("No holidays were returned for this country.");
+        }
+
+        const rows = holidays.map(holiday => `
+            <tr>
+                <td>${escapeHTML(holiday.date)}</td>
+                <td>${escapeHTML(holiday.localName || holiday.name)}</td>
+                <td>${escapeHTML(holiday.name)}</td>
+            </tr>
+        `).join("");
+
+        showResult("holidayResult", `
+            <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead><tr><th>Date</th><th>Local name</th><th>Holiday</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>
+            </div>
+            <div class="small-note">${holidays.length} holidays returned for ${year}.</div>
+        `);
+
+    } catch (error) {
+        showResult("holidayResult", escapeHTML(error.message || "Unable to load holidays."));
+    }
+}
+
+/* --------------------------------
+   PUBTOOLKIT — LOCAL STOCKTAKE
+--------------------------------- */
+
+const STOCK_KEY = "nexora_stocktake_v1";
+
+function getStock() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STOCK_KEY) || "[]");
+        return Array.isArray(saved) ? saved : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveStock(items) {
+    try {
+        localStorage.setItem(STOCK_KEY, JSON.stringify(items));
+        return true;
+    } catch {
+        notify("Could not save stocktake in this browser.");
+        return false;
+    }
+}
+
+function renderStock() {
+    const items = getStock();
+    const table = $("stockTable");
+
+    if (!items.length) {
+        table.innerHTML = '<tr><td colspan="4" class="muted text-center">No stock items added yet.</td></tr>';
+        return;
+    }
+
+    table.innerHTML = items.map((item, index) => `
+        <tr>
+            <td>${escapeHTML(item.name)}</td>
+            <td>${escapeHTML(item.category)}</td>
+            <td>${escapeHTML(item.quantity)} ${escapeHTML(item.unit)}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteStock(${index})" aria-label="Delete ${escapeHTML(item.name)}">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+function addStock() {
+    const name = $("stockName").value.trim();
+    const category = $("stockCategory").value;
+    const quantity = numberValue("stockQuantity");
+    const unit = $("stockUnit").value;
+
+    if (!name) {
+        notify("Enter an item name first.");
+        return;
+    }
+
+    if (!validNonNegative(quantity)) {
+        notify("Enter a valid stock quantity.");
+        return;
+    }
+
+    const items = getStock();
+
+    items.push({
+        name,
+        category,
+        quantity,
+        unit,
+        created: new Date().toISOString()
+    });
+
+    if (!saveStock(items)) return;
+
+    $("stockName").value = "";
+    $("stockQuantity").value = "";
+
+    renderStock();
+    notify("Stock item added.");
+}
+
+function deleteStock(index) {
+    const items = getStock();
+
+    if (index < 0 || index >= items.length) return;
+
+    items.splice(index, 1);
+    saveStock(items);
+    renderStock();
+    notify("Stock item removed.");
+}
+
+function clearStock() {
+    if (!confirm("Are you sure you want to clear the entire stocktake?")) return;
+
+    localStorage.removeItem(STOCK_KEY);
+    renderStock();
+    notify("Stocktake cleared.");
+}
+
+function exportStock() {
+    const items = getStock();
+
+    if (!items.length) {
+        notify("There are no stock items to export.");
+        return;
+    }
+
+    const headings = ["Item", "Category", "Quantity", "Unit"];
+    const rows = items.map(item => [
+        item.name,
+        item.category,
+        item.quantity,
+        item.unit
+    ]);
+
+    const csvCell = value => '"' + String(value).replace(/"/g, '""') + '"';
+
+    const csv = [headings, ...rows]
+        .map(row => row.map(csvCell).join(","))
+        .join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "nexora-stocktake.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+    notify("Stocktake CSV exported.");
+}
+
+/* --------------------------------
+   KEG ORDER CALCULATOR
+--------------------------------- */
+
+function calculateKegs() {
+    const name = $("kegName").value.trim() || "Product";
+    const current = numberValue("kegCurrent");
+    const desired = numberValue("kegDesired");
+
+    if (!validNonNegative(current, desired) ||
+        !Number.isInteger(current) ||
+        !Number.isInteger(desired)) {
+        showResult("kegResult", "Enter valid whole numbers for keg quantities.");
+        return;
+    }
+
+    const order = Math.max(0, desired - current);
+
+    showResult("kegResult", `
+        <div class="muted small">${escapeHTML(name)}</div>
+        <div class="result-value">Order ${order} keg${order === 1 ? "" : "s"}</div>
+        <div class="data-row"><span>Current full kegs</span><strong>${current}</strong></div>
+        <div class="data-row"><span>Desired full kegs</span><strong>${desired}</strong></div>
+    `);
+}
+
+/* --------------------------------
+   SPIRIT BOTTLE CALCULATOR
+--------------------------------- */
+
+function calculateSpirits() {
+    const bottleSize = numberValue("spiritBottle");
+    const fullBottles = numberValue("spiritFull");
+    const remaining = numberValue("spiritRemaining");
+
+    if (!validNonNegative(bottleSize, fullBottles, remaining) ||
+        !Number.isInteger(fullBottles) ||
+        remaining > bottleSize) {
+        showResult("spiritResult", "Check your bottle count and remaining millilitres.");
+        return;
+    }
+
+    const total = fullBottles * bottleSize + remaining;
+    const equivalent = total / bottleSize;
+
+    showResult("spiritResult", `
+        <div class="result-value">${total.toLocaleString("en-GB")} ml</div>
+        <div class="data-row"><span>Total litres</span><strong>${(total / 1000).toFixed(2)} L</strong></div>
+        <div class="data-row"><span>Bottle equivalents</span><strong>${equivalent.toFixed(2)}</strong></div>
+    `);
+}
+
+/* --------------------------------
+   EXAMPLE CHART — CHART.JS
+--------------------------------- */
+
+function createExampleChart() {
+    const canvas = $("exampleChart");
+
+    if (!canvas || typeof Chart === "undefined") return;
+
+    new Chart(canvas, {
+        type: "doughnut",
+        data: {
+            labels: ["Food and drinks", "Service charge", "Tip"],
+            datasets: [{
+                data: [80, 10, 10],
+                backgroundColor: [
+                    "#8b5cf6",
+                    "#d946ef",
+                    "#34d399"
+                ],
+                borderColor: "#12101e",
+                borderWidth: 4,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        color: "#c9c3d9",
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+}
+
+/* --------------------------------
+   INITIALISE WEBSITE
+--------------------------------- */
+
+document.addEventListener("DOMContentLoaded", () => {
+    $("year").textContent = new Date().getFullYear();
+
+    renderStock();
+    createExampleChart();
+
+    // Load initial live information.
+    loadWeather();
+    loadHolidays();
+
+    // Currency conversion is left for the visitor to request.
+});
+</script>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09070f">
+<title>STOCKROOM | Inventory</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#09070f;
+  --panel:#14101e;
+  --panel2:#1d172b;
+  --purple:#853dff;
+  --purple2:#a56aff;
+  --text:#f5f1ff;
+  --muted:#a59bb5;
+  --border:#302440;
+  --green:#37d99a;
+  --red:#ff637d;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Rubik',sans-serif;
+}
+
+button,input,textarea,select { font:inherit; }
+
+button { cursor:pointer; }
+
+header {
+  padding:22px;
+  border-bottom:1px solid var(--border);
+  background:#100c18;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.header-inner {
+  max-width:1250px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.logo {
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.logo span { color:var(--purple2); }
+
+.status {
+  color:var(--green);
+  font-size:11px;
+  font-weight:600;
+}
+
+main {
+  max-width:1250px;
+  margin:auto;
+  padding:22px;
+}
+
+h2 { font-size:19px; margin:0 0 15px; }
+h3 { font-size:15px; margin:0 0 12px; }
+
+.muted { color:var(--muted); font-size:12px; }
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:17px;
+  margin-bottom:17px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.stat {
+  background:var(--panel2);
+  padding:15px 10px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  min-width:0;
+}
+
+.stat small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-bottom:9px;
+}
+
+.stat strong {
+  font-size:23px;
+  overflow-wrap:anywhere;
+}
+
+.tabs {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:18px;
+}
+
+.tab {
+  padding:14px 5px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--muted);
+  border-radius:10px;
+  font-weight:600;
+  font-size:12px;
+}
+
+.tab.active {
+  background:var(--purple);
+  border-color:var(--purple);
+  color:white;
+}
+
+.actions {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.btn {
+  border:0;
+  border-radius:9px;
+  padding:12px 15px;
+  background:var(--purple);
+  color:white;
+  font-weight:600;
+  font-size:12px;
+}
+
+.btn:hover { background:var(--purple2); }
+
+.btn.secondary {
+  background:var(--panel2);
+  border:1px solid var(--border);
+}
+
+.btn.danger {
+  background:#451c2a;
+  color:#ff9caf;
+}
+
+textarea,input,select {
+  width:100%;
+  background:#0d0a14;
+  border:1px solid var(--border);
+  border-radius:9px;
+  color:white;
+  padding:13px;
+  outline:none;
+}
+
+textarea:focus,input:focus,select:focus {
+  border-color:var(--purple);
+}
+
+textarea {
+  min-height:190px;
+  resize:vertical;
+  line-height:1.7;
+  font-size:13px;
+}
+
+label {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+
+.field { margin-bottom:14px; }
+
+.toolbar {
+  display:grid;
+  grid-template-columns:1fr 180px;
+  gap:10px;
+  margin-bottom:14px;
+}
+
+.sheet-title {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:470px;
+  font-size:12px;
+}
+
+th {
+  background:#21172f;
+  color:#cbb4ff;
+  text-align:left;
+  padding:13px 11px;
+  font-weight:600;
+}
+
+td {
+  padding:12px 11px;
+  border-top:1px solid var(--border);
+}
+
+td.number,th.number { text-align:right; }
+
+.category-row td {
+  background:#20152e;
+  color:var(--purple2);
+  font-weight:700;
+  letter-spacing:.5px;
+  font-size:11px;
+}
+
+.total {
+  color:var(--green);
+  font-weight:700;
+}
+
+.empty {
+  padding:30px 12px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.badge {
+  background:#2c2040;
+  color:#c6a5ff;
+  padding:5px 8px;
+  border-radius:6px;
+  font-size:10px;
+}
+
+#message {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#302044;
+  color:white;
+  padding:12px 18px;
+  border-radius:10px;
+  font-size:12px;
+  display:none;
+  z-index:30;
+  box-shadow:0 5px 25px #0008;
+  max-width:90%;
+}
+
+.history-item {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  border-top:1px solid var(--border);
+  padding:12px 0;
+  font-size:12px;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  padding:25px;
+}
+
+@media(max-width:600px) {
+  main { padding:14px; }
+  header { padding:16px; }
+  .logo { font-size:19px; }
+  .toolbar { grid-template-columns:1fr; }
+  .stat strong { font-size:19px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="logo">STOCK<span>ROOM</span></div>
+      <div class="muted">PUB INVENTORY MANAGEMENT</div>
+    </div>
+    <div class="status">● SYSTEM READY</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- DASHBOARD -->
+
+  <div class="stats">
+    <div class="stat">
+      <small>PRODUCTS</small>
+      <strong id="productCount">0</strong>
+    </div>
+    <div class="stat">
+      <small>UPSTAIRS ITEMS</small>
+      <strong id="upCount">0</strong>
+    </div>
+    <div class="stat">
+      <small>DOWNSTAIRS ITEMS</small>
+      <strong id="downCount">0</strong>
+    </div>
+  </div>
+
+  <!-- LOCATION BUTTONS -->
+
+  <div class="tabs">
+    <button class="tab active" data-tab="upstairs"
+      onclick="setLocation('upstairs')">UPSTAIRS</button>
+
+    <button class="tab" data-tab="downstairs"
+      onclick="setLocation('downstairs')">DOWNSTAIRS</button>
+
+    <button class="tab" data-tab="combined"
+      onclick="setLocation('combined')">COMBINED</button>
+  </div>
+
+  <!-- IMPORT -->
+
+  <section class="panel">
+    <h2>Import stock count</h2>
+    <p class="muted">
+      Paste your Notepad stock count below. You can include
+      product headings, Upstairs, Downstairs, Big bottles and Small bottles.
+    </p>
+
+    <div class="field">
+      <label>IMPORTING INTO</label>
+      <select id="importLocation">
+        <option value="upstairs">Upstairs</option>
+        <option value="downstairs">Downstairs</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>PASTE YOUR STOCK LIST</label>
+      <textarea id="stockInput"
+        placeholder="Upstairs&#10;Smirnoff 5&#10;Alfred Button Vodka 1&#10;Gordon's Gin 2&#10;&#10;Big bottles&#10;Pinot Grigio 6"></textarea>
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="importStock()">
+        IMPORT & SORT STOCK
+      </button>
+      <button class="btn secondary" onclick="clearInput()">
+        CLEAR BOX
+      </button>
+    </div>
+
+    <p class="muted" id="importInfo"></p>
+  </section>
+
+  <!-- STOCK SHEET -->
+
+  <section class="panel">
+    <div class="sheet-title">
+      <div>
+        <h2>Stock sheet</h2>
+        <div class="muted" id="sheetSubtitle">Combined inventory</div>
+      </div>
+      <span class="badge" id="sheetCount">0 ITEMS</span>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" placeholder="Search products..."
+        oninput="renderStock()">
+
+      <select id="categoryFilter" onchange="renderStock()">
+        <option value="all">All categories</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr id="tableHead">
+            <th>PRODUCT</th>
+            <th class="number">UPSTAIRS</th>
+            <th class="number">DOWNSTAIRS</th>
+            <th class="number">TOTAL</th>
+          </tr>
+        </thead>
+        <tbody id="stockBody"></tbody>
+      </table>
+      <div id="emptyMessage" class="empty" style="display:none">
+        No stock found. Import your Notepad count to get started.
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn secondary" onclick="printSheet()">
+        PRINT STOCK SHEET
+      </button>
+      <button class="btn secondary" onclick="copySheet()">
+        COPY STOCK SHEET
+      </button>
+    </div>
+  </section>
+
+  <!-- MANUAL ADJUSTMENTS -->
+
+  <section class="panel">
+    <h2>Manual stock adjustment</h2>
+    <p class="muted">Add a product or adjust an existing product.</p>
+
+    <div class="field">
+      <label>LOCATION</label>
+      <select id="manualLocation">
+        <option value="upstairs">Upstairs</option>
+        <option value="downstairs">Downstairs</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>PRODUCT NAME</label>
+      <input id="manualName" placeholder="e.g. Smirnoff">
+    </div>
+
+    <div class="field">
+      <label>QUANTITY CHANGE (+ or -)</label>
+      <input id="manualQty" type="number" step="0.1"
+        placeholder="e.g. 1 or -0.5">
+    </div>
+
+    <button class="btn" onclick="adjustStock()">UPDATE STOCK</button>
+  </section>
+
+  <!-- HISTORY -->
+
+  <section class="panel">
+    <h2>Stocktake history</h2>
+    <p class="muted">Your previous imports are saved here.</p>
+    <div id="historyList"></div>
+    <button class="btn danger" onclick="clearHistory()">
+      CLEAR HISTORY
+    </button>
+  </section>
+
+  <!-- STORAGE -->
+
+  <section class="panel">
+    <h2>Data & storage</h2>
+    <p class="muted">
+      Stock is saved automatically in your browser using local storage.
+      Your data stays on this browser and device.
+    </p>
+    <div class="actions">
+      <button class="btn secondary" onclick="backupData()">
+        COPY BACKUP DATA
+      </button>
+      <button class="btn secondary" onclick="restoreData()">
+        RESTORE BACKUP
+      </button>
+      <button class="btn danger" onclick="resetAll()">
+        RESET ALL STOCK
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  STOCKROOM INVENTORY SYSTEM · LOCAL STORAGE ENABLED
+</footer>
+
+<div id="message"></div>
+
+<script>
+
+// ==========================================
+// STOCKROOM - DATA
+// ==========================================
+
+const STORAGE_KEY = "stockroom_inventory_v1";
+
+let db = loadData();
+
+let currentTab = "combined";
+
+function emptyData() {
+  return {
+    upstairs: [],
+    downstairs: [],
+    history: []
+  };
+}
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return emptyData();
+
+    const data = JSON.parse(saved);
+
+    return {
+      upstairs: Array.isArray(data.upstairs) ? data.upstairs : [],
+      downstairs: Array.isArray(data.downstairs) ? data.downstairs : [],
+      history: Array.isArray(data.history) ? data.history : []
+    };
+  } catch(e) {
+    return emptyData();
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    updateDashboard();
+  } catch(e) {
+    notify("Could not save. Browser storage may be full.");
+  }
+}
+
+// ==========================================
+// CATEGORIES
+// ==========================================
+
+const categories = [
+  "Vodka",
+  "Whisky / Malts",
+  "Jack Daniel's",
+  "Rums",
+  "Gins",
+  "Bourbons / Brandy",
+  "Liqueurs",
+  "Shots / Tequila",
+  "Wine - Large Bottles",
+  "Wine - Small Bottles",
+  "Prosecco - Small Bottles",
+  "Other"
+];
+
+function detectCategory(name, pack = "") {
+  const n = name.toLowerCase();
+
+  if (/jack daniel|apple jack d|honey jack d/.test(n))
+    return "Jack Daniel's";
+
+  if (/vodka|smirnoff|glens|grey goose|absolut|stolichnaya/.test(n))
+    return "Vodka";
+
+  if (/gordon|gin|beefeater|whitley|tanqueray|hendrick|hendricks|bombay|sipsmith|edinburgh|red door|eden mill|brockmans|wildcat|bloom|islay|blackwood|blackwoods|daf[f]?ys|lomond gin|calum|callum cabin|ben lomond/.test(n))
+    return "Gins";
+
+  if (/rum|bacardi|captain morgan|havana|kraken|pampero|langs banana|lang's|ovd/.test(n))
+    return "Rums";
+
+  if (/whisky|whiskey|grouse|mackay|black bottle|scottish leader|highland park|monkey shoulder|glenmorangie|glengoyne|crabbie|chivas|portuguese smooth|talisker|tamnavulin|glenfiddich|bowmore|laphroaig|bunnahabhain|jura|jameson|jamesons|canadian club|bulleit|bushmills|red label|woodsman|lo(ch)? lomond|art of the blend/.test(n))
+    return "Whisky / Malts";
+
+  if (/southern comfort|martell/.test(n))
+    return "Bourbons / Brandy";
+
+  if (/wine|shiraz|chardonnay|prosecco|tempranillo|pinot|sauvignon|rosado|zinfandel/.test(n))
+    return pack === "small"
+      ? "Wine - Small Bottles"
+      : "Wine - Large Bottles";
+
+  if (/sambuca|tequila|sourz|aftershock|fireball|jager|jäger|jagermeister|agave|strawberry cream/.test(n))
+    return "Shots / Tequila";
+
+  if (/malibu|tia maria|baileys|martini|disaronno|midori|archers|glayva|drambuie|campari|cura[cç]ao|borghetti|ginger wine|harvey|qc cream|croft|passion fruit liqueur|almava|cointreau/.test(n))
+    return "Liqueurs";
+
+  return "Other";
+}
+
+// ==========================================
+// PRODUCT NORMALISATION
+// ==========================================
+
+function cleanName(name) {
+  let n = name.trim()
+    .replace(/\s+/g, " ")
+    .replace(/[–—]/g, "-");
+
+  const aliases = [
+    [/^smurnoff$/i, "Smirnoff"],
+    [/^banadian club$/i, "Canadian Club"],
+    [/^vodka alfred button$/i, "Alfred Button Vodka"],
+    [/^jj vodka villan vodka$/i, "JJ Whitley Vanilla Vodka"],
+    [/^jj whitley villan vodka$/i, "JJ Whitley Vanilla Vodka"],
+    [/^whutley neil/i, "Whitley Neill"],
+    [/^whitley neil/i, "Whitley Neill"],
+    [/^white sambuca$/i, "White Sambuca"],
+    [/^black sambuca$/i, "Black Sambuca"],
+    [/^jagermifter$/i, "Jägermeister"],
+    [/^jagermeister$/i, "Jägermeister"],
+    [/^run rafael rosado$/i, "Ron Rafael Rosado"],
+    [/^red afterhsock$/i, "Red Aftershock"],
+    [/^blue agava/i, "Blue Agave"],
+    [/^curacao bleu$/i, "Blue Curaçao"],
+    [/^tia\.maria$/i, "Tia Maria"],
+    [/^langs bana$/i, "Langs Banana"],
+    [/^captain morgans dark rum$/i, "Captain Morgan Dark Rum"],
+    [/^hop eden mill$/i, "Eden Mill Hop"],
+    [/^pink gin$/i, "Pink Gin"],
+    [/^loch lomond 12$/i, "Loch Lomond 12"],
+    [/^jura 12$/i, "Jura 12"],
+    [/^qc cream$/i, "QC Cream"],
+    [/^cro(f|ft)t$/i, "Croft"],
+    [/^gordon's$/i, "Gordon's Gin"],
+    [/^glens$/i, "Glens Gin"]
+  ];
+
+  for (const [pattern, replacement] of aliases) {
+    if (pattern.test(n)) {
+      n = n.replace(pattern, replacement);
+      break;
+    }
+  }
+
+  return n;
+}
+
+function keyFor(item) {
+  return (
+    item.name.toLowerCase().replace(/[^a-z0-9]/g,"") +
+    "|" + (item.pack || "")
+  );
+}
+
+// ==========================================
+// IMPORT PARSER
+// ==========================================
+
+function parseStock(text) {
+  const lines = text.split(/\r?\n/);
+  const items = [];
+  const missing = [];
+
+  let pack = "";
+  let headingCategory = "";
+
+  const headingMap = {
+    "vodka":"Vodka",
+    "whisky":"Whisky / Malts",
+    "whisky / malts":"Whisky / Malts",
+    "jack daniel's":"Jack Daniel's",
+    "jack daniels":"Jack Daniel's",
+    "rums":"Rums",
+    "rum":"Rums",
+    "gins":"Gins",
+    "gin":"Gins",
+    "bourbons / brandy":"Bourbons / Brandy",
+    "liqueurs":"Liqueurs",
+    "shots / tequila":"Shots / Tequila",
+    "shots":"Shots / Tequila",
+    "tequila":"Shots / Tequila"
+  };
+
+  for (let raw of lines) {
+    let line = raw.trim();
+
+    if (!line || /^[-=*#]+$/.test(line)) continue;
+
+    const lower = line.toLowerCase()
+      .replace(/[:：]$/,"")
+      .trim();
+
+    if (["upstairs","downstairs"].includes(lower)) continue;
+
+    if (/^big bottles?$/.test(lower)) {
+      pack = "large";
+      headingCategory = "Wine - Large Bottles";
+      continue;
+    }
+
+    if (/^small bottles?$/.test(lower)) {
+      pack = "small";
+      headingCategory = "Wine - Small Bottles";
+      continue;
+    }
+
+    if (/^prosecco - small bottles?$/.test(lower)) {
+      pack = "200ml";
+      headingCategory = "Prosecco - Small Bottles";
+      continue;
+    }
+
+    if (headingMap[lower]) {
+      headingCategory = headingMap[lower];
+      continue;
+    }
+
+    // Remove bullets and numbering punctuation.
+    line = line.replace(/^[*•\-]\s*/,"").trim();
+
+    let name = "";
+    let quantity = null;
+
+    // Format: 1 Product Name
+    let match = line.match(
+      /^(\d+(?:\.\d+)?)\s+(.+)$/
+    );
+
+    if (match) {
+      quantity = Number(match[1]);
+      name = match[2];
+    } else {
+      // Format: Product Name 1
+      match = line.match(
+        /^(.+?)\s+(-?\d+(?:\.\d+)?)$/
+      );
+
+      if (match) {
+        name = match[1];
+        quantity = Number(match[2]);
+      } else {
+        // Format: ProductName1
+        match = line.match(
+          /^(.+?)(\d+(?:\.\d+)?)$/
+        );
+
+        if (match && /[a-zA-Z]/.test(match[1])) {
+          name = match[1];
+          quantity = Number(match[2]);
+        } else {
+          name = line;
+        }
+      }
+    }
+
+    name = cleanName(name);
+
+    if (!name) continue;
+
+    if (quantity === null || !Number.isFinite(quantity)) {
+      missing.push(name);
+      continue;
+    }
+
+    let itemPack = pack;
+
+    // Distinguish the different small wine formats.
+    if (/prosecco/i.test(name) && pack === "small")
+      itemPack = "200ml";
+
+    let category = detectCategory(name, itemPack);
+
+    if (headingCategory &&
+        headingCategory !== "Wine - Large Bottles" &&
+        headingCategory !== "Wine - Small Bottles" &&
+        headingCategory !== "Prosecco - Small Bottles") {
+      category = headingCategory;
+    }
+
+    items.push({
+      name,
+      quantity,
+      category,
+      pack:itemPack
+    });
+  }
+
+  return {items, missing};
+}
+
+// ==========================================
+// IMPORT STOCK
+// ==========================================
+
+function importStock() {
+  const text = document.getElementById("stockInput").value.trim();
+  const location = document.getElementById("importLocation").value;
+
+  if (!text) {
+    notify("Paste your stock count first.");
+    return;
+  }
+
+  const parsed = parseStock(text);
+
+  if (!parsed.items.length) {
+    notify("No quantities were recognised.");
+    return;
+  }
+
+  const missingText = parsed.missing.length
+    ? "\n\nMissing quantities:\n" +
+      parsed.missing.join("\n")
+    : "";
+
+  const confirmation = confirm(
+    "Import " + parsed.items.length +
+    " entries into " + location.toUpperCase() +
+    "?\n\nThis replaces the existing count for that location only." +
+    missingText
+  );
+
+  if (!confirmation) return;
+
+  // Merge repeated product entries within this import.
+  const merged = new Map();
+
+  parsed.items.forEach(item => {
+    const key = keyFor(item);
+
+    if (merged.has(key)) {
+      merged.get(key).quantity += item.quantity;
+    } else {
+      merged.set(key, {...item});
+    }
+  });
+
+  const newStock = [...merged.values()];
+
+  db.history.unshift({
+    date:new Date().toISOString(),
+    location,
+    count:newStock.length
+  });
+
+  db.history = db.history.slice(0,50);
+
+  db[location] = newStock;
+
+  saveData();
+  renderAll();
+
+  document.getElementById("importInfo").textContent =
+    "Imported " + parsed.items.length + " entries, " +
+    "organised into " + newStock.length +
+    " unique products." +
+    (parsed.missing.length
+      ? " " + parsed.missing.length +
+        " entries were skipped because they had no quantity."
+      : "");
+
+  notify("Stock successfully imported!");
+}
+
+// ==========================================
+// LOCATION TABS
+// ==========================================
+
+function setLocation(location) {
+  currentTab = location;
+
+  document.querySelectorAll(".tab").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.tab === location
+    );
+  });
+
+  document.getElementById("importLocation").value =
+    location === "downstairs" ? "downstairs" : "upstairs";
+
+  document.getElementById("manualLocation").value =
+    location === "downstairs" ? "downstairs" : "upstairs";
+
+  renderAll();
+}
+
+// ==========================================
+// COMBINE STOCK
+// ==========================================
+
+function getCombined() {
+  const combined = new Map();
+
+  ["upstairs","downstairs"].forEach(location => {
+    db[location].forEach(item => {
+      const key = keyFor(item);
+
+      if (!combined.has(key)) {
+        combined.set(key, {
+          ...item,
+          upstairs:0,
+          downstairs:0
+        });
+      }
+
+      combined.get(key)[location] += item.quantity;
+    });
+  });
+
+  return [...combined.values()];
+}
+
+function getVisibleStock() {
+  if (currentTab === "combined") {
+    return getCombined();
+  }
+
+  return db[currentTab].map(item => ({
+    ...item,
+    upstairs:currentTab === "upstairs" ? item.quantity : 0,
+    downstairs:currentTab === "downstairs" ? item.quantity : 0
+  }));
+}
+
+// ==========================================
+// STOCK SHEET RENDERING
+// ==========================================
+
+function renderStock() {
+  const body = document.getElementById("stockBody");
+  const search = document.getElementById("search")
+    .value.toLowerCase();
+
+  const filter = document.getElementById("categoryFilter").value;
+
+  const isCombined = currentTab === "combined";
+
+  document.getElementById("sheetSubtitle").textContent =
+    currentTab === "combined"
+      ? "Combined upstairs and downstairs inventory"
+      : currentTab.toUpperCase() + " INVENTORY";
+
+  document.getElementById("tableHead").innerHTML =
+    isCombined
+      ? `<th>PRODUCT</th>
+         <th class="number">UPSTAIRS</th>
+         <th class="number">DOWNSTAIRS</th>
+         <th class="number">TOTAL</th>`
+      : `<th>PRODUCT</th>
+         <th>CATEGORY</th>
+         <th class="number">QUANTITY</th>`;
+
+  let items = getVisibleStock();
+
+  items = items.filter(item =>
+    item.name.toLowerCase().includes(search) &&
+    (filter === "all" || item.category === filter)
+  );
+
+  items.sort((a,b) =>
+    a.category.localeCompare(b.category) ||
+    a.name.localeCompare(b.name)
+  );
+
+  body.innerHTML = "";
+
+  document.getElementById("sheetCount").textContent =
+    items.length + " ITEMS";
+
+  document.getElementById("emptyMessage").style.display =
+    items.length ? "none" : "block";
+
+  let lastCategory = "";
+
+  items.forEach(item => {
+    if (item.category !== lastCategory) {
+      lastCategory = item.category;
+
+      const categoryRow = document.createElement("tr");
+      categoryRow.className = "category-row";
+
+      const cell = document.createElement("td");
+      cell.colSpan = isCombined ? 4 : 3;
+      cell.textContent = item.category.toUpperCase();
+
+      categoryRow.appendChild(cell);
+      body.appendChild(categoryRow);
+    }
+
+    const row = document.createElement("tr");
+
+    const nameCell = document.createElement("td");
+    nameCell.textContent = item.name +
+      (item.pack ? " (" + item.pack + ")" : "");
+
+    row.appendChild(nameCell);
+
+    if (isCombined) {
+      const up = makeCell(item.upstairs);
+      const down = makeCell(item.downstairs);
+      const total = makeCell(
+        item.upstairs + item.downstairs,
+        true
+      );
+
+      row.append(up,down,total);
+    } else {
+      const category = document.createElement("td");
+      category.textContent = item.category;
+
+      const quantity = makeCell(item.quantity,true);
+
+      row.append(category,quantity);
+    }
+
+    body.appendChild(row);
+  });
+}
+
+function makeCell(value, highlight=false) {
+  const td = document.createElement("td");
+  td.className = "number" + (highlight ? " total" : "");
+  td.textContent = Number(value.toFixed(2));
+  return td;
+}
+
+// ==========================================
+// CATEGORY FILTER
+// ==========================================
+
+function renderCategories() {
+  const select = document.getElementById("categoryFilter");
+  const previous = select.value;
+
+  const stock = getVisibleStock();
+
+  const available = [...new Set(
+    stock.map(item => item.category)
+  )].sort();
+
+  select.innerHTML =
+    '<option value="all">All categories</option>';
+
+  available.forEach(category => {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    select.appendChild(option);
+  });
+
+  if (available.includes(previous)) {
+    select.value = previous;
+  }
+}
+
+// ==========================================
+// DASHBOARD
+// ==========================================
+
+function updateDashboard() {
+  const all = getCombined();
+
+  document.getElementById("productCount").textContent =
+    all.length;
+
+  document.getElementById("upCount").textContent =
+    db.upstairs.length;
+
+  document.getElementById("downCount").textContent =
+    db.downstairs.length;
+}
+
+// ==========================================
+// MANUAL ADJUSTMENTS
+// ==========================================
+
+function adjustStock() {
+  const location = document.getElementById("manualLocation").value;
+  const name = cleanName(
+    document.getElementById("manualName").value
+  );
+
+  const quantity = Number(
+    document.getElementById("manualQty").value
+  );
+
+  if (!name || !document.getElementById("manualQty").value ||
+      !Number.isFinite(quantity)) {
+    notify("Enter a product and a valid quantity change.");
+    return;
+  }
+
+  const category = detectCategory(name);
+  const existing = db[location].find(item =>
+    item.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if (existing) {
+    existing.quantity = Math.round(
+      (existing.quantity + quantity) * 100
+    ) / 100;
+
+    if (existing.quantity < 0) {
+      notify("Stock cannot be negative.");
+      return;
+    }
+  } else {
+    if (quantity < 0) {
+      notify("Cannot remove stock from a product that does not exist.");
+      return;
+    }
+
+    db[location].push({
+      name,
+      quantity,
+      category,
+      pack:""
+    });
+  }
+
+  db.history.unshift({
+    date:new Date().toISOString(),
+    location,
+    count:1,
+    type:"Manual adjustment"
+  });
+
+  db.history = db.history.slice(0,50);
+
+  saveData();
+  renderAll();
+
+  document.getElementById("manualName").value = "";
+  document.getElementById("manualQty").value = "";
+
+  notify("Stock adjusted successfully.");
+}
+
+// ==========================================
+// HISTORY
+// ==========================================
+
+function renderHistory() {
+  const container = document.getElementById("historyList");
+
+  if (!db.history.length) {
+    container.innerHTML =
+      '<div class="empty">No previous stocktakes yet.</div>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  db.history.forEach(entry => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+
+    const left = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = entry.location.toUpperCase();
+
+    const date = document.createElement("div");
+    date.className = "muted";
+    date.textContent = new Date(entry.date).toLocaleString();
+
+    left.append(title,date);
+
+    const right = document.createElement("span");
+    right.className = "badge";
+    right.textContent = entry.type ||
+      entry.count + " PRODUCTS";
+
+    row.append(left,right);
+    container.appendChild(row);
+  });
+}
+
+// ==========================================
+// COPY STOCK SHEET
+// ==========================================
+
+function copySheet() {
+  const items = getVisibleStock();
+
+  let output = "PRODUCT\tUPSTAIRS\tDOWNSTAIRS\tTOTAL\n";
+
+  items.forEach(item => {
+    output +=
+      item.name + "\t" +
+      item.upstairs + "\t" +
+      item.downstairs + "\t" +
+      (item.upstairs + item.downstairs) + "\n";
+  });
+
+  navigator.clipboard.writeText(output)
+    .then(() => notify("Stock sheet copied!"))
+    .catch(() => notify("Clipboard access unavailable."));
+}
+
+// ==========================================
+// PRINT STOCK SHEET
+// ==========================================
+
+function printSheet() {
+  const items = getVisibleStock();
+
+  const rows = items.map(item =>
+    `<tr>
+      <td>${escapeHTML(item.name)}</td>
+      <td>${escapeHTML(item.category)}</td>
+      <td>${item.upstairs}</td>
+      <td>${item.downstairs}</td>
+      <td>${item.upstairs + item.downstairs}</td>
+    </tr>`
+  ).join("");
+
+  const win = window.open("","_blank");
+
+  if (!win) {
+    notify("Allow pop-ups to print the stock sheet.");
+    return;
+  }
+
+  win.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Stock Sheet</title>
+      <style>
+        body{font-family:Arial;padding:25px;color:#222}
+        h1{font-size:24px}
+        table{width:100%;border-collapse:collapse}
+        th,td{border:1px solid #ddd;padding:9px;text-align:left}
+        th{background:#eee}
+      </style>
+    </head>
+    <body>
+      <h1>STOCKROOM STOCK SHEET</h1>
+      <p>${new Date().toLocaleString()}</p>
+      <table>
+        <thead><tr>
+          <th>Product</th><th>Category</th>
+          <th>Upstairs</th><th>Downstairs</th><th>Total</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <script>window.onload=()=>window.print();<\/script>
+    </body>
+    </html>
+  `);
+
+  win.document.close();
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+// ==========================================
+// BACKUP & RESTORE
+// ==========================================
+
+function backupData() {
+  const backup = JSON.stringify(db,null,2);
+
+  navigator.clipboard.writeText(backup)
+    .then(() => notify("Backup copied to clipboard!"))
+    .catch(() => {
+      window.prompt("Copy your backup data:",backup);
+    });
+}
+
+function restoreData() {
+  const raw = window.prompt(
+    "Paste your STOCKROOM backup data here:"
+  );
+
+  if (!raw) return;
+
+  try {
+    const restored = JSON.parse(raw);
+
+    if (!Array.isArray(restored.upstairs) ||
+        !Array.isArray(restored.downstairs) ||
+        !Array.isArray(restored.history)) {
+      throw new Error("Invalid backup");
+    }
+
+    if (!confirm("Replace all current stock with this backup?"))
+      return;
+
+    db = restored;
+    saveData();
+    renderAll();
+
+    notify("Backup restored.");
+  } catch(e) {
+    notify("Invalid backup data.");
+  }
+}
+
+// ==========================================
+// CLEAR / RESET
+// ==========================================
+
+function clearInput() {
+  document.getElementById("stockInput").value = "";
+  document.getElementById("importInfo").textContent = "";
+}
+
+function clearHistory() {
+  if (!confirm("Clear all stocktake history?")) return;
+
+  db.history = [];
+  saveData();
+  renderHistory();
+
+  notify("History cleared.");
+}
+
+function resetAll() {
+  if (!confirm(
+    "WARNING: This deletes all stock and history. Continue?"
+  )) return;
+
+  db = emptyData();
+  saveData();
+  renderAll();
+
+  notify("All stock has been reset.");
+}
+
+// ==========================================
+// NOTIFICATIONS
+// ==========================================
+
+function notify(message) {
+  const box = document.getElementById("message");
+
+  box.textContent = message;
+  box.style.display = "block";
+
+  clearTimeout(window.stockroomMessageTimeout);
+
+  window.stockroomMessageTimeout = setTimeout(() => {
+    box.style.display = "none";
+  },3000);
+}
+
+// ==========================================
+// RENDER EVERYTHING
+// ==========================================
+
+function renderAll() {
+  updateDashboard();
+  renderCategories();
+  renderStock();
+  renderHistory();
+}
+
+renderAll();
+
+</script>
+
+</body>
+</html>

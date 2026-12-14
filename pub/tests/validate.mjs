@@ -43,6 +43,12 @@ check(html.includes('data-page="cellar"'), "Cellar navigation item is missing.")
 check(js.includes("cellar:renderCellar"), "Cellar route is not registered.");
 check(cellarModule.includes('from("ops_tasks")') && cellarModule.includes('from("ops_task_checks")'), "Cellar checks are not using existing shift task tables.");
 check(cellarModule.includes("function toggleCellarTask"), "Cellar task completion handler is missing.");
+const complianceModule = readFileSync(resolve(root, "modules/compliance/compliance.js"), "utf8");
+check(html.includes("modules/compliance/compliance.js"), "Compliance module is not loaded.");
+check(html.includes('data-page="compliance"'), "Compliance navigation item is missing.");
+check(js.includes("compliance:renderCompliance"), "Compliance route is not registered.");
+check(complianceModule.includes('from("ops_tasks")') && complianceModule.includes('from("ops_task_checks")'), "Compliance checklist is not using existing shift task tables.");
+check(complianceModule.includes("function toggleComplianceTask"), "Compliance task completion handler is missing.");
 
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");

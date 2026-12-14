@@ -25,8 +25,8 @@ check(orderImporter.includes("slice(0,name.length).toLowerCase()"), "Order impor
 check(js.includes('from("ops_events")') && js.includes('from("ops_handover_notes")') && js.includes('from("ops_maintenance")'), "Operations dashboard must load the existing events, handover and maintenance data.");
 check(js.includes("Operations at a glance") && js.includes("Upcoming events") && js.includes("Maintenance requiring attention"), "Operations dashboard panels are missing.");
 check(js.includes("function assignMaintenance") && js.includes("assigned_to:memberId||null"), "Manager maintenance assignment is missing.");
-check(js.includes("resolved_by:resolved?user.id:null") && js.includes("resolved_at:resolved?new Date().toISOString():null"), "Maintenance resolution audit fields are missing.");
-check(!js.includes("completed_at:status==="), "Maintenance must not write the unsupported completed_at column.");
+check(js.includes("completed_at:resolved?new Date().toISOString():null"), "Maintenance completion must use the verified completed_at column.");
+check(!js.includes("resolved_by:resolved") && !js.includes("resolved_at:resolved"), "Maintenance must not write unsupported resolution columns.");
 check(js.includes('neq("status","resolved")') && js.includes('neq("status","completed")'), "Dashboard open-item filters are missing.");
 for (const id of ["auth", "app", "pageContent", "modalRoot", "toastRoot", "authUsername", "authPassword"]) {
   check(html.includes(`id="${id}"`), `Critical application element #${id} is missing.`);

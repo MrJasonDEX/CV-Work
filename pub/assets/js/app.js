@@ -155,13 +155,15 @@ async function renderDashboard(){
  <div class="card">${recent.length?recent.map(m=>`<div class="check-row"><div style="flex:1"><strong>${esc(productName(m.product_id))}</strong><small>${esc(m.movement_type)} · ${dateText(m.created_at)}</small></div><span class="pill">${Number(m.quantity_delta)>0?"+":""}${m.quantity_delta}</span></div>`).join(""):'<div class="empty">No stock movements recorded yet.</div>'}</div>`;
 }
 
-async function renderInventory(){
+async async function renderInventory(){
+ const {data:supplierList,error:supplierError}=await db.from("suppliers").select("id,name").eq("workspace_id",workspaceId).order("name");
+ supplierRecords=supplierList||[];
  return `<div class="toolbar"><input id="inventorySearch" placeholder="Search products..." oninput="filterInventory()"><select id="categoryFilter" onchange="filterInventory()"><option value="">All categories</option>${[...new Set(products.map(p=>p.category).filter(Boolean))].sort().map(c=>`<option>${esc(c)}</option>`).join("")}</select><button class="primary" onclick="openProduct()">+ Add product</button></div>
- <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Pack</th><th>Current stock</th><th>Reorder level</th><th>Status</th><th></th></tr></thead><tbody id="inventoryRows">${products.map(inventoryRow).join("")}</tbody></table></div>`;
+ <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Pack</th><th>Supplier</th><th>Current stock</th><th>Reorder level</th><th>Status</th><th></th></tr></thead><tbody id="inventoryRows">${products.map(inventoryRow).join("")}</tbody></table></div>`;
 }
 function inventoryRow(p){
- const low=levelStatus(p)==="Low stock";
- return `<tr data-name="${esc((p.name+" "+p.category).toLowerCase())}" data-category="${esc(p.category||"")}"><td><strong>${esc(p.name)}</strong></td><td>${esc(p.category||"—")}</td><td>${esc(p.pack_size||"—")}</td><td><strong>${stockFor(p.id)}</strong> ${esc(p.stock_unit||"")}</td><td>${Number(p.reorder_level??p.par_level??0)}</td><td><span class="pill ${low?"red":"green"}">${low?"Low stock":"In stock"}</span></td><td><button onclick="openProduct('${p.id}')">Edit</button></td></tr>`;
+ const low=levelStatus(p)==="Low stock",supplier=supplierRecords.find(v=>v.id===p.supplier_id)?.name||"Unassigned";
+ return `<tr data-name="${esc((p.name+" "+p.category+" "+supplier).toLowerCase())}" data-category="${esc(p.category||"")}"><td><strong>${esc(p.name)}</strong></td><td>${esc(p.category||"—")}</td><td>${esc(p.pack_size||"—")}</td><td>${esc(supplier)}</td><td><strong>${stockFor(p.id)}</strong> ${esc(p.stock_unit||"")}</td><td>${Number(p.reorder_level??p.par_level??0)}</td><td><span class="pill ${low?"red":"green"}">${low?"Low stock":"In stock"}</span></td><td><button onclick="openProduct('${p.id}')">Edit</button></td></tr>`;
 }
 function filterInventory(){
  const q=$("inventorySearch").value.toLowerCase(),cat=$("categoryFilter").value;

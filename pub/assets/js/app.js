@@ -226,6 +226,7 @@ async function saveMovement(){
  if(!delta||!Number.isFinite(delta))return toast("Enter a valid quantity change");
  const {error}=await db.rpc("record_stock_movement",{p_product_id:id,p_movement_type:type,p_quantity_delta:delta,p_note:$("mNote").value.trim()});
  if(error)return toast(error.message);
+ await recordAudit(id?"product_updated":"product_created","product",id||null,{name:payload.name,supplier_id:payload.supplier_id,order_cycle:payload.order_cycle});
  closeModal();await refreshData();
 }
 
@@ -414,7 +415,9 @@ async function toggleTask(taskId,checked){
 }
 async function saveShiftNotes(){
  const {error}=await db.from("ops_shifts").update({notes:$("shiftNotes").value}).eq("id",currentShift.id);
- if(error)return toast(error.message);toast("Shift notes saved");
+ if(error)return toast(error.message);
+ await recordAudit("shift_notes_updated","shift",currentShift.id,{});
+ toast("Shift notes saved");
 }
 async function completeShift(){
  const incomplete=tasks.filter(t=>t.required&&!taskChecks.some(c=>c.task_id===t.id&&c.completed));

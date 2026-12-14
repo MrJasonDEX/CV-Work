@@ -166,18 +166,22 @@ function filterInventory(){
  const q=$("inventorySearch").value.toLowerCase(),cat=$("categoryFilter").value;
  document.querySelectorAll("#inventoryRows tr").forEach(tr=>tr.style.display=tr.dataset.name.includes(q)&&(!cat||tr.dataset.category===cat)?"":"none");
 }
-function openProduct(id){
+async function openProduct(id){
  const p=products.find(x=>x.id===id)||{};
+ const {data:suppliersData,error:supplierError}=await db.from("suppliers").select("id,name").eq("workspace_id",workspaceId).order("name");
+ if(supplierError)return toast("Could not load suppliers: "+supplierError.message);
+ const supplierOptions=(suppliersData||[]).map(v=>`<option value="${v.id}" ${p.supplier_id===v.id?"selected":""}>${esc(v.name)}</option>`).join("");
  $("modalRoot").innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2>${id?"Edit product":"Add product"}</h2><button onclick="closeModal()">✕</button></div>
  <div class="form-grid"><div class="full"><label>Product name</label><input id="pName" value="${esc(p.name||"")}"></div>
  <div><label>Category</label><input id="pCategory" value="${esc(p.category||"")}"></div><div><label>Pack size</label><input id="pPack" value="${esc(p.pack_size||"")}"></div>
  <div><label>Stock unit</label><input id="pUnit" value="${esc(p.stock_unit||"unit")}"></div>
  <div><label>Order type</label><select id="pCycle"><option value="">Not assigned</option><option value="Wednesday" ${p.order_cycle==="Wednesday"?"selected":""}>Beer Order</option><option value="Sunday" ${p.order_cycle==="Sunday"?"selected":""}>Spirit Order</option></select></div>
+ <div class="full"><label>Supplier</label><select id="pSupplier"><option value="">No supplier assigned</option>${supplierOptions}</select><small class="muted">Link this product to the supplier you normally order it from.</small></div>
  <div><label>Reorder level</label><input id="pReorder" type="number" min="0" value="${Number(p.reorder_level??p.par_level??0)}"></div><div><label>Par level</label><input id="pPar" type="number" min="0" value="${Number(p.par_level||0)}"></div></div>
  <button class="primary" style="width:100%;margin-top:18px" onclick="saveProduct('${id||""}')">Save product</button></div></div>`;
 }
 async function saveProduct(id){
- const payload={workspace_id:workspaceId,name:$("pName").value.trim(),category:$("pCategory").value.trim(),pack_size:$("pPack").value.trim(),stock_unit:$("pUnit").value.trim()||"unit",order_cycle:$("pCycle").value||null,reorder_level:Number($("pReorder").value||0),par_level:Number($("pPar").value||0),updated_at:new Date().toISOString()};
+ const payload={workspace_id:workspaceId,name:$("pName").value.trim(),category:$("pCategory").value.trim(),pack_size:$("pPack").value.trim(),stock_unit:$("pUnit").value.trim()||"unit",order_cycle:$("pCycle").value||null,supplier_id:$("pSupplier").value||null,reorder_level:Number($("pReorder").value||0),par_level:Number($("pPar").value||0),updated_at:new Date().toISOString()};
  if(!payload.name)return toast("Enter a product name");
  if(payload.reorder_level<0||payload.par_level<0)return toast("Stock levels cannot be negative");
  const r=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);

@@ -81,6 +81,7 @@ const reportsModule = readFileSync(resolve(root, "modules/reports/operations.js"
 check(html.includes("modules/reports/operations.js"), "Operations reports module is not loaded.");
 check(html.includes("data-page=" + String.fromCharCode(34) + "reports" + String.fromCharCode(34)), "Operations reports navigation item is missing.");
 check(js.includes("reports:renderReports"), "Operations reports route is not registered.");
+check(js.includes('if(currentPage==="reports")await loadOperationsReports();'), "Operations reports must load data immediately when opened.");
 check(reportsModule.includes('from("ops_shifts")') && reportsModule.includes('from("ops_task_checks")') && reportsModule.includes('from("ops_maintenance")'), "Operations reports must use existing workspace operations records.");
 check(reportsModule.includes("requiredFor") && reportsModule.includes("expectedChecks"), "Reports must calculate completion against required shift templates.");
 const auditModule = readFileSync(resolve(root, "modules/audit/audit.js"), "utf8");

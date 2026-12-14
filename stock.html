@@ -4,1122 +4,680 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#09070f">
-<title>BARORDER | Stock Sorter</title>
+<title>Bar Stock AI</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/fuse.js@7.1.0"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
-  --bg:#09070f;
-  --panel:#151220;
-  --panel2:#211b30;
-  --line:#342d45;
-  --muted:#aaa3b8;
-  --purple:#9565ff;
-  --green:#45d6a0;
-  --white:#f8f6ff;
+  --bg:#100d18;
+  --panel:#1b1627;
+  --panel2:#251e35;
+  --purple:#a78bfa;
+  --text:#f5f1ff;
+  --muted:#a99fba;
+  --border:#39304b;
 }
-
 * {box-sizing:border-box}
-
 body {
-  background:radial-gradient(ellipse at 15% 0%,#28183d,transparent 40%),var(--bg);
-  color:var(--white);
-  font-family:"DM Sans",sans-serif;
+  background:radial-gradient(ellipse at top,#30204b 0%,var(--bg) 55%);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
   min-height:100vh;
 }
-
-.app {
-  max-width:1050px;
-  margin:auto;
-  padding:24px 15px 60px;
+.container {max-width:900px}
+.brand-icon {
+  width:52px;height:52px;border-radius:17px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#8b5cf6,#5b21b6);
+  font-size:24px;
 }
-
-h1,h2,h3,.brand {font-family:"Outfit",sans-serif}
-
-.brand {
-  font-weight:800;
-  letter-spacing:.08em;
-}
-
-.brand span {color:#b99aff}
-
-.muted {color:var(--muted)}
-
-.hero {margin:35px 0 25px}
-
-.eyebrow {
-  color:#b99aff;
-  font-size:.72rem;
-  font-weight:800;
-  letter-spacing:.16em;
-  text-transform:uppercase;
-}
-
-.hero h1 {
-  font-size:clamp(2.2rem,7vw,3.6rem);
-  font-weight:800;
-  letter-spacing:-.04em;
-}
-
 .panel {
-  background:linear-gradient(145deg,#1c1929,#12101b);
-  border:1px solid var(--line);
+  background:rgba(27,22,39,.96);
+  border:1px solid var(--border);
   border-radius:20px;
   padding:22px;
-  box-shadow:0 18px 50px #0003;
+  margin-bottom:18px;
 }
-
+.form-control,.form-select {
+  background:#120f1c!important;
+  border:1px solid var(--border)!important;
+  color:var(--text)!important;
+  border-radius:12px;
+  padding:13px;
+}
+.form-control::placeholder {color:#81778f}
+.form-control:focus,.form-select:focus {
+  border-color:var(--purple)!important;
+  box-shadow:0 0 0 .2rem #a78bfa22!important;
+}
+.form-select option {background:#1b1627}
+.btn-primary {
+  background:linear-gradient(135deg,#8b5cf6,#6d28d9);
+  border:0;border-radius:12px;padding:13px 20px;
+  font-weight:700;
+}
+.btn-primary:hover {background:#7c3aed}
+.btn-outline-light {border-color:var(--border);border-radius:11px}
+.btn-outline-light:hover {background:var(--panel2)}
+.muted {color:var(--muted)}
 .choice {
-  width:100%;
-  height:100%;
-  text-align:left;
-  color:var(--white);
-  background:#171422;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:20px;
+  border:1px solid var(--border);
+  background:#15111f;
+  border-radius:15px;
+  padding:17px;
+  cursor:pointer;
   transition:.2s;
 }
-
-.choice:hover,.choice.active {
+.choice.active {
   border-color:var(--purple);
-  background:#261d3b;
-  transform:translateY(-2px);
+  background:#302247;
+  box-shadow:0 0 0 2px #a78bfa22;
 }
-
-.choice i {
-  font-size:1.8rem;
-  color:#b99aff;
-}
-
-.choice h3 {
-  font-size:1.2rem;
-  margin:12px 0 4px;
-}
-
-.choice p {
-  font-size:.88rem;
-  color:var(--muted);
-  margin:0;
-}
-
-.step {
-  display:inline-grid;
-  place-items:center;
-  width:28px;
-  height:28px;
-  border-radius:9px;
-  background:#34254f;
-  color:#d2c1ff;
-  font-weight:800;
-  margin-right:8px;
-}
-
-.form-control {
-  background:#0e0c16;
-  border:1px solid #39334b;
-  color:var(--white);
-  border-radius:12px;
-  padding:12px;
-}
-
-.form-control:focus {
-  background:#0e0c16;
-  color:white;
-  border-color:var(--purple);
-  box-shadow:0 0 0 .2rem #9465ff22;
-}
-
-.form-control::placeholder {color:#777184}
-
-textarea {
-  min-height:270px!important;
-  line-height:1.55!important;
-}
-
-.btn-primary {
-  --bs-btn-bg:#7045d9;
-  --bs-btn-border-color:#7045d9;
-  --bs-btn-hover-bg:#8255ee;
-  --bs-btn-hover-border-color:#8255ee;
-  border-radius:12px;
-  font-weight:700;
-  padding:10px 16px;
-}
-
-.btn-outline-light {
-  border-color:#514961;
-  color:#eee9f8;
-  border-radius:11px;
-}
-
-.section-title {font-weight:800}
-
-.category {
-  border:1px solid var(--line);
-  border-radius:13px;
-  overflow:hidden;
-  margin-bottom:12px;
-  background:#11101a;
-}
-
-.category-head {
-  padding:12px 15px;
-  background:#201a2d;
-  display:flex;
-  justify-content:space-between;
-  font-weight:800;
-}
-
-.item-row {
-  padding:11px 15px;
-  border-top:1px solid #292438;
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-}
-
-.item-row small {color:var(--muted)}
-
-.qty {
-  color:#cbb7ff;
-  font-weight:800;
+.choice .icon {font-size:25px;color:var(--purple)}
+.tag {
+  font-size:11px;
+  border-radius:30px;
+  padding:4px 9px;
+  background:#33264b;
+  color:#d8c7ff;
   white-space:nowrap;
 }
-
-.stat {
-  background:#100e18;
-  border:1px solid var(--line);
-  padding:13px;
-  border-radius:13px;
+.tag.warning {background:#49351d;color:#ffd89b}
+.tag.low {background:#49252c;color:#ffb6bd}
+.result-item {
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
 }
-
-.stat strong {
-  display:block;
-  font:800 1.35rem Outfit;
-}
-
-.stat span,.foot {
-  font-size:.78rem;
-  color:var(--muted);
-}
-
-.tag {
-  font-size:.7rem;
-  padding:4px 8px;
-  border-radius:20px;
-  background:#243a34;
-  color:#85e9c1;
-}
-
-.unmatched-row {
-  display:grid;
-  gap:8px;
-  padding:12px 0;
-  border-top:1px solid var(--line);
-}
-
-@media(min-width:650px) {
-  .unmatched-row {
-    grid-template-columns:1.2fr 1fr auto;
-    align-items:center;
-  }
-}
-
+.result-item:last-child {border:0}
 .hidden {display:none!important}
+textarea {min-height:230px!important}
+footer {color:#756b83;font-size:12px}
+.section-title {font-weight:700}
+.result-category {
+  color:#d8c7ff;
+  font-size:14px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.7px;
+  margin-top:22px;
+}
+.stat {
+  background:#15111f;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:12px;
+  text-align:center;
+}
+.stat strong {display:block;font-size:22px}
+.stat span {font-size:11px;color:var(--muted)}
 </style>
 </head>
 
 <body>
+<div class="container py-4 py-md-5">
 
-<main class="app">
-
-<div class="d-flex justify-content-between align-items-center">
-  <div class="brand">
-    <i class="bi bi-box-seam me-2"></i>BAR<span>ORDER</span>
+<header class="d-flex align-items-center gap-3 mb-4">
+  <div class="brand-icon"><i class="bi bi-box-seam"></i></div>
+  <div>
+    <h3 class="fw-bold mb-0">Bar Stock AI</h3>
+    <div class="muted small">Your personal pub ordering assistant</div>
   </div>
-  <span class="badge rounded-pill text-bg-dark border">
-    Your bar · Stock sorter
-  </span>
-</div>
-
-<header class="hero">
-  <div class="eyebrow">Weekly bar stock</div>
-  <h1>
-    Turn your notes into<br>
-    <span style="color:#b99cff">an order sheet.</span>
-  </h1>
-  <p class="muted">
-    Choose your order, paste your Notepad count and sort it into your bar's categories.
-  </p>
 </header>
 
-<!-- STEP 1 -->
-
-<section class="panel mb-4" id="choice">
-
-  <div class="mb-3">
-    <span class="step">1</span>
-    <b>Which order are you doing?</b>
+<section class="panel">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="section-title mb-0">01. Select your order</h5>
+    <span class="tag">ORDER TYPE</span>
   </div>
 
   <div class="row g-3">
-
-    <div class="col-md-6">
-      <button class="choice" id="spiritBtn" onclick="choose('spirit')">
-        <i class="bi bi-cup-straw"></i>
-        <h3>Spirit order</h3>
-        <p>Sunday · Spirits, whisky, rum, gin, shots and wine.</p>
-      </button>
+    <div class="col-6">
+      <div class="choice active" id="wednesdayChoice" onclick="chooseOrder('Wednesday')">
+        <div class="icon mb-2"><i class="bi bi-cup-straw"></i></div>
+        <div class="fw-bold">Wednesday</div>
+        <div class="muted small">Beer & soft drinks</div>
+      </div>
     </div>
-
-    <div class="col-md-6">
-      <button class="choice" id="beerBtn" onclick="choose('beer')">
-        <i class="bi bi-beer"></i>
-        <h3>Beer order</h3>
-        <p>Wednesday · Kegs, bottled beer, soft drinks, mixers and juice.</p>
-      </button>
+    <div class="col-6">
+      <div class="choice" id="sundayChoice" onclick="chooseOrder('Sunday')">
+        <div class="icon mb-2"><i class="bi bi-wine"></i></div>
+        <div class="fw-bold">Sunday</div>
+        <div class="muted small">Spirits & wines</div>
+      </div>
     </div>
-
   </div>
-
-  <p class="muted small mt-3 mb-0" id="chosen">
-    Choose one to continue.
-  </p>
-
 </section>
 
-<!-- STEP 2 -->
-
-<section class="panel mb-4 hidden" id="paste">
-
-  <div class="mb-2">
-    <span class="step">2</span>
-    <b>Paste your stock count</b>
+<section class="panel">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="section-title mb-0">02. Your stock notes</h5>
+    <span class="tag">PASTE FROM NOTEPAD</span>
   </div>
 
   <p class="muted small">
-    Paste it exactly as you wrote it in Notepad. Amounts and bottle sizes are fine.
+    Paste your stock exactly as you write it. Gemini will try to recognise
+    products, spelling mistakes and quantities.
   </p>
 
-  <textarea
-    id="notes"
-    class="form-control"
-    placeholder="Example:
-Smirnoff 0.7
-Glens 1.2
-Grouse 70cl - 2 bottles
-Bacardi 0.5">
-  </textarea>
+  <textarea id="stockInput" class="form-control"
+    placeholder="Paste your stock here...&#10;&#10;Example:&#10;Smirnoff 2&#10;Gordons Pink 1&#10;Grey Goose 70cl - 3"></textarea>
 
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
-
-    <span class="foot">
-      <i class="bi bi-shield-check me-1"></i>
-      Saved locally in this browser only.
-    </span>
-
-    <div class="d-flex gap-2">
-      <button class="btn btn-outline-light" onclick="notes.value=''">
-        Clear
-      </button>
-
-      <button class="btn btn-primary" onclick="sortStock()">
-        <i class="bi bi-magic me-2"></i>
-        Sort my stock
-      </button>
-    </div>
-
+  <div class="d-flex justify-content-between mt-2">
+    <span class="muted small" id="characterCount">0 characters</span>
+    <button class="btn btn-sm btn-outline-light" onclick="clearInput()">
+      <i class="bi bi-trash"></i> Clear
+    </button>
   </div>
 
+  <button class="btn btn-primary w-100 mt-3" id="sortButton" onclick="sortStock()">
+    <i class="bi bi-stars me-2"></i>Sort my stock with Gemini
+  </button>
+
+  <div class="muted small text-center mt-3">
+    <i class="bi bi-shield-lock me-1"></i>
+    Your API key is held by your Cloudflare Worker.
+  </div>
 </section>
 
-<!-- RESULTS -->
+<section class="panel">
+  <h5 class="section-title mb-3">03. Connection settings</h5>
+  <label class="form-label small muted">Cloudflare Worker URL</label>
+  <input id="workerUrl" class="form-control"
+    placeholder="https://bar-stock-ai.yourname.workers.dev">
+  <div class="d-flex gap-2 mt-2">
+    <button class="btn btn-outline-light btn-sm" onclick="saveSettings()">
+      <i class="bi bi-save me-1"></i>Save URL
+    </button>
+    <button class="btn btn-outline-light btn-sm" onclick="testConnection()">
+      <i class="bi bi-plug me-1"></i>Test connection
+    </button>
+  </div>
+  <div id="connectionStatus" class="muted small mt-2">
+    Enter your Worker URL to connect Gemini.
+  </div>
+</section>
 
-<section id="results" class="hidden">
-
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-
+<section class="panel hidden" id="resultsPanel">
+  <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
-      <div class="eyebrow">Step 3 · Sorted result</div>
-      <h2 id="resultTitle" class="mb-0">Your order</h2>
+      <h5 class="section-title mb-1">04. Your sorted order</h5>
+      <div class="muted small" id="resultSummary"></div>
     </div>
-
-    <button class="btn btn-outline-light btn-sm" onclick="editNotes()">
-      <i class="bi bi-pencil me-1"></i>
-      Edit notes
-    </button>
-
+    <span class="tag">GEMINI RESULTS</span>
   </div>
 
-  <div class="row g-2 mb-3" id="stats"></div>
-
-  <div class="panel mb-3">
-
-    <div class="d-flex justify-content-between mb-3">
-      <b>Recognised stock</b>
-      <span class="tag" id="matchedTag"></span>
+  <div class="row g-2 mb-3">
+    <div class="col-4">
+      <div class="stat"><strong id="matchedCount">0</strong><span>Matched</span></div>
     </div>
-
-    <div id="sorted"></div>
-
+    <div class="col-4">
+      <div class="stat"><strong id="unknownCount">0</strong><span>Check these</span></div>
+    </div>
+    <div class="col-4">
+      <div class="stat"><strong id="totalCount">0</strong><span>Total lines</span></div>
+    </div>
   </div>
 
-  <div class="panel mb-3" id="unknownPanel">
+  <div id="resultItems"></div>
 
-    <b>Needs a quick check</b>
-
-    <p class="muted small">
-      Choose a suggested product if a line was not recognised.
-      Otherwise it stays in the final notes.
-    </p>
-
-    <div id="unknown"></div>
-
+  <div id="notesArea" class="mt-3 hidden">
+    <h6 class="fw-bold">AI notes</h6>
+    <ul id="notesList" class="muted small"></ul>
   </div>
 
-  <div class="d-flex flex-wrap gap-2">
-
-    <button class="btn btn-primary" onclick="copyList()">
-      <i class="bi bi-clipboard me-2"></i>
-      Copy sorted list
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <button class="btn btn-primary flex-grow-1" onclick="copyResults()">
+      <i class="bi bi-clipboard me-1"></i>Copy order
     </button>
-
-    <button class="btn btn-outline-light" onclick="downloadList()">
-      <i class="bi bi-download me-2"></i>
-      Download .txt
+    <button class="btn btn-outline-light flex-grow-1" onclick="downloadResults()">
+      <i class="bi bi-download me-1"></i>Download TXT
     </button>
-
-    <button class="btn btn-outline-light" onclick="resetAll()">
-      <i class="bi bi-arrow-repeat me-2"></i>
-      New stock count
-    </button>
-
   </div>
-
-  <p class="foot mt-3">
-    Check your sorted list before ordering. This tool sorts your stock count;
-    it does not calculate what quantity you need to buy.
-  </p>
-
 </section>
 
-<div class="text-center foot mt-4">
-  BARORDER · Made for your weekly bar stocktake
-</div>
-
-</main>
-
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="toast" class="toast text-bg-dark">
-    <div class="toast-body" id="toastText"></div>
+<section class="panel hidden" id="errorPanel">
+  <div class="text-danger fw-bold mb-2">
+    <i class="bi bi-exclamation-triangle me-2"></i>Something went wrong
   </div>
+  <div id="errorText" class="muted small"></div>
+</section>
+
+<footer class="text-center py-3">
+  Bar Stock AI · Powered by Gemini · Built for your bar
+</footer>
 </div>
 
 <script>
+/* =========================================
+   BAR STOCK AI
+   Change the Worker URL in Connection Settings.
+========================================= */
 
-// =====================================
-// MASTER PRODUCT LISTS
-// =====================================
+let orderType = "Wednesday";
+let latestResults = null;
 
-const M = {
+const catalogue = {
+  Wednesday: {
+    "Kegs": [
+      "Tennents (11gal)", "Best (11gal)", "Guinness (30ltr)",
+      "Stella (11gal)", "Strongbow (11gal)", "Moretti (30ltr)",
+      "Cruzcampo (30ltr)", "Guinness Zero Pint Cans"
+    ],
+    "Bottle Beer": [
+      "Moretti 330ml", "Peroni Zero 330ml", "Corona 330ml",
+      "Coors 330ml", "Becks 330ml", "Peroni 330ml",
+      "Peroni Gluten Free 330ml", "Budweiser 330ml", "Stella 330ml"
+    ],
+    "Bag in Box / Cordials": [
+      "BIB Lemonade (BIB)", "BIB Cola (BIB)",
+      "Orange Cordial (Ltr)", "Blackcurrant Cordial (Ltr)",
+      "Lime Cordial (Ltr)"
+    ],
+    "Soft Drinks Bottles / Cans": [
+      "Coke 330ml", "Diet Coke 330ml", "Irn Bru 330ml",
+      "Diet Bru 330ml", "Red Bull 330ml", "Sprite Sugar Free 330ml",
+      "Coke Zero 330ml", "Fanta 330ml", "Diet Fanta 330ml"
+    ],
+    "Mixers": [
+      "Ginger Beer 200ml", "Orange Juice Bottles 200ml",
+      "F/Orange 200ml", "Tonic Can 125ml", "Tonic 200ml",
+      "S/Tonic Can 125ml", "S/Tonic 200ml",
+      "Ginger Ale Can 125ml", "Ginger Ale 200ml"
+    ],
+    "Fruit Juice": []
+  },
 
-spirit: [
-
-["VODKA",[
-"Smirnoff|1.5",
-"Glens|1.5",
-"Glens|70cl",
-"Grey Goose|70cl",
-"Grey Goose Strawberry Lemongrass|70cl",
-"Alfred Vanilla|70cl",
-"JJ Whitley Raspberry|70cl",
-"JJ Whitley Vanilla|70cl",
-"Raspberry Stolichnaya|70cl",
-"Absolut|70cl"
-]],
-
-["WHISKY / MALTS",[
-"Grouse|1.5",
-"Grouse|70cl",
-"Whyte & Mackay|1.5",
-"Bells|1.5",
-"Black Bottle|1.5",
-"Scottish Leader|1.5",
-"Highland Park|70cl",
-"Monkey Shoulder|70cl",
-"Glenmorangie|70cl",
-"Chivas Regal 12YO|70cl",
-"Glengoyne|70cl",
-"Crabbie 8|70cl",
-"Glenkinchie 12|70cl",
-"Tamnavulin|70cl",
-"Glenfiddich|70cl",
-"Laphroaig 10|70cl",
-"Bowmore 12|70cl",
-"Jura 10|70cl",
-"Jura 12|70cl",
-"Bunnahabhain|70cl",
-"Arran 10|70cl",
-"Loch Lomond Original|70cl",
-"Loch Lomond 12|70cl",
-"Talisker|70cl",
-"Tobermory 12|70cl",
-"Dewars 8|70cl",
-"Bulleit Rye|70cl",
-"Canadian Club|70cl",
-"Jamesons Irish Whiskey|70cl",
-"Bushmills Original|70cl",
-"Bushmills Black Bush|70cl",
-"JW Black|70cl",
-"JW Red|70cl",
-"JW Gold|70cl"
-]],
-
-["RUMS",[
-"Bacardi|1.5",
-"Kraken Black|70cl",
-"Kraken Cherry|70cl",
-"Havana Especial|70cl",
-"Havana 7 Club|70cl",
-"OVD|70cl",
-"OVD|1.5",
-"Morgans|1.5",
-"Morgans Dark Rum|70cl",
-"Morgans Tiki|70cl",
-"Langs Banana Rum|70cl",
-"Deadmans Finger Original|70cl",
-"Deadmans Finger Mango|70cl",
-"Deadmans Finger Passionfruit|70cl"
-]],
-
-["GINS",[
-"Gordons Gin|1.5",
-"Gordons Pink|70cl",
-"Gordons Med Orange|70cl",
-"Gordons Passionfruit|70cl",
-"Gordons Lemon|70cl",
-"Beefeater Dry|70cl",
-"Beefeater Peach & Raspberry|70cl",
-"Beefeater Pink Strawberry|70cl",
-"Beefeater Rhubarb Cranberry|70cl",
-"Whitley Original|70cl",
-"Whitley Dry Gin|70cl",
-"Whitley Small|70cl",
-"Whitley Raspberry|70cl",
-"Whitley Watermelon|70cl",
-"Whitley Parma Violet|70cl",
-"Whitley Quince|70cl",
-"Bombay Sapphire|70cl",
-"Hendricks|70cl",
-"Tanqueray Rangpur Lime|70cl",
-"Ben Lomond|70cl",
-"Islay Gin|70cl",
-"Daffys|70cl",
-"Boe Passion|70cl",
-"Glens Gin|1.5",
-"Edinburgh Plum Gin|70cl",
-"Eden Hop|70cl",
-"Eden Original|70cl",
-"Red Door|70cl",
-"Wildcat|70cl",
-"Bloom|70cl",
-"Calums Cabin|70cl",
-"Blackwoods|70cl",
-"Alfred Button London Dry Gin|70cl",
-"Brockmans Summer Fruit|70cl",
-"Brockmans Orange Kiss|70cl"
-]],
-
-["BOURBONS / BRANDY",[
-"Jack Daniels|1.5",
-"Jack Daniels Fire|70cl",
-"Jack Daniels Honey|70cl",
-"Jack Daniels Apple|70cl",
-"Martell|1.5",
-"Southern Comfort|1.5"
-]],
-
-["LIQUEURS",[
-"Malibu|70cl",
-"Tia Maria|70cl",
-"Baileys|70cl",
-"Martini Bianco|70cl",
-"Dry Martini|70cl",
-"Disaronno|70cl",
-"Midori|70cl",
-"Peach Schnapps|70cl",
-"Glayva|70cl",
-"Drambuie|70cl",
-"Pernod|70cl",
-"Cointreau|70cl",
-"Harveys|70cl",
-"QC Cream|70cl",
-"Croft Sherry|70cl"
-]],
-
-["SHOTS",[
-"Fireball|70cl",
-"Tequila Rose|70cl",
-"Dead Mans Strawberry Cream|70cl",
-"Sambuca White|70cl",
-"Sambuca Black|70cl",
-"Jaeger|70cl",
-"Caffe Borghetti Coffee|70cl",
-"Tequila Silver|70cl",
-"Tequila Gold|70cl",
-"Aftershock Red|70cl",
-"Aftershock Blue|70cl",
-"Aftershock Black|70cl",
-"Apple Sourz|70cl",
-"Cherry Sourz|70cl"
-]],
-
-["WINE",[
-"Chardonnay|70cl",
-"Airen|70cl",
-"Sauvignon Blanc|70cl",
-"Pinot Grigio|70cl",
-"Rosado|70cl",
-"Tempranillo|70cl",
-"Malbec|70cl",
-"Shiraz|70cl",
-"Pinot Grigio|187ml",
-"Chardonnay|187ml",
-"Sauvignon Blanc|187ml",
-"White Zinfandel|187ml",
-"Shiraz|187ml",
-"Merlot|187ml",
-"Small Prosecco|200ml"
-]]
-
-],
-
-beer: [
-
-["KEGS",[
-"Tennents|11gal",
-"Best|11gal",
-"Guinness|30ltr",
-"Stella|11gal",
-"Strongbow|11gal",
-"Moretti|30ltr",
-"Cruzcampo|30ltr",
-"Guinness Zero Pint Cans|"
-]],
-
-["BOTTLE BEER",[
-"Moretti|330ml",
-"Peroni Zero|330ml",
-"Corona|330ml",
-"Coors|330ml",
-"Becks|330ml",
-"Peroni|330ml",
-"Peroni Gluten Free|330ml",
-"Budweiser|330ml",
-"Stella|330ml"
-]],
-
-["BAG IN BOX / CORDIALS",[
-"BIB Lemonade|BIB",
-"BIB Cola|BIB",
-"Orange Cordial|Ltr",
-"Blackcurrant Cordial|Ltr",
-"Lime Cordial|Ltr"
-]],
-
-["SOFTS BTL / CANS",[
-"Coke|330ml",
-"Diet Coke|330ml",
-"Irn Bru|330ml",
-"Diet Bru|330ml",
-"Red Bull|330ml",
-"Sprite Sugar Free|330ml",
-"Coke Zero|330ml",
-"Fanta|330ml",
-"Diet Fanta|330ml"
-]],
-
-["MIXERS",[
-"Ginger Beer|200ml",
-"Orange Juice Bottles|200ml",
-"F/Orange|200ml",
-"Tonic Can|125ml",
-"Tonic|200ml",
-"S/Tonic Can|125ml",
-"S/Tonic|200ml",
-"Ginger Ale Can|125ml",
-"Ginger Ale|200ml"
-]],
-
-["FRUIT JUICE",[
-"Orange Juice|Bottle",
-"Apple Juice|Bottle",
-"Pineapple Juice|Bottle",
-"Cranberry Juice|Bottle",
-"Tomato Juice|Bottle"
-]]
-
-]
-
+  Sunday: {
+    "Vodka": [
+      "Smirnoff 1.5", "Glens 1.5", "Glens 70cl", "Grey Goose 70cl",
+      "Grey Goose Strawberry Lemongrass 70cl", "Alfred Vanilla 70cl",
+      "JJ Whitley Raspberry 70cl", "JJ Whitley Vanilla 70cl",
+      "Raspberry Stolichnaya 70cl", "Absolut 70cl"
+    ],
+    "Whisky / Malts": [
+      "Grouse 1.5", "Grouse 70cl", "Whyte & Mackay 1.5",
+      "Bells 1.5", "Black Bottle 1.5", "Scottish Leader 1.5",
+      "Highland Park 70cl", "Monkey Shoulder 70cl",
+      "Glenmorangie 70cl", "Chivas Regal 12YO 70cl",
+      "Glengoyne 70cl", "Crabbie 8 70cl", "Glenkinchie 12 70cl",
+      "Tamnavulin 70cl", "Glenfiddich 70cl", "Laphroaig 10 70cl",
+      "Bowmore 12 70cl", "Jura 10 70cl", "Jura 12 70cl",
+      "Bunnahabhain 70cl", "Arran 10 70cl",
+      "Loch Lomond Original 70cl", "Loch Lomond 12 70cl",
+      "Talisker 70cl", "Tobermory 12 70cl", "Dewars 8 70cl",
+      "Bulleit Rye 70cl", "Canadian Club 70cl",
+      "Jamesons Irish Whiskey 70cl", "Bushmills Original 70cl",
+      "Bushmills Black Bush 70cl", "JW Black 70cl",
+      "JW Red 70cl", "JW Gold 70cl"
+    ],
+    "Rums": [
+      "Bacardi 1.5", "Kraken Black 70cl", "Kraken Cherry 70cl",
+      "Havana Especial 70cl", "Havana 7 Club 70cl", "OVD 70cl",
+      "OVD 1.5", "Morgans 1.5", "Morgans Dark Rum 70cl",
+      "Morgans Tiki 70cl", "Langs Banana Rum 70cl",
+      "Deadmans Finger Original 70cl", "Deadmans Finger Mango 70cl",
+      "Deadmans Finger Passionfruit 70cl"
+    ],
+    "Gins": [
+      "Gordons Gin 1.5", "Gordons Pink 70cl", "Gordons Med Orange 70cl",
+      "Gordons Passionfruit 70cl", "Gordons Lemon 70cl",
+      "Beefeater Dry 70cl", "Beefeater Peach & Raspberry 70cl",
+      "Beefeater Pink Strawberry 70cl", "Beefeater Rhubarb Cranberry 70cl",
+      "Whitley Original 70cl", "Whitley Dry Gin 70cl",
+      "Whitley Small 70cl", "Whitley Raspberry 70cl",
+      "Whitley Watermelon 70cl", "Whitley Parma Violet 70cl",
+      "Whitley Quince 70cl", "Bombay Sapphire 70cl",
+      "Hendricks 70cl", "Tanqueray Rangpur Lime 70cl",
+      "Ben Lomond 70cl", "Islay Gin 70cl", "Daffys 70cl",
+      "Boe Passion 70cl", "Glens Gin 1.5",
+      "Edinburgh Plum Gin 70cl", "Eden Hop 70cl",
+      "Eden Original 70cl", "Red Door 70cl", "Wildcat 70cl",
+      "Bloom 70cl", "Calums Cabin 70cl", "Blackwoods 70cl",
+      "Alfred Button London Dry Gin 70cl",
+      "Brockmans Summer Fruit 70cl", "Brockmans Orange Kiss 70cl"
+    ],
+    "Bourbons / Brandy": [
+      "Jack Daniels 1.5", "Jack Daniels Fire 70cl",
+      "Jack Daniels Honey 70cl", "Jack Daniels Apple 70cl",
+      "Martell 1.5", "Southern Comfort 1.5"
+    ],
+    "Liqueurs": [
+      "Malibu 70cl", "Tia Maria 70cl", "Baileys 70cl",
+      "Martini Bianco 70cl", "Dry Martini 70cl", "Disaronno 70cl",
+      "Midori 70cl", "Peach Schnapps 70cl", "Glayva 70cl",
+      "Drambuie 70cl", "Pernod 70cl", "Cointreau 70cl",
+      "Harveys 70cl", "QC Cream 70cl", "Croft Sherry 70cl"
+    ],
+    "Shots": [
+      "Fireball 70cl", "Tequila Rose 70cl",
+      "Dead Mans Strawberry Cream 70cl", "Sambuca White 70cl",
+      "Sambuca Black 70cl", "Jaeger 70cl",
+      "Caffe Borghetti Coffee 70cl", "Tequila Silver 70cl",
+      "Tequila Gold 70cl", "Aftershock Red 70cl",
+      "Aftershock Blue 70cl", "Aftershock Black 70cl",
+      "Apple Sourz 70cl", "Cherry Sourz 70cl"
+    ],
+    "Wine": [
+      "Chardonnay 70cl", "Airen 70cl", "Sauvignon Blanc 70cl",
+      "Pinot Grigio 70cl", "Rosado 70cl", "Tempranillo 70cl",
+      "Malbec 70cl", "Shiraz 70cl", "Pinot Grigio 187ml",
+      "Chardonnay 187ml", "Sauvignon Blanc 187ml",
+      "White Zinfandel 187ml", "Shiraz 187ml",
+      "Merlot 187ml", "Small Prosecco 200ml"
+    ]
+  }
 };
-
-// =====================================
-// APPLICATION
-// =====================================
-
-let type = "";
-let good = [];
-let unknown = [];
-let finalText = "";
 
 const $ = id => document.getElementById(id);
 
-function choose(t) {
-  type = t;
-
-  $("spiritBtn").classList.toggle("active",t==="spirit");
-  $("beerBtn").classList.toggle("active",t==="beer");
-
-  $("chosen").textContent =
-    t==="spirit"
-    ? "Sunday spirit order selected."
-    : "Wednesday beer order selected.";
-
-  $("paste").classList.remove("hidden");
-  $("results").classList.add("hidden");
-  $("notes").focus();
+function chooseOrder(type) {
+  orderType = type;
+  $("wednesdayChoice").classList.toggle("active", type === "Wednesday");
+  $("sundayChoice").classList.toggle("active", type === "Sunday");
+  $("resultsPanel").classList.add("hidden");
+  $("errorPanel").classList.add("hidden");
 }
 
-function norm(s) {
-  return s.toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g,"")
-    .replace(/&/g," and ")
-    .replace(/[^a-z0-9]/g,"");
+function clearInput() {
+  $("stockInput").value = "";
+  updateCount();
 }
 
-function parse(line) {
-
-  let s = line.trim()
-    .replace(/^[•*\-]+\s*/,"")
-    .replace(/^\d+[.)]\s*/,"");
-
-  if (!s) return null;
-
-  let name = s;
-  let qty = "";
-
-  let m = s.match(/\s{2,}(.+)$/);
-
-  if (m) {
-    qty = m[1].trim();
-    name = s.slice(0,m.index).trim();
-  } else {
-
-    m = s.match(
-      /\s+((?:\d+(?:\.\d+)?\s*(?:cl|ml|ltr|l|gal|btl|bottles?|cans?)|(?:\d+(?:\.\d+)?))\s*(?:btl|bottles?|cans?)?)$/i
-    );
-
-    if (m) {
-      qty = m[1].trim();
-      name = s.slice(0,m.index).trim();
-    }
-
-  }
-
-  return {raw:line.trim(),name,qty};
+function updateCount() {
+  $("characterCount").textContent =
+    $("stockInput").value.length.toLocaleString() + " characters";
 }
 
-function allItems() {
-  return M[type].flatMap(([cat,arr]) =>
-    arr.map(v => {
-      let [name,size] = v.split("|");
-      return {
-        cat,
-        name,
-        size,
-        label:name+(size?" · "+size:"")
-      };
-    })
-  );
-}
+$("stockInput").addEventListener("input", updateCount);
 
-function score(a,b) {
-
-  a = norm(a);
-  b = norm(b);
-
-  if (a===b) return 1;
-
-  if (a.includes(b)||b.includes(a)) return .83;
-
-  const aliases = {
-    "absolute":"absolut",
-    "kracken":"kraken",
-    "jaeger":"jager",
-    "jagermeister":"jaeger",
-    "tanquery":"tanqueray",
-    "cruzcamp":"cruzcampo"
-  };
-
-  for (const [x,y] of Object.entries(aliases)) {
-    if (
-      a===norm(x)&&b===norm(y) ||
-      b===norm(x)&&a===norm(y)
-    ) return .9;
-  }
-
-  return 0;
-}
-
-function sortStock() {
-
-  if (!type) return;
-
-  if (!$("notes").value.trim()) {
-    toast("Paste your stock count first.");
-    return;
-  }
-
-  let items = allItems();
-
-  good = [];
-  unknown = [];
-
-  $("notes").value.split(/\r?\n/).forEach((line,index) => {
-
-    let p = parse(line);
-    if (!p) return;
-
-    let key = norm(p.name);
-
-    if (!key || M[type].some(([c])=>norm(c)===key)) return;
-
-    let ranked = items.map(it => ({
-      it,
-      s:score(p.name,it.name)
-    })).sort((a,b)=>b.s-a.s);
-
-    let best = ranked[0];
-
-    if (best && best.s>=.8) {
-
-      let chosen = best.it;
-
-      // Try to use the correct bottle size where possible.
-      if (p.qty) {
-        let same = ranked.find(x =>
-          x.s>=.7 && norm(x.it.size)===norm(p.qty)
-        );
-
-        if (same) chosen = same.it;
-      }
-
-      good.push({
-        cat:chosen.cat,
-        name:chosen.name,
-        size:chosen.size,
-        qty:p.qty,
-        raw:p.raw
-      });
-
-    } else {
-
-      let suggestions = window.Fuse
-        ? new Fuse(items,{
-            keys:["name","label"],
-            threshold:.38
-          }).search(p.name,{limit:5}).map(x=>x.item)
-        : ranked.slice(0,5).map(x=>x.it);
-
-      unknown.push({
-        ...p,
-        index,
-        suggestions
-      });
-
-    }
-
-  });
-
-  render();
-}
-
-function esc(s) {
-  return String(s??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[c]));
-}
-
-function render() {
-
-  $("results").classList.remove("hidden");
-
-  $("resultTitle").textContent =
-    type==="spirit"
-    ? "Sunday spirit order"
-    : "Wednesday beer order";
-
-  $("stats").innerHTML = `
-    <div class="col-4">
-      <div class="stat">
-        <strong>${good.length}</strong>
-        <span>Matched</span>
-      </div>
-    </div>
-
-    <div class="col-4">
-      <div class="stat">
-        <strong>${unknown.length}</strong>
-        <span>Check needed</span>
-      </div>
-    </div>
-
-    <div class="col-4">
-      <div class="stat">
-        <strong>${good.length+unknown.length}</strong>
-        <span>Lines read</span>
-      </div>
-    </div>
-  `;
-
-  $("matchedTag").textContent = good.length+" matched";
-  $("sorted").innerHTML = "";
-
-  M[type].forEach(([cat]) => {
-
-    let rows = good.filter(r=>r.cat===cat);
-    if (!rows.length) return;
-
-    let box = document.createElement("div");
-    box.className = "category";
-
-    box.innerHTML = `
-      <div class="category-head">
-        <span>${esc(cat)}</span>
-        <span class="muted small">${rows.length} lines</span>
-      </div>
-    `;
-
-    rows.forEach(r => {
-
-      let d = document.createElement("div");
-      d.className = "item-row";
-
-      d.innerHTML = `
-        <div>
-          <b>${esc(r.name)}</b><br>
-          <small>${esc(r.size||"")}</small>
-        </div>
-        <div class="qty">${esc(r.qty||"—")}</div>
-      `;
-
-      box.appendChild(d);
-
-    });
-
-    $("sorted").appendChild(box);
-
-  });
-
-  $("unknown").innerHTML = "";
-
-  unknown.forEach((r,i) => {
-
-    let d = document.createElement("div");
-    d.className = "unmatched-row";
-
-    let opts =
-      '<option value="">Keep as written</option>' +
-      r.suggestions.map((s,j)=>
-        `<option value="${j}">${esc(s.label)}</option>`
-      ).join("");
-
-    d.innerHTML = `
-      <div>
-        <b>${esc(r.name)}</b><br>
-        <small class="muted">${esc(r.raw)}</small>
-      </div>
-
-      <select class="form-select form-select-sm" id="fix${i}">
-        ${opts}
-      </select>
-
-      <button class="btn btn-outline-light btn-sm"
-        onclick="fixLine(${i})">
-        Match
-      </button>
-    `;
-
-    $("unknown").appendChild(d);
-
-  });
-
-  $("unknownPanel").classList.toggle(
-    "hidden",
-    !unknown.length
-  );
-
-  makeText();
-
-  $("results").scrollIntoView({
-    behavior:"smooth"
-  });
-}
-
-function fixLine(i) {
-
-  let sel = $("fix"+i);
-  let v = sel.value;
-
-  if (v==="") {
-    toast("Choose a suggested product first.");
-    return;
-  }
-
-  let r = unknown[i];
-  let it = r.suggestions[+v];
-
-  good.push({
-    cat:it.cat,
-    name:it.name,
-    size:it.size,
-    qty:r.qty,
-    raw:r.raw
-  });
-
-  unknown.splice(i,1);
-
-  render();
-  toast("Line matched.");
-}
-
-function makeText() {
-
-  let s =
-    (type==="spirit"
-      ? "SUNDAY SPIRIT ORDER"
-      : "WEDNESDAY BEER ORDER") + "\n\n";
-
-  M[type].forEach(([cat]) => {
-
-    let rows = good.filter(r=>r.cat===cat);
-    if (!rows.length) return;
-
-    s += cat+"\n";
-
-    rows.forEach(r => {
-      s += `  ${r.name}${r.size?" ("+r.size+")":""}${r.qty?" — "+r.qty:""}\n`;
-    });
-
-    s += "\n";
-
-  });
-
-  if (unknown.length) {
-    s += "NEEDS CHECKING\n";
-
-    unknown.forEach(r => {
-      s += "  "+r.raw+"\n";
-    });
-  }
-
-  finalText = s.trim();
-}
-
-async function copyList() {
-
-  makeText();
+function saveSettings() {
+  const url = $("workerUrl").value.trim();
 
   try {
-
-    await navigator.clipboard.writeText(finalText);
-    toast("Sorted stock copied.");
-
-  } catch(e) {
-
-    let t = document.createElement("textarea");
-    t.value = finalText;
-
-    document.body.appendChild(t);
-    t.select();
-
-    document.execCommand("copy");
-    t.remove();
-
-    toast("Sorted stock copied.");
-
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" ||
+        !parsed.hostname.endsWith(".workers.dev")) {
+      throw new Error("Enter your HTTPS Cloudflare workers.dev URL.");
+    }
+    localStorage.setItem("barStockWorkerUrl", url);
+    $("connectionStatus").textContent = "Worker URL saved on this device.";
+    $("connectionStatus").className = "text-success small mt-2";
+  } catch (error) {
+    showError(error.message);
   }
 }
 
-function downloadList() {
-
-  makeText();
-
-  let a = document.createElement("a");
-
-  let u = URL.createObjectURL(
-    new Blob([finalText],{type:"text/plain"})
-  );
-
-  a.href = u;
-
-  a.download = type==="spirit"
-    ? "sunday-spirit-order.txt"
-    : "wednesday-beer-order.txt";
-
-  a.click();
-
-  URL.revokeObjectURL(u);
+function getWorkerUrl() {
+  return $("workerUrl").value.trim() ||
+    localStorage.getItem("barStockWorkerUrl") || "";
 }
 
-function editNotes() {
-  $("results").classList.add("hidden");
-  $("paste").scrollIntoView({behavior:"smooth"});
+async function testConnection() {
+  const url = getWorkerUrl();
+
+  if (!url) {
+    showError("Enter your Cloudflare Worker URL first.");
+    return;
+  }
+
+  $("connectionStatus").textContent = "Checking connection...";
+  $("connectionStatus").className = "muted small mt-2";
+
+  try {
+    const response = await fetch(url, { method: "GET" });
+
+    if (response.status === 405) {
+      $("connectionStatus").textContent =
+        "Worker is reachable. Ready to receive stock orders.";
+      $("connectionStatus").className = "text-success small mt-2";
+    } else {
+      $("connectionStatus").textContent =
+        "Worker responded with HTTP " + response.status +
+        ". Check your Worker deployment.";
+      $("connectionStatus").className = "text-warning small mt-2";
+    }
+  } catch (error) {
+    $("connectionStatus").textContent =
+      "Connection failed. Check the URL and Worker deployment.";
+    $("connectionStatus").className = "text-danger small mt-2";
+  }
 }
 
-function resetAll() {
+async function sortStock() {
+  const stockText = $("stockInput").value.trim();
+  const url = getWorkerUrl();
+  $("errorPanel").classList.add("hidden");
+  $("resultsPanel").classList.add("hidden");
 
-  type = "";
-  good = [];
-  unknown = [];
+  if (!stockText) {
+    showError("Paste your stock notes first.");
+    return;
+  }
 
-  $("notes").value = "";
-  $("results").classList.add("hidden");
-  $("paste").classList.add("hidden");
+  if (!url) {
+    showError("Enter and save your Cloudflare Worker URL first.");
+    return;
+  }
 
-  $("spiritBtn").classList.remove("active");
-  $("beerBtn").classList.remove("active");
+  const button = $("sortButton");
+  button.disabled = true;
+  button.innerHTML =
+    '<span class="spinner-border spinner-border-sm me-2"></span>Gemini is sorting your stock...';
 
-  $("chosen").textContent = "Choose one to continue.";
+  try {
+    const flatCatalogue = Object.entries(catalogue[orderType])
+      .flatMap(([category, products]) =>
+        products.map(name => ({ name, category }))
+      );
 
-  $("choice").scrollIntoView({behavior:"smooth"});
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderType,
+        stockText,
+        catalogue: flatCatalogue
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Gemini request failed.");
+    }
+
+    if (!Array.isArray(data.items)) {
+      throw new Error("Gemini returned an invalid result.");
+    }
+
+    latestResults = data;
+    renderResults(data);
+
+  } catch (error) {
+    showError(error.message || "Could not connect to Gemini.");
+  } finally {
+    button.disabled = false;
+    button.innerHTML =
+      '<i class="bi bi-stars me-2"></i>Sort my stock with Gemini';
+  }
 }
 
-function toast(msg) {
+function renderResults(data) {
+  const container = $("resultItems");
+  container.replaceChildren();
 
-  $("toastText").textContent = msg;
+  const groups = new Map();
+  let matched = 0;
+  let unknown = 0;
 
-  bootstrap.Toast.getOrCreateInstance(
-    $("toast"),
-    {delay:2200}
-  ).show();
+  for (const item of data.items) {
+    const category = item.category || "Needs Checking";
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(item);
 
+    if (item.product && category !== "Needs Checking") matched++;
+    else unknown++;
+  }
+
+  const categories = Object.keys(catalogue[orderType]);
+  categories.push("Needs Checking");
+
+  for (const category of categories) {
+    const items = groups.get(category);
+    if (!items || !items.length) continue;
+
+    const heading = document.createElement("div");
+    heading.className = "result-category";
+    heading.textContent = category;
+    container.appendChild(heading);
+
+    for (const item of items) {
+      const row = document.createElement("div");
+      row.className = "result-item";
+
+      const top = document.createElement("div");
+      top.className = "d-flex justify-content-between align-items-start gap-2";
+
+      const left = document.createElement("div");
+      left.className = "flex-grow-1";
+
+      const product = document.createElement("div");
+      product.className = "fw-semibold";
+      product.textContent = item.product || item.original || "Unknown item";
+
+      const original = document.createElement("div");
+      original.className = "muted small";
+      original.textContent = "Original: " + (item.original || "");
+
+      if (item.quantity) {
+        const quantity = document.createElement("div");
+        quantity.className = "muted small";
+        quantity.textContent = "Quantity: " + item.quantity;
+        left.appendChild(quantity);
+      }
+
+      left.prepend(product);
+      left.appendChild(original);
+
+      const tag = document.createElement("span");
+      const isUnknown = !item.product || category === "Needs Checking";
+      tag.className = "tag " + (isUnknown ? "warning" :
+        item.confidence === "low" ? "low" : "");
+      tag.textContent = isUnknown ? "Check this" :
+        (item.confidence || "Matched");
+
+      top.append(left, tag);
+      row.appendChild(top);
+      container.appendChild(row);
+    }
+  }
+
+  $("matchedCount").textContent = matched;
+  $("unknownCount").textContent = unknown;
+  $("totalCount").textContent = data.items.length;
+  $("resultSummary").textContent =
+    `${orderType} order · ${data.items.length} stock lines processed`;
+
+  $("notesList").replaceChildren();
+
+  if (data.notes && data.notes.length) {
+    $("notesArea").classList.remove("hidden");
+    data.notes.forEach(note => {
+      const li = document.createElement("li");
+      li.textContent = note;
+      $("notesList").appendChild(li);
+    });
+  } else {
+    $("notesArea").classList.add("hidden");
+  }
+
+  $("resultsPanel").classList.remove("hidden");
+  $("resultsPanel").scrollIntoView({ behavior: "smooth" });
 }
 
+function buildText() {
+  if (!latestResults) return "";
+
+  const lines = [
+    orderType.toUpperCase() + " STOCK ORDER",
+    "================================"
+  ];
+
+  const groups = new Map();
+
+  for (const item of latestResults.items) {
+    const category = item.category || "Needs Checking";
+    if (!groups.has(category)) groups.set(category, []);
+    groups.get(category).push(item);
+  }
+
+  const categories = Object.keys(catalogue[orderType]);
+  categories.push("Needs Checking");
+
+  for (const category of categories) {
+    const items = groups.get(category);
+    if (!items || !items.length) continue;
+
+    lines.push("", category.toUpperCase());
+    lines.push("--------------------------------");
+
+    for (const item of items) {
+      const name = item.product || item.original || "Unknown";
+      const quantity = item.quantity ? " — " + item.quantity : "";
+      lines.push(name + quantity);
+    }
+  }
+
+  if (latestResults.notes?.length) {
+    lines.push("", "AI NOTES");
+    latestResults.notes.forEach(note => lines.push("- " + note));
+  }
+
+  return lines.join("\n");
+}
+
+async function copyResults() {
+  const text = buildText();
+  if (!text) return;
+
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("Your sorted stock order has been copied.");
+  } catch {
+    showError("Copy was blocked by the browser. Try downloading the TXT file.");
+  }
+}
+
+function downloadResults() {
+  const text = buildText();
+  if (!text) return;
+
+  const blob = new Blob([text], {
+    type: "text/plain;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = orderType.toLowerCase() + "-stock-order.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function showError(message) {
+  $("errorText").textContent = message;
+  $("errorPanel").classList.remove("hidden");
+  $("errorPanel").scrollIntoView({ behavior: "smooth" });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const saved = localStorage.getItem("barStockWorkerUrl");
+  if (saved) $("workerUrl").value = saved;
+});
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

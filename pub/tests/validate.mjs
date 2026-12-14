@@ -20,6 +20,7 @@ check(html.includes("modules/orders/paste-import.js"), "Notepad order importer i
 check(js.includes("importOrderCounts()"), "Order builder is not connected to the stock-count importer.");
 check(orderImporter.includes("function importOrderCounts") && orderImporter.includes('p.order_cycle===cycle'), "Order importer must be scoped to the selected order cycle.");
 check(orderImporter.includes("duplicates") && orderImporter.includes("unmatched"), "Order importer must flag duplicate and unmatched lines.");
+check(orderImporter.includes("p.supplier_id===supplierId"), "Order importer must respect the selected supplier.");
 check(orderImporter.includes("slice(0,name.length).toLowerCase()"), "Order importer must use exact product-name matching, not fuzzy guesses.");
 check(js.includes('from("ops_events")') && js.includes('from("ops_handover_notes")') && js.includes('from("ops_maintenance")'), "Operations dashboard must load the existing events, handover and maintenance data.");
 check(js.includes("Operations at a glance") && js.includes("Upcoming events") && js.includes("Maintenance requiring attention"), "Operations dashboard panels are missing.");

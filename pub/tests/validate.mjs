@@ -34,6 +34,9 @@ check(html.includes("modules/shift-book/handover.js"), "Handover actions module 
 check(handoverModule.includes('from("ops_handover_notes")'), "Handover module is not using the existing handover table.");
 check(handoverModule.includes("function updateHandover"), "Handover status action is missing.");
 check(js.includes("updateHandover"), "Handover update control is not connected.");
+check(js.includes("Cellar & equipment"), "Cellar checklist templates are missing.");
+check(js.includes("Safety & compliance"), "Safety checklist templates are missing.");
+check(!js.includes('"final",""'), "Checklist contains an unsupported shift type.");
 
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");

@@ -28,7 +28,7 @@ These should not be simulated with browser-only storage or hidden inside free-te
    - Staff availability, time-off requests, approval workflow and clash checks.
    - Manager-only rota editing; staff read their published rota and manage their own availability.
 
-2. **Structured cellar and temperature records**
+2. **Structured cellar and temperature records** — detailed design: `pub/database/TEMPERATURE_RECORDS_DESIGN.md` (design only; not applied to Supabase).
    - Separate readings for cellar, bar fridges, freezers and other monitored equipment.
    - Timestamp, location/equipment, measured value, unit, recorded by, out-of-range flag, corrective action and follow-up.
    - Configurable venue limits rather than hard-coded legal thresholds.

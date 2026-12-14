@@ -48,4 +48,4 @@ This directory is the application root for the Chapmans Bar operations workspace
 - Compliance records
 - Events and functions
 
-The first goal is a safe, behaviour-preserving migration. Feature work follows in small, reviewable increments.
+The first goal is a safe, behaviour-preserving migration. Feature work follows in small, reviewable increments. See [ROADMAP.md](ROADMAP.md) for the remaining management departments and the database work they require.

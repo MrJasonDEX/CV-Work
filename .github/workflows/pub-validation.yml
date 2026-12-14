@@ -31,5 +31,6 @@ jobs:
           node --check pub/modules/events/events.js
           node --check pub/modules/shift-book/handover.js
           node --check pub/modules/cellar/cellar.js
+          node --check pub/modules/compliance/compliance.js
       - name: Validate application shell and critical handlers
         run: node pub/tests/validate.mjs

@@ -1,11 +1,12 @@
 /* BAR STOCK AI — Events & Functions module
  * Existing ops_events RLS allows workspace members to read and managers to manage.
  */
+let eventRecords=[];
 async function renderEvents(){
  const {data,error}=await db.from("ops_events").select("*").eq("workspace_id",workspaceId).order("starts_at",{ascending:true,nullsFirst:false}).limit(100);
  if(error)return '<div class="notice error">Could not load events: '+esc(error.message)+'</div>';
  const rows=data||[];
- window.__barStockEvents=rows;
+ eventRecords=rows;
  const eventRows=rows.map(e=>{
   const type=String(e.event_type||"other").replace(/_/g," ");
   const busy=String(e.expected_busy_level||"normal").replace(/_/g," ");
@@ -38,7 +39,7 @@ function resetEventForm(){
 }
 function openEventEdit(id){
  if(!isManager())return toast("Manager access required");
- const event=(window.__barStockEvents||[]).find(e=>e.id===id);
+ const event=eventRecords.find(e=>e.id===id);
  if(!event)return toast("Event not found. Refresh and try again.");
  $("eventTitle").value=event.title||"";$("eventType").value=event.event_type||"other";
  if(event.starts_at){const d=new Date(event.starts_at);$("eventStarts").value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}else $("eventStarts").value="";

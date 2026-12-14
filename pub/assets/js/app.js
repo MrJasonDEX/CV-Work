@@ -98,7 +98,7 @@ function stockFor(id){return Number(levels.find(x=>x.product_id===id)?.quantity|
 function productName(id){return products.find(p=>p.id===id)?.name||"Unknown product"}
 function levelStatus(p){return stockFor(p.id)<=Number(p.reorder_level??p.par_level??0)?"Low stock":"In stock"}
 
-const pageNames={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",suppliers:"Suppliers",orders:"Create order",history:"Order history",operations:"Shift checklist",handover:"Handover notes",maintenance:"Maintenance",team:"Staff & approvals",settings:"Settings",events:"Events & functions",cellar:"Cellar & equipment",compliance:"Safety & compliance"};
+const pageNames={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",suppliers:"Suppliers",orders:"Create order",history:"Order history",operations:"Shift checklist",handover:"Handover notes",maintenance:"Maintenance",team:"Staff & approvals",settings:"Settings",events:"Events & functions",cellar:"Cellar & equipment",compliance:"Safety & compliance",cleaning:"Cleaning & hygiene"};
 async function go(page){
  if(["team","settings"].includes(page)&&!isAdmin())return toast("Administrator access required");
  currentPage=page;closeMenu();
@@ -108,7 +108,7 @@ async function go(page){
  await renderPage();
 }
 async function renderPage(){
- const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,suppliers:renderSuppliers,orders:renderOrders,history:renderHistory,operations:renderOperations,handover:renderHandover,maintenance:renderMaintenance,events:renderEvents,cellar:renderCellar,compliance:renderCompliance,team:renderTeam,settings:renderSettings};
+ const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,suppliers:renderSuppliers,orders:renderOrders,history:renderHistory,operations:renderOperations,handover:renderHandover,maintenance:renderMaintenance,events:renderEvents,cellar:renderCellar,compliance:renderCompliance,cleaning:renderCleaning,team:renderTeam,settings:renderSettings};
  $("pageContent").innerHTML=await (pages[currentPage]||renderDashboard)();
  if(currentPage==="operations")await loadOperationsUI();
 }
@@ -334,7 +334,16 @@ const DEFAULT_TASKS=[
  ["Safety & compliance","Check first-aid supplies","Check the first-aid kit is accessible and report missing or expired supplies to the manager.","opening",""],
  ["Safety & compliance","Check cleaning products","Make sure cleaning products are labelled and stored according to venue instructions. Report spills or missing labels.","all",""],
  ["Safety & compliance","Check incident and refusal records","Make sure any incidents or refusals during the shift are recorded using the venue's approved process.","closing",""],
- ["Safety & compliance","Check allergen information is available","Make sure current allergen information is accessible to the team. If unsure, do not guess; ask the manager.","all",""]
+ ["Safety & compliance","Check allergen information is available","Make sure current allergen information is accessible to the team. If unsure, do not guess; ask the manager.","all",""],
+
+ ["Cleaning & hygiene","Sanitise bar work surfaces","Clean and sanitise bar work surfaces using the approved product and venue contact time instructions.","all",""],
+ ["Cleaning & hygiene","Clean glasswasher and glass racks","Clean the glasswasher area and racks according to the equipment instructions. Report faults or poor wash results.","closing",""],
+ ["Cleaning & hygiene","Sweep and mop floors","Keep floors clean and dry. Use warning signs where required and report damaged flooring or persistent spills.","closing",""],
+ ["Cleaning & hygiene","Check toilets and wash areas","Clean and inspect toilets and wash areas, replenish supplies and report plumbing or hygiene issues.","all",""],
+ ["Cleaning & hygiene","Empty and clean bins","Empty waste and recycling bins, replace liners and leave the waste area tidy.","closing",""],
+ ["Cleaning & hygiene","Clean high-touch points","Clean frequently touched handles, switches and shared surfaces using approved products.","all",""],
+ ["Cleaning & hygiene","Clean fridges and storage surfaces","Clean accessible fridge handles and storage surfaces as scheduled. Keep food and drink protected during cleaning.","closing",""],
+ ["Cleaning & hygiene","Record missed cleaning tasks","Record any incomplete cleaning, supply shortages or hygiene concerns in the shift handover for follow-up.","closing",""]
 ];
 async function ensureShift(){
  const {data,error}=await db.from("ops_shifts").select("*").eq("workspace_id",workspaceId).eq("shift_date",today()).eq("status","open").order("created_at",{ascending:false}).limit(1);

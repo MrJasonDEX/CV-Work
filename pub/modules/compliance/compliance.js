@@ -12,7 +12,7 @@ async function renderCompliance(){
  ]);
  const taskResult=results[0],checkResult=results[1];
  if(taskResult.error||checkResult.error)return '<div class="notice error">'+esc(taskResult.error?.message||checkResult.error?.message)+'</div>';
- const rows=taskResult.data||[],checks=checkResult.data||[];
+ const rows=(taskResult.data||[]).filter(t=>t.shift_type==="all"||t.shift_type===currentShift.shift_type),checks=checkResult.data||[];
  const completed=rows.filter(t=>checks.some(c=>c.task_id===t.id&&c.completed)).length;
  const items=rows.map(t=>{
   const c=checks.find(x=>x.task_id===t.id);

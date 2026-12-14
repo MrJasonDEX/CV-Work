@@ -10,7 +10,8 @@ function importOrderCounts(){
  if(!cycle||!box||!output)return toast("Open a beer or spirit order first");
  const lines=box.value.split(/\r?\n/).map((raw,index)=>({raw:raw.trim(),line:index+1})).filter(x=>x.raw);
  if(!lines.length)return toast("Paste your stock counts first");
- const catalogue=products.filter(p=>p.order_cycle===cycle).slice().sort((a,b)=>String(b.name).length-String(a.name).length);
+ const supplierId=$("orderSupplier")?.value||"";
+ const catalogue=products.filter(p=>p.order_cycle===cycle&&(!supplierId||p.supplier_id===supplierId)).slice().sort((a,b)=>String(b.name).length-String(a.name).length);
  const imported=new Map(),duplicates=new Set(),unmatched=[];
  for(const entry of lines){
   let match=null,quantity=null;

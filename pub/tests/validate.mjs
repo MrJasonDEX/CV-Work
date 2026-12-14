@@ -29,6 +29,11 @@ check(html.includes('data-page="events"'), "Events navigation item is missing.")
 check(js.includes("events:renderEvents"), "Events route is not registered.");
 check(eventModule.includes('from("ops_events")'), "Events module is not using the verified events table.");
 check(eventModule.includes("function renderEvents") && eventModule.includes("function saveEvent"), "Events module handlers are missing.");
+const handoverModule = readFileSync(resolve(root, "modules/shift-book/handover.js"), "utf8");
+check(html.includes("modules/shift-book/handover.js"), "Handover actions module is not loaded.");
+check(handoverModule.includes('from("ops_handover_notes")'), "Handover module is not using the existing handover table.");
+check(handoverModule.includes("function updateHandover"), "Handover status action is missing.");
+check(js.includes("updateHandover"), "Handover update control is not connected.");
 
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");

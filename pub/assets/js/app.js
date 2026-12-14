@@ -272,15 +272,26 @@ const DEFAULT_TASKS=[
  ["Lock up","Upstairs door","Lock the upstairs door.","closing",""],
  ["Lock up","Keys","Leave keys at the dishwasher as instructed.","closing",""],
  ["Lock up","Final exit and alarm","Leave via the side door, set the alarm, ensure everyone is out and leave by finish time.","closing",""],
- ["Final sign-off","Confirm till readings","Confirm the 3PM, 6PM and 9PM X readings were sent where applicable.","final",""],
- ["Final sign-off","Confirm Z reading sheet","Confirm the Z reading amount is written on the end-of-night sheet.","final",""],
- ["Final sign-off","Confirm money and safe","Confirm money has been handled correctly and the safe is left unlocked as instructed.","final",""],
- ["Final sign-off","Confirm bar and fridges","Confirm cans, bottles and fridges are stocked and the bar is clean.","final",""],
- ["Final sign-off","Confirm kegs and toilets","Confirm empty kegs are in the keg area and toilets have been checked.","final",""],
- ["Final sign-off","Confirm dishwasher","Confirm the dishwasher has fully drained and the wall switch is off.","final",""],
- ["Final sign-off","Confirm both Dojo readers","Confirm both card readers have been checked separately.","final",""],
- ["Final sign-off","Confirm night email and reports","Confirm the night email, summary report and keg count have been sent.","final",""],
- ["Final sign-off","Confirm bins, doors and alarm","Confirm bins, shutters, doors and alarm have been checked before leaving.","final",""]
+ ["Final sign-off","Confirm till readings","Confirm the 3PM, 6PM and 9PM X readings were sent where applicable.","closing",""],
+ ["Final sign-off","Confirm Z reading sheet","Confirm the Z reading amount is written on the end-of-night sheet.","closing",""],
+ ["Final sign-off","Confirm money and safe","Confirm money has been handled correctly and the safe is left unlocked as instructed.","closing",""],
+ ["Final sign-off","Confirm bar and fridges","Confirm cans, bottles and fridges are stocked and the bar is clean.","closing",""],
+ ["Final sign-off","Confirm kegs and toilets","Confirm empty kegs are in the keg area and toilets have been checked.","closing",""],
+ ["Final sign-off","Confirm dishwasher","Confirm the dishwasher has fully drained and the wall switch is off.","closing",""],
+ ["Final sign-off","Confirm both Dojo readers","Confirm both card readers have been checked separately.","closing",""],
+ ["Final sign-off","Confirm night email and reports","Confirm the night email, summary report and keg count have been sent.","closing",""],
+ ["Final sign-off","Confirm bins, doors and alarm","Confirm bins, shutters, doors and alarm have been checked before leaving.","closing","",
+ ["Cellar & equipment","Record cellar temperature","Take the cellar temperature using the venue thermometer, record the reading in shift notes and tell the manager if it is outside the venue's required range.","opening",""],
+ ["Cellar & equipment","Record fridge and freezer temperatures","Check the bar fridges and freezers, record readings in shift notes and report any out-of-range reading immediately.","opening",""],
+ ["Cellar & equipment","Check cellar floor and access","Keep cellar walkways clear, dry and free from obstructions. Report leaks or hazards.","all",""],
+ ["Cellar & equipment","Check keg connections and lines","Visually check for leaks, damaged lines or loose connections. Do not attempt gas repairs; report concerns to the manager.","all",""],
+ ["Cellar & equipment","Check line-cleaning schedule","Confirm line cleaning is up to date against the venue schedule and report anything overdue.","closing",""],
+ ["Safety & compliance","Check fire exits and routes","Make sure exits and escape routes are clear and accessible. Report any obstruction immediately.","opening",""],
+ ["Safety & compliance","Check first-aid supplies","Check the first-aid kit is accessible and report missing or expired supplies to the manager.","opening",""],
+ ["Safety & compliance","Check cleaning products","Make sure cleaning products are labelled and stored according to venue instructions. Report spills or missing labels.","all",""],
+ ["Safety & compliance","Check incident and refusal records","Make sure any incidents or refusals during the shift are recorded using the venue's approved process.","closing",""],
+ ["Safety & compliance","Check allergen information is available","Make sure current allergen information is accessible to the team. If unsure, do not guess; ask the manager.","all",""]
+]
 ];
 async function ensureShift(){
  const {data,error}=await db.from("ops_shifts").select("*").eq("workspace_id",workspaceId).eq("shift_date",today()).eq("status","open").order("created_at",{ascending:false}).limit(1);

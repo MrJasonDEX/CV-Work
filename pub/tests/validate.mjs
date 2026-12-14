@@ -15,6 +15,12 @@ check((html.match(/assets\/css\/main\.css/g) || []).length === 1, "Application C
 check(existsSync(resolve(root, "assets/js/app.js")), "Application JavaScript file is missing.");
 check(existsSync(resolve(root, "assets/css/main.css")), "Application stylesheet is missing.");
 check(js.includes("createClient(SUPABASE_URL,SUPABASE_KEY)"), "Existing Supabase client initialisation was not found.");
+const orderImporter = readFileSync(resolve(root, "modules/orders/paste-import.js"), "utf8");
+check(html.includes("modules/orders/paste-import.js"), "Notepad order importer is not loaded.");
+check(js.includes("importOrderCounts()"), "Order builder is not connected to the stock-count importer.");
+check(orderImporter.includes("function importOrderCounts") && orderImporter.includes('p.order_cycle===cycle'), "Order importer must be scoped to the selected order cycle.");
+check(orderImporter.includes("duplicates") && orderImporter.includes("unmatched"), "Order importer must flag duplicate and unmatched lines.");
+check(orderImporter.includes("slice(0,name.length).toLowerCase()"), "Order importer must use exact product-name matching, not fuzzy guesses.");
 check(js.includes('from("ops_events")') && js.includes('from("ops_handover_notes")') && js.includes('from("ops_maintenance")'), "Operations dashboard must load the existing events, handover and maintenance data.");
 check(js.includes("Operations at a glance") && js.includes("Upcoming events") && js.includes("Maintenance requiring attention"), "Operations dashboard panels are missing.");
 check(js.includes("function assignMaintenance") && js.includes("assigned_to:memberId||null"), "Manager maintenance assignment is missing.");

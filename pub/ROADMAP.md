@@ -8,6 +8,7 @@ This roadmap keeps the static GitHub Pages frontend separate from deliberate dat
 - Wednesday beer and Sunday spirit order builder.
 - Supplier directory, product-to-supplier assignment and supplier-specific order filtering.
 - Notepad count importer with exact matching and duplicate/unmatched warnings.
+- Previous-order reuse: load the latest saved order for the same cycle and supplier into the order form without saving or receiving it.
 - Order history with supplier names.
 - Opening/day/closing shifts with stage-specific required tasks.
 - Shift handovers with status progression and search/priority/status filters.

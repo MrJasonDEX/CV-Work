@@ -62,6 +62,7 @@ async function saveSupplier(id){
   ?await db.from("suppliers").update(payload).eq("id",id).eq("workspace_id",workspaceId)
   :await db.from("suppliers").insert(payload);
  if(result.error)return toast("Supplier could not be saved: "+result.error.message);
+ await recordAudit(id?"supplier_updated":"supplier_created","supplier",id||null,{name});
  toast(id?"Supplier details updated":"Supplier added");
  await go("suppliers");
 }
@@ -77,5 +78,6 @@ async function deleteSupplier(id){
  if(!confirm("Delete supplier "+supplier.name+"? This cannot be undone."))return;
  const {error}=await db.from("suppliers").delete().eq("id",id).eq("workspace_id",workspaceId);
  if(error)return toast("Supplier could not be deleted: "+error.message);
+ await recordAudit("supplier_deleted","supplier",id,{name:supplier.name});
  toast("Supplier deleted");await go("suppliers");
 }

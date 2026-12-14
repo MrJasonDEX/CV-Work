@@ -28,7 +28,7 @@ check(js.includes('neq("status","resolved")') && js.includes('neq("status","comp
 for (const id of ["auth", "app", "pageContent", "modalRoot", "toastRoot", "authUsername", "authPassword"]) {
   check(html.includes(`id="${id}"`), `Critical application element #${id} is missing.`);
 }
-for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "loadData", "saveCounts", "saveOrder", "completeShift", "saveHandover"]) {
+for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "loadData", "saveCounts", "saveOrder", "completeShift"]) {
   check(new RegExp(`function\\s+${fn}\\s*\\(`).test(js), `Critical handler/function ${fn} is missing.`);
 }
 check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must never appear in browser JavaScript.");
@@ -57,8 +57,8 @@ check(eventModule.includes("if(!isManager())") && eventModule.includes("function
 const handoverModule = readFileSync(resolve(root, "modules/shift-book/handover.js"), "utf8");
 check(html.includes("modules/shift-book/handover.js"), "Handover actions module is not loaded.");
 check(handoverModule.includes('from("ops_handover_notes")'), "Handover module is not using the existing handover table.");
-check(handoverModule.includes("function updateHandover"), "Handover status action is missing.");
-check(js.includes("updateHandover"), "Handover update control is not connected.");
+check(handoverModule.includes("function renderHandover") && handoverModule.includes("function saveHandover"), "Handover view and create action are missing.");
+check(handoverModule.includes("function updateHandover") && handoverModule.includes("function filterHandovers"), "Handover status and filtering actions are missing.");
 check(js.includes("Cellar & equipment"), "Cellar checklist templates are missing.");
 check(js.includes("Safety & compliance"), "Safety checklist templates are missing.");
 const taskBlock = js.match(/const DEFAULT_TASKS=(\[[\s\S]*?\n\]);\nasync function ensureShift/);

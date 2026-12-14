@@ -354,15 +354,15 @@ async function ensureShift(){
 }
 async function renderOperations(){
  return `<div class="grid two">
- <div class="card"><div class="eyebrow">TODAY'S SHIFT</div><h2>${currentShift?"Shift in progress":"No open shift"}</h2><p class="muted small">${currentShift?`Started ${dateText(currentShift.opened_at)}`:"Open a shift to start recording checklist progress."}</p><button class="primary" onclick="openShift()">${currentShift?"Open checklist":"Start shift"}</button></div>
+ <div class="card"><div class="eyebrow">TODAY'S SHIFT</div><h2>${currentShift?"Shift in progress":"No open shift"}</h2><p class="muted small">${currentShift?`Started ${dateText(currentShift.opened_at)} · ${esc(currentShift.shift_type)} shift`:"Choose the shift stage before opening the checklist."}</p>${currentShift?'<button class="primary" onclick="openShift()">Open checklist</button>':'<label>Shift stage</label><select id="shiftTypeSelect"><option value="opening">Opening</option><option value="day">Day</option><option value="closing" selected>Closing</option></select><button class="primary" onclick="openShift()">Start shift</button>'}</div>
  <div class="card"><div class="eyebrow">SHIFT RECORD</div><h2>Daily operations</h2><p class="muted small">Task completion, timestamps, handovers and closing checks.</p><button onclick="go('handover')">View handovers →</button></div></div>
  <div id="operationsContent" style="margin-top:20px"></div>`;
 }
 async function openShift(){
  if(currentShift)return loadOperationsUI();
- const {data,error}=await db.from("ops_shifts").insert({workspace_id:workspaceId,shift_date:today(),shift_type:"closing",status:"open",opened_by:user.id}).select().single();
+ const {data,error}=await db.from("ops_shifts").insert({workspace_id:workspaceId,shift_date:today(),shift_type:$("shiftTypeSelect")?.value||"closing",status:"open",opened_by:user.id}).select().single();
  if(error)return toast(error.message);
- currentShift=data;await seedTasks();await loadOperationsUI();
+ currentShift=data;await recordAudit("shift_started","shift",data.id,{shift_date:data.shift_date,shift_type:data.shift_type});await seedTasks();await loadOperationsUI();
 }
 async function seedTasks(){
  const {data:existing,error}=await db.from("ops_tasks").select("task_key").eq("workspace_id",workspaceId);
@@ -379,7 +379,7 @@ async function loadOperationsUI(){
   db.from("ops_task_checks").select("*").eq("shift_id",currentShift.id)
  ]);
  if(a.error||b.error){root.innerHTML=`<div class="notice error">${esc(a.error?.message||b.error?.message)}</div>`;return}
- tasks=a.data||[];taskChecks=b.data||[];
+ tasks=(a.data||[]).filter(t=>t.shift_type==="all"||t.shift_type===currentShift.shift_type);taskChecks=b.data||[];
  const done=taskChecks.filter(c=>c.completed).length,pct=tasks.length?Math.round(done/tasks.length*100):0;
  const sections=[...new Set(tasks.map(t=>t.section))];
  root.innerHTML=`<div class="card"><div class="section-head"><h2>Shift checklist</h2><span class="pill">${done}/${tasks.length} completed</span></div>
@@ -397,7 +397,7 @@ function editTask(id){
  const t=tasks.find(x=>x.id===id);if(!t)return;
  $("modalRoot").innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2>Edit checklist task</h2><button onclick="closeModal()">✕</button></div>
  <label>Section</label><input id="editSection" value="${esc(t.section)}"><label>Task title</label><input id="editTitle" value="${esc(t.title)}"><label>Instructions</label><textarea id="editInstructions">${esc(t.instructions||"")}</textarea>
- <label>Shift stage</label><select id="editStage"><option value="day" ${t.shift_type==="day"?"selected":""}>Day</option><option value="all" ${t.shift_type==="all"?"selected":""}>Throughout shift</option><option value="closing" ${t.shift_type==="closing"?"selected":""}>Closing</option><option value="final" ${t.shift_type==="final"?"selected":""}>Final sign-off</option></select>
+ <label>Shift stage</label><select id="editStage"><option value="opening" ${t.shift_type==="opening"?"selected":""}>Opening</option><option value="day" ${t.shift_type==="day"?"selected":""}>Day</option><option value="all" ${t.shift_type==="all"?"selected":""}>Throughout shift</option><option value="closing" ${t.shift_type==="closing"?"selected":""}>Closing</option></select>
  <label>Required</label><select id="editRequired"><option value="true" ${t.required?"selected":""}>Required</option><option value="false" ${!t.required?"selected":""}>Optional</option></select>
  <label>Active</label><select id="editActive"><option value="true" ${t.active?"selected":""}>Active</option><option value="false" ${!t.active?"selected":""}>Inactive</option></select>
  <button class="primary" style="width:100%;margin-top:15px" onclick="saveTask('${id}')">Save task</button></div></div>`;

@@ -39,6 +39,8 @@ const supplierModule = readFileSync(resolve(root, "modules/suppliers/suppliers.j
 check(html.includes("modules/suppliers/suppliers.js"), "Supplier module is not loaded.");
 check(html.includes('data-page="suppliers"'), "Supplier navigation item is missing.");
 check(js.includes("suppliers:renderSuppliers"), "Supplier route is not registered.");
+check(js.includes("id=\\\"pSupplier\\\"") && js.includes("supplier_id:$(\\"pSupplier\\").value||null"), "Inventory product editor must support supplier assignment.");
+check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId||null"), "Orders must be filterable and saved against a selected supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");
 const eventModule = readFileSync(resolve(root, "modules/events/events.js"), "utf8");

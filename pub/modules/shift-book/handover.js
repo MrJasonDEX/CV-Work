@@ -12,6 +12,7 @@ async function updateHandover(id){
   resolved_at:resolved?new Date().toISOString():null
  }).eq("id",id).eq("workspace_id",workspaceId);
  if(error)return toast("Could not update handover: "+error.message);
+ await recordAudit("handover_status_changed","handover",id,{status});
  toast("Handover status updated");
  go("handover");
 }

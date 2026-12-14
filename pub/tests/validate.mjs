@@ -61,6 +61,7 @@ check(handoverModule.includes("function renderHandover") && handoverModule.inclu
 check(handoverModule.includes("function updateHandover") && handoverModule.includes("function filterHandovers"), "Handover status and filtering actions are missing.");
 check(js.includes("Cellar & equipment"), "Cellar checklist templates are missing.");
 check(js.includes("Safety & compliance"), "Safety checklist templates are missing.");
+check(js.includes('shift_type:$("shiftTypeSelect")?.value||"closing"') && js.includes('t.shift_type==="all"||t.shift_type===currentShift.shift_type'), "Shift creation and core checklist must respect the selected stage.");
 const taskBlock = js.match(/const DEFAULT_TASKS=(\[[\s\S]*?\n\]);\nasync function ensureShift/);
 check(Boolean(taskBlock), "Default shift task template array could not be isolated for validation.");
 if (taskBlock) {

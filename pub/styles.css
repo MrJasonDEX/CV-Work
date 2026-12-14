@@ -36,3 +36,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .quick-action span{font-size:11px;color:var(--muted);font-weight:500}
 @media(max-width:760px){.quick-start{grid-template-columns:1fr;gap:11px}.welcome-panel{padding:18px}.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-action{min-height:76px;padding:12px}.main{padding:14px}.topbar{margin-bottom:20px}.section-head{margin-top:23px}.toolbar>*{min-width:100%}.table-wrap{border-radius:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Help centre and command navigation */
+.search-trigger{display:flex;align-items:center;gap:9px;padding:8px 11px;color:#c5cfdd;background:#111722}
+.search-trigger kbd{font-size:10px;color:#8d9aab;border:1px solid #394355;border-radius:5px;padding:2px 5px}
+.quick-nav-modal{width:min(560px,100%)}
+.quick-nav-modal>input{margin:15px 0 10px}
+.quick-nav-results{display:grid;gap:6px;max-height:52vh;overflow:auto}
+.quick-nav-item{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#151c28;border-color:#293447;padding:13px 14px}
+.quick-nav-item:hover{background:#202a39}
+.help-hero{padding:25px;border:1px solid #354052;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,#72562c55,transparent 48%),linear-gradient(135deg,#171f2b,#10151e)}
+.help-hero h2{font-size:24px;margin:9px 0}
+.help-hero p{max-width:650px;line-height:1.6}
+.help-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.help-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:9px;min-height:175px;padding:17px;background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.help-card strong{font-size:15px}
+.help-card>span:not(.help-icon){font-size:12px;line-height:1.55;color:var(--muted);font-weight:500}
+.help-card em{font-size:11px;color:var(--accent);font-style:normal;font-weight:800;margin-top:auto}
+.help-icon{font-size:21px;color:var(--accent)}
+@media(max-width:760px){.search-trigger span{display:none}.search-trigger kbd{display:none}.search-trigger{font-size:20px;padding:7px 12px}.help-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.help-card{min-height:165px;padding:13px}.help-hero{padding:19px}.help-hero h2{font-size:21px}}
+@media(max-width:420px){.help-grid{grid-template-columns:1fr}}

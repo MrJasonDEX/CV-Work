@@ -29,6 +29,7 @@ jobs:
         run: |
           node --check pub/assets/js/app.js
           node --check pub/modules/events/events.js
+          node --check pub/modules/maintenance/maintenance.js
           node --check pub/modules/shift-book/handover.js
           node --check pub/modules/cellar/cellar.js
           node --check pub/modules/compliance/compliance.js

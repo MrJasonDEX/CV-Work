@@ -426,20 +426,6 @@ async function completeShift(){
  currentShift=null;toast("Shift completed");await renderPage();
 }
 
-async function renderHandover(){
- const {data,error}=await db.from("ops_handover_notes").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100);
- if(error)return `<div class="notice error">${esc(error.message)}</div>`;
- return `<div class="card"><h2>New handover note</h2><label>Title</label><input id="handoverTitle" placeholder="What needs handed over?"><label>Details</label><textarea id="handoverNote"></textarea><label>Priority</label><select id="handoverPriority"><option>normal</option><option>low</option><option>high</option><option>urgent</option></select><button class="primary" style="margin-top:12px" onclick="saveHandover()">Save handover</button></div>
- <div class="section-head"><h2>Recent handovers</h2></div><div class="card">${(data||[]).map(n=>`<div class="check-row"><div style="flex:1"><strong>${esc(n.title)}</strong><small>${esc(n.note)} · ${dateText(n.created_at)}</small></div><span class="pill ${n.priority==="urgent"||n.priority==="high"?"red":""}">${esc(n.priority)}</span><span class="pill ${n.status==="resolved"?"green":n.status==="in_progress"?"":"red"}">${esc((n.status||"open").replaceAll("_"," "))}</span>${isManager()?'<button onclick="updateHandover(\''+n.id+'\')">Update</button>':""}</div>`).join("")||'<div class="empty">No handover notes yet.</div>'}</div>`;
-}
-async function saveHandover(){
- const title=$("handoverTitle").value.trim(),note=$("handoverNote").value.trim();
- if(!title||!note)return toast("Enter a title and note");
- const {error}=await db.from("ops_handover_notes").insert({workspace_id:workspaceId,shift_id:currentShift?.id||null,title,note,priority:$("handoverPriority").value,created_by:user.id});
- if(error)return toast(error.message);
- await recordAudit("handover_created","handover",null,{title,priority:$("handoverPriority").value});
- toast("Handover saved");go("handover");
-}
 /* ADMIN: SECURE EDGE FUNCTION CALLS */
 async function adminAction(body){
  if(!isAdmin())throw new Error("Administrator access required.");

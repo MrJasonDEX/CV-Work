@@ -71,6 +71,11 @@ check(html.includes('data-page="cellar"'), "Cellar navigation item is missing.")
 check(js.includes("cellar:renderCellar"), "Cellar route is not registered.");
 check(cellarModule.includes('from("ops_tasks")') && cellarModule.includes('from("ops_task_checks")'), "Cellar checks are not using existing shift task tables.");
 check(cellarModule.includes("function toggleCellarTask"), "Cellar task completion handler is missing.");
+const auditModule = readFileSync(resolve(root, "modules/audit/audit.js"), "utf8");
+check(html.includes("modules/audit/audit.js"), "Audit module is not loaded.");
+check(html.includes("data-page=" + String.fromCharCode(34) + "audit" + String.fromCharCode(34)), "Audit navigation item is missing.");
+check(js.includes("audit:renderAuditLog") && js.includes('["team","settings","audit"]'), "Audit page must be registered and admin-restricted.");
+check(auditModule.includes('from("audit_log")') && auditModule.includes("function recordAudit") && auditModule.includes("function renderAuditLog"), "Audit trail reader or writer is missing.");
 const cleaningModule = readFileSync(resolve(root, "modules/cleaning/cleaning.js"), "utf8");
 check(html.includes("modules/cleaning/cleaning.js"), "Cleaning module is not loaded.");
 check(html.includes("data-page=" + String.fromCharCode(34) + "cleaning" + String.fromCharCode(34)), "Cleaning navigation item is missing.");

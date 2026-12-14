@@ -15,6 +15,10 @@ This directory is the application root for the Chapmans Bar operations workspace
 - `assets/css/main.css` contains the original application stylesheet, extracted without redesign.
 - `assets/js/app.js` contains the original application logic, extracted without feature rewrites.
 - The current stock, order, shift checklist, handover, maintenance, team and settings flows remain together intentionally while compatibility tests are established.
+- `modules/events/events.js` adds the venue diary on the existing `ops_events` table.
+- `modules/shift-book/handover.js` adds handover status progression on the existing `ops_handover_notes` table.
+- `modules/cellar/cellar.js` gives cellar checks their own view, backed by the existing `ops_tasks` and `ops_task_checks` tables.
+- The daily checklist now includes cellar/equipment and safety reminders. Unsupported `final` task-stage values were corrected to the database-supported `closing` stage.
 
 ## Safe development rules
 

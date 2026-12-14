@@ -23,7 +23,7 @@ This roadmap keeps the static GitHub Pages frontend separate from deliberate dat
 
 These should not be simulated with browser-only storage or hidden inside free-text notes.
 
-1. **Staff rota and availability**
+1. **Staff rota and availability** — detailed implementation contract: `pub/database/STAFF_ROTA_DESIGN.md` (design only; not applied to Supabase).
    - Planned shifts, start/end times, assigned team member, role/position, breaks, publish status and change history.
    - Staff availability, time-off requests, approval workflow and clash checks.
    - Manager-only rota editing; staff read their published rota and manage their own availability.

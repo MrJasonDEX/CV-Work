@@ -246,7 +246,7 @@ async function beginOrder(cycle){
  <div id="orderItems">${list.map(p=>`<div class="product-row" data-search="${esc(p.name.toLowerCase())}" data-supplier="${p.supplier_id||""}"><div><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.category||"")} · Current: ${stockFor(p.id)}</div></div><div><label>Count</label><input type="number" min="0" step="0.01" id="count-${p.id}" placeholder="0"></div><div><label>To order</label><input type="number" min="0" step="0.01" id="order-${p.id}" value="0"></div></div>`).join("")}</div>
  <label>Order notes</label><textarea id="orderNotes" placeholder="Optional notes"></textarea><button class="primary" style="width:100%;margin-top:14px" onclick="saveOrder('${cycle}')">Save ${title}</button></div>`;
 }
-function filterOrderItems(){const q=$("orderSearch").value.toLowerCase();document.querySelectorAll("#orderItems .product-row").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
+function filterOrderItems(){filterOrderSupplier()}
 function filterOrderSupplier(){
  const supplier=$("orderSupplier")?.value||"",q=$("orderSearch")?.value.toLowerCase()||"";
  document.querySelectorAll("#orderItems .product-row").forEach(r=>{

@@ -65,13 +65,15 @@
   <div class="nav-label admin-only hidden">ADMINISTRATION</div>
   <button data-page="team" class="admin-only hidden" onclick="go('team')">♙ Staff & approvals</button>
   <button data-page="settings" class="admin-only hidden" onclick="go('settings')">⚙ Settings</button>
+  <div class="nav-label">HELP</div>
+  <button data-page="help" onclick="go('help')">ⓘ Help & guide</button>
  </div>
  <div class="sidebar-bottom"><div class="user-mini" id="userMini"></div><button style="width:100%" onclick="signOut()">Sign out</button></div>
 </aside>
 <main class="main">
  <header class="topbar">
   <div style="display:flex;gap:10px;align-items:center"><button class="mobile-menu" onclick="toggleMenu()">☰</button><div><div class="eyebrow">CHAPMANS BAR · RUTHERGLEN</div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="todayLabel"></div></div></div>
-  <div class="top-actions"><span class="pill" id="roleBadge">STAFF</span><button onclick="refreshData()">↻</button></div>
+  <div class="top-actions"><button class="search-trigger" onclick="openQuickNav()" aria-label="Search pages and actions">⌕ <span>Search</span> <kbd>Ctrl K</kbd></button><span class="pill" id="roleBadge">STAFF</span><button onclick="refreshData()" aria-label="Refresh workspace">↻</button></div>
  </header>
  <div id="pageContent"></div>
  <footer>BAR STOCK AI · CHAPMANS · Secure workspace</footer>

@@ -24,18 +24,21 @@ check(orderImporter.includes("p.supplier_id===supplierId"), "Order importer must
 check(orderImporter.includes("slice(0,name.length).toLowerCase()"), "Order importer must use exact product-name matching, not fuzzy guesses.");
 check(js.includes('from("ops_events")') && js.includes('from("ops_handover_notes")') && js.includes('from("ops_maintenance")'), "Operations dashboard must load the existing events, handover and maintenance data.");
 check(js.includes("Operations at a glance") && js.includes("Upcoming events") && js.includes("Maintenance requiring attention"), "Operations dashboard panels are missing.");
-check(js.includes("function assignMaintenance") && js.includes("assigned_to:memberId||null"), "Manager maintenance assignment is missing.");
-check(js.includes("completed_at:resolved?new Date().toISOString():null"), "Maintenance completion must use the verified completed_at column.");
-check(!js.includes("resolved_by:resolved") && !js.includes("resolved_at:resolved"), "Maintenance must not write unsupported resolution columns.");
 check(js.includes('neq("status","resolved")') && js.includes('neq("status","completed")'), "Dashboard open-item filters are missing.");
 for (const id of ["auth", "app", "pageContent", "modalRoot", "toastRoot", "authUsername", "authPassword"]) {
   check(html.includes(`id="${id}"`), `Critical application element #${id} is missing.`);
 }
-for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "loadData", "saveCounts", "saveOrder", "completeShift", "saveHandover", "saveMaintenance"]) {
+for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "loadData", "saveCounts", "saveOrder", "completeShift", "saveHandover"]) {
   check(new RegExp(`function\\s+${fn}\\s*\\(`).test(js), `Critical handler/function ${fn} is missing.`);
 }
 check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must never appear in browser JavaScript.");
 check(css.includes(":root"), "Stylesheet root variables are missing.");
+const maintenanceModule = readFileSync(resolve(root, "modules/maintenance/maintenance.js"), "utf8");
+check(html.includes("modules/maintenance/maintenance.js"), "Maintenance module is not loaded.");
+check(js.includes("maintenance:renderMaintenance"), "Maintenance route is not registered.");
+check(maintenanceModule.includes("function assignMaintenance") && maintenanceModule.includes("assigned_to:memberId||null"), "Manager maintenance assignment is missing.");
+check(maintenanceModule.includes("completed_at:resolved?new Date().toISOString():null"), "Maintenance completion must use the verified completed_at column.");
+check(!maintenanceModule.includes("resolved_by:resolved") && !maintenanceModule.includes("resolved_at:resolved"), "Maintenance must not write unsupported resolution columns.");
 const supplierModule = readFileSync(resolve(root, "modules/suppliers/suppliers.js"), "utf8");
 check(html.includes("modules/suppliers/suppliers.js"), "Supplier module is not loaded.");
 check(html.includes('data-page="suppliers"'), "Supplier navigation item is missing.");

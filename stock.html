@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,1377 +5,274 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#09070f">
 <title>STOCKROOM | Inventory</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
 <style>
-:root {
-  --bg:#09070f;
-  --panel:#14101e;
-  --panel2:#1d172b;
-  --purple:#853dff;
-  --purple2:#a56aff;
-  --text:#f5f1ff;
-  --muted:#a59bb5;
-  --border:#302440;
-  --green:#37d99a;
-  --red:#ff637d;
-}
-
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:'Rubik',sans-serif;
-}
-
-button,input,textarea,select { font:inherit; }
-
-button { cursor:pointer; }
-
-header {
-  padding:22px;
-  border-bottom:1px solid var(--border);
-  background:#100c18;
-  position:sticky;
-  top:0;
-  z-index:10;
-}
-
-.header-inner {
-  max-width:1250px;
-  margin:auto;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-}
-
-.logo {
-  font-size:23px;
-  font-weight:800;
-  letter-spacing:2px;
-}
-
-.logo span { color:var(--purple2); }
-
-.status {
-  color:var(--green);
-  font-size:11px;
-  font-weight:600;
-}
-
-main {
-  max-width:1250px;
-  margin:auto;
-  padding:22px;
-}
-
-h2 { font-size:19px; margin:0 0 15px; }
-h3 { font-size:15px; margin:0 0 12px; }
-
-.muted { color:var(--muted); font-size:12px; }
-
-.panel {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:15px;
-  padding:17px;
-  margin-bottom:17px;
-}
-
-.stats {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
-  margin-bottom:20px;
-}
-
-.stat {
-  background:var(--panel2);
-  padding:15px 10px;
-  border-radius:12px;
-  border:1px solid var(--border);
-  min-width:0;
-}
-
-.stat small {
-  display:block;
-  color:var(--muted);
-  font-size:10px;
-  margin-bottom:9px;
-}
-
-.stat strong {
-  font-size:23px;
-  overflow-wrap:anywhere;
-}
-
-.tabs {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-  margin-bottom:18px;
-}
-
-.tab {
-  padding:14px 5px;
-  border:1px solid var(--border);
-  background:var(--panel);
-  color:var(--muted);
-  border-radius:10px;
-  font-weight:600;
-  font-size:12px;
-}
-
-.tab.active {
-  background:var(--purple);
-  border-color:var(--purple);
-  color:white;
-}
-
-.actions {
-  display:flex;
-  gap:9px;
-  flex-wrap:wrap;
-  margin-top:12px;
-}
-
-.btn {
-  border:0;
-  border-radius:9px;
-  padding:12px 15px;
-  background:var(--purple);
-  color:white;
-  font-weight:600;
-  font-size:12px;
-}
-
-.btn:hover { background:var(--purple2); }
-
-.btn.secondary {
-  background:var(--panel2);
-  border:1px solid var(--border);
-}
-
-.btn.danger {
-  background:#451c2a;
-  color:#ff9caf;
-}
-
-textarea,input,select {
-  width:100%;
-  background:#0d0a14;
-  border:1px solid var(--border);
-  border-radius:9px;
-  color:white;
-  padding:13px;
-  outline:none;
-}
-
-textarea:focus,input:focus,select:focus {
-  border-color:var(--purple);
-}
-
-textarea {
-  min-height:190px;
-  resize:vertical;
-  line-height:1.7;
-  font-size:13px;
-}
-
-label {
-  display:block;
-  font-size:12px;
-  color:var(--muted);
-  margin-bottom:8px;
-}
-
-.field { margin-bottom:14px; }
-
-.toolbar {
-  display:grid;
-  grid-template-columns:1fr 180px;
-  gap:10px;
-  margin-bottom:14px;
-}
-
-.sheet-title {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:14px;
-}
-
-.table-wrap {
-  overflow-x:auto;
-  border:1px solid var(--border);
-  border-radius:10px;
-}
-
-table {
-  border-collapse:collapse;
-  width:100%;
-  min-width:470px;
-  font-size:12px;
-}
-
-th {
-  background:#21172f;
-  color:#cbb4ff;
-  text-align:left;
-  padding:13px 11px;
-  font-weight:600;
-}
-
-td {
-  padding:12px 11px;
-  border-top:1px solid var(--border);
-}
-
-td.number,th.number { text-align:right; }
-
-.category-row td {
-  background:#20152e;
-  color:var(--purple2);
-  font-weight:700;
-  letter-spacing:.5px;
-  font-size:11px;
-}
-
-.total {
-  color:var(--green);
-  font-weight:700;
-}
-
-.empty {
-  padding:30px 12px;
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-}
-
-.badge {
-  background:#2c2040;
-  color:#c6a5ff;
-  padding:5px 8px;
-  border-radius:6px;
-  font-size:10px;
-}
-
-#message {
-  position:fixed;
-  bottom:20px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#302044;
-  color:white;
-  padding:12px 18px;
-  border-radius:10px;
-  font-size:12px;
-  display:none;
-  z-index:30;
-  box-shadow:0 5px 25px #0008;
-  max-width:90%;
-}
-
-.history-item {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  align-items:center;
-  border-top:1px solid var(--border);
-  padding:12px 0;
-  font-size:12px;
-}
-
-footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:10px;
-  padding:25px;
-}
-
-@media(max-width:600px) {
-  main { padding:14px; }
-  header { padding:16px; }
-  .logo { font-size:19px; }
-  .toolbar { grid-template-columns:1fr; }
-  .stat strong { font-size:19px; }
-}
+:root{--bg:#09070f;--panel:#14101e;--panel2:#1d172b;--panel3:#251d35;--purple:#853dff;--purple2:#a56aff;--text:#f5f1ff;--muted:#a59bb5;--border:#302440;--green:#37d99a;--red:#ff637d;--amber:#ffbf69;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#24123d 0,transparent 38%),var(--bg);color:var(--text);font-family:Rubik,system-ui,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{max-width:1240px;margin:auto;padding:22px 18px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--purple),#4b1b91);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 30px #853dff40}.brand h1{font-size:19px;letter-spacing:1.7px;margin:0}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px;letter-spacing:.5px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{background:var(--panel3);color:var(--text);padding:11px 14px;border-radius:12px;border:1px solid var(--border);font-weight:600;font-size:13px}.btn:hover{border-color:var(--purple2);transform:translateY(-1px)}.btn.primary{background:linear-gradient(135deg,var(--purple),#6424c7);border-color:transparent}.btn.ghost{background:transparent}.btn.danger{color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}.hero{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:20px 0}.eyebrow{color:var(--purple2);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px}.hero h2{font-size:clamp(25px,5vw,35px);margin:7px 0 5px}.sub{color:var(--muted);font-size:13px;line-height:1.5}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.panel,.list-card{background:linear-gradient(145deg,#191323,#110d18);border:1px solid var(--border);border-radius:var(--radius)}.stat{padding:16px}.stat span{font-size:11px;color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:8px}.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;margin-bottom:8px}.tab{white-space:nowrap;background:transparent;color:var(--muted);padding:10px 14px;border-radius:11px;font-size:13px;font-weight:600}.tab.active{background:#2b1b43;color:#fff;border:1px solid #58358b}.panel{padding:18px;margin-bottom:15px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.panel h3{font-size:16px;margin:0}.muted{color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}.field label{font-size:12px;color:var(--muted);font-weight:600}.field input,.field textarea,.field select,.search{width:100%;background:#0d0a13;color:var(--text);border:1px solid var(--border);border-radius:11px;padding:12px;outline:none}.field input:focus,.field textarea:focus,.field select:focus,.search:focus{border-color:var(--purple2)}.field textarea{min-height:175px;resize:vertical;line-height:1.55}.field small{color:var(--muted);font-size:11px;line-height:1.5}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.row .grow{flex:1}.list-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.list-card{padding:17px;cursor:pointer;transition:.15s}.list-card:hover{border-color:var(--purple2);transform:translateY(-2px)}.list-card h3{margin:0 0 7px;font-size:17px}.list-meta{color:var(--muted);font-size:12px;line-height:1.6}.list-card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px}.pill{display:inline-flex;padding:5px 8px;border-radius:99px;background:#2b1b43;color:#d9c4ff;font-size:10px;font-weight:700}.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid #2a2036;font-size:12px}th{color:var(--muted);font-weight:600;background:#171120;position:sticky;top:0}td input,td select{background:#0d0a13;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px;width:100%;min-width:65px}tr:last-child td{border-bottom:0}.qty{font-weight:700;color:#fff}.empty{text-align:center;padding:34px 15px;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:7px}.notice{padding:12px 14px;border-radius:12px;background:#241a31;border:1px solid #493064;color:#d8c8ed;font-size:12px;line-height:1.5;margin:12px 0}.notice.warn{background:#302316;border-color:#70502d;color:#ffdaa8}.notice.good{background:#10291f;border-color:#245e46;color:#b3f5d7}.review-item{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}.review-item:last-child{border-bottom:0}.review-item input,.review-item select{background:#0d0a13;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px;min-width:0;width:100%;font-size:12px}.badge{font-size:10px;color:var(--amber)}.hidden{display:none!important}.location-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px}.location-tab{padding:8px 12px;border-radius:9px;background:#171120;color:var(--muted);border:1px solid var(--border);font-size:12px}.location-tab.active{background:#34204f;color:white;border-color:#7044a9}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f5f1ff;color:#171020;padding:12px 17px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 35px #0008;z-index:20;max-width:90vw}.modal-back{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:15px;z-index:30}.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:#171120;border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 20px 70px #0009}.modal h3{margin:0 0 16px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}.history-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:12px}.footer{text-align:center;color:#71677e;font-size:10px;margin:30px 0 0}.icon{font-size:18px}.right{margin-left:auto}.count{color:var(--green);font-weight:700}.category-head{background:#21182e;color:#cdb5ff;font-weight:700}.help{font-size:11px;color:var(--muted);line-height:1.6}.file-input{display:none}
+@media(max-width:720px){.app{padding:15px 12px 55px}.top{align-items:flex-start}.brand h1{font-size:16px}.top-actions .btn{padding:9px 10px;font-size:11px}.hero{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.list-grid,.grid2{grid-template-columns:1fr}.panel{padding:14px}.review-item{grid-template-columns:1fr 1fr}.review-item .source{grid-column:1/-1}.review-item button{grid-column:2}.review-item .match{grid-column:1}.hero .btn{width:100%}}
 </style>
 </head>
-
 <body>
-
-<header>
-  <div class="header-inner">
-    <div>
-      <div class="logo">STOCK<span>ROOM</span></div>
-      <div class="muted">PUB INVENTORY MANAGEMENT</div>
-    </div>
-    <div class="status">● SYSTEM READY</div>
-  </div>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">▦</div><div><h1>STOCKROOM</h1><small>INVENTORY CONTROL</small></div></div>
+ <div class="top-actions">
+  <button class="btn ghost" onclick="exportBackup()">↧ Backup</button>
+  <button class="btn ghost" onclick="document.getElementById('backupFile').click()">↥ Restore</button>
+  <input id="backupFile" class="file-input" type="file" accept=".json,application/json" onchange="restoreBackup(event)">
+  <button class="btn primary" onclick="showCreateList()">＋ New stock list</button>
+ </div>
 </header>
-
-<main>
-
-  <!-- DASHBOARD -->
-
-  <div class="stats">
-    <div class="stat">
-      <small>PRODUCTS</small>
-      <strong id="productCount">0</strong>
-    </div>
-    <div class="stat">
-      <small>UPSTAIRS ITEMS</small>
-      <strong id="upCount">0</strong>
-    </div>
-    <div class="stat">
-      <small>DOWNSTAIRS ITEMS</small>
-      <strong id="downCount">0</strong>
-    </div>
-  </div>
-
-  <!-- LOCATION BUTTONS -->
-
-  <div class="tabs">
-    <button class="tab active" data-tab="upstairs"
-      onclick="setLocation('upstairs')">UPSTAIRS</button>
-
-    <button class="tab" data-tab="downstairs"
-      onclick="setLocation('downstairs')">DOWNSTAIRS</button>
-
-    <button class="tab" data-tab="combined"
-      onclick="setLocation('combined')">COMBINED</button>
-  </div>
-
-  <!-- IMPORT -->
-
-  <section class="panel">
-    <h2>Import stock count</h2>
-    <p class="muted">
-      Paste your Notepad stock count below. You can include
-      product headings, Upstairs, Downstairs, Big bottles and Small bottles.
-    </p>
-
-    <div class="field">
-      <label>IMPORTING INTO</label>
-      <select id="importLocation">
-        <option value="upstairs">Upstairs</option>
-        <option value="downstairs">Downstairs</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>PASTE YOUR STOCK LIST</label>
-      <textarea id="stockInput"
-        placeholder="Upstairs&#10;Smirnoff 5&#10;Alfred Button Vodka 1&#10;Gordon's Gin 2&#10;&#10;Big bottles&#10;Pinot Grigio 6"></textarea>
-    </div>
-
-    <div class="actions">
-      <button class="btn" onclick="importStock()">
-        IMPORT & SORT STOCK
-      </button>
-      <button class="btn secondary" onclick="clearInput()">
-        CLEAR BOX
-      </button>
-    </div>
-
-    <p class="muted" id="importInfo"></p>
-  </section>
-
-  <!-- STOCK SHEET -->
-
-  <section class="panel">
-    <div class="sheet-title">
-      <div>
-        <h2>Stock sheet</h2>
-        <div class="muted" id="sheetSubtitle">Combined inventory</div>
-      </div>
-      <span class="badge" id="sheetCount">0 ITEMS</span>
-    </div>
-
-    <div class="toolbar">
-      <input id="search" placeholder="Search products..."
-        oninput="renderStock()">
-
-      <select id="categoryFilter" onchange="renderStock()">
-        <option value="all">All categories</option>
-      </select>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr id="tableHead">
-            <th>PRODUCT</th>
-            <th class="number">UPSTAIRS</th>
-            <th class="number">DOWNSTAIRS</th>
-            <th class="number">TOTAL</th>
-          </tr>
-        </thead>
-        <tbody id="stockBody"></tbody>
-      </table>
-      <div id="emptyMessage" class="empty" style="display:none">
-        No stock found. Import your Notepad count to get started.
-      </div>
-    </div>
-
-    <div class="actions">
-      <button class="btn secondary" onclick="printSheet()">
-        PRINT STOCK SHEET
-      </button>
-      <button class="btn secondary" onclick="copySheet()">
-        COPY STOCK SHEET
-      </button>
-    </div>
-  </section>
-
-  <!-- MANUAL ADJUSTMENTS -->
-
-  <section class="panel">
-    <h2>Manual stock adjustment</h2>
-    <p class="muted">Add a product or adjust an existing product.</p>
-
-    <div class="field">
-      <label>LOCATION</label>
-      <select id="manualLocation">
-        <option value="upstairs">Upstairs</option>
-        <option value="downstairs">Downstairs</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>PRODUCT NAME</label>
-      <input id="manualName" placeholder="e.g. Smirnoff">
-    </div>
-
-    <div class="field">
-      <label>QUANTITY CHANGE (+ or -)</label>
-      <input id="manualQty" type="number" step="0.1"
-        placeholder="e.g. 1 or -0.5">
-    </div>
-
-    <button class="btn" onclick="adjustStock()">UPDATE STOCK</button>
-  </section>
-
-  <!-- HISTORY -->
-
-  <section class="panel">
-    <h2>Stocktake history</h2>
-    <p class="muted">Your previous imports are saved here.</p>
-    <div id="historyList"></div>
-    <button class="btn danger" onclick="clearHistory()">
-      CLEAR HISTORY
-    </button>
-  </section>
-
-  <!-- STORAGE -->
-
-  <section class="panel">
-    <h2>Data & storage</h2>
-    <p class="muted">
-      Stock is saved automatically in your browser using local storage.
-      Your data stays on this browser and device.
-    </p>
-    <div class="actions">
-      <button class="btn secondary" onclick="backupData()">
-        COPY BACKUP DATA
-      </button>
-      <button class="btn secondary" onclick="restoreData()">
-        RESTORE BACKUP
-      </button>
-      <button class="btn danger" onclick="resetAll()">
-        RESET ALL STOCK
-      </button>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  STOCKROOM INVENTORY SYSTEM · LOCAL STORAGE ENABLED
-</footer>
-
-<div id="message"></div>
-
+<main id="main"></main>
+<div class="footer">STOCKROOM • Your data stays in this browser unless you export a backup.</div>
+</div>
+<div id="modalRoot"></div><div id="toastRoot"></div>
+<script src="https://unpkg.com/dexie@4.0.11/dist/dexie.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@7.1.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-
-// ==========================================
-// STOCKROOM - DATA
-// ==========================================
-
-const STORAGE_KEY = "stockroom_inventory_v1";
-
-let db = loadData();
-
-let currentTab = "combined";
-
-function emptyData() {
-  return {
-    upstairs: [],
-    downstairs: [],
-    history: []
-  };
+'use strict';
+const DB_NAME='StockroomGitHubPagesV1';
+let db, currentListId=null, activePage='home', activeLocation='All locations', stockSearch='', stockCategory='All categories', importRows=[], importText='';
+const $=s=>document.querySelector(s);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowISO=()=>new Date().toISOString();
+const fmtDate=d=>new Date(d).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
+const dbReady=async()=>{
+ if(!window.Dexie) throw new Error('Dexie database library did not load. Check your internet connection and refresh.');
+ db=new Dexie(DB_NAME);
+ db.version(1).stores({lists:'id, name, createdAt',products:'id, listId, name, category, [listId+normal]',snapshots:'id, listId, createdAt',entries:'id, snapshotId, listId, productId, location'});
+ await db.open();
+};
+function notify(msg){$('#toastRoot').innerHTML=`<div class="toast">${esc(msg)}</div>`;setTimeout(()=>$('#toastRoot').innerHTML='',2600)}
+function modal(title,body,actions){$('#modalRoot').innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><h3>${title}</h3>${body}<div class="modal-actions">${actions||'<button class="btn" onclick="closeModal()">Close</button>'}</div></div></div>`}
+function closeModal(){$('#modalRoot').innerHTML=''}
+function normalize(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
+function categoryGuess(name,heading=''){
+ const h=normalize(heading), n=normalize(name);
+ if(h && !/upstairs|downstairs|combined|stock|inventory/.test(h)) return heading.trim();
+ const rules=[
+  ['Vodka',/\b(vodka|smirnoff|glens|grey goose|absolut|stolichnaya)\b/],
+  ['Whisky & Malt',/\b(whisk|whiskey|grouse|mackay|leader|highland park|monkey shoulder|glenmorangie|glengoyne|crabbie|chivas|dewars|talisker|tamnavulin|glenfiddich|bowmore|laphroaig|bunnahabhain|jura|jameson|canadian club|bulleit|bushmills|johnnie walker|woodsman)\b/],
+  ['Jack Daniel’s',/\bjack daniel/],
+  ['Rum',/\b(rum|ovd|bacardi|captain morgan|havana|kraken|pampero|langs|dead mans fingers)\b/],
+  ['Gin',/\b(gin|gordons|edinburgh|whitley|bombay|ben lomond|daffys|eden mill|calums|red door|blackwoods|islay|hendricks|beefeater|wildcat|tanqueray|sipsmith|brockmans)\b/],
+  ['Bourbon & Brandy',/\b(bourbon|southern comfort|martell|brandy)\b/],
+  ['Liqueurs',/\b(malibu|tia maria|baileys|martini|disaronno|midori|archers|glayva|drambuie|campari|curacao|borghetti|ginger wine|harveys|qc cream|croft|liqueur|almava)\b/],
+  ['Shots & Tequila',/\b(tequila|sambuca|fireball|aftershock|sourz|jager|jäger|tequila rose|agave)\b/],
+  ['Wine',/\b(wine|chardonnay|shiraz|prosecco|tempranillo|pinot|zinfandel|sauvignon|rosado|rose)\b/]
+ ];
+ for(const [cat,re] of rules)if(re.test(n))return cat;
+ return heading.trim()||'Uncategorised';
 }
-
-function loadData() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return emptyData();
-
-    const data = JSON.parse(saved);
-
-    return {
-      upstairs: Array.isArray(data.upstairs) ? data.upstairs : [],
-      downstairs: Array.isArray(data.downstairs) ? data.downstairs : [],
-      history: Array.isArray(data.history) ? data.history : []
-    };
-  } catch(e) {
-    return emptyData();
+function cleanName(s){return String(s||'').trim().replace(/\s+/g,' ').replace(/^[•\-*▪]+\s*/,'').replace(/\s*[:：]\s*$/,'')}
+function parseQtyLine(line){
+ // Accept "Product 2", "Product - 0.5", "2 x Product", "Product: 1/2"
+ let m=line.match(/^(.+?)\s*(?:[:=]|[-–—])\s*(-?\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+)\s*$/);
+ if(!m)m=line.match(/^(.+?)\s+(-?\d+(?:[.,]\d+)?|\d+\s*\/\s*\d+)\s*$/);
+ if(m){let q=m[2].replace(',','.').replace(/\s/g,'');if(q.includes('/')){const[a,b]=q.split('/').map(Number);q=b?a/b:0;}return {name:cleanName(m[1]),qty:Number(q)}}
+ m=line.match(/^(\d+(?:[.,]\d+)?)\s*[x×]\s*(.+)$/i);
+ if(m)return {name:cleanName(m[2]),qty:Number(m[1].replace(',','.'))};
+ return null;
+}
+function parseImport(text,list){
+ const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), locs=list.locations||['Upstairs','Downstairs'];
+ let location=locs[0]||'Main', heading='', rows=[], warnings=[], seen=new Set();
+ for(let raw of lines){
+  let line=raw.replace(/^[•▪*]+\s*/,'').trim();if(!line)continue;
+  const normalized=normalize(line);
+  const matchedLoc=locs.find(l=>normalize(l)===normalized);
+  if(matchedLoc){location=matchedLoc;heading='';continue}
+  if(/^(combined|all locations|stock count|stocktake|inventory|stock list)$/i.test(line))continue;
+  // headings usually have no numeric quantity and are short
+  const parsed=parseQtyLine(line);
+  if(parsed && parsed.name){
+   if(!Number.isFinite(parsed.qty)||parsed.qty<0){warnings.push(`Invalid quantity: ${line}`);continue}
+   rows.push({source:line,name:parsed.name,qty:parsed.qty,location,category:categoryGuess(parsed.name,heading),kind:'quantity',status:'new',matchId:null,matchName:''});
+   continue;
   }
+  // Catalogue-only product or category heading
+  const isHeading=/^(vodka|gin|rum|whisky|whiskey|whisky & malt|liqueurs?|shots?( & tequila)?|tequila|wine|bourbon( & brandy)?|brandy|jack daniel.?s|soft drinks|beer|cider|spirits|upstairs|downstairs)$/i.test(line);
+  if(isHeading){heading=line;continue}
+  rows.push({source:line,name:cleanName(line),qty:null,location:null,category:categoryGuess(line,heading),kind:'catalogue',status:'new',matchId:null,matchName:''});
+ }
+ const dup=new Map();
+ rows.forEach((r,i)=>{const k=normalize(r.name)+'|'+(r.location||'catalogue');if(dup.has(k)){r.duplicate=true;rows[dup.get(k)].duplicate=true}else dup.set(k,i)});
+ return {rows,warnings};
 }
-
-function saveData() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    updateDashboard();
-  } catch(e) {
-    notify("Could not save. Browser storage may be full.");
+async function getList(id=currentListId){return id?db.lists.get(id):null}
+async function listProducts(){return db.products.where('listId').equals(currentListId).toArray()}
+async function listSnapshots(){return db.snapshots.where('listId').equals(currentListId).reverse().sortBy('createdAt')}
+async function getLatestSnapshot(){const s=await listSnapshots();return s[0]||null}
+async function render(){
+ if(!db){$('#main').innerHTML='<div class="panel">Loading STOCKROOM…</div>';return}
+ if(activePage==='home')return renderHome();
+ if(activePage==='list')return renderList();
+ if(activePage==='catalogue')return renderCatalogue();
+ if(activePage==='import')return renderImport();
+ if(activePage==='history')return renderHistory();
+}
+async function renderHome(){
+ const lists=await db.lists.toArray();
+ $('#main').innerHTML=`<section class="hero"><div><div class="eyebrow">Your stock workspace</div><h2>Saved stock lists</h2><div class="sub">Keep each stock list, product catalogue, locations and weekly counts separate.</div></div><button class="btn primary" onclick="showCreateList()">＋ Create stock list</button></section>
+ <div class="stats"><div class="stat"><span>Saved stock lists</span><strong>${lists.length}</strong></div><div class="stat"><span>Storage</span><strong>On device</strong></div><div class="stat"><span>Weekly history</span><strong>Saved</strong></div><div class="stat"><span>Backup</span><strong>JSON</strong></div></div>
+ ${lists.length?`<div class="list-grid">${lists.map(l=>`<div class="list-card" onclick="openList('${l.id}')"><div class="row"><span class="pill">STOCK LIST</span><span class="right muted" style="font-size:11px">${l.archived?'Archived':'Active'}</span></div><h3>${esc(l.name)}</h3><div class="list-meta">${esc(l.description||'No description')}<br>Locations: ${esc((l.locations||[]).join(', '))}<br>Created ${fmtDate(l.createdAt)}</div><div class="list-card-foot"><span class="muted" style="font-size:11px">Open workspace →</span><button class="btn small" onclick="event.stopPropagation();listOptions('${l.id}')">•••</button></div></div>`).join('')}</div>`:`<div class="panel empty"><b>No saved stock lists yet</b>Create one for your pub or another stocktake. Its products and weekly history will be kept separately.<br><br><button class="btn primary" onclick="showCreateList()">＋ Create your first list</button></div>`}
+ <div class="notice">Tip: create a list once, add your full product catalogue, then each week paste the new counts. Previous stocktakes stay in history.</div>`;
+}
+function showCreateList(existing=null){
+ const edit=!!existing;
+ modal(edit?'Edit stock list':'Create a stock list',`<div class="field"><label>Stock list name</label><input id="fName" maxlength="70" placeholder="e.g. Main bar stock" value="${esc(existing?.name||'')}"></div>
+ <div class="field"><label>Description (optional)</label><input id="fDesc" maxlength="140" placeholder="A short note" value="${esc(existing?.description||'')}"></div>
+ <div class="field"><label>Locations (one per line or comma-separated)</label><textarea id="fLoc" style="min-height:90px" placeholder="Upstairs&#10;Downstairs">${esc((existing?.locations||['Upstairs','Downstairs']).join('\n'))}</textarea><small>Each stock list can have its own locations. Use one location if you do not split stock by area.</small></div>`,
+ `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveList('${existing?.id||''}')">Save stock list</button>`);
+}
+async function saveList(id){
+ const name=$('#fName').value.trim(),description=$('#fDesc').value.trim(),locations=$('#fLoc').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+ if(!name){notify('Enter a stock list name');return}if(!locations.length){notify('Add at least one location');return}
+ const old=id?await db.lists.get(id):null;
+ const obj={...(old||{}),id:id||uid(),name,description,locations:[...new Set(locations)],createdAt:old?.createdAt||nowISO(),updatedAt:nowISO(),archived:false};
+ await db.lists.put(obj);closeModal();notify('Stock list saved');if(id){currentListId=id;activePage='list';}else{currentListId=obj.id;activePage='list';}await render();
+}
+async function openList(id){currentListId=id;activePage='list';activeLocation='All locations';stockSearch='';stockCategory='All categories';await render()}
+async function listOptions(id){
+ const l=await db.lists.get(id);if(!l)return;
+ modal(esc(l.name),`<div class="help">Manage this saved stock list. Its products and snapshots are stored separately from other lists.</div>`,
+ `<button class="btn" onclick="closeModal()">Close</button><button class="btn" onclick="closeModal();showCreateList(${JSON.stringify(l).replace(/"/g,'&quot;')})">Edit</button><button class="btn" onclick="duplicateList('${id}')">Duplicate</button><button class="btn" onclick="toggleArchive('${id}')">${l.archived?'Unarchive':'Archive'}</button><button class="btn danger" onclick="deleteList('${id}')">Delete</button>`);
+}
+async function duplicateList(id){const l=await db.lists.get(id);if(!l)return;const products=await db.products.where('listId').equals(id).toArray();const copy={...l,id:uid(),name:l.name+' (copy)',createdAt:nowISO(),updatedAt:nowISO()};await db.lists.add(copy);for(const p of products)await db.products.add({...p,id:uid(),listId:copy.id});closeModal();notify('Stock list duplicated');await renderHome()}
+async function toggleArchive(id){const l=await db.lists.get(id);l.archived=!l.archived;await db.lists.put(l);closeModal();await renderHome()}
+async function deleteList(id){const l=await db.lists.get(id);modal('Delete stock list?',`<div class="notice warn">This permanently deletes <b>${esc(l.name)}</b>, its product catalogue and all saved weekly snapshots. Export a backup first if you need it.</div>`,`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="confirmDeleteList('${id}')">Delete permanently</button>`)}
+async function confirmDeleteList(id){await db.transaction('rw',db.lists,db.products,db.snapshots,db.entries,async()=>{await db.lists.delete(id);await db.products.where('listId').equals(id).delete();await db.snapshots.where('listId').equals(id).delete();await db.entries.where('listId').equals(id).delete()});currentListId=null;activePage='home';closeModal();notify('Stock list deleted');await render()}
+async function renderList(){
+ const l=await getList();if(!l){activePage='home';return renderHome()}
+ const products=await listProducts(),latest=await getLatestSnapshot(),entries=latest?await db.entries.where('snapshotId').equals(latest.id).toArray():[];
+ const total=products.length,qty=entries.length,locs=l.locations||[];
+ $('#main').innerHTML=`<div class="row" style="margin:10px 0 18px"><button class="btn small" onclick="activePage='home';render()">← All lists</button><span class="pill">SAVED LIST</span><button class="btn small right" onclick="showCreateList(${JSON.stringify(l).replace(/"/g,'&quot;')})">⚙ Settings</button></div>
+ <section class="hero"><div><div class="eyebrow">${esc(l.description||'Stock workspace')}</div><h2>${esc(l.name)}</h2><div class="sub">Your catalogue and stocktake history are kept in this list.</div></div><button class="btn primary" onclick="goImport()">＋ Import this week</button></section>
+ <div class="stats"><div class="stat"><span>Products in catalogue</span><strong>${total}</strong></div><div class="stat"><span>Latest count lines</span><strong>${qty}</strong></div><div class="stat"><span>Locations</span><strong>${locs.length}</strong></div><div class="stat"><span>Stocktakes saved</span><strong>${(await listSnapshots()).length}</strong></div></div>
+ <div class="tabs"><button class="tab active" onclick="activePage='list';render()">Overview</button><button class="tab" onclick="activePage='catalogue';render()">Product catalogue</button><button class="tab" onclick="goImport()">Import & merge</button><button class="tab" onclick="activePage='history';render()">History</button></div>
+ <div class="grid2"><div class="panel"><div class="panel-head"><h3>Quick actions</h3></div><div class="field"><button class="btn primary" onclick="goImport()">＋ Start a new weekly stocktake</button></div><div class="field"><button class="btn" onclick="activePage='catalogue';render()">☷ Manage product catalogue</button></div><div class="field"><button class="btn" onclick="activePage='history';render()">◷ View previous stocktakes</button></div><div class="field"><button class="btn" onclick="exportList('${l.id}')">↧ Export this list</button></div></div>
+ <div class="panel"><div class="panel-head"><h3>Latest stocktake</h3></div>${latest?`<div class="eyebrow">${fmtDate(latest.createdAt)}</div><h2 style="font-size:26px;margin:8px 0">${entries.length} count lines</h2><div class="sub">${esc(latest.note||'Weekly stocktake')}<br>${esc(latest.locations.join(', '))}</div><br><button class="btn" onclick="viewSnapshot('${latest.id}')">View saved stocktake</button>`:`<div class="empty"><b>No stocktakes saved yet</b>Import your first count to create a dated snapshot.</div>`}</div></div>
+ <div class="notice">Importing a new week creates a new snapshot. It does not overwrite last week's figures. Products without quantities can still be added to your catalogue.</div>`;
+}
+function goImport(){activePage='import';importText='';importRows=[];render()}
+async function renderCatalogue(){
+ const l=await getList();if(!l){activePage='home';return renderHome()}
+ let products=await listProducts();products.sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
+ $('#main').innerHTML=`<div class="row" style="margin:10px 0 18px"><button class="btn small" onclick="activePage='list';render()">← ${esc(l.name)}</button><span class="pill">CATALOGUE</span></div>
+ <section class="hero"><div><div class="eyebrow">Product library</div><h2>Product catalogue</h2><div class="sub">Keep product names tidy and reuse them every week.</div></div><button class="btn primary" onclick="addProductModal()">＋ Add product</button></section>
+ <div class="panel"><div class="row"><input class="search grow" id="catSearch" placeholder="Search products…" oninput="filterCatalogue()" value="${esc(stockSearch)}"><select class="search" id="catFilter" onchange="filterCatalogue()" style="max-width:190px"><option>All categories</option>${[...new Set(products.map(p=>p.category))].sort().map(c=>`<option ${stockCategory===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div><div id="catalogueTable"></div></div>`;
+ filterCatalogue();
+}
+async function filterCatalogue(){if($('#catSearch'))stockSearch=$('#catSearch').value;if($('#catFilter'))stockCategory=$('#catFilter').value;const ps=(await listProducts()).filter(p=>(!stockSearch||normalize(p.name).includes(normalize(stockSearch)))&&(stockCategory==='All categories'||p.category===stockCategory)).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));$('#catalogueTable').innerHTML=ps.length?`<div class="table-wrap" style="margin-top:13px"><table><thead><tr><th>Product</th><th>Category</th><th>Actions</th></tr></thead><tbody>${ps.map(p=>`<tr><td><input value="${esc(p.name)}" onchange="editProduct('${p.id}','name',this.value)"></td><td><input value="${esc(p.category)}" onchange="editProduct('${p.id}','category',this.value)"></td><td><button class="btn small danger" onclick="removeProduct('${p.id}')">Remove</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty"><b>No products found</b>Add products here or import a catalogue from your Notepad file.</div>`}
+function addProductModal(){modal('Add product',`<div class="field"><label>Product name</label><input id="pName" placeholder="e.g. Smirnoff"></div><div class="field"><label>Category</label><input id="pCat" placeholder="e.g. Vodka" value="Uncategorised"></div>`,`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="addProduct()">Add product</button>`)}
+async function addProduct(){const name=$('#pName').value.trim(),category=$('#pCat').value.trim()||'Uncategorised';if(!name)return notify('Enter a product name');const all=await listProducts();if(all.some(p=>normalize(p.name)===normalize(name))){notify('That product is already in the catalogue');return}await db.products.add({id:uid(),listId:currentListId,name,normal:normalize(name),category,createdAt:nowISO()});closeModal();notify('Product added');await renderCatalogue()}
+async function editProduct(id,key,value){const p=await db.products.get(id);if(!p)return;p[key]=value.trim();if(key==='name')p.normal=normalize(p.name);await db.products.put(p);notify('Product updated')}
+async function removeProduct(id){const p=await db.products.get(id);modal('Remove product?',`<div class="notice warn">Remove <b>${esc(p.name)}</b> from the catalogue? Existing saved stocktake records will remain.</div>`,`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="confirmRemoveProduct('${id}')">Remove</button>`)}
+async function confirmRemoveProduct(id){await db.products.delete(id);closeModal();await renderCatalogue()}
+async function renderImport(){
+ const l=await getList();if(!l){activePage='home';return renderHome()}
+ $('#main').innerHTML=`<div class="row" style="margin:10px 0 18px"><button class="btn small" onclick="activePage='list';render()">← ${esc(l.name)}</button><span class="pill">IMPORT</span></div>
+ <section class="hero"><div><div class="eyebrow">Paste-first workflow</div><h2>Import & merge</h2><div class="sub">Paste your whole Notepad stock sheet. Catalogue-only names and counted stock can be mixed together.</div></div></section>
+ <div class="panel"><div class="panel-head"><h3>1. Paste your stock information</h3><span class="muted" style="font-size:11px">${l.locations.length} locations set up</span></div>
+ <div class="notice">Examples supported:<br><b>Catalogue:</b> category heading then product names with no quantity.<br><b>Stock count:</b> location heading then product and quantity, such as <code>Smirnoff 2</code> or <code>Absolut - 0.5</code>.<br>Use the location names exactly as configured: ${esc(l.locations.join(', '))}.</div>
+ <div class="field"><label>Paste everything here</label><textarea id="importBox" placeholder="Vodka&#10;Smirnoff&#10;Grey Goose&#10;Absolut&#10;&#10;Upstairs&#10;Smirnoff 2&#10;Grey Goose 1&#10;&#10;Downstairs&#10;Smirnoff 3&#10;Absolut 0.5">${esc(importText)}</textarea><small>Text is processed in your browser. It is not uploaded to an external stock API.</small></div>
+ <div class="row"><button class="btn primary" onclick="analyseImport()">Analyse pasted stock →</button><button class="btn" onclick="document.getElementById('importFile').click()">Choose .txt file</button><input id="importFile" class="file-input" type="file" accept=".txt,.csv,.tsv" onchange="readImportFile(event)"></div></div>
+ <div id="reviewArea"></div>`;
+}
+async function readImportFile(e){const f=e.target.files[0];if(!f)return;importText=await f.text();$('#importBox').value=importText;notify('File loaded — analyse it when ready')}
+async function analyseImport(){
+ const l=await getList();importText=$('#importBox').value;if(!importText.trim())return notify('Paste your stock information first');
+ const parsed=parseImport(importText,l);importRows=parsed.rows;
+ if(!importRows.length)return notify('No product lines found. Check the pasted text.');
+ const products=await listProducts();window._reviewProducts=products;
+ const fuse=window.Fuse?new Fuse(products,{keys:['name'],includeScore:true,threshold:.42,ignoreLocation:true}):null;
+ for(const r of importRows){
+  if(r.kind==='catalogue'||r.kind==='quantity'){
+   const exact=products.find(p=>normalize(p.name)===normalize(r.name));
+   if(exact){r.status='matched';r.matchId=exact.id;r.matchName=exact.name;r.category=exact.category}
+   else if(fuse){const best=fuse.search(r.name)[0];if(best&&best.score<.32){r.status='suggested';r.matchId=best.item.id;r.matchName=best.item.name;r.category=best.item.category}}
   }
+ }
+ renderReview(parsed.warnings);
 }
-
-// ==========================================
-// CATEGORIES
-// ==========================================
-
-const categories = [
-  "Vodka",
-  "Whisky / Malts",
-  "Jack Daniel's",
-  "Rums",
-  "Gins",
-  "Bourbons / Brandy",
-  "Liqueurs",
-  "Shots / Tequila",
-  "Wine - Large Bottles",
-  "Wine - Small Bottles",
-  "Prosecco - Small Bottles",
-  "Other"
-];
-
-function detectCategory(name, pack = "") {
-  const n = name.toLowerCase();
-
-  if (/jack daniel|apple jack d|honey jack d/.test(n))
-    return "Jack Daniel's";
-
-  if (/vodka|smirnoff|glens|grey goose|absolut|stolichnaya/.test(n))
-    return "Vodka";
-
-  if (/gordon|gin|beefeater|whitley|tanqueray|hendrick|hendricks|bombay|sipsmith|edinburgh|red door|eden mill|brockmans|wildcat|bloom|islay|blackwood|blackwoods|daf[f]?ys|lomond gin|calum|callum cabin|ben lomond/.test(n))
-    return "Gins";
-
-  if (/rum|bacardi|captain morgan|havana|kraken|pampero|langs banana|lang's|ovd/.test(n))
-    return "Rums";
-
-  if (/whisky|whiskey|grouse|mackay|black bottle|scottish leader|highland park|monkey shoulder|glenmorangie|glengoyne|crabbie|chivas|portuguese smooth|talisker|tamnavulin|glenfiddich|bowmore|laphroaig|bunnahabhain|jura|jameson|jamesons|canadian club|bulleit|bushmills|red label|woodsman|lo(ch)? lomond|art of the blend/.test(n))
-    return "Whisky / Malts";
-
-  if (/southern comfort|martell/.test(n))
-    return "Bourbons / Brandy";
-
-  if (/wine|shiraz|chardonnay|prosecco|tempranillo|pinot|sauvignon|rosado|zinfandel/.test(n))
-    return pack === "small"
-      ? "Wine - Small Bottles"
-      : "Wine - Large Bottles";
-
-  if (/sambuca|tequila|sourz|aftershock|fireball|jager|jäger|jagermeister|agave|strawberry cream/.test(n))
-    return "Shots / Tequila";
-
-  if (/malibu|tia maria|baileys|martini|disaronno|midori|archers|glayva|drambuie|campari|cura[cç]ao|borghetti|ginger wine|harvey|qc cream|croft|passion fruit liqueur|almava|cointreau/.test(n))
-    return "Liqueurs";
-
-  return "Other";
+function renderReview(warnings=[]){
+ const area=$('#reviewArea');if(!area)return;
+ const quantities=importRows.filter(r=>r.kind==='quantity').length,catalogue=importRows.filter(r=>r.kind==='catalogue').length,matched=importRows.filter(r=>r.status==='matched').length,suggested=importRows.filter(r=>r.status==='suggested').length;
+ area.innerHTML=`<div class="panel"><div class="panel-head"><h3>2. Review before saving</h3><span class="pill">CHECK EVERYTHING</span></div>
+ <div class="stats" style="margin-top:0"><div class="stat"><span>Count lines</span><strong>${quantities}</strong></div><div class="stat"><span>Catalogue-only</span><strong>${catalogue}</strong></div><div class="stat"><span>Matched</span><strong>${matched}</strong></div><div class="stat"><span>Suggestions</span><strong>${suggested}</strong></div></div>
+ ${warnings.length?`<div class="notice warn">${warnings.map(esc).join('<br>')}</div>`:''}
+ <div class="notice warn">Suggested matches are not accepted automatically. Check names, quantities and locations. Duplicate lines are highlighted for your attention.</div>
+ <div class="row" style="justify-content:space-between;margin:15px 0"><div class="help">Edit the imported name or choose a catalogue match. Select “New product” to add it.</div><button class="btn small" onclick="acceptAllExact()">Accept exact matches</button></div>
+ <div id="reviewRows">${importRows.map((r,i)=>reviewRow(r,i)).join('')}</div>
+ <div class="modal-actions"><button class="btn" onclick="activePage='list';render()">Cancel</button><button class="btn primary" onclick="saveImport()">Save catalogue & weekly stocktake</button></div></div>`;
 }
-
-// ==========================================
-// PRODUCT NORMALISATION
-// ==========================================
-
-function cleanName(name) {
-  let n = name.trim()
-    .replace(/\s+/g, " ")
-    .replace(/[–—]/g, "-");
-
-  const aliases = [
-    [/^smurnoff$/i, "Smirnoff"],
-    [/^banadian club$/i, "Canadian Club"],
-    [/^vodka alfred button$/i, "Alfred Button Vodka"],
-    [/^jj vodka villan vodka$/i, "JJ Whitley Vanilla Vodka"],
-    [/^jj whitley villan vodka$/i, "JJ Whitley Vanilla Vodka"],
-    [/^whutley neil/i, "Whitley Neill"],
-    [/^whitley neil/i, "Whitley Neill"],
-    [/^white sambuca$/i, "White Sambuca"],
-    [/^black sambuca$/i, "Black Sambuca"],
-    [/^jagermifter$/i, "Jägermeister"],
-    [/^jagermeister$/i, "Jägermeister"],
-    [/^run rafael rosado$/i, "Ron Rafael Rosado"],
-    [/^red afterhsock$/i, "Red Aftershock"],
-    [/^blue agava/i, "Blue Agave"],
-    [/^curacao bleu$/i, "Blue Curaçao"],
-    [/^tia\.maria$/i, "Tia Maria"],
-    [/^langs bana$/i, "Langs Banana"],
-    [/^captain morgans dark rum$/i, "Captain Morgan Dark Rum"],
-    [/^hop eden mill$/i, "Eden Mill Hop"],
-    [/^pink gin$/i, "Pink Gin"],
-    [/^loch lomond 12$/i, "Loch Lomond 12"],
-    [/^jura 12$/i, "Jura 12"],
-    [/^qc cream$/i, "QC Cream"],
-    [/^cro(f|ft)t$/i, "Croft"],
-    [/^gordon's$/i, "Gordon's Gin"],
-    [/^glens$/i, "Glens Gin"]
-  ];
-
-  for (const [pattern, replacement] of aliases) {
-    if (pattern.test(n)) {
-      n = n.replace(pattern, replacement);
-      break;
-    }
+function reviewRow(r,i){
+ const psCache=window._reviewProducts||[];
+ return `<div class="review-item" id="review-${i}"><div class="source"><input aria-label="Product name" value="${esc(r.name)}" onchange="changeImport(${i},'name',this.value)"><div class="help">${r.kind==='quantity'?`${esc(r.location)} · quantity ${r.qty}`:'Catalogue only — no quantity'} ${r.duplicate?'<span class="badge">⚠ Duplicate line</span>':''}</div></div>
+ <div class="match"><select onchange="changeImport(${i},'match',this.value)"><option value="">＋ New product</option>${psCache.map(p=>`<option value="${p.id}" ${r.matchId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><div class="help">${r.status==='suggested'?'Suggested match — confirm it':r.status==='matched'?'Exact match':'No match selected'}</div></div>
+ <div><input value="${esc(r.category)}" aria-label="Category" onchange="changeImport(${i},'category',this.value)" placeholder="Category"></div>
+ <button class="btn small ${r.status==='suggested'?'':'ghost'}" onclick="toggleImportRow(${i})">${r.skip?'Skipped':'Keep'}</button></div>`;
+}
+async function refreshReview(){window._reviewProducts=await listProducts();renderReview()}
+async function changeImport(i,key,value){const r=importRows[i];if(key==='name'){r.name=cleanName(value);r.status='new';r.matchId=null;r.matchName=''}if(key==='category')r.category=value.trim()||'Uncategorised';if(key==='match'){r.matchId=value||null;r.status=value?'matched':'new';const p=value?await db.products.get(value):null;r.matchName=p?.name||'';if(p)r.category=p.category}renderReview()}
+function toggleImportRow(i){importRows[i].skip=!importRows[i].skip;renderReview()}
+function acceptAllExact(){importRows.forEach(r=>{if(r.status==='matched'&&r.matchId)r.accepted=true});notify('Exact matches confirmed — review the rest');}
+async function saveImport(){
+ const l=await getList();const rows=importRows.filter(r=>!r.skip);if(!rows.length)return notify('Nothing selected to save');
+ // Recheck product matching and create new catalogue entries without silently merging uncertain names.
+ const products=await listProducts(),productMap=new Map(products.map(p=>[p.id,p]));
+ const resolved=[];
+ for(const r of rows){
+  let p=r.matchId?productMap.get(r.matchId):null;
+  if(r.status==='suggested'&&!r.accepted){ // suggested fuzzy match requires explicit confirmation; otherwise make new product
+   p=null;
   }
-
-  return n;
-}
-
-function keyFor(item) {
-  return (
-    item.name.toLowerCase().replace(/[^a-z0-9]/g,"") +
-    "|" + (item.pack || "")
-  );
-}
-
-// ==========================================
-// IMPORT PARSER
-// ==========================================
-
-function parseStock(text) {
-  const lines = text.split(/\r?\n/);
-  const items = [];
-  const missing = [];
-
-  let pack = "";
-  let headingCategory = "";
-
-  const headingMap = {
-    "vodka":"Vodka",
-    "whisky":"Whisky / Malts",
-    "whisky / malts":"Whisky / Malts",
-    "jack daniel's":"Jack Daniel's",
-    "jack daniels":"Jack Daniel's",
-    "rums":"Rums",
-    "rum":"Rums",
-    "gins":"Gins",
-    "gin":"Gins",
-    "bourbons / brandy":"Bourbons / Brandy",
-    "liqueurs":"Liqueurs",
-    "shots / tequila":"Shots / Tequila",
-    "shots":"Shots / Tequila",
-    "tequila":"Shots / Tequila"
-  };
-
-  for (let raw of lines) {
-    let line = raw.trim();
-
-    if (!line || /^[-=*#]+$/.test(line)) continue;
-
-    const lower = line.toLowerCase()
-      .replace(/[:：]$/,"")
-      .trim();
-
-    if (["upstairs","downstairs"].includes(lower)) continue;
-
-    if (/^big bottles?$/.test(lower)) {
-      pack = "large";
-      headingCategory = "Wine - Large Bottles";
-      continue;
-    }
-
-    if (/^small bottles?$/.test(lower)) {
-      pack = "small";
-      headingCategory = "Wine - Small Bottles";
-      continue;
-    }
-
-    if (/^prosecco - small bottles?$/.test(lower)) {
-      pack = "200ml";
-      headingCategory = "Prosecco - Small Bottles";
-      continue;
-    }
-
-    if (headingMap[lower]) {
-      headingCategory = headingMap[lower];
-      continue;
-    }
-
-    // Remove bullets and numbering punctuation.
-    line = line.replace(/^[*•\-]\s*/,"").trim();
-
-    let name = "";
-    let quantity = null;
-
-    // Format: 1 Product Name
-    let match = line.match(
-      /^(\d+(?:\.\d+)?)\s+(.+)$/
-    );
-
-    if (match) {
-      quantity = Number(match[1]);
-      name = match[2];
-    } else {
-      // Format: Product Name 1
-      match = line.match(
-        /^(.+?)\s+(-?\d+(?:\.\d+)?)$/
-      );
-
-      if (match) {
-        name = match[1];
-        quantity = Number(match[2]);
-      } else {
-        // Format: ProductName1
-        match = line.match(
-          /^(.+?)(\d+(?:\.\d+)?)$/
-        );
-
-        if (match && /[a-zA-Z]/.test(match[1])) {
-          name = match[1];
-          quantity = Number(match[2]);
-        } else {
-          name = line;
-        }
-      }
-    }
-
-    name = cleanName(name);
-
-    if (!name) continue;
-
-    if (quantity === null || !Number.isFinite(quantity)) {
-      missing.push(name);
-      continue;
-    }
-
-    let itemPack = pack;
-
-    // Distinguish the different small wine formats.
-    if (/prosecco/i.test(name) && pack === "small")
-      itemPack = "200ml";
-
-    let category = detectCategory(name, itemPack);
-
-    if (headingCategory &&
-        headingCategory !== "Wine - Large Bottles" &&
-        headingCategory !== "Wine - Small Bottles" &&
-        headingCategory !== "Prosecco - Small Bottles") {
-      category = headingCategory;
-    }
-
-    items.push({
-      name,
-      quantity,
-      category,
-      pack:itemPack
-    });
+  if(!p){
+   const exact=products.find(x=>normalize(x.name)===normalize(r.name));
+   if(exact)p=exact;
   }
-
-  return {items, missing};
-}
-
-// ==========================================
-// IMPORT STOCK
-// ==========================================
-
-function importStock() {
-  const text = document.getElementById("stockInput").value.trim();
-  const location = document.getElementById("importLocation").value;
-
-  if (!text) {
-    notify("Paste your stock count first.");
-    return;
+  if(!p){
+   p={id:uid(),listId:currentListId,name:r.name,normal:normalize(r.name),category:r.category||'Uncategorised',createdAt:nowISO()};
+   await db.products.add(p);products.push(p);productMap.set(p.id,p);
   }
-
-  const parsed = parseStock(text);
-
-  if (!parsed.items.length) {
-    notify("No quantities were recognised.");
-    return;
+  resolved.push({row:r,product:p});
+ }
+ const countRows=resolved.filter(x=>x.row.kind==='quantity');
+ if(!countRows.length){
+  closeModal();notify('Catalogue updated — no quantities found, so no weekly snapshot was created.');activePage='catalogue';await render();return;
+ }
+ const snapshot={id:uid(),listId:currentListId,createdAt:nowISO(),note:'Weekly stocktake',locations:l.locations.slice(),source:'paste'};
+ await db.transaction('rw',db.snapshots,db.entries,async()=>{
+  await db.snapshots.add(snapshot);
+  for(const {row,product} of countRows){
+   await db.entries.add({id:uid(),snapshotId:snapshot.id,listId:currentListId,productId:product.id,productName:product.name,category:product.category,location:row.location||l.locations[0],quantity:row.qty});
   }
-
-  const missingText = parsed.missing.length
-    ? "\n\nMissing quantities:\n" +
-      parsed.missing.join("\n")
-    : "";
-
-  const confirmation = confirm(
-    "Import " + parsed.items.length +
-    " entries into " + location.toUpperCase() +
-    "?\n\nThis replaces the existing count for that location only." +
-    missingText
-  );
-
-  if (!confirmation) return;
-
-  // Merge repeated product entries within this import.
-  const merged = new Map();
-
-  parsed.items.forEach(item => {
-    const key = keyFor(item);
-
-    if (merged.has(key)) {
-      merged.get(key).quantity += item.quantity;
-    } else {
-      merged.set(key, {...item});
-    }
-  });
-
-  const newStock = [...merged.values()];
-
-  db.history.unshift({
-    date:new Date().toISOString(),
-    location,
-    count:newStock.length
-  });
-
-  db.history = db.history.slice(0,50);
-
-  db[location] = newStock;
-
-  saveData();
-  renderAll();
-
-  document.getElementById("importInfo").textContent =
-    "Imported " + parsed.items.length + " entries, " +
-    "organised into " + newStock.length +
-    " unique products." +
-    (parsed.missing.length
-      ? " " + parsed.missing.length +
-        " entries were skipped because they had no quantity."
-      : "");
-
-  notify("Stock successfully imported!");
+ });
+ importRows=[];importText='';activePage='list';notify('Catalogue and weekly stocktake saved');await render();
 }
-
-// ==========================================
-// LOCATION TABS
-// ==========================================
-
-function setLocation(location) {
-  currentTab = location;
-
-  document.querySelectorAll(".tab").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.tab === location
-    );
-  });
-
-  document.getElementById("importLocation").value =
-    location === "downstairs" ? "downstairs" : "upstairs";
-
-  document.getElementById("manualLocation").value =
-    location === "downstairs" ? "downstairs" : "upstairs";
-
-  renderAll();
+async function renderHistory(){
+ const l=await getList();if(!l){activePage='home';return renderHome()}
+ const snaps=await listSnapshots();
+ $('#main').innerHTML=`<div class="row" style="margin:10px 0 18px"><button class="btn small" onclick="activePage='list';render()">← ${esc(l.name)}</button><span class="pill">HISTORY</span></div><section class="hero"><div><div class="eyebrow">Saved snapshots</div><h2>Stocktake history</h2><div class="sub">Every saved week stays here. New imports never overwrite earlier counts.</div></div></section><div class="panel">${snaps.length?snaps.map(s=>`<div class="history-row"><div><b>${fmtDate(s.createdAt)}</b><div class="muted" style="margin-top:5px">${esc(s.note||'Stocktake')} · ${esc((s.locations||[]).join(', '))}</div></div><div class="row"><button class="btn small" onclick="viewSnapshot('${s.id}')">View</button><button class="btn small" onclick="exportSnapshot('${s.id}')">Export</button></div></div>`).join(''):`<div class="empty"><b>No saved stocktakes</b>Your first saved weekly count will appear here.</div>`}</div>`;
 }
-
-// ==========================================
-// COMBINE STOCK
-// ==========================================
-
-function getCombined() {
-  const combined = new Map();
-
-  ["upstairs","downstairs"].forEach(location => {
-    db[location].forEach(item => {
-      const key = keyFor(item);
-
-      if (!combined.has(key)) {
-        combined.set(key, {
-          ...item,
-          upstairs:0,
-          downstairs:0
-        });
-      }
-
-      combined.get(key)[location] += item.quantity;
-    });
-  });
-
-  return [...combined.values()];
+async function viewSnapshot(id){
+ const s=await db.snapshots.get(id),entries=await db.entries.where('snapshotId').equals(id).toArray();if(!s)return;
+ entries.sort((a,b)=>a.location.localeCompare(b.location)||a.category.localeCompare(b.category)||a.productName.localeCompare(b.productName));
+ modal('Stocktake · '+fmtDate(s.createdAt),`<div class="help">${entries.length} counted lines · ${esc(s.note||'Stocktake')}</div><div class="table-wrap" style="margin-top:12px;max-height:55vh;overflow:auto"><table><thead><tr><th>Location</th><th>Product</th><th>Category</th><th>Qty</th></tr></thead><tbody>${entries.map(e=>`<tr><td>${esc(e.location)}</td><td>${esc(e.productName)}</td><td>${esc(e.category)}</td><td class="qty">${e.quantity}</td></tr>`).join('')}</tbody></table></div>`,`<button class="btn" onclick="closeModal()">Close</button><button class="btn primary" onclick="exportSnapshot('${id}')">Export CSV</button>`);
 }
-
-function getVisibleStock() {
-  if (currentTab === "combined") {
-    return getCombined();
-  }
-
-  return db[currentTab].map(item => ({
-    ...item,
-    upstairs:currentTab === "upstairs" ? item.quantity : 0,
-    downstairs:currentTab === "downstairs" ? item.quantity : 0
-  }));
-}
-
-// ==========================================
-// STOCK SHEET RENDERING
-// ==========================================
-
-function renderStock() {
-  const body = document.getElementById("stockBody");
-  const search = document.getElementById("search")
-    .value.toLowerCase();
-
-  const filter = document.getElementById("categoryFilter").value;
-
-  const isCombined = currentTab === "combined";
-
-  document.getElementById("sheetSubtitle").textContent =
-    currentTab === "combined"
-      ? "Combined upstairs and downstairs inventory"
-      : currentTab.toUpperCase() + " INVENTORY";
-
-  document.getElementById("tableHead").innerHTML =
-    isCombined
-      ? `<th>PRODUCT</th>
-         <th class="number">UPSTAIRS</th>
-         <th class="number">DOWNSTAIRS</th>
-         <th class="number">TOTAL</th>`
-      : `<th>PRODUCT</th>
-         <th>CATEGORY</th>
-         <th class="number">QUANTITY</th>`;
-
-  let items = getVisibleStock();
-
-  items = items.filter(item =>
-    item.name.toLowerCase().includes(search) &&
-    (filter === "all" || item.category === filter)
-  );
-
-  items.sort((a,b) =>
-    a.category.localeCompare(b.category) ||
-    a.name.localeCompare(b.name)
-  );
-
-  body.innerHTML = "";
-
-  document.getElementById("sheetCount").textContent =
-    items.length + " ITEMS";
-
-  document.getElementById("emptyMessage").style.display =
-    items.length ? "none" : "block";
-
-  let lastCategory = "";
-
-  items.forEach(item => {
-    if (item.category !== lastCategory) {
-      lastCategory = item.category;
-
-      const categoryRow = document.createElement("tr");
-      categoryRow.className = "category-row";
-
-      const cell = document.createElement("td");
-      cell.colSpan = isCombined ? 4 : 3;
-      cell.textContent = item.category.toUpperCase();
-
-      categoryRow.appendChild(cell);
-      body.appendChild(categoryRow);
-    }
-
-    const row = document.createElement("tr");
-
-    const nameCell = document.createElement("td");
-    nameCell.textContent = item.name +
-      (item.pack ? " (" + item.pack + ")" : "");
-
-    row.appendChild(nameCell);
-
-    if (isCombined) {
-      const up = makeCell(item.upstairs);
-      const down = makeCell(item.downstairs);
-      const total = makeCell(
-        item.upstairs + item.downstairs,
-        true
-      );
-
-      row.append(up,down,total);
-    } else {
-      const category = document.createElement("td");
-      category.textContent = item.category;
-
-      const quantity = makeCell(item.quantity,true);
-
-      row.append(category,quantity);
-    }
-
-    body.appendChild(row);
-  });
-}
-
-function makeCell(value, highlight=false) {
-  const td = document.createElement("td");
-  td.className = "number" + (highlight ? " total" : "");
-  td.textContent = Number(value.toFixed(2));
-  return td;
-}
-
-// ==========================================
-// CATEGORY FILTER
-// ==========================================
-
-function renderCategories() {
-  const select = document.getElementById("categoryFilter");
-  const previous = select.value;
-
-  const stock = getVisibleStock();
-
-  const available = [...new Set(
-    stock.map(item => item.category)
-  )].sort();
-
-  select.innerHTML =
-    '<option value="all">All categories</option>';
-
-  available.forEach(category => {
-    const option = document.createElement("option");
-    option.value = category;
-    option.textContent = category;
-    select.appendChild(option);
-  });
-
-  if (available.includes(previous)) {
-    select.value = previous;
-  }
-}
-
-// ==========================================
-// DASHBOARD
-// ==========================================
-
-function updateDashboard() {
-  const all = getCombined();
-
-  document.getElementById("productCount").textContent =
-    all.length;
-
-  document.getElementById("upCount").textContent =
-    db.upstairs.length;
-
-  document.getElementById("downCount").textContent =
-    db.downstairs.length;
-}
-
-// ==========================================
-// MANUAL ADJUSTMENTS
-// ==========================================
-
-function adjustStock() {
-  const location = document.getElementById("manualLocation").value;
-  const name = cleanName(
-    document.getElementById("manualName").value
-  );
-
-  const quantity = Number(
-    document.getElementById("manualQty").value
-  );
-
-  if (!name || !document.getElementById("manualQty").value ||
-      !Number.isFinite(quantity)) {
-    notify("Enter a product and a valid quantity change.");
-    return;
-  }
-
-  const category = detectCategory(name);
-  const existing = db[location].find(item =>
-    item.name.toLowerCase() === name.toLowerCase()
-  );
-
-  if (existing) {
-    existing.quantity = Math.round(
-      (existing.quantity + quantity) * 100
-    ) / 100;
-
-    if (existing.quantity < 0) {
-      notify("Stock cannot be negative.");
-      return;
-    }
-  } else {
-    if (quantity < 0) {
-      notify("Cannot remove stock from a product that does not exist.");
-      return;
-    }
-
-    db[location].push({
-      name,
-      quantity,
-      category,
-      pack:""
-    });
-  }
-
-  db.history.unshift({
-    date:new Date().toISOString(),
-    location,
-    count:1,
-    type:"Manual adjustment"
-  });
-
-  db.history = db.history.slice(0,50);
-
-  saveData();
-  renderAll();
-
-  document.getElementById("manualName").value = "";
-  document.getElementById("manualQty").value = "";
-
-  notify("Stock adjusted successfully.");
-}
-
-// ==========================================
-// HISTORY
-// ==========================================
-
-function renderHistory() {
-  const container = document.getElementById("historyList");
-
-  if (!db.history.length) {
-    container.innerHTML =
-      '<div class="empty">No previous stocktakes yet.</div>';
-    return;
-  }
-
-  container.innerHTML = "";
-
-  db.history.forEach(entry => {
-    const row = document.createElement("div");
-    row.className = "history-item";
-
-    const left = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = entry.location.toUpperCase();
-
-    const date = document.createElement("div");
-    date.className = "muted";
-    date.textContent = new Date(entry.date).toLocaleString();
-
-    left.append(title,date);
-
-    const right = document.createElement("span");
-    right.className = "badge";
-    right.textContent = entry.type ||
-      entry.count + " PRODUCTS";
-
-    row.append(left,right);
-    container.appendChild(row);
-  });
-}
-
-// ==========================================
-// COPY STOCK SHEET
-// ==========================================
-
-function copySheet() {
-  const items = getVisibleStock();
-
-  let output = "PRODUCT\tUPSTAIRS\tDOWNSTAIRS\tTOTAL\n";
-
-  items.forEach(item => {
-    output +=
-      item.name + "\t" +
-      item.upstairs + "\t" +
-      item.downstairs + "\t" +
-      (item.upstairs + item.downstairs) + "\n";
-  });
-
-  navigator.clipboard.writeText(output)
-    .then(() => notify("Stock sheet copied!"))
-    .catch(() => notify("Clipboard access unavailable."));
-}
-
-// ==========================================
-// PRINT STOCK SHEET
-// ==========================================
-
-function printSheet() {
-  const items = getVisibleStock();
-
-  const rows = items.map(item =>
-    `<tr>
-      <td>${escapeHTML(item.name)}</td>
-      <td>${escapeHTML(item.category)}</td>
-      <td>${item.upstairs}</td>
-      <td>${item.downstairs}</td>
-      <td>${item.upstairs + item.downstairs}</td>
-    </tr>`
-  ).join("");
-
-  const win = window.open("","_blank");
-
-  if (!win) {
-    notify("Allow pop-ups to print the stock sheet.");
-    return;
-  }
-
-  win.document.write(`
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <title>Stock Sheet</title>
-      <style>
-        body{font-family:Arial;padding:25px;color:#222}
-        h1{font-size:24px}
-        table{width:100%;border-collapse:collapse}
-        th,td{border:1px solid #ddd;padding:9px;text-align:left}
-        th{background:#eee}
-      </style>
-    </head>
-    <body>
-      <h1>STOCKROOM STOCK SHEET</h1>
-      <p>${new Date().toLocaleString()}</p>
-      <table>
-        <thead><tr>
-          <th>Product</th><th>Category</th>
-          <th>Upstairs</th><th>Downstairs</th><th>Total</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <script>window.onload=()=>window.print();<\/script>
-    </body>
-    </html>
-  `);
-
-  win.document.close();
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
-
-// ==========================================
-// BACKUP & RESTORE
-// ==========================================
-
-function backupData() {
-  const backup = JSON.stringify(db,null,2);
-
-  navigator.clipboard.writeText(backup)
-    .then(() => notify("Backup copied to clipboard!"))
-    .catch(() => {
-      window.prompt("Copy your backup data:",backup);
-    });
-}
-
-function restoreData() {
-  const raw = window.prompt(
-    "Paste your STOCKROOM backup data here:"
-  );
-
-  if (!raw) return;
-
-  try {
-    const restored = JSON.parse(raw);
-
-    if (!Array.isArray(restored.upstairs) ||
-        !Array.isArray(restored.downstairs) ||
-        !Array.isArray(restored.history)) {
-      throw new Error("Invalid backup");
-    }
-
-    if (!confirm("Replace all current stock with this backup?"))
-      return;
-
-    db = restored;
-    saveData();
-    renderAll();
-
-    notify("Backup restored.");
-  } catch(e) {
-    notify("Invalid backup data.");
-  }
-}
-
-// ==========================================
-// CLEAR / RESET
-// ==========================================
-
-function clearInput() {
-  document.getElementById("stockInput").value = "";
-  document.getElementById("importInfo").textContent = "";
-}
-
-function clearHistory() {
-  if (!confirm("Clear all stocktake history?")) return;
-
-  db.history = [];
-  saveData();
-  renderHistory();
-
-  notify("History cleared.");
-}
-
-function resetAll() {
-  if (!confirm(
-    "WARNING: This deletes all stock and history. Continue?"
-  )) return;
-
-  db = emptyData();
-  saveData();
-  renderAll();
-
-  notify("All stock has been reset.");
-}
-
-// ==========================================
-// NOTIFICATIONS
-// ==========================================
-
-function notify(message) {
-  const box = document.getElementById("message");
-
-  box.textContent = message;
-  box.style.display = "block";
-
-  clearTimeout(window.stockroomMessageTimeout);
-
-  window.stockroomMessageTimeout = setTimeout(() => {
-    box.style.display = "none";
-  },3000);
-}
-
-// ==========================================
-// RENDER EVERYTHING
-// ==========================================
-
-function renderAll() {
-  updateDashboard();
-  renderCategories();
-  renderStock();
-  renderHistory();
-}
-
-renderAll();
-
+async function exportSnapshot(id){const s=await db.snapshots.get(id),es=await db.entries.where('snapshotId').equals(id).toArray();downloadCSV(es.map(e=>({Date:fmtDate(s.createdAt),Location:e.location,Product:e.productName,Category:e.category,Quantity:e.quantity})),`stocktake-${s.createdAt.slice(0,10)}.csv`)}
+async function exportList(id){const l=await db.lists.get(id),ps=await db.products.where('listId').equals(id).toArray(),ss=await db.snapshots.where('listId').equals(id).toArray();const payload={format:'STOCKROOM_EXPORT_V1',list:l,products:ps,snapshots:ss,entries:[]};for(const s of ss)payload.entries.push(...await db.entries.where('snapshotId').equals(s.id).toArray());downloadBlob(JSON.stringify(payload,null,2),`${l.name.replace(/[^a-z0-9]+/gi,'-')}-backup.json`,'application/json')}
+function downloadBlob(content,name,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function downloadCSV(rows,name){if(!rows.length)return notify('Nothing to export');if(window.XLSX){const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Stocktake');XLSX.writeFile(wb,name.replace(/\.csv$/i,'.xlsx'));}else{const keys=Object.keys(rows[0]),csv=[keys,...rows.map(r=>keys.map(k=>r[k]))].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');downloadBlob(csv,name,'text/csv')}}
+async function exportBackup(){const lists=await db.lists.toArray(),products=await db.products.toArray(),snapshots=await db.snapshots.toArray(),entries=await db.entries.toArray();downloadBlob(JSON.stringify({format:'STOCKROOM_BACKUP_V1',exportedAt:nowISO(),lists,products,snapshots,entries},null,2),'stockroom-full-backup.json','application/json');notify('Backup exported')}
+async function restoreBackup(e){const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.format?.startsWith('STOCKROOM_'))throw new Error('This does not look like a STOCKROOM backup');if(!confirm('Restore this backup? Existing lists with the same IDs will be replaced.'))return;await db.transaction('rw',db.lists,db.products,db.snapshots,db.entries,async()=>{for(const table of [db.lists,db.products,db.snapshots,db.entries]){const arr=data[table.name]||[];if(arr.length)await table.bulkPut(arr)}});notify('Backup restored');activePage='home';currentListId=null;await render()}catch(err){alert('Could not restore backup: '+err.message)}e.target.value=''}
+async function exportCatalogue(){const ps=await listProducts();downloadCSV(ps.map(p=>({Product:p.name,Category:p.category})), 'product-catalogue.csv')}
+async function boot(){try{await dbReady();await render()}catch(e){$('#main').innerHTML=`<div class="panel"><h3>STOCKROOM could not start</h3><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Refresh</button></div>`;console.error(e)}}
+boot();
 </script>
-
 </body>
 </html>

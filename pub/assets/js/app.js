@@ -316,7 +316,6 @@ const DEFAULT_TASKS=[
  ["Safety & compliance","Check cleaning products","Make sure cleaning products are labelled and stored according to venue instructions. Report spills or missing labels.","all",""],
  ["Safety & compliance","Check incident and refusal records","Make sure any incidents or refusals during the shift are recorded using the venue's approved process.","closing",""],
  ["Safety & compliance","Check allergen information is available","Make sure current allergen information is accessible to the team. If unsure, do not guess; ask the manager.","all",""]
-]
 ];
 async function ensureShift(){
  const {data,error}=await db.from("ops_shifts").select("*").eq("workspace_id",workspaceId).eq("shift_date",today()).eq("status","open").order("created_at",{ascending:false}).limit(1);

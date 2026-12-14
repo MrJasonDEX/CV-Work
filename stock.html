@@ -31,16 +31,27 @@ input,select,textarea{width:100%;background:#0c1018;color:var(--text);border:1px
  <div class="brand">BAR STOCK <span>AI</span></div>
  <p class="sub">Chapmans Bar · Stock and operations management</p>
  <div id="loginFields">
-  <label>Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
-  <label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
+  <label>Username</label>
+  <input id="authUsername" autocomplete="username" placeholder="Your username">
+  <label>Password</label>
+  <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
   <button class="primary" onclick="signIn()">Sign in</button>
-  <div class="auth-switch"><a onclick="showSignup()">Create an account</a> · <a onclick="resetPassword()">Forgot password?</a></div>
+  <div class="auth-switch"><a onclick="showSignup()">Request an account</a></div>
+  <div class="auth-switch"><a onclick="showRecovery()">Forgot password?</a></div>
  </div>
  <div id="signupFields" class="hidden">
-  <h2>Request access</h2><p class="sub">Create your account. A Chapmans administrator must approve your access before you can view stock or staff information.</p>
+  <h2>Request access</h2>
+  <p class="sub">Create your account. A Chapmans administrator must approve your access.</p>
   <label>Email address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com">
   <label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
   <button class="primary" onclick="signUp()">Create account</button>
+  <div class="auth-switch"><a onclick="showLogin()">Back to sign in</a></div>
+ </div>
+ <div id="recoveryFields" class="hidden">
+  <h2>Password recovery</h2>
+  <p class="sub">Enter the email address linked to your account. A reset link will be sent to you.</p>
+  <label>Email address</label><input id="recoveryEmail" type="email" placeholder="Account email">
+  <button class="primary" onclick="resetPassword()">Send reset email</button>
   <div class="auth-switch"><a onclick="showLogin()">Back to sign in</a></div>
  </div>
  <div id="authMessage"></div>
@@ -81,17 +92,17 @@ input,select,textarea{width:100%;background:#0c1018;color:var(--text);border:1px
 <div id="modalRoot"></div><div id="toastRoot"></div>
 
 <script>
-/* CONFIG */
 const SUPABASE_URL="https://nrueqeftisjayvfdnqgo.supabase.co";
 const SUPABASE_KEY="sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let user=null,workspaceId=null,userRole="staff",currentPage="dashboard";
 let products=[],levels=[],movements=[],orders=[],members=[];
-let currentShift=null,tasks=[],taskChecks=[],orderDraft=[];
+let currentShift=null,tasks=[],taskChecks=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const isAdmin=()=>["owner","admin"].includes(userRole);
+const isOwner=()=>userRole==="owner";
 const isManager=()=>["owner","admin","manager"].includes(userRole);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const money=n=>"£"+Number(n||0).toFixed(2);
@@ -99,31 +110,37 @@ const dateText=d=>d?new Date(d).toLocaleString("en-GB"):"—";
 
 function toast(t){$("toastRoot").innerHTML=`<div class="toast">${esc(t)}</div>`;setTimeout(()=>$("toastRoot").innerHTML="",3500)}
 function message(t,type=""){$("authMessage").innerHTML=`<div class="notice ${type}">${esc(t)}</div>`}
-function showLogin(){$("loginFields").classList.remove("hidden");$("signupFields").classList.add("hidden");$("authMessage").innerHTML=""}
-function showSignup(){$("loginFields").classList.add("hidden");$("signupFields").classList.remove("hidden");$("authMessage").innerHTML=""}
+function showLogin(){$("loginFields").classList.remove("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");$("authMessage").innerHTML=""}
+function showSignup(){$("loginFields").classList.add("hidden");$("signupFields").classList.remove("hidden");$("recoveryFields").classList.add("hidden");$("authMessage").innerHTML=""}
+function showRecovery(){$("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.remove("hidden");$("authMessage").innerHTML=""}
 function toggleMenu(){$("sidebar").classList.toggle("open")}
 function closeMenu(){$("sidebar").classList.remove("open")}
 function closeModal(){$("modalRoot").innerHTML=""}
 
-/* AUTHENTICATION */
 async function signIn(){
- const email=$("authEmail").value.trim(),password=$("authPassword").value;
- if(!email||!password)return message("Enter your email and password.","error");
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error)return message(error.message,"error");
- await startApp(data.user);
+ const username=$("authUsername").value.trim().toLowerCase();
+ const password=$("authPassword").value;
+ if(!username||!password)return message("Enter your username and password.","error");
+ const {data,error}=await db.functions.invoke("username-login",{body:{username,password}});
+ if(error)return message(error.message||"Login failed.","error");
+ if(!data?.session)return message(data?.error||"Login failed. Check your details.","error");
+ const {data:sessionData,error:setError}=await db.auth.setSession({
+  access_token:data.session.access_token,
+  refresh_token:data.session.refresh_token
+ });
+ if(setError)return message(setError.message,"error");
+ await startApp(sessionData.user);
 }
 async function signUp(){
  const email=$("signupEmail").value.trim(),password=$("signupPassword").value;
  if(!email||password.length<8)return message("Enter a valid email and a password of at least 8 characters.","error");
  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
  if(error)return message(error.message,"error");
- if(data.session)message("Account created. Check your email to confirm your address. Your access request will remain pending until an administrator approves it.");
- else message("Account created. Please check your email and confirm your address. A Chapmans administrator must approve your access.");
+ message(data.session?"Account created. Confirm your email. Your access request will remain pending until approved.":"Account created. Check your email to confirm your address. An administrator must approve your access.");
 }
 async function resetPassword(){
- const email=$("authEmail").value.trim();
- if(!email)return message("Enter your email address first.","error");
+ const email=$("recoveryEmail").value.trim();
+ if(!email)return message("Enter your account email address.","error");
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
  message(error?error.message:"Password reset email sent.");
 }
@@ -140,8 +157,8 @@ async function startApp(u){
   workspaceId=null;$("app").classList.add("hidden");$("auth").classList.remove("hidden");
   const {data:req}=await db.from("access_requests").select("status").eq("user_id",u.id).order("requested_at",{ascending:false}).limit(1);
   const status=req?.[0]?.status;
-  $("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");
-  $("authMessage").innerHTML=`<div class="notice warning"><strong>${status==="rejected"?"Access request not approved":"Account awaiting approval"}</strong><br>${status==="rejected"?"Your access request was not approved. Please contact Chapmans management.":"Your account exists, but it has not yet been assigned to Chapmans. An administrator must approve your request before you can access the system."}</div><button style="width:100%;margin-top:12px" onclick="checkAccess()">Check access again</button><button style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>`;
+  $("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");
+  $("authMessage").innerHTML=`<div class="notice warning"><strong>${status==="rejected"?"Access request not approved":"Account awaiting approval"}</strong><br>${status==="rejected"?"Your access request was not approved. Please contact Chapmans management.":"Your account exists, but it has not yet been assigned to Chapmans."}</div><button style="width:100%;margin-top:12px" onclick="checkAccess()">Check access again</button><button style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>`;
   return;
  }
  workspaceId=membership.workspace_id;userRole=membership.role;
@@ -160,7 +177,6 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 (async()=>{const {data}=await db.auth.getSession();if(data.session)await startApp(data.session.user)})();
 
-/* DATA */
 async function loadData(){
  const r=await Promise.all([
   db.from("products").select("*").eq("workspace_id",workspaceId).eq("active",true).order("sort_order"),
@@ -176,7 +192,6 @@ function stockFor(id){return Number(levels.find(x=>x.product_id===id)?.quantity|
 function productName(id){return products.find(p=>p.id===id)?.name||"Unknown product"}
 function levelStatus(p){return stockFor(p.id)<=Number(p.reorder_level??p.par_level??0)?"Low stock":"In stock"}
 
-/* NAVIGATION */
 const pageNames={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",orders:"Create order",history:"Order history",operations:"Shift checklist",handover:"Handover notes",maintenance:"Maintenance",team:"Staff & approvals",settings:"Settings"};
 async function go(page){
  if(["team","settings"].includes(page)&&!isAdmin())return toast("Administrator access required");
@@ -192,7 +207,6 @@ async function renderPage(){
  if(currentPage==="operations")await loadOperationsUI();
 }
 
-/* DASHBOARD */
 async function renderDashboard(){
  const low=products.filter(p=>stockFor(p.id)<=Number(p.reorder_level??p.par_level??0));
  const pending=orders.filter(o=>["draft","submitted"].includes(o.status));
@@ -209,7 +223,6 @@ async function renderDashboard(){
  <div class="card">${recent.length?recent.map(m=>`<div class="check-row"><div style="flex:1"><strong>${esc(productName(m.product_id))}</strong><small>${esc(m.movement_type)} · ${dateText(m.created_at)}</small></div><span class="pill">${Number(m.quantity_delta)>0?"+":""}${m.quantity_delta}</span></div>`).join(""):'<div class="empty">No stock movements recorded yet.</div>'}</div>`;
 }
 
-/* INVENTORY */
 async function renderInventory(){
  return `<div class="toolbar"><input id="inventorySearch" placeholder="Search products..." oninput="filterInventory()"><select id="categoryFilter" onchange="filterInventory()"><option value="">All categories</option>${[...new Set(products.map(p=>p.category).filter(Boolean))].sort().map(c=>`<option>${esc(c)}</option>`).join("")}</select><button class="primary" onclick="openProduct()">+ Add product</button></div>
  <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Pack</th><th>Current stock</th><th>Reorder level</th><th>Status</th><th></th></tr></thead><tbody id="inventoryRows">${products.map(inventoryRow).join("")}</tbody></table></div>`;
@@ -241,9 +254,8 @@ async function saveProduct(id){
  closeModal();await refreshData();
 }
 
-/* STOCKTAKE - uses protected database function */
 async function renderStocktake(){
- return `<div class="notice">Enter the physical quantity counted. Each saved count is recorded through the secure stock-count function, which updates the stock level and records the adjustment.</div>
+ return `<div class="notice">Enter the physical quantity counted. Each saved count is recorded through the secure stock-count function.</div>
  <div class="toolbar" style="margin-top:14px"><input id="countSearch" placeholder="Search products..." oninput="filterCounts()"><button class="primary" onclick="saveCounts()">Save stocktake</button></div>
  <div class="table-wrap"><table><thead><tr><th>Product</th><th>Current stock</th><th>Physical count</th><th>Difference</th></tr></thead><tbody>${products.map(p=>`<tr data-search="${esc(p.name.toLowerCase())}"><td>${esc(p.name)}</td><td>${stockFor(p.id)}</td><td><input class="count-input" data-id="${p.id}" type="number" min="0" step="0.01" placeholder="Count" oninput="showDifference('${p.id}',this.value)"></td><td id="diff-${p.id}">—</td></tr>`).join("")}</tbody></table></div>`;
 }
@@ -261,7 +273,6 @@ async function saveCounts(){
  toast("Stocktake saved");await refreshData();
 }
 
-/* STOCK MOVEMENTS - protected database function */
 async function renderMovements(){
  return `<div class="toolbar"><input id="movementSearch" placeholder="Search product..." oninput="filterMovements()"><button class="primary" onclick="openMovement()">+ Record movement</button></div>
  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Notes</th></tr></thead><tbody id="movementRows">${movements.map(m=>`<tr data-search="${esc(productName(m.product_id).toLowerCase())}"><td>${dateText(m.created_at)}</td><td>${esc(productName(m.product_id))}</td><td><span class="pill">${esc(m.movement_type)}</span></td><td>${Number(m.quantity_delta)>0?"+":""}${m.quantity_delta}</td><td>${esc(m.note||"—")}</td></tr>`).join("")}</tbody></table></div>`;
@@ -282,14 +293,13 @@ async function saveMovement(){
  closeModal();await refreshData();
 }
 
-/* BEER AND SPIRIT ORDERS */
 async function renderOrders(){
  return `<div class="grid two">
  <div class="card"><div class="eyebrow">WEDNESDAY ORDER</div><h2>Beer Order</h2><p class="muted small">Beer, kegs, bottles, BIB, cordials, soft drinks and mixers.</p><button class="primary" onclick="beginOrder('Wednesday')">Build Beer Order →</button></div>
  <div class="card"><div class="eyebrow">SUNDAY ORDER</div><h2>Spirit Order</h2><p class="muted small">Spirits, whisky, rum, gin, bourbon, brandy, liqueurs, shots and wine.</p><button class="primary" onclick="beginOrder('Sunday')">Build Spirit Order →</button></div></div><div id="orderBuilder" style="margin-top:20px"></div>`;
 }
 function beginOrder(cycle){
- orderDraft=[];const list=products.filter(p=>p.order_cycle===cycle),title=cycle==="Wednesday"?"Beer Order":"Spirit Order";
+ const list=products.filter(p=>p.order_cycle===cycle),title=cycle==="Wednesday"?"Beer Order":"Spirit Order";
  $("orderBuilder").innerHTML=`<div class="section-head"><h2>${title}</h2><span class="pill gold">${list.length} products</span></div><div class="card">
  <div class="toolbar"><input id="orderSearch" placeholder="Search order items..." oninput="filterOrderItems()"></div>
  <div id="orderItems">${list.map(p=>`<div class="product-row" data-search="${esc(p.name.toLowerCase())}"><div><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.category||"")} · Current: ${stockFor(p.id)}</div></div><div><label>Count</label><input type="number" min="0" step="0.01" id="count-${p.id}" placeholder="0"></div><div><label>To order</label><input type="number" min="0" step="0.01" id="order-${p.id}" value="0"></div></div>`).join("")}</div>
@@ -307,8 +317,6 @@ async function saveOrder(cycle){
  if(result.error)return toast(result.error.message);
  toast("Order saved");await loadData();go("history");
 }
-
-/* ORDER HISTORY */
 async function renderHistory(){
  return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Order</th><th>Status</th><th>Products</th><th>Actions</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${esc(o.order_date)}</td><td><strong>${o.order_cycle==="Wednesday"?"Beer Order":"Spirit Order"}</strong></td><td><span class="pill">${esc(o.status)}</span></td><td>${o.stock_order_items?.length||0}</td><td class="actions"><button onclick="viewOrder('${o.id}')">View</button>${o.status!=="received"&&o.status!=="cancelled"?`<button class="success" onclick="receiveOrder('${o.id}')">Mark received</button>`:""}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No orders yet.</td></tr>'}</tbody></table></div>`;
 }
@@ -330,7 +338,6 @@ async function receiveOrder(id){
  toast("Order received and stock updated");await refreshData();
 }
 
-/* SHIFT TASK TEMPLATES */
 const DEFAULT_TASKS=[
  ["Till readings","3PM X reading","Use the till key to select X, press 1, take a photo and send it as “Chapmans / Drinks - £_____”.","day","3pm"],
  ["Till readings","6PM X reading","Use the till key to select X, press 1, take a photo and send it as “Chapmans / Drinks - £_____”.","day","6pm"],
@@ -412,7 +419,7 @@ async function loadOperationsUI(){
  }).join("")}`).join("")}
  <label>Shift notes</label><textarea id="shiftNotes" placeholder="Anything the next shift or management needs to know...">${esc(currentShift.notes||"")}</textarea>
  <button onclick="saveShiftNotes()">Save notes</button><button class="success" style="float:right" onclick="completeShift()">Complete shift</button>
- </div>${isManager()?`<div class="section-head"><h2>Checklist management</h2></div><div class="notice">Managers and administrators can edit checklist wording and deactivate tasks. Changes affect future checklist use.</div>`:""}`;
+ </div>`;
 }
 function editTask(id){
  if(!isManager())return;
@@ -447,7 +454,6 @@ async function completeShift(){
  currentShift=null;toast("Shift completed");await renderPage();
 }
 
-/* HANDOVERS */
 async function renderHandover(){
  const {data,error}=await db.from("ops_handover_notes").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100);
  if(error)return `<div class="notice error">${esc(error.message)}</div>`;
@@ -460,8 +466,6 @@ async function saveHandover(){
  const {error}=await db.from("ops_handover_notes").insert({workspace_id:workspaceId,shift_id:currentShift?.id||null,title,note,priority:$("handoverPriority").value,created_by:user.id});
  if(error)return toast(error.message);toast("Handover saved");go("handover");
 }
-
-/* MAINTENANCE */
 async function renderMaintenance(){
  const {data,error}=await db.from("ops_maintenance").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100);
  if(error)return `<div class="notice error">${esc(error.message)}</div>`;
@@ -481,18 +485,70 @@ async function updateMaintenance(id){
  if(error)return toast(error.message);go("maintenance");
 }
 
-/* STAFF AND APPROVALS */
+/* ADMIN: SECURE EDGE FUNCTION CALLS */
+async function adminAction(body){
+ if(!isAdmin())throw new Error("Administrator access required.");
+ const {data,error}=await db.functions.invoke("admin-users",{body});
+ if(error)throw new Error(error.message||"Admin request failed.");
+ if(data?.error)throw new Error(data.error);
+ if(!data?.success)throw new Error("The request could not be completed.");
+ return data;
+}
+function openInvite(){
+ if(!isAdmin())return;
+ $("modalRoot").innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">
+ <div class="modal-head"><h2>Invite a team member</h2><button onclick="closeModal()">✕</button></div>
+ <p class="muted small">The new member receives an email invitation to set their password.</p>
+ <label>Email address</label><input id="inviteEmail" type="email" placeholder="staff@example.com">
+ <label>Username</label><input id="inviteUsername" placeholder="e.g. alex" maxlength="24">
+ <label>Role</label><select id="inviteRole"><option value="staff">Staff</option><option value="manager">Manager</option>${isOwner()?'<option value="admin">Admin</option>':""}</select>
+ <button class="primary" style="width:100%;margin-top:16px" onclick="sendInvite()">Send invitation</button>
+ </div></div>`;
+}
+async function sendInvite(){
+ const email=$("inviteEmail").value.trim(),username=$("inviteUsername").value.trim().toLowerCase(),role=$("inviteRole").value;
+ if(!email)return toast("Enter an email address.");
+ if(!/^[a-z0-9._-]{3,24}$/.test(username))return toast("Username must be 3–24 characters and use letters, numbers, dots, hyphens or underscores.");
+ try{
+  const result=await adminAction({action:"invite",email,username,role});
+  closeModal();toast(result.message||"Invitation sent.");await go("team");
+ }catch(e){toast(e.message)}
+}
+async function changeUsername(userId,current){
+ const value=prompt("Enter the new username:",current||"");
+ if(value===null)return;
+ const username=value.trim().toLowerCase();
+ if(!/^[a-z0-9._-]{3,24}$/.test(username))return toast("Username must be 3–24 characters.");
+ try{const result=await adminAction({action:"set_username",user_id:userId,username});toast(result.message||"Username updated.");await go("team")}
+ catch(e){toast(e.message)}
+}
+async function changeRole(userId,role){
+ if(!confirm("Change this team member's role to "+role+"?"))return;
+ try{const result=await adminAction({action:"update_role",user_id:userId,role});toast(result.message||"Role updated.");await go("team")}
+ catch(e){toast(e.message)}
+}
 async function renderTeam(){
- const [req,m]=await Promise.all([
+ const [req,m,u]=await Promise.all([
   db.from("access_requests").select("*").eq("workspace_id",workspaceId).eq("status","pending").order("requested_at"),
-  db.from("workspace_members").select("*").eq("workspace_id",workspaceId)
+  db.from("workspace_members").select("*").eq("workspace_id",workspaceId),
+  db.from("usernames").select("user_id,username")
  ]);
- if(req.error||m.error)return `<div class="notice error">${esc(req.error?.message||m.error?.message)}</div>`;
+ if(req.error||m.error||u.error)return `<div class="notice error">${esc(req.error?.message||m.error?.message||u.error?.message)}</div>`;
  members=m.data||[];
- return `<div class="section-head"><h2>Pending access requests</h2><span class="pill gold">${req.data?.length||0} awaiting review</span></div>
+ const usernames=new Map((u.data||[]).map(x=>[x.user_id,x.username]));
+ return `<div class="section-head"><h2>Team management</h2><button class="primary" onclick="openInvite()">+ Invite user</button></div>
+ <div class="notice">Invite staff directly with a username and role. They receive an email to set their password, then sign in here using their username.</div>
+ <div class="section-head"><h2>Pending access requests</h2><span class="pill gold">${req.data?.length||0} awaiting review</span></div>
  <div class="card">${(req.data||[]).map(r=>`<div class="check-row"><div style="flex:1"><strong>${esc(r.email)}</strong><small>Requested ${dateText(r.requested_at)}</small></div><select id="role-${r.id}" style="width:120px"><option value="staff">Staff</option><option value="manager">Manager</option></select><button class="success" onclick="reviewSignup('${r.id}','approve')">Approve</button><button class="danger" onclick="reviewSignup('${r.id}','reject')">Reject</button></div>`).join("")||'<div class="empty">No pending requests.</div>'}</div>
- <div class="section-head"><h2>Current team</h2></div><div class="card">${members.map(m=>`<div class="check-row"><div style="flex:1"><strong>${esc(m.email||m.user_id)}</strong><small>Member since ${dateText(m.created_at)}</small></div><span class="pill">${esc(m.role)}</span></div>`).join("")}</div>
- <div class="notice" style="margin-top:15px">Public registrations cannot access the Chapmans workspace until approved. Only owners and administrators can review requests. Use the Supabase admin invitation workflow for trusted invited accounts.</div>`;
+ <div class="section-head"><h2>Current team</h2><span class="pill">${members.length} members</span></div>
+ <div class="card">${members.map(m=>{
+  const name=usernames.get(m.user_id)||"Not assigned";
+  const canChange=m.role!=="owner"&&m.user_id!==user.id&&(isOwner()||m.role!=="admin");
+  return `<div class="check-row"><div style="flex:1;min-width:130px"><strong>${esc(m.email||m.user_id)}</strong><small>Username: ${esc(name)} · Member since ${dateText(m.created_at)}</small></div><span class="pill ${m.role==="owner"?"gold":""}">${esc(m.role)}</span>
+  <div class="actions">${m.role!=="owner"?`<button onclick="changeUsername('${m.user_id}','${esc(name==="Not assigned"?"":name)}')">Username</button>`:""}
+  ${canChange?`<select style="width:110px" onchange="changeRole('${m.user_id}',this.value)"><option value="">Change role</option><option value="staff">Staff</option><option value="manager">Manager</option>${isOwner()?'<option value="admin">Admin</option>':""}</select>`:""}</div></div>`;
+ }).join("")}</div>
+ <div class="notice warning" style="margin-top:15px">Only the Owner can appoint or change an Admin. Never share passwords between staff accounts.</div>`;
 }
 async function reviewSignup(requestId,action){
  if(!isAdmin())return toast("Administrator access required");
@@ -502,13 +558,11 @@ async function reviewSignup(requestId,action){
  const {error}=await db.rpc("admin_review_signup",{p_request_id:requestId,p_action:action,p_role:role});
  if(error)return toast(error.message);toast(action==="approve"?"Account approved":"Request rejected");go("team");
 }
-
-/* SETTINGS */
 async function renderSettings(){
  return `<div class="grid two"><div class="card"><div class="eyebrow">WORKSPACE</div><h2>Chapmans Bar</h2><p class="muted small">Rutherglen · Bar Stock AI</p><p class="small">Workspace ID: ${esc(workspaceId)}</p></div>
- <div class="card"><div class="eyebrow">ACCOUNT</div><h2>${esc(user.email)}</h2><p class="muted small">Role: ${esc(userRole)}</p><button onclick="resetPassword()">Send password reset email</button></div></div>
- <div class="section-head"><h2>Security reminders</h2></div><div class="notice warning">Never store alarm codes, safe combinations, till access codes or payment terminal security codes in this website. The website's JavaScript is visible to anyone who can access the public site.</div>
- <div class="section-head"><h2>Authentication</h2></div><div class="card"><p class="muted small">New accounts require email confirmation and administrator approval before membership is created.</p><button onclick="signOut()">Sign out</button></div>`;
+ <div class="card"><div class="eyebrow">ACCOUNT</div><h2>${esc(user.email)}</h2><p class="muted small">Role: ${esc(userRole)}</p><button onclick="showRecovery()">Password recovery</button></div></div>
+ <div class="section-head"><h2>Security reminders</h2></div><div class="notice warning">Never store alarm codes, safe combinations, till access codes or payment terminal security codes in this website. Never expose a Supabase service-role key in this file.</div>
+ <div class="section-head"><h2>Authentication</h2></div><div class="card"><p class="muted small">Username login is provided by the username-login Edge Function. New self-registrations require email confirmation and administrator approval.</p><button onclick="signOut()">Sign out</button></div>`;
 }
 </script>
 </body>

@@ -1,0 +1,31 @@
+name: BAR STOCK AI validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "pub/**"
+      - ".github/workflows/pub-validation.yml"
+  push:
+    branches: [safe/pub-migration]
+    paths:
+      - "pub/**"
+      - ".github/workflows/pub-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check application JavaScript syntax
+        run: node --check pub/assets/js/app.js
+      - name: Validate application shell and critical handlers
+        run: node pub/tests/validate.mjs

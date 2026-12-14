@@ -1,3 +1,12 @@
+/* Best-effort audit writer. Database RLS checks workspace membership and actor identity. */
+async function recordAudit(action,entityType,entityId=null,details={}){
+ if(!user||!workspaceId)return;
+ const {error}=await db.from("audit_log").insert({
+  workspace_id:workspaceId,actor_user_id:user.id,action,entity_type:entityType,
+  entity_id:entityId,details:details&&typeof details==="object"?details:{value:String(details)}
+ });
+ if(error)console.warn("Audit entry could not be written:",error.message);
+}
 /* BAR STOCK AI — Admin audit trail
  * Read-only view of existing public.audit_log. RLS restricts this table to workspace admins.
  */

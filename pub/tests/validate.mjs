@@ -37,6 +37,12 @@ check(js.includes("updateHandover"), "Handover update control is not connected."
 check(js.includes("Cellar & equipment"), "Cellar checklist templates are missing.");
 check(js.includes("Safety & compliance"), "Safety checklist templates are missing.");
 check(!js.includes('"final",""'), "Checklist contains an unsupported shift type.");
+const cellarModule = readFileSync(resolve(root, "modules/cellar/cellar.js"), "utf8");
+check(html.includes("modules/cellar/cellar.js"), "Cellar module is not loaded.");
+check(html.includes('data-page="cellar"'), "Cellar navigation item is missing.");
+check(js.includes("cellar:renderCellar"), "Cellar route is not registered.");
+check(cellarModule.includes('from("ops_tasks")') && cellarModule.includes('from("ops_task_checks")'), "Cellar checks are not using existing shift task tables.");
+check(cellarModule.includes("function toggleCellarTask"), "Cellar task completion handler is missing.");
 
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");

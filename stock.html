@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090b10">
-<title>Bar Stock AI | Stock Management</title>
+<title>Bar Stock AI | Pub Management</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -17,50 +17,51 @@ button{cursor:pointer}
 .hidden{display:none!important}
 .muted{color:var(--muted)}
 .small{font-size:12px}
-.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
-.sidebar{background:#0d1119;border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
-.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 28px}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{background:#0d1119;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 25px}
 .brand-icon{width:39px;height:39px;border-radius:12px;background:var(--green);color:#10150c;display:grid;place-items:center;font-size:22px;font-weight:900}
 .brand strong{font:700 19px Outfit}
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:2px}
-.nav-label{font-size:10px;color:#69768b;letter-spacing:2px;margin:18px 10px 9px}
-.nav button{width:100%;border:0;background:transparent;color:#9ba7ba;text-align:left;padding:12px;border-radius:10px;margin:2px 0;font-weight:600;font-size:13px;display:flex;gap:12px;align-items:center}
+.nav-label{font-size:10px;color:#69768b;letter-spacing:2px;margin:17px 10px 8px}
+.nav button{width:100%;border:0;background:transparent;color:#9ba7ba;text-align:left;padding:11px 12px;border-radius:10px;margin:2px 0;font-weight:600;font-size:13px;display:flex;gap:12px;align-items:center}
 .nav button:hover,.nav button.active{background:#1b2633;color:var(--green)}
-.nav button span:first-child{width:19px;text-align:center;font-size:16px}
-.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 8px 0}
-.user-email{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-bottom:12px}
+.nav button span:first-child{width:20px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 0}
+.user-email{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-bottom:8px}
+.role-label{font-size:10px;color:var(--green);margin-bottom:12px;text-transform:uppercase;letter-spacing:1px}
 .main{min-width:0}
-.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 35px;position:sticky;top:0;background:#090b10ed;backdrop-filter:blur(15px);z-index:5}
+.topbar{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;background:#090b10ed;backdrop-filter:blur(15px);z-index:5}
 .topbar h2{font:600 18px Outfit;margin:0}
 .top-actions{display:flex;gap:10px;align-items:center}
-.content{padding:30px 35px 60px;max-width:1500px;margin:auto}
-.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.content{padding:28px 32px 60px;max-width:1550px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}
 h1{font:700 clamp(25px,4vw,34px) Outfit;margin:0 0 7px}
 .page-head p{color:var(--muted);font-size:13px;margin:0}
-.btn{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 15px;font-weight:700;font-size:12px}
+.btn{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 14px;font-weight:700;font-size:12px}
 .btn:hover{border-color:var(--green);color:var(--green)}
 .btn.primary{background:var(--green);border-color:var(--green);color:#10150c}
 .btn.danger{color:var(--red)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .grid{display:grid;gap:15px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px;min-width:0}
 .stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
 .stat-icon{color:var(--green);font-size:18px}
 .stat-number{font:700 32px Outfit;margin-top:13px}
 .stat-foot{color:var(--muted);font-size:11px;margin-top:4px}
 .two{grid-template-columns:1.25fr .75fr}
-.card h3{font:600 16px Outfit;margin:0 0 17px}
+.card h3{font:600 16px Outfit;margin:0 0 16px}
 .table-wrap{overflow:auto}
 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
 th{text-align:left;color:var(--muted);font-weight:600;padding:12px 10px;border-bottom:1px solid var(--line)}
-td{padding:13px 10px;border-bottom:1px solid #202938}
+td{padding:12px 10px;border-bottom:1px solid #202938}
 tbody tr:last-child td{border-bottom:0}
 .pill{display:inline-block;padding:5px 8px;border-radius:30px;font-size:10px;font-weight:700;background:#263342;color:#aabbd0}
 .pill.good{background:#243b27;color:var(--green)}
 .pill.bad{background:#42272c;color:var(--red)}
 .pill.blue{background:#202f4a;color:var(--blue)}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .field{background:#0c1119;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 12px;min-width:0;width:100%;outline:none;font-size:13px}
 .field:focus{border-color:var(--green)}
 .toolbar .field{width:auto;min-width:160px;flex:1}
@@ -69,13 +70,13 @@ label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bot
 .form-group{min-width:0}
 .form-group.full{grid-column:1/-1}
 textarea.field{min-height:80px;resize:vertical}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
 .empty{text-align:center;color:var(--muted);padding:30px}
 .notice{padding:12px 15px;border:1px solid var(--line);border-radius:10px;font-size:12px;margin-bottom:15px}
 .notice.success{border-color:#385a31;color:var(--green)}
 .notice.error{border-color:#67333b;color:#ff9aa2}
 .modal-backdrop{position:fixed;inset:0;background:#000b;z-index:20;display:grid;place-items:center;padding:15px}
-.modal{background:var(--panel);border:1px solid var(--line);border-radius:17px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:23px}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:17px;width:min(540px,100%);max-height:90vh;overflow:auto;padding:23px}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .modal-head h3{font:700 20px Outfit;margin:0}
 .close{background:none;border:0;color:var(--muted);font-size:23px}
@@ -88,15 +89,16 @@ textarea.field{min-height:80px;resize:vertical}
 .login-card .btn{width:100%;padding:13px}
 .login-links{display:flex;justify-content:space-between;margin-top:17px}
 .login-links button{border:0;background:none;color:var(--green);font-size:11px}
-.loading{padding:50px;text-align:center;color:var(--muted)}
 .mobile-menu{display:none}
-@media(max-width:900px){
+.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric-note{font-size:11px;color:var(--muted);line-height:1.6}
+@media(max-width:950px){
  .app{grid-template-columns:1fr}
- .sidebar{position:fixed;z-index:15;left:-260px;width:245px;transition:.25s;box-shadow:10px 0 40px #0008}
+ .sidebar{position:fixed;z-index:15;left:-270px;width:250px;transition:.25s;box-shadow:10px 0 40px #0008}
  .sidebar.open{left:0}
  .mobile-menu{display:inline-block}
- .topbar{padding:0 17px}
- .content{padding:22px 16px 45px}
+ .topbar{padding:0 15px}
+ .content{padding:21px 15px 45px}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .two{grid-template-columns:1fr}
 }
@@ -117,20 +119,14 @@ textarea.field{min-height:80px;resize:vertical}
  <div class="login-card">
   <div class="brand" style="padding:0">
    <div class="brand-icon">B</div>
-   <div><strong>BAR STOCK AI</strong><small>INVENTORY CONTROL</small></div>
+   <div><strong>BAR STOCK AI</strong><small>PUB MANAGEMENT</small></div>
   </div>
   <h1 id="loginTitle">Welcome back.</h1>
-  <p id="loginDescription">Sign in to manage your stock, orders and inventory.</p>
+  <p id="loginDescription">Sign in to manage your pub, stock and operations.</p>
   <div id="loginMessage"></div>
   <form id="authForm">
-   <div class="form-group">
-    <label>Email address</label>
-    <input class="field" id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-   </div>
-   <div class="form-group">
-    <label>Password</label>
-    <input class="field" id="authPassword" type="password" autocomplete="current-password" required placeholder="Your password">
-   </div>
+   <div class="form-group"><label>Email address</label><input class="field" id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+   <div class="form-group"><label>Password</label><input class="field" id="authPassword" type="password" autocomplete="current-password" required placeholder="Your password"></div>
    <button class="btn primary" id="authSubmit" type="submit">Sign in</button>
   </form>
   <div class="login-links">
@@ -142,25 +138,25 @@ textarea.field{min-height:80px;resize:vertical}
 
 <div id="app" class="app hidden">
  <aside class="sidebar" id="sidebar">
-  <div class="brand">
-   <div class="brand-icon">B</div>
-   <div><strong>BAR STOCK AI</strong><small>INVENTORY CONTROL</small></div>
-  </div>
+  <div class="brand"><div class="brand-icon">B</div><div><strong>BAR STOCK AI</strong><small>PUB MANAGEMENT</small></div></div>
   <div class="nav-label">WORKSPACE</div>
   <nav class="nav">
-   <button class="active" data-page="dashboard"><span>◫</span>Dashboard</button>
+   <button class="active" data-page="dashboard"><span>◫</span>Command centre</button>
    <button data-page="inventory"><span>▤</span>Inventory</button>
    <button data-page="stocktake"><span>☑</span>Stocktake</button>
    <button data-page="movements"><span>↕</span>Stock movements</button>
+   <button data-page="waste"><span>♲</span>Waste & breakages</button>
    <div class="nav-label">PURCHASING</div>
    <button data-page="orders"><span>▣</span>Build an order</button>
    <button data-page="orderhistory"><span>◷</span>Order history</button>
-   <button data-page="suppliers"><span>♧</span>Suppliers</button>
    <div class="nav-label">MANAGEMENT</div>
    <button data-page="reports"><span>▥</span>Reports & exports</button>
+   <button data-page="team" data-admin="true"><span>♙</span>Staff & permissions</button>
+   <button data-page="activity" data-admin="true"><span>☷</span>Audit activity</button>
   </nav>
   <div class="sidebar-bottom">
    <div class="user-email" id="userEmail"></div>
+   <div class="role-label" id="userRole"></div>
    <button class="btn" id="signOut" style="width:100%">Sign out ↗</button>
   </div>
  </aside>
@@ -169,22 +165,20 @@ textarea.field{min-height:80px;resize:vertical}
   <header class="topbar">
    <div style="display:flex;align-items:center;gap:12px">
     <button class="btn mobile-menu" id="mobileMenu">☰</button>
-    <h2 id="topTitle">Dashboard</h2>
+    <h2 id="topTitle">Command centre</h2>
    </div>
-   <div class="top-actions">
-    <span class="pill good">● Connected</span>
-    <button class="btn" id="refresh">↻</button>
-   </div>
+   <div class="top-actions"><span class="pill good">● Connected</span><button class="btn" id="refresh">↻ Refresh</button></div>
   </header>
   <div class="content">
    <div id="message"></div>
+
    <section id="page-dashboard" class="page">
     <div class="page-head">
-     <div><h1>Overview</h1><p>Your bar stock at a glance.</p></div>
+     <div><h1>Command centre</h1><p id="todayText">Your pub operations at a glance.</p></div>
      <button class="btn primary" onclick="showPage('stocktake')">Start stocktake →</button>
     </div>
     <div class="grid stats">
-     <div class="card"><div class="stat-top">Total products <span class="stat-icon">▤</span></div><div class="stat-number" id="statProducts">—</div><div class="stat-foot">Active catalogue</div></div>
+     <div class="card"><div class="stat-top">Active products <span class="stat-icon">▤</span></div><div class="stat-number" id="statProducts">—</div><div class="stat-foot">Catalogue</div></div>
      <div class="card"><div class="stat-top">Low stock <span class="stat-icon">⚠</span></div><div class="stat-number" id="statLow">—</div><div class="stat-foot">Below reorder level</div></div>
      <div class="card"><div class="stat-top">Total units <span class="stat-icon">▣</span></div><div class="stat-number" id="statUnits">—</div><div class="stat-foot">Across all products</div></div>
      <div class="card"><div class="stat-top">Open orders <span class="stat-icon">◷</span></div><div class="stat-number" id="statOrders">—</div><div class="stat-foot">Draft or submitted</div></div>
@@ -192,14 +186,15 @@ textarea.field{min-height:80px;resize:vertical}
     <div class="grid two">
      <div class="card"><h3>Products needing attention</h3><div id="lowStockTable"></div></div>
      <div class="card"><h3>Quick actions</h3>
-      <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div class="grid quick-grid">
        <button class="btn" onclick="showPage('stocktake')">☑ Stocktake</button>
        <button class="btn" onclick="showPage('orders')">▣ New order</button>
        <button class="btn" onclick="openMovement()">↕ Record delivery</button>
        <button class="btn" onclick="openProduct()">＋ Add product</button>
+       <button class="btn" onclick="openMovement(null,'wastage')">♲ Record waste</button>
+       <button class="btn" onclick="showPage('reports')">▥ Reports</button>
       </div>
-      <div style="height:20px"></div><h3>Catalogue split</h3>
-      <div id="cycleSummary" class="small muted"></div>
+      <div style="height:20px"></div><h3>Catalogue split</h3><div id="cycleSummary" class="small muted"></div>
      </div>
     </div>
     <div class="card" style="margin-top:15px"><h3>Recent stock activity</h3><div id="recentActivity"></div></div>
@@ -207,27 +202,28 @@ textarea.field{min-height:80px;resize:vertical}
 
    <section id="page-inventory" class="page hidden">
     <div class="page-head"><div><h1>Inventory</h1><p>Manage every product and current stock level.</p></div><button class="btn primary" onclick="openProduct()">＋ Add product</button></div>
-    <div class="toolbar">
-     <input class="field" id="inventorySearch" placeholder="Search products...">
-     <select class="field" id="inventoryCategory"><option value="">All categories</option></select>
-     <select class="field" id="inventoryCycle"><option value="">All order cycles</option><option>Wednesday</option><option>Sunday</option></select>
-    </div>
+    <div class="toolbar"><input class="field" id="inventorySearch" placeholder="Search products..."><select class="field" id="inventoryCategory"><option value="">All categories</option></select><select class="field" id="inventoryCycle"><option value="">All order cycles</option><option>Wednesday</option><option>Sunday</option></select></div>
     <div class="card"><div id="inventoryTable"></div></div>
    </section>
 
    <section id="page-stocktake" class="page hidden">
-    <div class="page-head"><div><h1>Stocktake</h1><p>Enter your physical counts and save the differences.</p></div><button class="btn primary" id="saveAllCounts">Save all counts</button></div>
-    <div class="toolbar">
-     <input class="field" id="countSearch" placeholder="Find a product...">
-     <select class="field" id="countCycle"><option value="">All products</option><option>Wednesday</option><option>Sunday</option></select>
-     <select class="field" id="countCategory"><option value="">All categories</option></select>
-    </div>
+    <div class="page-head"><div><h1>Stocktake</h1><p>Enter physical counts and save the differences.</p></div><button class="btn primary" id="saveAllCounts">Save all counts</button></div>
+    <div class="toolbar"><input class="field" id="countSearch" placeholder="Find a product..."><select class="field" id="countCycle"><option value="">All products</option><option>Wednesday</option><option>Sunday</option></select><select class="field" id="countCategory"><option value="">All categories</option></select></div>
     <div class="card"><div id="stocktakeTable"></div></div>
    </section>
 
    <section id="page-movements" class="page hidden">
-    <div class="page-head"><div><h1>Stock movements</h1><p>Track deliveries, usage, wastage and adjustments.</p></div><button class="btn primary" onclick="openMovement()">＋ Record movement</button></div>
+    <div class="page-head"><div><h1>Stock movements</h1><p>Track deliveries, usage, waste and adjustments.</p></div><button class="btn primary" onclick="openMovement()">＋ Record movement</button></div>
     <div class="card"><div id="movementTable"></div></div>
+   </section>
+
+   <section id="page-waste" class="page hidden">
+    <div class="page-head"><div><h1>Waste & breakages</h1><p>Record wastage and automatically deduct it from stock.</p></div><button class="btn primary" onclick="openMovement(null,'wastage')">＋ Record waste</button></div>
+    <div class="grid stats">
+     <div class="card"><div class="stat-top">Waste entries</div><div class="stat-number" id="wasteCount">—</div><div class="stat-foot">Recorded in loaded history</div></div>
+     <div class="card"><div class="stat-top">Units wasted</div><div class="stat-number" id="wasteUnits">—</div><div class="stat-foot">Based on recorded quantities</div></div>
+    </div>
+    <div class="card"><h3>Wastage ledger</h3><div id="wasteTable"></div></div>
    </section>
 
    <section id="page-orders" class="page hidden">
@@ -235,152 +231,139 @@ textarea.field{min-height:80px;resize:vertical}
     <div class="card">
      <div class="form-grid">
       <div class="form-group"><label>Order cycle</label><select class="field" id="orderCycle"><option>Wednesday</option><option>Sunday</option></select></div>
-      <div class="form-group"><label>Supplier (optional)</label><select class="field" id="orderSupplier"><option value="">No supplier selected</option></select></div>
+      <div class="form-group"><label>Order date</label><input class="field" id="orderDate" type="date"></div>
       <div class="form-group full"><label>Order notes</label><input class="field" id="orderNotes" placeholder="Optional notes for this order"></div>
      </div>
-     <div class="toolbar" style="margin-top:20px">
-      <input class="field" id="orderSearch" placeholder="Search products in this order...">
-      <button class="btn" id="suggestOrder">Suggest quantities</button>
-     </div>
+     <div class="toolbar" style="margin-top:20px"><input class="field" id="orderSearch" placeholder="Search products in this order..."><button class="btn" id="suggestOrder">Suggest quantities</button></div>
      <div id="orderBuilder"></div>
-     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap">
-      <span class="muted small" id="orderTotal">0 products selected</span>
-      <button class="btn primary" id="createOrder">Create order →</button>
-     </div>
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap"><span class="muted small" id="orderTotal">0 products selected</span><button class="btn primary" id="createOrder">Create order →</button></div>
     </div>
    </section>
 
    <section id="page-orderhistory" class="page hidden">
-    <div class="page-head"><div><h1>Order history</h1><p>View and manage previous orders.</p></div></div>
+    <div class="page-head"><div><h1>Order history</h1><p>View, submit and receive previous orders.</p></div></div>
     <div class="card"><div id="orderHistoryTable"></div></div>
    </section>
 
-   <section id="page-suppliers" class="page hidden">
-    <div class="page-head"><div><h1>Suppliers</h1><p>Keep your supplier contact details in one place.</p></div><button class="btn primary" onclick="openSupplier()">＋ Add supplier</button></div>
-    <div class="grid" id="supplierGrid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"></div>
-   </section>
-
    <section id="page-reports" class="page hidden">
-    <div class="page-head"><div><h1>Reports & exports</h1><p>Download your stock information for spreadsheets.</p></div></div>
+    <div class="page-head"><div><h1>Reports & exports</h1><p>Download your stock and operational records.</p></div></div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
      <div class="card"><h3>Inventory report</h3><p class="muted small">Product list, categories and current stock.</p><button class="btn primary" onclick="exportInventory()">Export CSV ↓</button></div>
-     <div class="card"><h3>Movement ledger</h3><p class="muted small">All recorded stock changes.</p><button class="btn primary" onclick="exportMovements()">Export CSV ↓</button></div>
-     <div class="card"><h3>Order history</h3><p class="muted small">Your orders and their current statuses.</p><button class="btn primary" onclick="exportOrders()">Export CSV ↓</button></div>
+     <div class="card"><h3>Movement ledger</h3><p class="muted small">Recorded stock changes and wastage.</p><button class="btn primary" onclick="exportMovements()">Export CSV ↓</button></div>
+     <div class="card"><h3>Order history</h3><p class="muted small">Orders and their current statuses.</p><button class="btn primary" onclick="exportOrders()">Export CSV ↓</button></div>
+     <div class="card"><h3>Waste report</h3><p class="muted small">Recorded wastage and breakages.</p><button class="btn primary" onclick="exportWaste()">Export CSV ↓</button></div>
     </div>
     <div class="card" style="margin-top:16px"><h3>Stock by category</h3><div id="categoryReport"></div></div>
+    <p class="metric-note">Financial valuation and profit reporting are not enabled yet because the current product database does not contain verified purchase-cost and selling-price fields.</p>
+   </section>
+
+   <section id="page-team" class="page hidden">
+    <div class="page-head"><div><h1>Staff & permissions</h1><p>Invite employees and control workspace access.</p></div><button class="btn primary" onclick="openInvite()">＋ Invite staff</button></div>
+    <div class="card"><div id="teamTable"></div></div>
+    <div class="card" style="margin-top:15px"><h3>Role permissions</h3>
+     <div class="table-wrap"><table><thead><tr><th>Role</th><th>Access</th></tr></thead><tbody>
+      <tr><td><span class="pill good">Owner</span></td><td>Full access, including administrator management.</td></tr>
+      <tr><td><span class="pill blue">Admin</span></td><td>Manage staff, inventory, orders and reports. Cannot appoint another admin.</td></tr>
+      <tr><td><span class="pill">Manager</span></td><td>Operational stock, orders, stocktakes and reports.</td></tr>
+      <tr><td><span class="pill">Staff</span></td><td>Stock operations and stocktakes.</td></tr>
+     </tbody></table></div>
+     <p class="metric-note">These are application-level role restrictions. Database policies remain the final authority for data access.</p>
+    </div>
+   </section>
+
+   <section id="page-activity" class="page hidden">
+    <div class="page-head"><div><h1>Audit activity</h1><p>Administrative actions recorded for this workspace.</p></div><button class="btn" onclick="loadAudit()">↻ Refresh activity</button></div>
+    <div class="card"><div id="auditTable"></div></div>
    </section>
   </div>
  </main>
 </div>
-
 <div id="modalRoot"></div>
 
 <script>
-const SUPABASE_URL = "https://nrueqeftisjayvfdnqgo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL="https://nrueqeftisjayvfdnqgo.supabase.co";
+const SUPABASE_KEY="sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let user=null, workspaceId=null;
-let products=[], levels=[], movements=[], orders=[], suppliers=[];
-let currentPage="dashboard", authMode="login";
-let pendingCounts={};
-
+let user=null,workspaceId=null,userRole="staff";
+let products=[],levels=[],movements=[],orders=[],team=[],audit=[];
+let currentPage="dashboard",authMode="login",pendingCounts={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=n=>Number(n||0);
-const qty=n=>Number(n||0).toLocaleString("en-GB",{maximumFractionDigits:2});
+const qty=n=>num(n).toLocaleString("en-GB",{maximumFractionDigits:2});
 const stockOf=id=>num(levels.find(x=>x.product_id===id)?.quantity);
 const productName=id=>products.find(p=>p.id===id)?.name||"Unknown product";
+const isAdmin=()=>["owner","admin"].includes(userRole);
+const canManage=()=>["owner","admin","manager"].includes(userRole);
+const today=()=>new Date().toLocaleDateString("en-CA");
 
 function message(text,type="success"){
- const el=$("message");
- el.innerHTML=`<div class="notice ${type}">${esc(text)}</div>`;
- setTimeout(()=>{if(el.textContent===text)el.innerHTML=""},5000);
+ const el=$("message");el.innerHTML=`<div class="notice ${type}">${esc(text)}</div>`;
+ setTimeout(()=>{if(el.textContent===text)el.innerHTML=""},6000);
 }
-function loginMessage(text,type="error"){
- $("loginMessage").innerHTML=`<div class="notice ${type}">${esc(text)}</div>`;
+function loginMessage(text,type="error"){$("loginMessage").innerHTML=`<div class="notice ${type}">${esc(text)}</div>`;}
+function activeProducts(){return products.filter(p=>p.active!==false);}
+function lowStock(p){const t=p.reorder_level??p.par_level;return t!==null&&t!==undefined&&stockOf(p.id)<num(t);}
+function categories(){return [...new Set(products.map(p=>p.category).filter(Boolean))].sort();}
+function fillCategorySelect(id){
+ const el=$(id);if(!el)return;const selected=el.value;
+ el.innerHTML='<option value="">All categories</option>'+categories().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ el.value=selected;
 }
 function showPage(page){
+ if(page==="team"||page==="activity")if(!isAdmin())return message("You do not have permission to access that section.","error");
+ if(["inventory","stocktake","movements","waste","orders","orderhistory"].includes(page)&&userRole==="staff"&&page==="orderhistory"){}
  currentPage=page;
  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
  $("page-"+page)?.classList.remove("hidden");
  document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
- const labels={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",orders:"Build an order",orderhistory:"Order history",suppliers:"Suppliers",reports:"Reports"};
+ const labels={dashboard:"Command centre",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",waste:"Waste & breakages",orders:"Build an order",orderhistory:"Order history",reports:"Reports & exports",team:"Staff & permissions",activity:"Audit activity"};
  $("topTitle").textContent=labels[page]||"Bar Stock AI";
- $("sidebar").classList.remove("open");
- renderPage();
+ $("sidebar").classList.remove("open");renderPage();
 }
 function renderPage(){
- if(currentPage==="dashboard")renderDashboard();
- if(currentPage==="inventory")renderInventory();
- if(currentPage==="stocktake")renderStocktake();
- if(currentPage==="movements")renderMovements();
- if(currentPage==="orders")renderOrderBuilder();
- if(currentPage==="orderhistory")renderOrderHistory();
- if(currentPage==="suppliers")renderSuppliers();
- if(currentPage==="reports")renderReports();
-}
-function activeProducts(){return products.filter(p=>p.active!==false)}
-function lowStock(p){const threshold=p.reorder_level??p.par_level;return threshold!==null&&threshold!==undefined&&stockOf(p.id)<num(threshold)}
-function categories(){return [...new Set(products.map(p=>p.category).filter(Boolean))].sort()}
-function fillCategorySelect(id){
- const el=$(id);if(!el)return;
- const selected=el.value;
- el.innerHTML='<option value="">All categories</option>'+categories().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
- el.value=selected;
-}
-function fillSupplierSelect(){
- $("orderSupplier").innerHTML='<option value="">No supplier selected</option>'+suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+ const f={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,waste:renderWaste,orders:renderOrderBuilder,orderhistory:renderOrderHistory,reports:renderReports,team:renderTeam,activity:renderAudit};
+ f[currentPage]?.();
 }
 async function loadData(){
  const results=await Promise.all([
   db.from("products").select("*").eq("workspace_id",workspaceId).order("sort_order").order("name"),
   db.from("stock_levels").select("*").eq("workspace_id",workspaceId),
-  db.from("stock_movements").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100),
-  db.from("stock_orders").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100),
-  db.from("suppliers").select("*").eq("workspace_id",workspaceId).order("name")
+  db.from("stock_movements").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(500),
+  db.from("stock_orders").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(200)
  ]);
- const names=["products","stock levels","movements","orders","suppliers"];
+ const names=["products","stock levels","movements","orders"];
  for(let i=0;i<results.length;i++)if(results[i].error)throw new Error(names[i]+": "+results[i].error.message);
- [products,levels,movements,orders,suppliers]=results.map(r=>r.data||[]);
- fillCategorySelect("inventoryCategory");fillCategorySelect("countCategory");fillSupplierSelect();
- renderPage();
+ [products,levels,movements,orders]=results.map(r=>r.data||[]);
+ fillCategorySelect("inventoryCategory");fillCategorySelect("countCategory");renderPage();
 }
 async function startApp(session){
  user=session.user;
- $("loginScreen").classList.add("hidden");
- $("app").classList.remove("hidden");
+ $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
  $("userEmail").textContent=user.email||"Signed in";
  const {data:member,error}=await db.from("workspace_members").select("workspace_id,role").eq("user_id",user.id).limit(1).maybeSingle();
- if(error)throw error;
- if(!member){throw new Error("Your account has no workspace membership. Please contact the workspace owner.");}
- workspaceId=member.workspace_id;
+ if(error)throw error;if(!member)throw new Error("Your account has no workspace membership. Please contact the workspace owner.");
+ workspaceId=member.workspace_id;userRole=member.role||"staff";
+ $("userRole").textContent=userRole+" access";
+ document.querySelectorAll("[data-admin]").forEach(el=>el.classList.toggle("hidden",!isAdmin()));
+ $("todayText").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  await loadData();
 }
-async function refresh(){
- try{await loadData();message("Your data has been refreshed.");}
- catch(e){message(e.message,"error");}
-}
+async function refresh(){try{await loadData();message("Your data has been refreshed.");}catch(e){message(e.message,"error");}}
+
 function renderDashboard(){
  const active=activeProducts(),low=active.filter(lowStock);
- $("statProducts").textContent=active.length;
- $("statLow").textContent=low.length;
+ $("statProducts").textContent=active.length;$("statLow").textContent=low.length;
  $("statUnits").textContent=qty(levels.reduce((a,l)=>a+num(l.quantity),0));
  $("statOrders").textContent=orders.filter(o=>["draft","submitted"].includes(o.status)).length;
- $("lowStockTable").innerHTML=low.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Reorder at</th></tr></thead><tbody>${low.slice(0,8).map(p=>`<tr><td>${esc(p.name)}</td><td><span class="pill bad">${qty(stockOf(p.id))}</span></td><td>${qty(p.reorder_level??p.par_level)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">All products are above their reorder levels.</div>';
+ $("lowStockTable").innerHTML=low.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Reorder at</th></tr></thead><tbody>${low.slice(0,10).map(p=>`<tr><td>${esc(p.name)}</td><td><span class="pill bad">${qty(stockOf(p.id))}</span></td><td>${qty(p.reorder_level??p.par_level)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">All products are above their reorder levels.</div>';
  const wed=active.filter(p=>p.order_cycle==="Wednesday").length,sun=active.filter(p=>p.order_cycle==="Sunday").length;
  $("cycleSummary").innerHTML=`<p>Wednesday order <strong style="float:right;color:var(--text)">${wed} products</strong></p><p>Sunday order <strong style="float:right;color:var(--text)">${sun} products</strong></p>`;
- $("recentActivity").innerHTML=movements.length?movementRows(movements.slice(0,6)):'<div class="empty">No stock movements recorded yet.</div>';
+ $("recentActivity").innerHTML=movements.length?movementRows(movements.slice(0,7)):'<div class="empty">No stock movements recorded yet.</div>';
 }
 function inventoryRows(list){
- return list.map(p=>`<tr>
- <td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.pack_size||"")}</div></td>
- <td>${esc(p.category||"—")}</td><td>${esc(p.order_cycle||"—")}</td>
- <td>${qty(stockOf(p.id))} ${esc(p.stock_unit||"")}</td>
- <td>${p.reorder_level??p.par_level??"—"}</td>
- <td>${lowStock(p)?'<span class="pill bad">Low stock</span>':'<span class="pill good">OK</span>'}</td>
- <td><div class="actions"><button class="btn" onclick="openMovement('${p.id}')">± Stock</button><button class="btn" onclick="openProduct('${p.id}')">Edit</button></div></td>
- </tr>`).join("");
+ return list.map(p=>`<tr><td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.pack_size||"")}</div></td><td>${esc(p.category||"—")}</td><td>${esc(p.order_cycle||"—")}</td><td>${qty(stockOf(p.id))} ${esc(p.stock_unit||"")}</td><td>${p.reorder_level??p.par_level??"—"}</td><td>${lowStock(p)?'<span class="pill bad">Low stock</span>':'<span class="pill good">OK</span>'}</td><td><div class="actions"><button class="btn" onclick="openMovement('${p.id}')">± Stock</button>${canManage()?`<button class="btn" onclick="openProduct('${p.id}')">Edit</button>`:""}</div></td></tr>`).join("");
 }
 function renderInventory(){
  const q=($("inventorySearch").value||"").toLowerCase(),cat=$("inventoryCategory").value,cycle=$("inventoryCycle").value;
@@ -390,13 +373,13 @@ function renderInventory(){
 function renderStocktake(){
  const q=($("countSearch").value||"").toLowerCase(),cycle=$("countCycle").value,cat=$("countCategory").value;
  const list=activeProducts().filter(p=>(p.name+" "+(p.category||"")).toLowerCase().includes(q)&&(!cycle||p.order_cycle===cycle)&&(!cat||p.category===cat));
- $("stocktakeTable").innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Current</th><th>Counted quantity</th><th>Difference</th></tr></thead><tbody>${list.map(p=>{const current=stockOf(p.id),value=pendingCounts[p.id]??"";return `<tr><td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.category||"")}</div></td><td>${qty(current)}</td><td><input class="field count-input" style="width:110px" type="number" min="0" step="any" data-id="${p.id}" value="${esc(value)}" placeholder="${qty(current)}"></td><td id="diff-${p.id}" class="muted">—</td></tr>`}).join("")}</tbody></table></div>`:'<div class="empty">No matching products.</div>';
+ $("stocktakeTable").innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Current</th><th>Counted quantity</th><th>Difference</th></tr></thead><tbody>${list.map(p=>{const v=pendingCounts[p.id]??"";return `<tr><td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.category||"")}</div></td><td>${qty(stockOf(p.id))}</td><td><input class="field count-input" style="width:110px" type="number" min="0" step="any" data-id="${p.id}" value="${esc(v)}" placeholder="${qty(stockOf(p.id))}"></td><td id="diff-${p.id}" class="muted">—</td></tr>`}).join("")}</tbody></table></div>`:'<div class="empty">No matching products.</div>';
  document.querySelectorAll(".count-input").forEach(el=>el.addEventListener("input",()=>{pendingCounts[el.dataset.id]=el.value;const d=num(el.value)-stockOf(el.dataset.id);$("diff-"+el.dataset.id).textContent=el.value===""?"—":(d>0?"+":"")+qty(d);}));
 }
 async function saveCounts(){
  const entries=Object.entries(pendingCounts).filter(([id,v])=>v!==""&&v!==null);
  if(!entries.length)return message("Enter at least one counted quantity.","error");
- if(!confirm(`Save ${entries.length} stock counts? This will update the live stock figures.`))return;
+ if(!confirm(`Save ${entries.length} stock counts? This updates live stock figures.`))return;
  for(const [id,value] of entries){
   const {error}=await db.rpc("record_stock_count",{p_product_id:id,p_counted_quantity:num(value),p_note:"Stocktake"});
   if(error)return message("Stocktake stopped: "+error.message,"error");
@@ -407,42 +390,38 @@ function movementRows(list){
  return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Note</th></tr></thead><tbody>${list.map(m=>`<tr><td>${new Date(m.created_at).toLocaleString("en-GB")}</td><td>${esc(productName(m.product_id))}</td><td><span class="pill">${esc(m.movement_type)}</span></td><td style="color:${num(m.quantity_delta)<0?'var(--red)':'var(--green)'}">${num(m.quantity_delta)>0?"+":""}${qty(m.quantity_delta)}</td><td>${esc(m.note||"—")}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function renderMovements(){$("movementTable").innerHTML=movements.length?movementRows(movements):'<div class="empty">No stock movements yet.</div>';}
+function renderWaste(){
+ const list=movements.filter(m=>m.movement_type==="wastage"||m.movement_type==="breakage");
+ $("wasteCount").textContent=list.length;$("wasteUnits").textContent=qty(list.reduce((a,m)=>a+Math.abs(num(m.quantity_delta)),0));
+ $("wasteTable").innerHTML=list.length?movementRows(list):'<div class="empty">No wastage recorded yet.</div>';
+}
 function renderOrderBuilder(){
  const cycle=$("orderCycle").value,q=($("orderSearch").value||"").toLowerCase();
  const list=activeProducts().filter(p=>(!p.order_cycle||p.order_cycle===cycle)&&(p.name+" "+(p.category||"")).toLowerCase().includes(q));
- $("orderBuilder").innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>In stock</th><th>Suggested</th><th>Order quantity</th></tr></thead><tbody>${list.map(p=>{const suggestion=Math.max(0,num(p.reorder_level??p.par_level)-stockOf(p.id));return `<tr><td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.category||"")}</div></td><td>${qty(stockOf(p.id))}</td><td>${qty(suggestion)}</td><td><input class="field order-qty" data-id="${p.id}" type="number" min="0" step="any" style="width:105px" placeholder="0"></td></tr>`}).join("")}</tbody></table></div>`:'<div class="empty">No products for this order cycle.</div>';
- document.querySelectorAll(".order-qty").forEach(el=>el.addEventListener("input",updateOrderTotal));
- updateOrderTotal();
+ $("orderBuilder").innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>In stock</th><th>Suggested</th><th>Order quantity</th></tr></thead><tbody>${list.map(p=>{const s=Math.max(0,num(p.reorder_level??p.par_level)-stockOf(p.id));return `<tr><td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.category||"")}</div></td><td>${qty(stockOf(p.id))}</td><td>${qty(s)}</td><td><input class="field order-qty" data-id="${p.id}" type="number" min="0" step="any" style="width:105px" placeholder="0"></td></tr>`}).join("")}</tbody></table></div>`:'<div class="empty">No products for this order cycle.</div>';
+ document.querySelectorAll(".order-qty").forEach(el=>el.addEventListener("input",updateOrderTotal));updateOrderTotal();
 }
-function updateOrderTotal(){
- const count=[...document.querySelectorAll(".order-qty")].filter(x=>num(x.value)>0).length;
- $("orderTotal").textContent=count+" products selected";
-}
+function updateOrderTotal(){$("orderTotal").textContent=[...document.querySelectorAll(".order-qty")].filter(x=>num(x.value)>0).length+" products selected";}
 async function createOrder(){
  const items=[...document.querySelectorAll(".order-qty")].map(x=>({product_id:x.dataset.id,quantity_to_order:num(x.value)})).filter(x=>x.quantity_to_order>0);
  if(!items.length)return message("Enter quantities for at least one product.","error");
  const cycle=$("orderCycle").value;
- const {data:order,error}=await db.from("stock_orders").insert({workspace_id:workspaceId,order_cycle:cycle,status:"draft",supplier_id:$("orderSupplier").value||null,notes:$("orderNotes").value||null,created_by:user.id}).select().single();
+ const row={workspace_id:workspaceId,order_cycle:cycle,status:"draft",order_date:$("orderDate").value||today(),notes:$("orderNotes").value||null,created_by:user.id};
+ const {data:order,error}=await db.from("stock_orders").insert(row).select().single();
  if(error)return message(error.message,"error");
- const rows=items.map(x=>({order_id:order.id,product_id:x.product_id,quantity_to_order:x.quantity_to_order}));
- const result=await db.from("stock_order_items").insert(rows);
- if(result.error){
-  await db.from("stock_orders").delete().eq("id",order.id);
-  return message("Order items could not be saved: "+result.error.message,"error");
- }
- $("orderNotes").value="";await loadData();message("Your "+cycle+" order has been saved as a draft.");
- showPage("orderhistory");
+ const result=await db.from("stock_order_items").insert(items.map(x=>({order_id:order.id,product_id:x.product_id,quantity_to_order:x.quantity_to_order})));
+ if(result.error){await db.from("stock_orders").delete().eq("id",order.id);return message("Order items could not be saved: "+result.error.message,"error");}
+ $("orderNotes").value="";await loadData();message("Your "+cycle+" order has been saved as a draft.");showPage("orderhistory");
 }
 function renderOrderHistory(){
- $("orderHistoryTable").innerHTML=orders.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Cycle</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${new Date(o.created_at).toLocaleDateString("en-GB")}</td><td>${esc(o.order_cycle)}</td><td><span class="pill ${o.status==="received"?"good":o.status==="submitted"?"blue":""}">${esc(o.status)}</span></td><td>${esc(o.notes||"—")}</td><td><div class="actions">${o.status==="draft"?`<button class="btn" onclick="changeOrderStatus('${o.id}','submitted')">Mark submitted</button>`:""}${o.status==="submitted"?`<button class="btn" onclick="receiveOrder('${o.id}')">Mark received</button>`:""}</div></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No orders created yet.</div>';
+ $("orderHistoryTable").innerHTML=orders.length?`<div class="table-wrap"><table><thead><tr><th>Order date</th><th>Cycle</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${new Date(o.order_date+"T12:00:00").toLocaleDateString("en-GB")}</td><td>${esc(o.order_cycle)}</td><td><span class="pill ${o.status==="received"?"good":o.status==="submitted"?"blue":""}">${esc(o.status)}</span></td><td>${esc(o.notes||"—")}</td><td><div class="actions">${o.status==="draft"&&canManage()?`<button class="btn" onclick="changeOrderStatus('${o.id}','submitted')">Mark submitted</button>`:""}${o.status==="submitted"&&canManage()?`<button class="btn" onclick="receiveOrder('${o.id}')">Mark received</button>`:""}</div></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No orders created yet.</div>';
 }
 async function changeOrderStatus(id,status){
  const {error}=await db.from("stock_orders").update({status}).eq("id",id);
- if(error)return message(error.message,"error");
- await loadData();message("Order marked "+status+".");
+ if(error)return message(error.message,"error");await loadData();message("Order marked "+status+".");
 }
 async function receiveOrder(id){
- if(!confirm("Mark this order as received? This will add the ordered quantities into stock."))return;
+ if(!confirm("Mark this order as received? This adds the ordered quantities into stock."))return;
  const {data:items,error}=await db.from("stock_order_items").select("product_id,quantity_to_order").eq("order_id",id);
  if(error)return message(error.message,"error");
  for(const item of items){
@@ -450,24 +429,20 @@ async function receiveOrder(id){
   if(e)return message("Could not receive all items: "+e.message,"error");
  }
  const {error:e}=await db.from("stock_orders").update({status:"received"}).eq("id",id);
- if(e)return message(e.message,"error");
- await loadData();message("Order received and stock updated.");
-}
-function renderSuppliers(){
- $("supplierGrid").innerHTML=suppliers.length?suppliers.map(s=>`<div class="card"><h3>${esc(s.name)}</h3><p class="small muted">${esc(s.contact_name||"")}</p><p class="small">${esc(s.email||"")}</p><p class="small">${esc(s.phone||"")}</p><p class="small muted">${esc(s.notes||"")}</p><button class="btn" onclick="openSupplier('${s.id}')">Edit supplier</button></div>`).join(""):'<div class="card empty">No suppliers added yet.</div>';
+ if(e)return message(e.message,"error");await loadData();message("Order received and stock updated.");
 }
 function renderReports(){
- const groups={};
- for(const p of activeProducts()){const c=p.category||"Uncategorised";groups[c]=(groups[c]||0)+stockOf(p.id);}
+ const groups={};for(const p of activeProducts()){const c=p.category||"Uncategorised";groups[c]=(groups[c]||0)+stockOf(p.id);}
  $("categoryReport").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Category</th><th>Products</th><th>Total units</th></tr></thead><tbody>${Object.entries(groups).sort().map(([c,n])=>`<tr><td>${esc(c)}</td><td>${activeProducts().filter(p=>(p.category||"Uncategorised")===c).length}</td><td>${qty(n)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function openModal(title,body,saveLabel,onSave){
- $("modalRoot").innerHTML=`<div class="modal-backdrop" id="backdrop"><div class="modal"><div class="modal-head"><h3>${title}</h3><button class="close" onclick="closeModal()">×</button></div><form id="modalForm">${body}<div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">${saveLabel}</button></div></form></div></div>`;
+ $("modalRoot").innerHTML=`<div class="modal-backdrop" id="backdrop"><div class="modal"><div class="modal-head"><h3>${title}</h3><button class="close" type="button" onclick="closeModal()">×</button></div><form id="modalForm">${body}<div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">${saveLabel}</button></div></form></div></div>`;
  $("backdrop").addEventListener("click",e=>{if(e.target.id==="backdrop")closeModal()});
- $("modalForm").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await onSave()}catch(err){message(err.message,"error")}finally{btn.disabled=false}});
+ $("modalForm").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await onSave()}catch(err){message(err.message||String(err),"error")}finally{btn.disabled=false}});
 }
 function closeModal(){$("modalRoot").innerHTML="";}
 function openProduct(id){
+ if(!canManage())return message("Manager access required.","error");
  const p=products.find(x=>x.id===id)||{};
  openModal(id?"Edit product":"Add product",`
  <div class="form-grid">
@@ -480,135 +455,152 @@ function openProduct(id){
  <div class="form-group"><label>Par level</label><input class="field" name="par_level" type="number" min="0" step="any" value="${esc(p.par_level??"")}"></div>
  ${!id?'<div class="form-group full"><label>Opening stock quantity</label><input class="field" name="opening" type="number" min="0" step="any" value="0"></div>':""}
  </div>`,id?"Save changes":"Add product",async()=>{
-  const f=new FormData($("modalForm")),v=Object.fromEntries(f.entries());
+  const v=Object.fromEntries(new FormData($("modalForm")).entries());
   const row={workspace_id:workspaceId,name:v.name.trim(),category:v.category.trim(),pack_size:v.pack_size||null,stock_unit:v.stock_unit||"unit",order_cycle:v.order_cycle||null,reorder_level:v.reorder_level===""?null:num(v.reorder_level),par_level:v.par_level===""?null:num(v.par_level),active:true};
   let result;
   if(id)result=await db.from("products").update(row).eq("id",id);
-  else result=await db.from("products").insert(row).select().single();
+  else result=await db.from("products").insert({...row,sort_order:products.length+1}).select().single();
   if(result.error)throw result.error;
-  if(!id){
-   const created=result.data;
-   const qtyStart=num(v.opening);
-   const {error}=await db.from("stock_levels").insert({workspace_id:workspaceId,product_id:created.id,quantity:qtyStart});
-   if(error)throw error;
-  }
+  if(!id){const created=result.data;const {error}=await db.from("stock_levels").insert({workspace_id:workspaceId,product_id:created.id,quantity:num(v.opening)});if(error)throw error;}
   closeModal();await loadData();message(id?"Product updated.":"Product added.");
  });
 }
-function openMovement(id){
+function openMovement(id,defaultType){
  const list=activeProducts();
- openModal("Record stock movement",`
+ openModal(defaultType==="wastage"?"Record waste or breakage":"Record stock movement",`
  <div class="form-grid">
  <div class="form-group full"><label>Product</label><select class="field" name="product_id" required>${list.map(p=>`<option value="${p.id}" ${p.id===id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
- <div class="form-group"><label>Movement type</label><select class="field" name="type"><option value="delivery">Delivery (+)</option><option value="usage">Usage (−)</option><option value="wastage">Wastage (−)</option><option value="adjustment">Adjustment (+/−)</option></select></div>
- <div class="form-group"><label>Quantity</label><input class="field" name="quantity" type="number" step="any" required></div>
- <div class="form-group full"><label>Note</label><input class="field" name="note" placeholder="Optional reason or reference"></div>
+ <div class="form-group"><label>Movement type</label><select class="field" name="type">
+ <option value="delivery">Delivery (+)</option><option value="usage">Usage (−)</option><option value="wastage" ${defaultType==="wastage"?"selected":""}>Waste / spillage (−)</option><option value="breakage">Breakage (−)</option><option value="adjustment">Adjustment (+/−)</option></select></div>
+ <div class="form-group"><label>Quantity</label><input class="field" name="quantity" type="number" min="0" step="any" required></div>
+ <div class="form-group full"><label>Reason / note</label><input class="field" name="note" placeholder="e.g. spilled pint, broken bottle, staff drink"></div>
  </div>`, "Save movement",async()=>{
   const f=new FormData($("modalForm")),pid=f.get("product_id"),type=f.get("type"),raw=num(f.get("quantity"));
   if(raw<=0)throw new Error("Enter a quantity greater than zero.");
-  const delta=type==="usage"||type==="wastage"?-raw:raw;
+  const delta=["usage","wastage","breakage"].includes(type)?-raw:raw;
   const {error}=await db.rpc("record_stock_movement",{p_product_id:pid,p_movement_type:type,p_quantity_delta:delta,p_note:f.get("note")||null});
-  if(error)throw error;
-  closeModal();await loadData();message("Stock movement recorded.");
+  if(error)throw error;closeModal();await loadData();message("Stock movement recorded.");
  });
 }
-function openSupplier(id){
- const s=suppliers.find(x=>x.id===id)||{};
- openModal(id?"Edit supplier":"Add supplier",`
- <div class="form-grid">
- <div class="form-group full"><label>Supplier name</label><input class="field" name="name" required value="${esc(s.name||"")}"></div>
- <div class="form-group full"><label>Contact name</label><input class="field" name="contact_name" value="${esc(s.contact_name||"")}"></div>
- <div class="form-group"><label>Email</label><input class="field" name="email" type="email" value="${esc(s.email||"")}"></div>
- <div class="form-group"><label>Phone</label><input class="field" name="phone" value="${esc(s.phone||"")}"></div>
- <div class="form-group full"><label>Notes</label><textarea class="field" name="notes">${esc(s.notes||"")}</textarea></div>
- </div>`,id?"Save supplier":"Add supplier",async()=>{
-  const f=new FormData($("modalForm")),v=Object.fromEntries(f.entries());
-  const row={workspace_id:workspaceId,name:v.name.trim(),contact_name:v.contact_name||null,email:v.email||null,phone:v.phone||null,notes:v.notes||null};
-  const result=id?await db.from("suppliers").update(row).eq("id",id):await db.from("suppliers").insert(row);
-  if(result.error)throw result.error;
-  closeModal();await loadData();message("Supplier saved.");
+async function callAdmin(action,payload={}){
+ const {data,error}=await db.functions.invoke("admin-users",{body:{action,...payload}});
+ if(error)throw new Error(error.message||"Admin request failed.");
+ if(data?.error)throw new Error(data.error);
+ if(!data?.success)throw new Error(data?.message||"The request could not be completed.");
+ return data;
+}
+async function loadTeam(){
+ if(!isAdmin())return;
+ const {data,error}=await db.from("workspace_members").select("user_id,email,role,created_at").eq("workspace_id",workspaceId).order("created_at");
+ if(error)throw error;team=data||[];renderTeam();
+}
+function renderTeam(){
+ $("teamTable").innerHTML=team.length?`<div class="table-wrap"><table><thead><tr><th>Team member</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody>${team.map(m=>`<tr><td><strong>${esc(m.email||"Email unavailable")}</strong>${m.user_id===user.id?'<div class="muted small">You</div>':""}</td><td><span class="pill ${m.role==="owner"?"good":m.role==="admin"?"blue":""}">${esc(m.role)}</span></td><td>${new Date(m.created_at).toLocaleDateString("en-GB")}</td><td>${m.role==="owner"||m.user_id===user.id?'<span class="muted small">Protected</span>':`<div class="actions"><button class="btn" onclick="changeMemberRole('${m.user_id}','${esc(m.role)}')">Change role</button><button class="btn danger" onclick="removeMember('${m.user_id}')">Remove</button></div>`}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No team members found.</div>';
+}
+function renderTeamSafe(){loadTeam().catch(e=>message(e.message,"error"));}
+function openInvite(){
+ if(!isAdmin())return;
+ openModal("Invite a team member",`
+ <div class="form-group"><label>Email address</label><input class="field" name="email" type="email" required placeholder="staff@example.com"></div>
+ <div class="form-group" style="margin-top:14px"><label>Role</label><select class="field" name="role"><option value="staff">Staff</option><option value="manager">Manager</option>${userRole==="owner"?'<option value="admin">Admin</option>':""}</select></div>
+ <p class="metric-note">An invitation email will be sent. The employee must accept it and complete account setup.</p>`,
+ "Send invitation",async()=>{
+  const f=new FormData($("modalForm"));const r=await callAdmin("invite",{email:f.get("email"),role:f.get("role")});
+  closeModal();message(r.message||"Invitation sent.");await loadTeam();
  });
+}
+async function changeMemberRole(id,current){
+ if(!isAdmin())return;
+ const choices=userRole==="owner"?["staff","manager","admin"]:["staff","manager"];
+ openModal("Change team role",`<div class="form-group"><label>New role</label><select class="field" name="role">${choices.map(r=>`<option value="${r}" ${r===current?"selected":""}>${r}</option>`).join("")}</select></div>`,"Save role",async()=>{
+  const role=new FormData($("modalForm")).get("role");const r=await callAdmin("update_role",{user_id:id,role});
+  closeModal();message(r.message||"Role updated.");await loadTeam();await loadAudit();
+ });
+}
+async function removeMember(id){
+ if(!isAdmin()||!confirm("Remove this person's access to this workspace? Their login account will not be deleted."))return;
+ try{const r=await callAdmin("remove_member",{user_id:id});message(r.message||"Access removed.");await loadTeam();await loadAudit();}
+ catch(e){message(e.message,"error");}
+}
+async function loadAudit(){
+ if(!isAdmin())return;
+ const {data,error}=await db.from("audit_log").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(200);
+ if(error)throw error;audit=data||[];renderAudit();
+}
+function renderAudit(){
+ $("auditTable").innerHTML=audit.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Action</th><th>Details</th></tr></thead><tbody>${audit.map(a=>`<tr><td>${new Date(a.created_at).toLocaleString("en-GB")}</td><td><span class="pill blue">${esc(a.action)}</span></td><td>${esc(JSON.stringify(a.details||{}))}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No administrative activity recorded yet.</div>';
 }
 function csvDownload(filename,rows){
  if(!rows.length)return message("There is no data to export.","error");
  const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
- const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function exportInventory(){
- csvDownload("bar-stock-inventory.csv",[["Product","Category","Order cycle","Pack size","Current stock","Unit","Reorder level","Par level"],...activeProducts().map(p=>[p.name,p.category,p.order_cycle,p.pack_size,stockOf(p.id),p.stock_unit,p.reorder_level,p.par_level])]);
-}
-function exportMovements(){
- csvDownload("bar-stock-movements.csv",[["Date","Product","Type","Change","Note"],...movements.map(m=>[m.created_at,productName(m.product_id),m.movement_type,m.quantity_delta,m.note])]);
-}
-function exportOrders(){
- csvDownload("bar-stock-orders.csv",[["Date","Cycle","Status","Notes"],...orders.map(o=>[o.created_at,o.order_cycle,o.status,o.notes])]);
-}
+function exportInventory(){csvDownload("bar-stock-inventory.csv",[["Product","Category","Order cycle","Pack size","Current stock","Unit","Reorder level","Par level"],...activeProducts().map(p=>[p.name,p.category,p.order_cycle,p.pack_size,stockOf(p.id),p.stock_unit,p.reorder_level,p.par_level])]);}
+function exportMovements(){csvDownload("bar-stock-movements.csv",[["Date","Product","Type","Change","Note"],...movements.map(m=>[m.created_at,productName(m.product_id),m.movement_type,m.quantity_delta,m.note])]);}
+function exportOrders(){csvDownload("bar-stock-orders.csv",[["Date","Cycle","Status","Notes"],...orders.map(o=>[o.order_date,o.order_cycle,o.status,o.notes])]);}
+function exportWaste(){csvDownload("bar-stock-waste.csv",[["Date","Product","Type","Quantity","Note"],...movements.filter(m=>["wastage","breakage"].includes(m.movement_type)).map(m=>[m.created_at,productName(m.product_id),m.movement_type,Math.abs(num(m.quantity_delta)),m.note])]);}
 
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $("mobileMenu").onclick=()=>$("sidebar").classList.toggle("open");
 $("refresh").onclick=refresh;
 $("signOut").onclick=async()=>{await db.auth.signOut();location.reload()};
-$("inventorySearch").oninput=renderInventory;
-$("inventoryCategory").onchange=renderInventory;
-$("inventoryCycle").onchange=renderInventory;
-$("countSearch").oninput=renderStocktake;
-$("countCycle").onchange=renderStocktake;
-$("countCategory").onchange=renderStocktake;
+$("inventorySearch").oninput=renderInventory;$("inventoryCategory").onchange=renderInventory;$("inventoryCycle").onchange=renderInventory;
+$("countSearch").oninput=renderStocktake;$("countCycle").onchange=renderStocktake;$("countCategory").onchange=renderStocktake;
 $("saveAllCounts").onclick=saveCounts;
-$("orderCycle").onchange=renderOrderBuilder;
-$("orderSearch").oninput=renderOrderBuilder;
+$("orderCycle").onchange=renderOrderBuilder;$("orderSearch").oninput=renderOrderBuilder;
 $("suggestOrder").onclick=()=>{
- document.querySelectorAll(".order-qty").forEach(el=>{
-  const p=products.find(x=>x.id===el.dataset.id);
-  el.value=Math.max(0,num(p?.reorder_level??p?.par_level)-stockOf(el.dataset.id));
- });
+ document.querySelectorAll(".order-qty").forEach(el=>{const p=products.find(x=>x.id===el.dataset.id);el.value=Math.max(0,num(p?.reorder_level??p?.par_level)-stockOf(el.dataset.id));});
  updateOrderTotal();
 };
 $("createOrder").onclick=createOrder;
 
+const originalRenderPage=renderPage;
+renderPage=function(){
+ originalRenderPage();
+ if(currentPage==="team")loadTeam().catch(e=>message(e.message,"error"));
+ if(currentPage==="activity")loadAudit().catch(e=>message(e.message,"error"));
+};
+
 $("toggleAuth").onclick=()=>{
  authMode=authMode==="login"?"signup":"login";
  $("loginTitle").textContent=authMode==="login"?"Welcome back.":"Create your account.";
- $("loginDescription").textContent=authMode==="login"?"Sign in to manage your stock, orders and inventory.":"Create an account to access Bar Stock AI.";
+ $("loginDescription").textContent=authMode==="login"?"Sign in to manage your pub, stock and operations.":"Create an account to access Bar Stock AI.";
  $("authSubmit").textContent=authMode==="login"?"Sign in":"Create account";
  $("toggleAuth").textContent=authMode==="login"?"Create account":"Back to sign in";
- $("authPassword").autocomplete=authMode==="login"?"current-password":"new-password";
- loginMessage("");
+ $("authPassword").autocomplete=authMode==="login"?"current-password":"new-password";loginMessage("");
 };
 $("authForm").onsubmit=async e=>{
  e.preventDefault();const btn=$("authSubmit");btn.disabled=true;
  try{
   const email=$("authEmail").value.trim(),password=$("authPassword").value;
   if(authMode==="signup"){
-   const {data,error}=await db.auth.signUp({email,password});
-   if(error)throw error;
-   if(data.session){await startApp(data.session);}
-   else loginMessage("Account created. Check your email to confirm your address, then sign in.", "success");
+   const {data,error}=await db.auth.signUp({email,password});if(error)throw error;
+   if(data.session)await startApp(data.session);
+   else loginMessage("Account created. Check your email to confirm your address, then sign in.","success");
   }else{
-   const {data,error}=await db.auth.signInWithPassword({email,password});
-   if(error)throw error;
-   await startApp(data.session);
+   const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await startApp(data.session);
   }
  }catch(err){loginMessage(err.message||"Authentication failed.");}
  finally{btn.disabled=false;}
 };
 $("forgotPassword").onclick=async()=>{
- const email=$("authEmail").value.trim();
- if(!email)return loginMessage("Enter your email address first.");
+ const email=$("authEmail").value.trim();if(!email)return loginMessage("Enter your email address first.");
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
  loginMessage(error?error.message:"Password reset email requested. Check your inbox.",error?"error":"success");
 };
+$("orderDate").value=today();
+
+let starting=false;
 db.auth.onAuthStateChange(async(event,session)=>{
- if(event==="SIGNED_IN"&&session&&!workspaceId){
-  try{await startApp(session)}catch(e){loginMessage(e.message);}
+ if(event==="SIGNED_IN"&&session&&!workspaceId&&!starting){
+  starting=true;try{await startApp(session);}catch(e){loginMessage(e.message);}finally{starting=false;}
  }
- if(event==="SIGNED_OUT"){workspaceId=null;user=null;}
+ if(event==="SIGNED_OUT"){workspaceId=null;user=null;userRole="staff";}
 });
 (async()=>{
  const {data:{session}}=await db.auth.getSession();
- if(session){try{await startApp(session)}catch(e){loginMessage(e.message);}}
+ if(session){try{await startApp(session);}catch(e){loginMessage(e.message);}}
 })();
 </script>
 </body>

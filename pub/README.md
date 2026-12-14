@@ -9,7 +9,13 @@ This directory is the application root for the Chapmans Bar operations workspace
 - No server-side secrets belong in this directory.
 - The original standalone application remains at the repository root as a rollback copy until the migration is accepted.
 
-## Current migration state
+## Live application
+
+- **Published URL:** https://mrjasondex.github.io/CV-Work/pub/
+- The first BAR STOCK AI pub workspace release is deployed through GitHub Pages. The deployment workflow completed successfully on the current main commit.
+- The original standalone stock app remains available at https://mrjasondex.github.io/CV-Work/stock.html as a rollback route; it has not been overwritten.
+
+## Current application state
 
 - `index.html` is the application shell.
 - `assets/css/main.css` contains the original application stylesheet, extracted without redesign.

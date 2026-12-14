@@ -528,18 +528,21 @@ async function changeRole(userId,role){
  catch(e){toast(e.message)}
 }
 async function renderTeam(){
- const [req,m,u]=await Promise.all([
-  db.from("access_requests").select("*").eq("workspace_id",workspaceId).eq("status","pending").order("requested_at"),
-  db.from("workspace_members").select("*").eq("workspace_id",workspaceId),
-  db.from("usernames").select("user_id,username")
- ]);
- if(req.error||m.error||u.error)return `<div class="notice error">${esc(req.error?.message||m.error?.message||u.error?.message)}</div>`;
- members=m.data||[];
- const usernames=new Map((u.data||[]).map(x=>[x.user_id,x.username]));
+ let adminData;
+ try {
+  adminData=await adminAction({action:"list"});
+ } catch(e) {
+  return `<div class="notice error">${esc(e.message)}</div>`;
+ }
+ const {data:reqData,error:reqError}=await db.from("access_requests").select("*").eq("workspace_id",workspaceId).eq("status","pending").order("requested_at");
+ if(reqError)return `<div class="notice error">${esc(reqError.message)}</div>`;
+ const pendingRequests=reqData||[];
+ members=adminData.members||[];
+ const usernames=new Map((adminData.usernames||[]).map(x=>[x.user_id,x.username]));
  return `<div class="section-head"><h2>Team management</h2><button class="primary" onclick="openInvite()">+ Invite user</button></div>
  <div class="notice">Invite staff directly with a username and role. They receive an email to set their password, then sign in here using their username.</div>
- <div class="section-head"><h2>Pending access requests</h2><span class="pill gold">${req.data?.length||0} awaiting review</span></div>
- <div class="card">${(req.data||[]).map(r=>`<div class="check-row"><div style="flex:1"><strong>${esc(r.email)}</strong><small>Requested ${dateText(r.requested_at)}</small></div><select id="role-${r.id}" style="width:120px"><option value="staff">Staff</option><option value="manager">Manager</option></select><button class="success" onclick="reviewSignup('${r.id}','approve')">Approve</button><button class="danger" onclick="reviewSignup('${r.id}','reject')">Reject</button></div>`).join("")||'<div class="empty">No pending requests.</div>'}</div>
+ <div class="section-head"><h2>Pending access requests</h2><span class="pill gold">${pendingRequests.length} awaiting review</span></div>
+ <div class="card">${pendingRequests.map(r=>`<div class="check-row"><div style="flex:1"><strong>${esc(r.email)}</strong><small>Requested ${dateText(r.requested_at)}</small></div><select id="role-${r.id}" style="width:120px"><option value="staff">Staff</option><option value="manager">Manager</option></select><button class="success" onclick="reviewSignup('${r.id}','approve')">Approve</button><button class="danger" onclick="reviewSignup('${r.id}','reject')">Reject</button></div>`).join("")||'<div class="empty">No pending requests.</div>'}</div>
  <div class="section-head"><h2>Current team</h2><span class="pill">${members.length} members</span></div>
  <div class="card">${members.map(m=>{
   const name=usernames.get(m.user_id)||"Not assigned";

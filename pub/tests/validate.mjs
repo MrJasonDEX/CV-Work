@@ -21,7 +21,7 @@ for (const id of ["auth", "app", "pageContent", "modalRoot", "toastRoot", "authU
 for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "loadData", "saveCounts", "saveOrder", "completeShift", "saveHandover", "saveMaintenance"]) {
   check(new RegExp(`function\\s+${fn}\\s*\\(`).test(js), `Critical handler/function ${fn} is missing.`);
 }
-check(!/service[_-]?role\\s*[:=]\\s*["\x27]/i.test(js), "A service-role key/reference must never appear in browser JavaScript.");
+check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must never appear in browser JavaScript.");
 check(css.includes(":root"), "Stylesheet root variables are missing.");
 
 if (failures.length) {

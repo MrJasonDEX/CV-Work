@@ -61,15 +61,24 @@ async function signIn(){
  const username=$("authUsername").value.trim().toLowerCase();
  const password=$("authPassword").value;
  if(!username||!password)return message("Enter your username and password.","error");
- const {data,error}=await db.functions.invoke("username-login",{body:{username,password}});
- if(error)return message(error.message||"Login failed.","error");
- if(!data?.session)return message(data?.error||"Login failed. Check your details.","error");
- const {data:sessionData,error:setError}=await db.auth.setSession({
-  access_token:data.session.access_token,
-  refresh_token:data.session.refresh_token
- });
- if(setError)return message(setError.message,"error");
- await startApp(sessionData.user);
+ const button=document.querySelector("#loginFields button.primary");
+ const originalText=button?.textContent;
+ if(button){button.disabled=true;button.textContent="Signing in…"}
+ try{
+  const {data,error}=await db.functions.invoke("username-login",{body:{username,password}});
+  if(error)throw error;
+  if(!data?.session)throw new Error(data?.error||"Login failed. Check your details.");
+  const {data:sessionData,error:setError}=await db.auth.setSession({
+   access_token:data.session.access_token,
+   refresh_token:data.session.refresh_token
+  });
+  if(setError)throw setError;
+  await startApp(sessionData.user);
+ }catch(error){
+  message(error?.message||"Unable to sign in. Check your connection and try again.","error");
+ }finally{
+  if(button){button.disabled=false;button.textContent=originalText||"Sign in"}
+ }
 }
 async function signUp(){
  const email=$("signupEmail").value.trim(),password=$("signupPassword").value;

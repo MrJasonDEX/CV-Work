@@ -22,6 +22,7 @@ This directory is the application root for the Chapmans Bar operations workspace
 - `modules/cellar/cellar.js` gives cellar checks their own view, backed by the existing `ops_tasks` and `ops_task_checks` tables.
 - `modules/compliance/compliance.js` gives safety reminders their own view, also backed by the existing shift task/check records.
 - `modules/cleaning/cleaning.js` adds daily cleaning and hygiene checks, backed by the same shift task/check records and venue cleaning/COSHH guidance.
+- `modules/audit/audit.js` provides an admin-only activity history using the existing `audit_log` table. Key supplier, product, order, event, handover, maintenance and shift actions are recorded best-effort without blocking the underlying action.
 - The daily checklist now includes cellar/equipment and safety reminders. Unsupported `final` task-stage values were corrected to the database-supported `closing` stage.
 
 ## Safe development rules

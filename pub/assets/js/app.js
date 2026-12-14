@@ -272,7 +272,7 @@ async function saveOrder(cycle){
  toast("Order saved");await loadData();go("history");
 }
 async function renderHistory(){
- return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Order</th><th>Supplier</th><th>Status</th><th>Products</th><th>Actions</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${esc(o.order_date)}</td><td><strong>${o.order_cycle==="Wednesday"?"Beer Order":"Spirit Order"}</strong></td><td>${esc(o.supplier?.name||"Not assigned")}</td><td><span class="pill">${esc(o.status)}</span></td><td>${o.stock_order_items?.length||0}</td><td class="actions"><button onclick="viewOrder('${o.id}')">View</button>${o.status!=="received"&&o.status!=="cancelled"?`<button class="success" onclick="receiveOrder('${o.id}')">Mark received</button>`:""}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No orders yet.</td></tr>'}</tbody></table></div>`;
+ return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Order</th><th>Supplier</th><th>Status</th><th>Products</th><th>Actions</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${esc(o.order_date)}</td><td><strong>${o.order_cycle==="Wednesday"?"Beer Order":"Spirit Order"}</strong></td><td>${esc(o.supplier?.name||"Not assigned")}</td><td><span class="pill">${esc(o.status)}</span></td><td>${o.stock_order_items?.length||0}</td><td class="actions"><button onclick="viewOrder('${o.id}')">View</button>${o.status!=="received"&&o.status!=="cancelled"?`<button class="success" onclick="receiveOrder('${o.id}')">Mark received</button>`:""}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">No orders yet.</td></tr>'}</tbody></table></div>`;
 }
 function viewOrder(id){
  const o=orders.find(x=>x.id===id);if(!o)return;

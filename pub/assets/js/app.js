@@ -146,6 +146,7 @@ async function renderDashboard(){
  <div class="card"><div class="stat-label">UPCOMING EVENTS</div><div class="stat">${eventResult.count||0}</div><button onclick="go('events')">Venue diary →</button></div>
  <div class="card"><div class="stat-label">OPEN HANDOVERS</div><div class="stat">${handoverResult.count||0}</div><button onclick="go('handover')">Shift book →</button></div>
  <div class="card"><div class="stat-label">MAINTENANCE ISSUES</div><div class="stat">${maintenanceResult.count||0}</div><button onclick="go('maintenance')">Maintenance →</button></div>
+ <div class="card"><div class="stat-label">CURRENT SHIFT</div><div class="stat">${currentShift?shiftPercent+"%":"—"}</div><div class="muted small">${currentShift?esc(currentShift.shift_type)+" · "+shiftDone+"/"+shiftTasks.length+" required tasks":"No open shift"}</div><button onclick="go(&quot;operations&quot;)">${currentShift?"Continue shift":"Start a shift"} →</button></div>
  <div class="card"><div class="stat-label">QUICK ACTIONS</div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px"><button onclick="go('operations')">Shift checks</button><button onclick="go('stocktake')">Stocktake</button><button onclick="go('orders')">New order</button><button onclick="go('suppliers')">Suppliers</button><button onclick="go('reports')">Reports</button></div></div></div>
  ${opsErrors.length?'<div class="notice warning">Some operations summaries could not be loaded. Open the relevant section to retry.</div>':""}
  <div class="grid two">

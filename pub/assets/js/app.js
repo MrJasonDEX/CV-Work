@@ -98,7 +98,7 @@ function stockFor(id){return Number(levels.find(x=>x.product_id===id)?.quantity|
 function productName(id){return products.find(p=>p.id===id)?.name||"Unknown product"}
 function levelStatus(p){return stockFor(p.id)<=Number(p.reorder_level??p.par_level??0)?"Low stock":"In stock"}
 
-const pageNames={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",suppliers:"Suppliers",orders:"Create order",history:"Order history",operations:"Shift checklist",handover:"Handover notes",maintenance:"Maintenance",team:"Staff & approvals",settings:"Settings",events:"Events & functions",cellar:"Cellar & equipment",compliance:"Safety & compliance",cleaning:"Cleaning & hygiene",audit:"Activity history"};
+const pageNames={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",suppliers:"Suppliers",orders:"Create order",history:"Order history",operations:"Shift checklist",reports:"Operations reports",handover:"Handover notes",maintenance:"Maintenance",team:"Staff & approvals",settings:"Settings",events:"Events & functions",cellar:"Cellar & equipment",compliance:"Safety & compliance",cleaning:"Cleaning & hygiene",audit:"Activity history"};
 async function go(page){
  if(["team","settings","audit"].includes(page)&&!isAdmin())return toast("Administrator access required");
  currentPage=page;closeMenu();
@@ -108,7 +108,7 @@ async function go(page){
  await renderPage();
 }
 async function renderPage(){
- const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,suppliers:renderSuppliers,orders:renderOrders,history:renderHistory,operations:renderOperations,handover:renderHandover,maintenance:renderMaintenance,events:renderEvents,cellar:renderCellar,compliance:renderCompliance,cleaning:renderCleaning,audit:renderAuditLog,team:renderTeam,settings:renderSettings};
+ const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,suppliers:renderSuppliers,orders:renderOrders,history:renderHistory,operations:renderOperations,reports:renderReports,handover:renderHandover,maintenance:renderMaintenance,events:renderEvents,cellar:renderCellar,compliance:renderCompliance,cleaning:renderCleaning,audit:renderAuditLog,team:renderTeam,settings:renderSettings};
  $("pageContent").innerHTML=await (pages[currentPage]||renderDashboard)();
  if(currentPage==="operations")await loadOperationsUI();
 }

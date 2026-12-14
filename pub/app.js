@@ -23,6 +23,40 @@ function toggleMenu(){$("sidebar").classList.toggle("open")}
 function closeMenu(){$("sidebar").classList.remove("open")}
 function closeModal(){$("modalRoot").innerHTML=""}
 
+function renderHelp(){
+ return `<div class="help-hero"><div class="eyebrow">CHAPMANS WORKSPACE</div><h2>Everything you need for a smoother shift.</h2><p class="muted">A quick guide to the tools in BAR STOCK AI. Choose a section to jump straight into it.</p><button class="primary" onclick="openQuickNav()">Find a section <span aria-hidden="true">⌕</span></button></div>
+ <div class="help-grid">
+  <button class="help-card" onclick="go('stocktake')"><span class="help-icon">▦</span><strong>Stocktake</strong><span>Record physical counts and keep the stock record up to date.</span><em>Open stocktake →</em></button>
+  <button class="help-card" onclick="go('orders')"><span class="help-icon">▣</span><strong>Orders</strong><span>Prepare the Wednesday beer order or Sunday spirit order. Review suggested quantities before saving.</span><em>Create an order →</em></button>
+  <button class="help-card" onclick="go('operations')"><span class="help-icon">✓</span><strong>Shift checklist</strong><span>Work through daily duties and record completion as the shift progresses.</span><em>Open checklist →</em></button>
+  <button class="help-card" onclick="go('handover')"><span class="help-icon">↗</span><strong>Handover notes</strong><span>Leave clear updates for the next person, including anything that needs attention.</span><em>View handovers →</em></button>
+  <button class="help-card" onclick="go('maintenance')"><span class="help-icon">⚒</span><strong>Maintenance</strong><span>Report equipment or building issues and follow their progress.</span><em>Report an issue →</em></button>
+  <button class="help-card" onclick="go('inventory')"><span class="help-icon">▤</span><strong>Inventory</strong><span>Browse the product catalogue and check current stock information.</span><em>Browse inventory →</em></button>
+ </div>
+ <div class="notice" style="margin-top:16px"><strong>Need access to something?</strong> If a section is missing, ask a workspace administrator to check your role and permissions.</div>`;
+}
+function quickNavMarkup(query=""){
+ const q=query.trim().toLowerCase();
+ const entries=Object.entries(pageNames).filter(([key,name])=>{
+  if((key==="team"||key==="settings")&&!isAdmin())return false;
+  return !q||(name+" "+key).toLowerCase().includes(q);
+ });
+ return entries.length?entries.map(([key,name])=>`<button class="quick-nav-item" onclick="go('${key}');closeModal()"><span>${esc(name)}</span><span aria-hidden="true">↗</span></button>`).join(""):'<div class="empty">No matching section found.</div>';
+}
+function filterQuickNav(){
+ const input=$("quickNavInput"),results=$("quickNavResults");
+ if(results)results.innerHTML=quickNavMarkup(input?.value||"");
+}
+function openQuickNav(){
+ $("modalRoot").innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal quick-nav-modal" role="dialog" aria-modal="true" aria-label="Find a section"><div class="modal-head"><div><div class="eyebrow">QUICK NAVIGATION</div><h2>Where do you want to go?</h2></div><button onclick="closeModal()" aria-label="Close">✕</button></div><input id="quickNavInput" type="search" placeholder="Search stocktake, orders, staff..." oninput="filterQuickNav()" autocomplete="off"><div id="quickNavResults" class="quick-nav-results">${quickNavMarkup()}</div><p class="muted small" style="margin:12px 0 0">Tip: press Ctrl K or Esc to open or close this menu.</p></div></div>`;
+ $("quickNavInput")?.focus();
+}
+document.addEventListener("keydown",event=>{
+ if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();openQuickNav()}
+ if(event.key==="Escape"&&$("modalRoot")?.innerHTML)closeModal();
+});
+
+
 async function signIn(){
  const username=$("authUsername").value.trim().toLowerCase();
  const password=$("authPassword").value;
@@ -108,7 +142,7 @@ function stockFor(id){return Number(levels.find(x=>x.product_id===id)?.quantity|
 function productName(id){return products.find(p=>p.id===id)?.name||"Unknown product"}
 function levelStatus(p){return stockFor(p.id)<=Number(p.reorder_level??p.par_level??0)?"Low stock":"In stock"}
 
-const pageNames={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",orders:"Create order",history:"Order history",operations:"Shift checklist",handover:"Handover notes",maintenance:"Maintenance",team:"Staff & approvals",settings:"Settings"};
+const pageNames={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",orders:"Create order",history:"Order history",operations:"Shift checklist",handover:"Handover notes",maintenance:"Maintenance",team:"Staff & approvals",settings:"Settings",help:"Help & guide"};
 async function go(page){
  if(["team","settings"].includes(page)&&!isAdmin())return toast("Administrator access required");
  currentPage=page;closeMenu();
@@ -118,7 +152,7 @@ async function go(page){
  await renderPage();
 }
 async function renderPage(){
- const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,orders:renderOrders,history:renderHistory,operations:renderOperations,handover:renderHandover,maintenance:renderMaintenance,team:renderTeam,settings:renderSettings};
+ const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,orders:renderOrders,history:renderHistory,operations:renderOperations,handover:renderHandover,maintenance:renderMaintenance,team:renderTeam,settings:renderSettings,help:renderHelp};
  $("pageContent").innerHTML=await (pages[currentPage]||renderDashboard)();
  if(currentPage==="operations")await loadOperationsUI();
 }

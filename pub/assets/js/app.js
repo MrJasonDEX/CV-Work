@@ -473,8 +473,7 @@ async function updateMaintenance(id){
  const resolved=status==="completed";
  const {error}=await db.from("ops_maintenance").update({
   status,
-  resolved_by:resolved?user.id:null,
-  resolved_at:resolved?new Date().toISOString():null
+  completed_at:resolved?new Date().toISOString():null
  }).eq("id",id).eq("workspace_id",workspaceId);
  if(error)return toast("Could not update issue: "+error.message);
  await recordAudit("maintenance_status_changed","maintenance",id,{status});

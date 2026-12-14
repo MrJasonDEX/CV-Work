@@ -10,7 +10,7 @@ async function renderEvents(){
  const eventRows=rows.map(e=>{
   const type=String(e.event_type||"other").replace(/_/g," ");
   const busy=String(e.expected_busy_level||"normal").replace(/_/g," ");
-  return '<div class="check-row"><div style="flex:1;min-width:0"><strong>'+esc(e.title)+'</strong><small>'+esc(type)+' · '+(e.starts_at?dateText(e.starts_at):"Date not set")+' · '+esc(e.notes||"No staff notes")+'</small></div><span class="pill '+(busy==="very busy"||busy==="busy"?"red":"")+'">'+esc(busy)+'</span>'+(isManager()?'<div class="actions"><button onclick="openEventEdit(\''+e.id+'\')">Edit</button><button class="danger" onclick="deleteEvent(\''+e.id+'\')">Delete</button></div>':"")+'</div>';
+  return '<div class="check-row event-row" data-title="'+esc((e.title||"").toLowerCase())+'" data-type="'+esc(e.event_type||"other")+'" data-start="'+esc(e.starts_at||"")+'"><div style="flex:1;min-width:0"><strong>'+esc(e.title)+'</strong><small>'+esc(type)+' · '+(e.starts_at?dateText(e.starts_at):"Date not set")+' · '+esc(e.notes||"No staff notes")+'</small></div><span class="pill '+(busy==="very busy"||busy==="busy"?"red":"")+'">'+esc(busy)+'</span>'+(isManager()?'<div class="actions"><button onclick="openEventEdit(\''+e.id+'\')">Edit</button><button class="danger" onclick="deleteEvent(\''+e.id+'\')">Delete</button></div>':"")+'</div>';
  }).join("");
  const editor=isManager()?'<div class="card"><div class="eyebrow">VENUE DIARY</div><h2 id="eventFormTitle">Add an event or function</h2>'+
   '<p class="muted small">Record live entertainment, sports, quizzes, private functions and busy trading dates.</p>'+
@@ -28,7 +28,21 @@ async function renderEvents(){
   '<div class="check-row"><div><strong>Flag busy dates</strong><small>Set the expected trading level so managers can plan the shift.</small></div></div>'+
   '<p class="muted small">This diary does not replace a confirmed rota or booking system.</p></div></div>'+
   '<div class="section-head"><h2>Upcoming and recorded events</h2><button onclick="go(\'events\')">↻ Refresh</button></div>'+
-  '<div class="card">'+(eventRows||'<div class="empty">No events have been added yet.</div>')+'</div>';
+  '<div class="toolbar"><input id="eventSearch" placeholder="Search events and notes..." oninput="filterEvents()"><select id="eventRange" onchange="filterEvents()"><option value="upcoming">Upcoming</option><option value="all">All dates</option><option value="past">Past</option></select><select id="eventTypeFilter" onchange="filterEvents()"><option value="">All event types</option><option value="live_music">Live music</option><option value="sports">Sport</option><option value="quiz">Quiz / games</option><option value="private_function">Private function</option><option value="community">Community event</option><option value="other">Other</option></select></div>'+
+  '<div class="card" id="eventList">'+(eventRows||'<div class="empty">No events have been added yet.</div>')+'</div>';
+}
+function filterEvents(){
+ const q=($("eventSearch")?.value||"").trim().toLowerCase();
+ const range=$("eventRange")?.value||"upcoming";
+ const type=$("eventTypeFilter")?.value||"";
+ const now=Date.now();
+ document.querySelectorAll("#eventList .event-row").forEach(row=>{
+  const start=row.dataset.start?new Date(row.dataset.start).getTime():NaN;
+  const dateMatch=range==="all"||(range==="upcoming"&&(!Number.isFinite(start)||start>=now))||(range==="past"&&Number.isFinite(start)&&start<now);
+  const textMatch=(row.dataset.title+" "+row.textContent.toLowerCase()).includes(q);
+  const typeMatch=!type||row.dataset.type===type;
+  row.style.display=dateMatch&&textMatch&&typeMatch?"":"none";
+ });
 }
 function resetEventForm(){
  if(!$("eventTitle"))return;
@@ -65,7 +79,7 @@ async function saveEvent(){
 }
 async function deleteEvent(id){
  if(!isManager())return toast("Manager access required");
- const event=(window.__barStockEvents||[]).find(e=>e.id===id);
+ const event=eventRecords.find(e=>e.id===id);
  if(!event)return toast("Event not found. Refresh and try again.");
  if(!confirm("Delete "+event.title+" from the venue diary?"))return;
  const {error}=await db.from("ops_events").delete().eq("id",id).eq("workspace_id",workspaceId);

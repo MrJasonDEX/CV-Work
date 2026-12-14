@@ -19,7 +19,7 @@ This directory is the application root for the Chapmans Bar operations workspace
 - `modules/maintenance/maintenance.js` owns maintenance reporting, manager assignment and status progression using verified `ops_maintenance` fields.
 - `modules/suppliers/suppliers.js` adds a supplier directory using the verified `suppliers` table, with contact details, notes, product/order link counts and guarded deletion.
 - Inventory products can now be assigned to a supplier, and the order builder can filter a beer/spirit order to one supplier and save the supplier relationship on the order.
-- `modules/shift-book/handover.js` adds handover status progression on the existing `ops_handover_notes` table.
+- `modules/shift-book/handover.js` owns the shift book, searchable handover history, priority/status filters and manager status progression on the existing `ops_handover_notes` table.
 - `modules/cellar/cellar.js` gives cellar checks their own view, backed by the existing `ops_tasks` and `ops_task_checks` tables.
 - `modules/compliance/compliance.js` gives safety reminders their own view, also backed by the existing shift task/check records.
 - `modules/cleaning/cleaning.js` adds daily cleaning and hygiene checks, backed by the same shift task/check records and venue cleaning/COSHH guidance.

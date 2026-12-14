@@ -3,682 +3,613 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bar Stock AI</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<title>Bar Stock AI | Stock Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg:#100d18;
-  --panel:#1b1627;
-  --panel2:#251e35;
-  --purple:#a78bfa;
-  --text:#f5f1ff;
-  --muted:#a99fba;
-  --border:#39304b;
+:root{--bg:#090b10;--panel:#111620;--panel2:#171e2b;--line:#252e3d;--text:#f1f4fa;--muted:#8793a6;--green:#b8f36b;--red:#ff737d;--blue:#7fa8ff;--radius:15px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+.sidebar{background:#0d1119;border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 28px}
+.brand-icon{width:39px;height:39px;border-radius:12px;background:var(--green);color:#10150c;display:grid;place-items:center;font-size:22px;font-weight:900}
+.brand strong{font:700 19px Outfit}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:2px}
+.nav-label{font-size:10px;color:#69768b;letter-spacing:2px;margin:18px 10px 9px}
+.nav button{width:100%;border:0;background:transparent;color:#9ba7ba;text-align:left;padding:12px;border-radius:10px;margin:2px 0;font-weight:600;font-size:13px;display:flex;gap:12px;align-items:center}
+.nav button:hover,.nav button.active{background:#1b2633;color:var(--green)}
+.nav button span:first-child{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 8px 0}
+.user-email{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-bottom:12px}
+.main{min-width:0}
+.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 35px;position:sticky;top:0;background:#090b10ed;backdrop-filter:blur(15px);z-index:5}
+.topbar h2{font:600 18px Outfit;margin:0}
+.top-actions{display:flex;gap:10px;align-items:center}
+.content{padding:30px 35px 60px;max-width:1500px;margin:auto}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+h1{font:700 clamp(25px,4vw,34px) Outfit;margin:0 0 7px}
+.page-head p{color:var(--muted);font-size:13px;margin:0}
+.btn{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 15px;font-weight:700;font-size:12px}
+.btn:hover{border-color:var(--green);color:var(--green)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#10150c}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px;min-width:0}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon{color:var(--green);font-size:18px}
+.stat-number{font:700 32px Outfit;margin-top:13px}
+.stat-foot{color:var(--muted);font-size:11px;margin-top:4px}
+.two{grid-template-columns:1.25fr .75fr}
+.card h3{font:600 16px Outfit;margin:0 0 17px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+th{text-align:left;color:var(--muted);font-weight:600;padding:12px 10px;border-bottom:1px solid var(--line)}
+td{padding:13px 10px;border-bottom:1px solid #202938}
+tbody tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:5px 8px;border-radius:30px;font-size:10px;font-weight:700;background:#263342;color:#aabbd0}
+.pill.good{background:#243b27;color:var(--green)}
+.pill.bad{background:#42272c;color:var(--red)}
+.pill.blue{background:#202f4a;color:var(--blue)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.field{background:#0c1119;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 12px;min-width:0;width:100%;outline:none;font-size:13px}
+.field:focus{border-color:var(--green)}
+.toolbar .field{width:auto;min-width:160px;flex:1}
+label{display:block;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:7px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{min-width:0}
+.form-group.full{grid-column:1/-1}
+textarea.field{min-height:80px;resize:vertical}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.notice{padding:12px 15px;border:1px solid var(--line);border-radius:10px;font-size:12px;margin-bottom:15px}
+.notice.success{border-color:#385a31;color:var(--green)}
+.notice.error{border-color:#67333b;color:#ff9aa2}
+.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:20;display:grid;place-items:center;padding:15px}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:17px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:23px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h3{font:700 20px Outfit;margin:0}
+.close{background:none;border:0;color:var(--muted);font-size:23px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#233326 0%,transparent 50%),var(--bg)}
+.login-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px}
+.login-card h1{font-size:28px;margin:22px 0 8px}
+.login-card>p{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:23px}
+.login-card .form-group{margin-bottom:14px}
+.login-card .btn{width:100%;padding:13px}
+.login-links{display:flex;justify-content:space-between;margin-top:17px}
+.login-links button{border:0;background:none;color:var(--green);font-size:11px}
+.loading{padding:50px;text-align:center;color:var(--muted)}
+.mobile-menu{display:none}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}
+ .sidebar{position:fixed;z-index:15;left:-260px;width:245px;transition:.25s;box-shadow:10px 0 40px #0008}
+ .sidebar.open{left:0}
+ .mobile-menu{display:inline-block}
+ .topbar{padding:0 17px}
+ .content{padding:22px 16px 45px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .two{grid-template-columns:1fr}
 }
-* {box-sizing:border-box}
-body {
-  background:radial-gradient(ellipse at top,#30204b 0%,var(--bg) 55%);
-  color:var(--text);
-  font-family:'Outfit',sans-serif;
-  min-height:100vh;
+@media(max-width:480px){
+ .stats{gap:9px}
+ .card{padding:14px}
+ .stat-number{font-size:26px}
+ .page-head{align-items:flex-start;flex-direction:column}
+ .form-grid{grid-template-columns:1fr}
+ .form-group.full{grid-column:auto}
+ .toolbar .field{min-width:100%}
 }
-.container {max-width:900px}
-.brand-icon {
-  width:52px;height:52px;border-radius:17px;
-  display:grid;place-items:center;
-  background:linear-gradient(135deg,#8b5cf6,#5b21b6);
-  font-size:24px;
-}
-.panel {
-  background:rgba(27,22,39,.96);
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:22px;
-  margin-bottom:18px;
-}
-.form-control,.form-select {
-  background:#120f1c!important;
-  border:1px solid var(--border)!important;
-  color:var(--text)!important;
-  border-radius:12px;
-  padding:13px;
-}
-.form-control::placeholder {color:#81778f}
-.form-control:focus,.form-select:focus {
-  border-color:var(--purple)!important;
-  box-shadow:0 0 0 .2rem #a78bfa22!important;
-}
-.form-select option {background:#1b1627}
-.btn-primary {
-  background:linear-gradient(135deg,#8b5cf6,#6d28d9);
-  border:0;border-radius:12px;padding:13px 20px;
-  font-weight:700;
-}
-.btn-primary:hover {background:#7c3aed}
-.btn-outline-light {border-color:var(--border);border-radius:11px}
-.btn-outline-light:hover {background:var(--panel2)}
-.muted {color:var(--muted)}
-.choice {
-  border:1px solid var(--border);
-  background:#15111f;
-  border-radius:15px;
-  padding:17px;
-  cursor:pointer;
-  transition:.2s;
-}
-.choice.active {
-  border-color:var(--purple);
-  background:#302247;
-  box-shadow:0 0 0 2px #a78bfa22;
-}
-.choice .icon {font-size:25px;color:var(--purple)}
-.tag {
-  font-size:11px;
-  border-radius:30px;
-  padding:4px 9px;
-  background:#33264b;
-  color:#d8c7ff;
-  white-space:nowrap;
-}
-.tag.warning {background:#49351d;color:#ffd89b}
-.tag.low {background:#49252c;color:#ffb6bd}
-.result-item {
-  padding:13px 0;
-  border-bottom:1px solid var(--border);
-}
-.result-item:last-child {border:0}
-.hidden {display:none!important}
-textarea {min-height:230px!important}
-footer {color:#756b83;font-size:12px}
-.section-title {font-weight:700}
-.result-category {
-  color:#d8c7ff;
-  font-size:14px;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.7px;
-  margin-top:22px;
-}
-.stat {
-  background:#15111f;
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:12px;
-  text-align:center;
-}
-.stat strong {display:block;font-size:22px}
-.stat span {font-size:11px;color:var(--muted)}
 </style>
 </head>
-
 <body>
-<div class="container py-4 py-md-5">
 
-<header class="d-flex align-items-center gap-3 mb-4">
-  <div class="brand-icon"><i class="bi bi-box-seam"></i></div>
-  <div>
-    <h3 class="fw-bold mb-0">Bar Stock AI</h3>
-    <div class="muted small">Your personal pub ordering assistant</div>
+<div id="loginScreen" class="login-screen">
+ <div class="login-card">
+  <div class="brand" style="padding:0">
+   <div class="brand-icon">B</div>
+   <div><strong>BAR STOCK AI</strong><small>INVENTORY CONTROL</small></div>
   </div>
-</header>
-
-<section class="panel">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="section-title mb-0">01. Select your order</h5>
-    <span class="tag">ORDER TYPE</span>
+  <h1 id="loginTitle">Welcome back.</h1>
+  <p id="loginDescription">Sign in to manage your stock, orders and inventory.</p>
+  <div id="loginMessage"></div>
+  <form id="authForm">
+   <div class="form-group">
+    <label>Email address</label>
+    <input class="field" id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+   </div>
+   <div class="form-group">
+    <label>Password</label>
+    <input class="field" id="authPassword" type="password" autocomplete="current-password" required placeholder="Your password">
+   </div>
+   <button class="btn primary" id="authSubmit" type="submit">Sign in</button>
+  </form>
+  <div class="login-links">
+   <button id="forgotPassword">Forgot password?</button>
+   <button id="toggleAuth">Create account</button>
   </div>
-
-  <div class="row g-3">
-    <div class="col-6">
-      <div class="choice active" id="wednesdayChoice" onclick="chooseOrder('Wednesday')">
-        <div class="icon mb-2"><i class="bi bi-cup-straw"></i></div>
-        <div class="fw-bold">Wednesday</div>
-        <div class="muted small">Beer & soft drinks</div>
-      </div>
-    </div>
-    <div class="col-6">
-      <div class="choice" id="sundayChoice" onclick="chooseOrder('Sunday')">
-        <div class="icon mb-2"><i class="bi bi-wine"></i></div>
-        <div class="fw-bold">Sunday</div>
-        <div class="muted small">Spirits & wines</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="panel">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="section-title mb-0">02. Your stock notes</h5>
-    <span class="tag">PASTE FROM NOTEPAD</span>
-  </div>
-
-  <p class="muted small">
-    Paste your stock exactly as you write it. Gemini will try to recognise
-    products, spelling mistakes and quantities.
-  </p>
-
-  <textarea id="stockInput" class="form-control"
-    placeholder="Paste your stock here...&#10;&#10;Example:&#10;Smirnoff 2&#10;Gordons Pink 1&#10;Grey Goose 70cl - 3"></textarea>
-
-  <div class="d-flex justify-content-between mt-2">
-    <span class="muted small" id="characterCount">0 characters</span>
-    <button class="btn btn-sm btn-outline-light" onclick="clearInput()">
-      <i class="bi bi-trash"></i> Clear
-    </button>
-  </div>
-
-  <button class="btn btn-primary w-100 mt-3" id="sortButton" onclick="sortStock()">
-    <i class="bi bi-stars me-2"></i>Sort my stock with Gemini
-  </button>
-
-  <div class="muted small text-center mt-3">
-    <i class="bi bi-shield-lock me-1"></i>
-    Your API key is held by your Cloudflare Worker.
-  </div>
-</section>
-
-<section class="panel">
-  <h5 class="section-title mb-3">03. Connection settings</h5>
-  <label class="form-label small muted">Cloudflare Worker URL</label>
-  <input id="workerUrl" class="form-control"
-    placeholder="https://bar-stock-ai.yourname.workers.dev">
-  <div class="d-flex gap-2 mt-2">
-    <button class="btn btn-outline-light btn-sm" onclick="saveSettings()">
-      <i class="bi bi-save me-1"></i>Save URL
-    </button>
-    <button class="btn btn-outline-light btn-sm" onclick="testConnection()">
-      <i class="bi bi-plug me-1"></i>Test connection
-    </button>
-  </div>
-  <div id="connectionStatus" class="muted small mt-2">
-    Enter your Worker URL to connect Gemini.
-  </div>
-</section>
-
-<section class="panel hidden" id="resultsPanel">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-      <h5 class="section-title mb-1">04. Your sorted order</h5>
-      <div class="muted small" id="resultSummary"></div>
-    </div>
-    <span class="tag">GEMINI RESULTS</span>
-  </div>
-
-  <div class="row g-2 mb-3">
-    <div class="col-4">
-      <div class="stat"><strong id="matchedCount">0</strong><span>Matched</span></div>
-    </div>
-    <div class="col-4">
-      <div class="stat"><strong id="unknownCount">0</strong><span>Check these</span></div>
-    </div>
-    <div class="col-4">
-      <div class="stat"><strong id="totalCount">0</strong><span>Total lines</span></div>
-    </div>
-  </div>
-
-  <div id="resultItems"></div>
-
-  <div id="notesArea" class="mt-3 hidden">
-    <h6 class="fw-bold">AI notes</h6>
-    <ul id="notesList" class="muted small"></ul>
-  </div>
-
-  <div class="d-flex flex-wrap gap-2 mt-4">
-    <button class="btn btn-primary flex-grow-1" onclick="copyResults()">
-      <i class="bi bi-clipboard me-1"></i>Copy order
-    </button>
-    <button class="btn btn-outline-light flex-grow-1" onclick="downloadResults()">
-      <i class="bi bi-download me-1"></i>Download TXT
-    </button>
-  </div>
-</section>
-
-<section class="panel hidden" id="errorPanel">
-  <div class="text-danger fw-bold mb-2">
-    <i class="bi bi-exclamation-triangle me-2"></i>Something went wrong
-  </div>
-  <div id="errorText" class="muted small"></div>
-</section>
-
-<footer class="text-center py-3">
-  Bar Stock AI · Powered by Gemini · Built for your bar
-</footer>
+ </div>
 </div>
 
+<div id="app" class="app hidden">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand">
+   <div class="brand-icon">B</div>
+   <div><strong>BAR STOCK AI</strong><small>INVENTORY CONTROL</small></div>
+  </div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+   <button class="active" data-page="dashboard"><span>◫</span>Dashboard</button>
+   <button data-page="inventory"><span>▤</span>Inventory</button>
+   <button data-page="stocktake"><span>☑</span>Stocktake</button>
+   <button data-page="movements"><span>↕</span>Stock movements</button>
+   <div class="nav-label">PURCHASING</div>
+   <button data-page="orders"><span>▣</span>Build an order</button>
+   <button data-page="orderhistory"><span>◷</span>Order history</button>
+   <button data-page="suppliers"><span>♧</span>Suppliers</button>
+   <div class="nav-label">MANAGEMENT</div>
+   <button data-page="reports"><span>▥</span>Reports & exports</button>
+  </nav>
+  <div class="sidebar-bottom">
+   <div class="user-email" id="userEmail"></div>
+   <button class="btn" id="signOut" style="width:100%">Sign out ↗</button>
+  </div>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn mobile-menu" id="mobileMenu">☰</button>
+    <h2 id="topTitle">Dashboard</h2>
+   </div>
+   <div class="top-actions">
+    <span class="pill good">● Connected</span>
+    <button class="btn" id="refresh">↻</button>
+   </div>
+  </header>
+  <div class="content">
+   <div id="message"></div>
+   <section id="page-dashboard" class="page">
+    <div class="page-head">
+     <div><h1>Overview</h1><p>Your bar stock at a glance.</p></div>
+     <button class="btn primary" onclick="showPage('stocktake')">Start stocktake →</button>
+    </div>
+    <div class="grid stats">
+     <div class="card"><div class="stat-top">Total products <span class="stat-icon">▤</span></div><div class="stat-number" id="statProducts">—</div><div class="stat-foot">Active catalogue</div></div>
+     <div class="card"><div class="stat-top">Low stock <span class="stat-icon">⚠</span></div><div class="stat-number" id="statLow">—</div><div class="stat-foot">Below reorder level</div></div>
+     <div class="card"><div class="stat-top">Total units <span class="stat-icon">▣</span></div><div class="stat-number" id="statUnits">—</div><div class="stat-foot">Across all products</div></div>
+     <div class="card"><div class="stat-top">Open orders <span class="stat-icon">◷</span></div><div class="stat-number" id="statOrders">—</div><div class="stat-foot">Draft or submitted</div></div>
+    </div>
+    <div class="grid two">
+     <div class="card"><h3>Products needing attention</h3><div id="lowStockTable"></div></div>
+     <div class="card"><h3>Quick actions</h3>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+       <button class="btn" onclick="showPage('stocktake')">☑ Stocktake</button>
+       <button class="btn" onclick="showPage('orders')">▣ New order</button>
+       <button class="btn" onclick="openMovement()">↕ Record delivery</button>
+       <button class="btn" onclick="openProduct()">＋ Add product</button>
+      </div>
+      <div style="height:20px"></div><h3>Catalogue split</h3>
+      <div id="cycleSummary" class="small muted"></div>
+     </div>
+    </div>
+    <div class="card" style="margin-top:15px"><h3>Recent stock activity</h3><div id="recentActivity"></div></div>
+   </section>
+
+   <section id="page-inventory" class="page hidden">
+    <div class="page-head"><div><h1>Inventory</h1><p>Manage every product and current stock level.</p></div><button class="btn primary" onclick="openProduct()">＋ Add product</button></div>
+    <div class="toolbar">
+     <input class="field" id="inventorySearch" placeholder="Search products...">
+     <select class="field" id="inventoryCategory"><option value="">All categories</option></select>
+     <select class="field" id="inventoryCycle"><option value="">All order cycles</option><option>Wednesday</option><option>Sunday</option></select>
+    </div>
+    <div class="card"><div id="inventoryTable"></div></div>
+   </section>
+
+   <section id="page-stocktake" class="page hidden">
+    <div class="page-head"><div><h1>Stocktake</h1><p>Enter your physical counts and save the differences.</p></div><button class="btn primary" id="saveAllCounts">Save all counts</button></div>
+    <div class="toolbar">
+     <input class="field" id="countSearch" placeholder="Find a product...">
+     <select class="field" id="countCycle"><option value="">All products</option><option>Wednesday</option><option>Sunday</option></select>
+     <select class="field" id="countCategory"><option value="">All categories</option></select>
+    </div>
+    <div class="card"><div id="stocktakeTable"></div></div>
+   </section>
+
+   <section id="page-movements" class="page hidden">
+    <div class="page-head"><div><h1>Stock movements</h1><p>Track deliveries, usage, wastage and adjustments.</p></div><button class="btn primary" onclick="openMovement()">＋ Record movement</button></div>
+    <div class="card"><div id="movementTable"></div></div>
+   </section>
+
+   <section id="page-orders" class="page hidden">
+    <div class="page-head"><div><h1>Build an order</h1><p>Create your Wednesday or Sunday stock order.</p></div></div>
+    <div class="card">
+     <div class="form-grid">
+      <div class="form-group"><label>Order cycle</label><select class="field" id="orderCycle"><option>Wednesday</option><option>Sunday</option></select></div>
+      <div class="form-group"><label>Supplier (optional)</label><select class="field" id="orderSupplier"><option value="">No supplier selected</option></select></div>
+      <div class="form-group full"><label>Order notes</label><input class="field" id="orderNotes" placeholder="Optional notes for this order"></div>
+     </div>
+     <div class="toolbar" style="margin-top:20px">
+      <input class="field" id="orderSearch" placeholder="Search products in this order...">
+      <button class="btn" id="suggestOrder">Suggest quantities</button>
+     </div>
+     <div id="orderBuilder"></div>
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap">
+      <span class="muted small" id="orderTotal">0 products selected</span>
+      <button class="btn primary" id="createOrder">Create order →</button>
+     </div>
+    </div>
+   </section>
+
+   <section id="page-orderhistory" class="page hidden">
+    <div class="page-head"><div><h1>Order history</h1><p>View and manage previous orders.</p></div></div>
+    <div class="card"><div id="orderHistoryTable"></div></div>
+   </section>
+
+   <section id="page-suppliers" class="page hidden">
+    <div class="page-head"><div><h1>Suppliers</h1><p>Keep your supplier contact details in one place.</p></div><button class="btn primary" onclick="openSupplier()">＋ Add supplier</button></div>
+    <div class="grid" id="supplierGrid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"></div>
+   </section>
+
+   <section id="page-reports" class="page hidden">
+    <div class="page-head"><div><h1>Reports & exports</h1><p>Download your stock information for spreadsheets.</p></div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+     <div class="card"><h3>Inventory report</h3><p class="muted small">Product list, categories and current stock.</p><button class="btn primary" onclick="exportInventory()">Export CSV ↓</button></div>
+     <div class="card"><h3>Movement ledger</h3><p class="muted small">All recorded stock changes.</p><button class="btn primary" onclick="exportMovements()">Export CSV ↓</button></div>
+     <div class="card"><h3>Order history</h3><p class="muted small">Your orders and their current statuses.</p><button class="btn primary" onclick="exportOrders()">Export CSV ↓</button></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Stock by category</h3><div id="categoryReport"></div></div>
+   </section>
+  </div>
+ </main>
+</div>
+
+<div id="modalRoot"></div>
+
 <script>
-/* =========================================
-   BAR STOCK AI
-   Change the Worker URL in Connection Settings.
-========================================= */
+const SUPABASE_URL = "https://nrueqeftisjayvfdnqgo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let orderType = "Wednesday";
-let latestResults = null;
+let user=null, workspaceId=null;
+let products=[], levels=[], movements=[], orders=[], suppliers=[];
+let currentPage="dashboard", authMode="login";
+let pendingCounts={};
 
-const catalogue = {
-  Wednesday: {
-    "Kegs": [
-      "Tennents (11gal)", "Best (11gal)", "Guinness (30ltr)",
-      "Stella (11gal)", "Strongbow (11gal)", "Moretti (30ltr)",
-      "Cruzcampo (30ltr)", "Guinness Zero Pint Cans"
-    ],
-    "Bottle Beer": [
-      "Moretti 330ml", "Peroni Zero 330ml", "Corona 330ml",
-      "Coors 330ml", "Becks 330ml", "Peroni 330ml",
-      "Peroni Gluten Free 330ml", "Budweiser 330ml", "Stella 330ml"
-    ],
-    "Bag in Box / Cordials": [
-      "BIB Lemonade (BIB)", "BIB Cola (BIB)",
-      "Orange Cordial (Ltr)", "Blackcurrant Cordial (Ltr)",
-      "Lime Cordial (Ltr)"
-    ],
-    "Soft Drinks Bottles / Cans": [
-      "Coke 330ml", "Diet Coke 330ml", "Irn Bru 330ml",
-      "Diet Bru 330ml", "Red Bull 330ml", "Sprite Sugar Free 330ml",
-      "Coke Zero 330ml", "Fanta 330ml", "Diet Fanta 330ml"
-    ],
-    "Mixers": [
-      "Ginger Beer 200ml", "Orange Juice Bottles 200ml",
-      "F/Orange 200ml", "Tonic Can 125ml", "Tonic 200ml",
-      "S/Tonic Can 125ml", "S/Tonic 200ml",
-      "Ginger Ale Can 125ml", "Ginger Ale 200ml"
-    ],
-    "Fruit Juice": []
-  },
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=n=>Number(n||0);
+const qty=n=>Number(n||0).toLocaleString("en-GB",{maximumFractionDigits:2});
+const stockOf=id=>num(levels.find(x=>x.product_id===id)?.quantity);
+const productName=id=>products.find(p=>p.id===id)?.name||"Unknown product";
 
-  Sunday: {
-    "Vodka": [
-      "Smirnoff 1.5", "Glens 1.5", "Glens 70cl", "Grey Goose 70cl",
-      "Grey Goose Strawberry Lemongrass 70cl", "Alfred Vanilla 70cl",
-      "JJ Whitley Raspberry 70cl", "JJ Whitley Vanilla 70cl",
-      "Raspberry Stolichnaya 70cl", "Absolut 70cl"
-    ],
-    "Whisky / Malts": [
-      "Grouse 1.5", "Grouse 70cl", "Whyte & Mackay 1.5",
-      "Bells 1.5", "Black Bottle 1.5", "Scottish Leader 1.5",
-      "Highland Park 70cl", "Monkey Shoulder 70cl",
-      "Glenmorangie 70cl", "Chivas Regal 12YO 70cl",
-      "Glengoyne 70cl", "Crabbie 8 70cl", "Glenkinchie 12 70cl",
-      "Tamnavulin 70cl", "Glenfiddich 70cl", "Laphroaig 10 70cl",
-      "Bowmore 12 70cl", "Jura 10 70cl", "Jura 12 70cl",
-      "Bunnahabhain 70cl", "Arran 10 70cl",
-      "Loch Lomond Original 70cl", "Loch Lomond 12 70cl",
-      "Talisker 70cl", "Tobermory 12 70cl", "Dewars 8 70cl",
-      "Bulleit Rye 70cl", "Canadian Club 70cl",
-      "Jamesons Irish Whiskey 70cl", "Bushmills Original 70cl",
-      "Bushmills Black Bush 70cl", "JW Black 70cl",
-      "JW Red 70cl", "JW Gold 70cl"
-    ],
-    "Rums": [
-      "Bacardi 1.5", "Kraken Black 70cl", "Kraken Cherry 70cl",
-      "Havana Especial 70cl", "Havana 7 Club 70cl", "OVD 70cl",
-      "OVD 1.5", "Morgans 1.5", "Morgans Dark Rum 70cl",
-      "Morgans Tiki 70cl", "Langs Banana Rum 70cl",
-      "Deadmans Finger Original 70cl", "Deadmans Finger Mango 70cl",
-      "Deadmans Finger Passionfruit 70cl"
-    ],
-    "Gins": [
-      "Gordons Gin 1.5", "Gordons Pink 70cl", "Gordons Med Orange 70cl",
-      "Gordons Passionfruit 70cl", "Gordons Lemon 70cl",
-      "Beefeater Dry 70cl", "Beefeater Peach & Raspberry 70cl",
-      "Beefeater Pink Strawberry 70cl", "Beefeater Rhubarb Cranberry 70cl",
-      "Whitley Original 70cl", "Whitley Dry Gin 70cl",
-      "Whitley Small 70cl", "Whitley Raspberry 70cl",
-      "Whitley Watermelon 70cl", "Whitley Parma Violet 70cl",
-      "Whitley Quince 70cl", "Bombay Sapphire 70cl",
-      "Hendricks 70cl", "Tanqueray Rangpur Lime 70cl",
-      "Ben Lomond 70cl", "Islay Gin 70cl", "Daffys 70cl",
-      "Boe Passion 70cl", "Glens Gin 1.5",
-      "Edinburgh Plum Gin 70cl", "Eden Hop 70cl",
-      "Eden Original 70cl", "Red Door 70cl", "Wildcat 70cl",
-      "Bloom 70cl", "Calums Cabin 70cl", "Blackwoods 70cl",
-      "Alfred Button London Dry Gin 70cl",
-      "Brockmans Summer Fruit 70cl", "Brockmans Orange Kiss 70cl"
-    ],
-    "Bourbons / Brandy": [
-      "Jack Daniels 1.5", "Jack Daniels Fire 70cl",
-      "Jack Daniels Honey 70cl", "Jack Daniels Apple 70cl",
-      "Martell 1.5", "Southern Comfort 1.5"
-    ],
-    "Liqueurs": [
-      "Malibu 70cl", "Tia Maria 70cl", "Baileys 70cl",
-      "Martini Bianco 70cl", "Dry Martini 70cl", "Disaronno 70cl",
-      "Midori 70cl", "Peach Schnapps 70cl", "Glayva 70cl",
-      "Drambuie 70cl", "Pernod 70cl", "Cointreau 70cl",
-      "Harveys 70cl", "QC Cream 70cl", "Croft Sherry 70cl"
-    ],
-    "Shots": [
-      "Fireball 70cl", "Tequila Rose 70cl",
-      "Dead Mans Strawberry Cream 70cl", "Sambuca White 70cl",
-      "Sambuca Black 70cl", "Jaeger 70cl",
-      "Caffe Borghetti Coffee 70cl", "Tequila Silver 70cl",
-      "Tequila Gold 70cl", "Aftershock Red 70cl",
-      "Aftershock Blue 70cl", "Aftershock Black 70cl",
-      "Apple Sourz 70cl", "Cherry Sourz 70cl"
-    ],
-    "Wine": [
-      "Chardonnay 70cl", "Airen 70cl", "Sauvignon Blanc 70cl",
-      "Pinot Grigio 70cl", "Rosado 70cl", "Tempranillo 70cl",
-      "Malbec 70cl", "Shiraz 70cl", "Pinot Grigio 187ml",
-      "Chardonnay 187ml", "Sauvignon Blanc 187ml",
-      "White Zinfandel 187ml", "Shiraz 187ml",
-      "Merlot 187ml", "Small Prosecco 200ml"
-    ]
+function message(text,type="success"){
+ const el=$("message");
+ el.innerHTML=`<div class="notice ${type}">${esc(text)}</div>`;
+ setTimeout(()=>{if(el.textContent===text)el.innerHTML=""},5000);
+}
+function loginMessage(text,type="error"){
+ $("loginMessage").innerHTML=`<div class="notice ${type}">${esc(text)}</div>`;
+}
+function showPage(page){
+ currentPage=page;
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ $("page-"+page)?.classList.remove("hidden");
+ document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ const labels={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",orders:"Build an order",orderhistory:"Order history",suppliers:"Suppliers",reports:"Reports"};
+ $("topTitle").textContent=labels[page]||"Bar Stock AI";
+ $("sidebar").classList.remove("open");
+ renderPage();
+}
+function renderPage(){
+ if(currentPage==="dashboard")renderDashboard();
+ if(currentPage==="inventory")renderInventory();
+ if(currentPage==="stocktake")renderStocktake();
+ if(currentPage==="movements")renderMovements();
+ if(currentPage==="orders")renderOrderBuilder();
+ if(currentPage==="orderhistory")renderOrderHistory();
+ if(currentPage==="suppliers")renderSuppliers();
+ if(currentPage==="reports")renderReports();
+}
+function activeProducts(){return products.filter(p=>p.active!==false)}
+function lowStock(p){const threshold=p.reorder_level??p.par_level;return threshold!==null&&threshold!==undefined&&stockOf(p.id)<num(threshold)}
+function categories(){return [...new Set(products.map(p=>p.category).filter(Boolean))].sort()}
+function fillCategorySelect(id){
+ const el=$(id);if(!el)return;
+ const selected=el.value;
+ el.innerHTML='<option value="">All categories</option>'+categories().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+ el.value=selected;
+}
+function fillSupplierSelect(){
+ $("orderSupplier").innerHTML='<option value="">No supplier selected</option>'+suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
+}
+async function loadData(){
+ const results=await Promise.all([
+  db.from("products").select("*").eq("workspace_id",workspaceId).order("sort_order").order("name"),
+  db.from("stock_levels").select("*").eq("workspace_id",workspaceId),
+  db.from("stock_movements").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100),
+  db.from("stock_orders").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100),
+  db.from("suppliers").select("*").eq("workspace_id",workspaceId).order("name")
+ ]);
+ const names=["products","stock levels","movements","orders","suppliers"];
+ for(let i=0;i<results.length;i++)if(results[i].error)throw new Error(names[i]+": "+results[i].error.message);
+ [products,levels,movements,orders,suppliers]=results.map(r=>r.data||[]);
+ fillCategorySelect("inventoryCategory");fillCategorySelect("countCategory");fillSupplierSelect();
+ renderPage();
+}
+async function startApp(session){
+ user=session.user;
+ $("loginScreen").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("userEmail").textContent=user.email||"Signed in";
+ const {data:member,error}=await db.from("workspace_members").select("workspace_id,role").eq("user_id",user.id).limit(1).maybeSingle();
+ if(error)throw error;
+ if(!member){throw new Error("Your account has no workspace membership. Please contact the workspace owner.");}
+ workspaceId=member.workspace_id;
+ await loadData();
+}
+async function refresh(){
+ try{await loadData();message("Your data has been refreshed.");}
+ catch(e){message(e.message,"error");}
+}
+function renderDashboard(){
+ const active=activeProducts(),low=active.filter(lowStock);
+ $("statProducts").textContent=active.length;
+ $("statLow").textContent=low.length;
+ $("statUnits").textContent=qty(levels.reduce((a,l)=>a+num(l.quantity),0));
+ $("statOrders").textContent=orders.filter(o=>["draft","submitted"].includes(o.status)).length;
+ $("lowStockTable").innerHTML=low.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Stock</th><th>Reorder at</th></tr></thead><tbody>${low.slice(0,8).map(p=>`<tr><td>${esc(p.name)}</td><td><span class="pill bad">${qty(stockOf(p.id))}</span></td><td>${qty(p.reorder_level??p.par_level)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">All products are above their reorder levels.</div>';
+ const wed=active.filter(p=>p.order_cycle==="Wednesday").length,sun=active.filter(p=>p.order_cycle==="Sunday").length;
+ $("cycleSummary").innerHTML=`<p>Wednesday order <strong style="float:right;color:var(--text)">${wed} products</strong></p><p>Sunday order <strong style="float:right;color:var(--text)">${sun} products</strong></p>`;
+ $("recentActivity").innerHTML=movements.length?movementRows(movements.slice(0,6)):'<div class="empty">No stock movements recorded yet.</div>';
+}
+function inventoryRows(list){
+ return list.map(p=>`<tr>
+ <td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.pack_size||"")}</div></td>
+ <td>${esc(p.category||"—")}</td><td>${esc(p.order_cycle||"—")}</td>
+ <td>${qty(stockOf(p.id))} ${esc(p.stock_unit||"")}</td>
+ <td>${p.reorder_level??p.par_level??"—"}</td>
+ <td>${lowStock(p)?'<span class="pill bad">Low stock</span>':'<span class="pill good">OK</span>'}</td>
+ <td><div class="actions"><button class="btn" onclick="openMovement('${p.id}')">± Stock</button><button class="btn" onclick="openProduct('${p.id}')">Edit</button></div></td>
+ </tr>`).join("");
+}
+function renderInventory(){
+ const q=($("inventorySearch").value||"").toLowerCase(),cat=$("inventoryCategory").value,cycle=$("inventoryCycle").value;
+ const list=activeProducts().filter(p=>(p.name+" "+(p.category||"")).toLowerCase().includes(q)&&(!cat||p.category===cat)&&(!cycle||p.order_cycle===cycle));
+ $("inventoryTable").innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Order</th><th>In stock</th><th>Reorder</th><th>Status</th><th>Actions</th></tr></thead><tbody>${inventoryRows(list)}</tbody></table></div>`:'<div class="empty">No matching products.</div>';
+}
+function renderStocktake(){
+ const q=($("countSearch").value||"").toLowerCase(),cycle=$("countCycle").value,cat=$("countCategory").value;
+ const list=activeProducts().filter(p=>(p.name+" "+(p.category||"")).toLowerCase().includes(q)&&(!cycle||p.order_cycle===cycle)&&(!cat||p.category===cat));
+ $("stocktakeTable").innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>Current</th><th>Counted quantity</th><th>Difference</th></tr></thead><tbody>${list.map(p=>{const current=stockOf(p.id),value=pendingCounts[p.id]??"";return `<tr><td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.category||"")}</div></td><td>${qty(current)}</td><td><input class="field count-input" style="width:110px" type="number" min="0" step="any" data-id="${p.id}" value="${esc(value)}" placeholder="${qty(current)}"></td><td id="diff-${p.id}" class="muted">—</td></tr>`}).join("")}</tbody></table></div>`:'<div class="empty">No matching products.</div>';
+ document.querySelectorAll(".count-input").forEach(el=>el.addEventListener("input",()=>{pendingCounts[el.dataset.id]=el.value;const d=num(el.value)-stockOf(el.dataset.id);$("diff-"+el.dataset.id).textContent=el.value===""?"—":(d>0?"+":"")+qty(d);}));
+}
+async function saveCounts(){
+ const entries=Object.entries(pendingCounts).filter(([id,v])=>v!==""&&v!==null);
+ if(!entries.length)return message("Enter at least one counted quantity.","error");
+ if(!confirm(`Save ${entries.length} stock counts? This will update the live stock figures.`))return;
+ for(const [id,value] of entries){
+  const {error}=await db.rpc("record_stock_count",{p_product_id:id,p_counted_quantity:num(value),p_note:"Stocktake"});
+  if(error)return message("Stocktake stopped: "+error.message,"error");
+ }
+ pendingCounts={};await loadData();message(`${entries.length} stock counts saved.`);
+}
+function movementRows(list){
+ return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Note</th></tr></thead><tbody>${list.map(m=>`<tr><td>${new Date(m.created_at).toLocaleString("en-GB")}</td><td>${esc(productName(m.product_id))}</td><td><span class="pill">${esc(m.movement_type)}</span></td><td style="color:${num(m.quantity_delta)<0?'var(--red)':'var(--green)'}">${num(m.quantity_delta)>0?"+":""}${qty(m.quantity_delta)}</td><td>${esc(m.note||"—")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderMovements(){$("movementTable").innerHTML=movements.length?movementRows(movements):'<div class="empty">No stock movements yet.</div>';}
+function renderOrderBuilder(){
+ const cycle=$("orderCycle").value,q=($("orderSearch").value||"").toLowerCase();
+ const list=activeProducts().filter(p=>(!p.order_cycle||p.order_cycle===cycle)&&(p.name+" "+(p.category||"")).toLowerCase().includes(q));
+ $("orderBuilder").innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th>In stock</th><th>Suggested</th><th>Order quantity</th></tr></thead><tbody>${list.map(p=>{const suggestion=Math.max(0,num(p.reorder_level??p.par_level)-stockOf(p.id));return `<tr><td><strong>${esc(p.name)}</strong><div class="muted small">${esc(p.category||"")}</div></td><td>${qty(stockOf(p.id))}</td><td>${qty(suggestion)}</td><td><input class="field order-qty" data-id="${p.id}" type="number" min="0" step="any" style="width:105px" placeholder="0"></td></tr>`}).join("")}</tbody></table></div>`:'<div class="empty">No products for this order cycle.</div>';
+ document.querySelectorAll(".order-qty").forEach(el=>el.addEventListener("input",updateOrderTotal));
+ updateOrderTotal();
+}
+function updateOrderTotal(){
+ const count=[...document.querySelectorAll(".order-qty")].filter(x=>num(x.value)>0).length;
+ $("orderTotal").textContent=count+" products selected";
+}
+async function createOrder(){
+ const items=[...document.querySelectorAll(".order-qty")].map(x=>({product_id:x.dataset.id,quantity_to_order:num(x.value)})).filter(x=>x.quantity_to_order>0);
+ if(!items.length)return message("Enter quantities for at least one product.","error");
+ const cycle=$("orderCycle").value;
+ const {data:order,error}=await db.from("stock_orders").insert({workspace_id:workspaceId,order_cycle:cycle,status:"draft",supplier_id:$("orderSupplier").value||null,notes:$("orderNotes").value||null,created_by:user.id}).select().single();
+ if(error)return message(error.message,"error");
+ const rows=items.map(x=>({order_id:order.id,product_id:x.product_id,quantity_to_order:x.quantity_to_order}));
+ const result=await db.from("stock_order_items").insert(rows);
+ if(result.error){
+  await db.from("stock_orders").delete().eq("id",order.id);
+  return message("Order items could not be saved: "+result.error.message,"error");
+ }
+ $("orderNotes").value="";await loadData();message("Your "+cycle+" order has been saved as a draft.");
+ showPage("orderhistory");
+}
+function renderOrderHistory(){
+ $("orderHistoryTable").innerHTML=orders.length?`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Cycle</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${new Date(o.created_at).toLocaleDateString("en-GB")}</td><td>${esc(o.order_cycle)}</td><td><span class="pill ${o.status==="received"?"good":o.status==="submitted"?"blue":""}">${esc(o.status)}</span></td><td>${esc(o.notes||"—")}</td><td><div class="actions">${o.status==="draft"?`<button class="btn" onclick="changeOrderStatus('${o.id}','submitted')">Mark submitted</button>`:""}${o.status==="submitted"?`<button class="btn" onclick="receiveOrder('${o.id}')">Mark received</button>`:""}</div></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No orders created yet.</div>';
+}
+async function changeOrderStatus(id,status){
+ const {error}=await db.from("stock_orders").update({status}).eq("id",id);
+ if(error)return message(error.message,"error");
+ await loadData();message("Order marked "+status+".");
+}
+async function receiveOrder(id){
+ if(!confirm("Mark this order as received? This will add the ordered quantities into stock."))return;
+ const {data:items,error}=await db.from("stock_order_items").select("product_id,quantity_to_order").eq("order_id",id);
+ if(error)return message(error.message,"error");
+ for(const item of items){
+  const {error:e}=await db.rpc("record_stock_movement",{p_product_id:item.product_id,p_movement_type:"delivery",p_quantity_delta:num(item.quantity_to_order),p_note:"Order received"});
+  if(e)return message("Could not receive all items: "+e.message,"error");
+ }
+ const {error:e}=await db.from("stock_orders").update({status:"received"}).eq("id",id);
+ if(e)return message(e.message,"error");
+ await loadData();message("Order received and stock updated.");
+}
+function renderSuppliers(){
+ $("supplierGrid").innerHTML=suppliers.length?suppliers.map(s=>`<div class="card"><h3>${esc(s.name)}</h3><p class="small muted">${esc(s.contact_name||"")}</p><p class="small">${esc(s.email||"")}</p><p class="small">${esc(s.phone||"")}</p><p class="small muted">${esc(s.notes||"")}</p><button class="btn" onclick="openSupplier('${s.id}')">Edit supplier</button></div>`).join(""):'<div class="card empty">No suppliers added yet.</div>';
+}
+function renderReports(){
+ const groups={};
+ for(const p of activeProducts()){const c=p.category||"Uncategorised";groups[c]=(groups[c]||0)+stockOf(p.id);}
+ $("categoryReport").innerHTML=`<div class="table-wrap"><table><thead><tr><th>Category</th><th>Products</th><th>Total units</th></tr></thead><tbody>${Object.entries(groups).sort().map(([c,n])=>`<tr><td>${esc(c)}</td><td>${activeProducts().filter(p=>(p.category||"Uncategorised")===c).length}</td><td>${qty(n)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function openModal(title,body,saveLabel,onSave){
+ $("modalRoot").innerHTML=`<div class="modal-backdrop" id="backdrop"><div class="modal"><div class="modal-head"><h3>${title}</h3><button class="close" onclick="closeModal()">×</button></div><form id="modalForm">${body}<div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">${saveLabel}</button></div></form></div></div>`;
+ $("backdrop").addEventListener("click",e=>{if(e.target.id==="backdrop")closeModal()});
+ $("modalForm").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{await onSave()}catch(err){message(err.message,"error")}finally{btn.disabled=false}});
+}
+function closeModal(){$("modalRoot").innerHTML="";}
+function openProduct(id){
+ const p=products.find(x=>x.id===id)||{};
+ openModal(id?"Edit product":"Add product",`
+ <div class="form-grid">
+ <div class="form-group full"><label>Product name</label><input class="field" name="name" required value="${esc(p.name||"")}"></div>
+ <div class="form-group"><label>Category</label><input class="field" name="category" required value="${esc(p.category||"")}"></div>
+ <div class="form-group"><label>Pack size</label><input class="field" name="pack_size" value="${esc(p.pack_size||"")}"></div>
+ <div class="form-group"><label>Stock unit</label><input class="field" name="stock_unit" value="${esc(p.stock_unit||"unit")}"></div>
+ <div class="form-group"><label>Order cycle</label><select class="field" name="order_cycle"><option value="">None</option><option ${p.order_cycle==="Wednesday"?"selected":""}>Wednesday</option><option ${p.order_cycle==="Sunday"?"selected":""}>Sunday</option></select></div>
+ <div class="form-group"><label>Reorder level</label><input class="field" name="reorder_level" type="number" min="0" step="any" value="${esc(p.reorder_level??"")}"></div>
+ <div class="form-group"><label>Par level</label><input class="field" name="par_level" type="number" min="0" step="any" value="${esc(p.par_level??"")}"></div>
+ ${!id?'<div class="form-group full"><label>Opening stock quantity</label><input class="field" name="opening" type="number" min="0" step="any" value="0"></div>':""}
+ </div>`,id?"Save changes":"Add product",async()=>{
+  const f=new FormData($("modalForm")),v=Object.fromEntries(f.entries());
+  const row={workspace_id:workspaceId,name:v.name.trim(),category:v.category.trim(),pack_size:v.pack_size||null,stock_unit:v.stock_unit||"unit",order_cycle:v.order_cycle||null,reorder_level:v.reorder_level===""?null:num(v.reorder_level),par_level:v.par_level===""?null:num(v.par_level),active:true};
+  let result;
+  if(id)result=await db.from("products").update(row).eq("id",id);
+  else result=await db.from("products").insert(row).select().single();
+  if(result.error)throw result.error;
+  if(!id){
+   const created=result.data;
+   const qtyStart=num(v.opening);
+   const {error}=await db.from("stock_levels").insert({workspace_id:workspaceId,product_id:created.id,quantity:qtyStart});
+   if(error)throw error;
   }
+  closeModal();await loadData();message(id?"Product updated.":"Product added.");
+ });
+}
+function openMovement(id){
+ const list=activeProducts();
+ openModal("Record stock movement",`
+ <div class="form-grid">
+ <div class="form-group full"><label>Product</label><select class="field" name="product_id" required>${list.map(p=>`<option value="${p.id}" ${p.id===id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
+ <div class="form-group"><label>Movement type</label><select class="field" name="type"><option value="delivery">Delivery (+)</option><option value="usage">Usage (−)</option><option value="wastage">Wastage (−)</option><option value="adjustment">Adjustment (+/−)</option></select></div>
+ <div class="form-group"><label>Quantity</label><input class="field" name="quantity" type="number" step="any" required></div>
+ <div class="form-group full"><label>Note</label><input class="field" name="note" placeholder="Optional reason or reference"></div>
+ </div>`, "Save movement",async()=>{
+  const f=new FormData($("modalForm")),pid=f.get("product_id"),type=f.get("type"),raw=num(f.get("quantity"));
+  if(raw<=0)throw new Error("Enter a quantity greater than zero.");
+  const delta=type==="usage"||type==="wastage"?-raw:raw;
+  const {error}=await db.rpc("record_stock_movement",{p_product_id:pid,p_movement_type:type,p_quantity_delta:delta,p_note:f.get("note")||null});
+  if(error)throw error;
+  closeModal();await loadData();message("Stock movement recorded.");
+ });
+}
+function openSupplier(id){
+ const s=suppliers.find(x=>x.id===id)||{};
+ openModal(id?"Edit supplier":"Add supplier",`
+ <div class="form-grid">
+ <div class="form-group full"><label>Supplier name</label><input class="field" name="name" required value="${esc(s.name||"")}"></div>
+ <div class="form-group full"><label>Contact name</label><input class="field" name="contact_name" value="${esc(s.contact_name||"")}"></div>
+ <div class="form-group"><label>Email</label><input class="field" name="email" type="email" value="${esc(s.email||"")}"></div>
+ <div class="form-group"><label>Phone</label><input class="field" name="phone" value="${esc(s.phone||"")}"></div>
+ <div class="form-group full"><label>Notes</label><textarea class="field" name="notes">${esc(s.notes||"")}</textarea></div>
+ </div>`,id?"Save supplier":"Add supplier",async()=>{
+  const f=new FormData($("modalForm")),v=Object.fromEntries(f.entries());
+  const row={workspace_id:workspaceId,name:v.name.trim(),contact_name:v.contact_name||null,email:v.email||null,phone:v.phone||null,notes:v.notes||null};
+  const result=id?await db.from("suppliers").update(row).eq("id",id):await db.from("suppliers").insert(row);
+  if(result.error)throw result.error;
+  closeModal();await loadData();message("Supplier saved.");
+ });
+}
+function csvDownload(filename,rows){
+ if(!rows.length)return message("There is no data to export.","error");
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
+function exportInventory(){
+ csvDownload("bar-stock-inventory.csv",[["Product","Category","Order cycle","Pack size","Current stock","Unit","Reorder level","Par level"],...activeProducts().map(p=>[p.name,p.category,p.order_cycle,p.pack_size,stockOf(p.id),p.stock_unit,p.reorder_level,p.par_level])]);
+}
+function exportMovements(){
+ csvDownload("bar-stock-movements.csv",[["Date","Product","Type","Change","Note"],...movements.map(m=>[m.created_at,productName(m.product_id),m.movement_type,m.quantity_delta,m.note])]);
+}
+function exportOrders(){
+ csvDownload("bar-stock-orders.csv",[["Date","Cycle","Status","Notes"],...orders.map(o=>[o.created_at,o.order_cycle,o.status,o.notes])]);
+}
+
+document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$("mobileMenu").onclick=()=>$("sidebar").classList.toggle("open");
+$("refresh").onclick=refresh;
+$("signOut").onclick=async()=>{await db.auth.signOut();location.reload()};
+$("inventorySearch").oninput=renderInventory;
+$("inventoryCategory").onchange=renderInventory;
+$("inventoryCycle").onchange=renderInventory;
+$("countSearch").oninput=renderStocktake;
+$("countCycle").onchange=renderStocktake;
+$("countCategory").onchange=renderStocktake;
+$("saveAllCounts").onclick=saveCounts;
+$("orderCycle").onchange=renderOrderBuilder;
+$("orderSearch").oninput=renderOrderBuilder;
+$("suggestOrder").onclick=()=>{
+ document.querySelectorAll(".order-qty").forEach(el=>{
+  const p=products.find(x=>x.id===el.dataset.id);
+  el.value=Math.max(0,num(p?.reorder_level??p?.par_level)-stockOf(el.dataset.id));
+ });
+ updateOrderTotal();
 };
+$("createOrder").onclick=createOrder;
 
-const $ = id => document.getElementById(id);
-
-function chooseOrder(type) {
-  orderType = type;
-  $("wednesdayChoice").classList.toggle("active", type === "Wednesday");
-  $("sundayChoice").classList.toggle("active", type === "Sunday");
-  $("resultsPanel").classList.add("hidden");
-  $("errorPanel").classList.add("hidden");
-}
-
-function clearInput() {
-  $("stockInput").value = "";
-  updateCount();
-}
-
-function updateCount() {
-  $("characterCount").textContent =
-    $("stockInput").value.length.toLocaleString() + " characters";
-}
-
-$("stockInput").addEventListener("input", updateCount);
-
-function saveSettings() {
-  const url = $("workerUrl").value.trim();
-
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:" ||
-        !parsed.hostname.endsWith(".workers.dev")) {
-      throw new Error("Enter your HTTPS Cloudflare workers.dev URL.");
-    }
-    localStorage.setItem("barStockWorkerUrl", url);
-    $("connectionStatus").textContent = "Worker URL saved on this device.";
-    $("connectionStatus").className = "text-success small mt-2";
-  } catch (error) {
-    showError(error.message);
+$("toggleAuth").onclick=()=>{
+ authMode=authMode==="login"?"signup":"login";
+ $("loginTitle").textContent=authMode==="login"?"Welcome back.":"Create your account.";
+ $("loginDescription").textContent=authMode==="login"?"Sign in to manage your stock, orders and inventory.":"Create an account to access Bar Stock AI.";
+ $("authSubmit").textContent=authMode==="login"?"Sign in":"Create account";
+ $("toggleAuth").textContent=authMode==="login"?"Create account":"Back to sign in";
+ $("authPassword").autocomplete=authMode==="login"?"current-password":"new-password";
+ loginMessage("");
+};
+$("authForm").onsubmit=async e=>{
+ e.preventDefault();const btn=$("authSubmit");btn.disabled=true;
+ try{
+  const email=$("authEmail").value.trim(),password=$("authPassword").value;
+  if(authMode==="signup"){
+   const {data,error}=await db.auth.signUp({email,password});
+   if(error)throw error;
+   if(data.session){await startApp(data.session);}
+   else loginMessage("Account created. Check your email to confirm your address, then sign in.", "success");
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   await startApp(data.session);
   }
-}
-
-function getWorkerUrl() {
-  return $("workerUrl").value.trim() ||
-    localStorage.getItem("barStockWorkerUrl") || "";
-}
-
-async function testConnection() {
-  const url = getWorkerUrl();
-
-  if (!url) {
-    showError("Enter your Cloudflare Worker URL first.");
-    return;
-  }
-
-  $("connectionStatus").textContent = "Checking connection...";
-  $("connectionStatus").className = "muted small mt-2";
-
-  try {
-    const response = await fetch(url, { method: "GET" });
-
-    if (response.status === 405) {
-      $("connectionStatus").textContent =
-        "Worker is reachable. Ready to receive stock orders.";
-      $("connectionStatus").className = "text-success small mt-2";
-    } else {
-      $("connectionStatus").textContent =
-        "Worker responded with HTTP " + response.status +
-        ". Check your Worker deployment.";
-      $("connectionStatus").className = "text-warning small mt-2";
-    }
-  } catch (error) {
-    $("connectionStatus").textContent =
-      "Connection failed. Check the URL and Worker deployment.";
-    $("connectionStatus").className = "text-danger small mt-2";
-  }
-}
-
-async function sortStock() {
-  const stockText = $("stockInput").value.trim();
-  const url = getWorkerUrl();
-  $("errorPanel").classList.add("hidden");
-  $("resultsPanel").classList.add("hidden");
-
-  if (!stockText) {
-    showError("Paste your stock notes first.");
-    return;
-  }
-
-  if (!url) {
-    showError("Enter and save your Cloudflare Worker URL first.");
-    return;
-  }
-
-  const button = $("sortButton");
-  button.disabled = true;
-  button.innerHTML =
-    '<span class="spinner-border spinner-border-sm me-2"></span>Gemini is sorting your stock...';
-
-  try {
-    const flatCatalogue = Object.entries(catalogue[orderType])
-      .flatMap(([category, products]) =>
-        products.map(name => ({ name, category }))
-      );
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        orderType,
-        stockText,
-        catalogue: flatCatalogue
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Gemini request failed.");
-    }
-
-    if (!Array.isArray(data.items)) {
-      throw new Error("Gemini returned an invalid result.");
-    }
-
-    latestResults = data;
-    renderResults(data);
-
-  } catch (error) {
-    showError(error.message || "Could not connect to Gemini.");
-  } finally {
-    button.disabled = false;
-    button.innerHTML =
-      '<i class="bi bi-stars me-2"></i>Sort my stock with Gemini';
-  }
-}
-
-function renderResults(data) {
-  const container = $("resultItems");
-  container.replaceChildren();
-
-  const groups = new Map();
-  let matched = 0;
-  let unknown = 0;
-
-  for (const item of data.items) {
-    const category = item.category || "Needs Checking";
-    if (!groups.has(category)) groups.set(category, []);
-    groups.get(category).push(item);
-
-    if (item.product && category !== "Needs Checking") matched++;
-    else unknown++;
-  }
-
-  const categories = Object.keys(catalogue[orderType]);
-  categories.push("Needs Checking");
-
-  for (const category of categories) {
-    const items = groups.get(category);
-    if (!items || !items.length) continue;
-
-    const heading = document.createElement("div");
-    heading.className = "result-category";
-    heading.textContent = category;
-    container.appendChild(heading);
-
-    for (const item of items) {
-      const row = document.createElement("div");
-      row.className = "result-item";
-
-      const top = document.createElement("div");
-      top.className = "d-flex justify-content-between align-items-start gap-2";
-
-      const left = document.createElement("div");
-      left.className = "flex-grow-1";
-
-      const product = document.createElement("div");
-      product.className = "fw-semibold";
-      product.textContent = item.product || item.original || "Unknown item";
-
-      const original = document.createElement("div");
-      original.className = "muted small";
-      original.textContent = "Original: " + (item.original || "");
-
-      if (item.quantity) {
-        const quantity = document.createElement("div");
-        quantity.className = "muted small";
-        quantity.textContent = "Quantity: " + item.quantity;
-        left.appendChild(quantity);
-      }
-
-      left.prepend(product);
-      left.appendChild(original);
-
-      const tag = document.createElement("span");
-      const isUnknown = !item.product || category === "Needs Checking";
-      tag.className = "tag " + (isUnknown ? "warning" :
-        item.confidence === "low" ? "low" : "");
-      tag.textContent = isUnknown ? "Check this" :
-        (item.confidence || "Matched");
-
-      top.append(left, tag);
-      row.appendChild(top);
-      container.appendChild(row);
-    }
-  }
-
-  $("matchedCount").textContent = matched;
-  $("unknownCount").textContent = unknown;
-  $("totalCount").textContent = data.items.length;
-  $("resultSummary").textContent =
-    `${orderType} order · ${data.items.length} stock lines processed`;
-
-  $("notesList").replaceChildren();
-
-  if (data.notes && data.notes.length) {
-    $("notesArea").classList.remove("hidden");
-    data.notes.forEach(note => {
-      const li = document.createElement("li");
-      li.textContent = note;
-      $("notesList").appendChild(li);
-    });
-  } else {
-    $("notesArea").classList.add("hidden");
-  }
-
-  $("resultsPanel").classList.remove("hidden");
-  $("resultsPanel").scrollIntoView({ behavior: "smooth" });
-}
-
-function buildText() {
-  if (!latestResults) return "";
-
-  const lines = [
-    orderType.toUpperCase() + " STOCK ORDER",
-    "================================"
-  ];
-
-  const groups = new Map();
-
-  for (const item of latestResults.items) {
-    const category = item.category || "Needs Checking";
-    if (!groups.has(category)) groups.set(category, []);
-    groups.get(category).push(item);
-  }
-
-  const categories = Object.keys(catalogue[orderType]);
-  categories.push("Needs Checking");
-
-  for (const category of categories) {
-    const items = groups.get(category);
-    if (!items || !items.length) continue;
-
-    lines.push("", category.toUpperCase());
-    lines.push("--------------------------------");
-
-    for (const item of items) {
-      const name = item.product || item.original || "Unknown";
-      const quantity = item.quantity ? " — " + item.quantity : "";
-      lines.push(name + quantity);
-    }
-  }
-
-  if (latestResults.notes?.length) {
-    lines.push("", "AI NOTES");
-    latestResults.notes.forEach(note => lines.push("- " + note));
-  }
-
-  return lines.join("\n");
-}
-
-async function copyResults() {
-  const text = buildText();
-  if (!text) return;
-
-  try {
-    await navigator.clipboard.writeText(text);
-    alert("Your sorted stock order has been copied.");
-  } catch {
-    showError("Copy was blocked by the browser. Try downloading the TXT file.");
-  }
-}
-
-function downloadResults() {
-  const text = buildText();
-  if (!text) return;
-
-  const blob = new Blob([text], {
-    type: "text/plain;charset=utf-8"
-  });
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = orderType.toLowerCase() + "-stock-order.txt";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function showError(message) {
-  $("errorText").textContent = message;
-  $("errorPanel").classList.remove("hidden");
-  $("errorPanel").scrollIntoView({ behavior: "smooth" });
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-  const saved = localStorage.getItem("barStockWorkerUrl");
-  if (saved) $("workerUrl").value = saved;
+ }catch(err){loginMessage(err.message||"Authentication failed.");}
+ finally{btn.disabled=false;}
+};
+$("forgotPassword").onclick=async()=>{
+ const email=$("authEmail").value.trim();
+ if(!email)return loginMessage("Enter your email address first.");
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ loginMessage(error?error.message:"Password reset email requested. Check your inbox.",error?"error":"success");
+};
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(event==="SIGNED_IN"&&session&&!workspaceId){
+  try{await startApp(session)}catch(e){loginMessage(e.message);}
+ }
+ if(event==="SIGNED_OUT"){workspaceId=null;user=null;}
 });
+(async()=>{
+ const {data:{session}}=await db.auth.getSession();
+ if(session){try{await startApp(session)}catch(e){loginMessage(e.message);}}
+})();
 </script>
-
 </body>
 </html>
-h

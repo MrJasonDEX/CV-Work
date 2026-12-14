@@ -186,7 +186,7 @@ async function saveProduct(id){
  if(payload.reorder_level<0||payload.par_level<0)return toast("Stock levels cannot be negative");
  const r=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);
  if(r.error)return toast(r.error.message);
- await recordAudit(id?"product_updated":"product_created","product",id||null,{name:payload.name,supplier_id:payload.supplier_id,order_cycle:payload.order_cycle});
+ await recordAudit("stock_movement_recorded","stock_movement",null,{product_id:id,movement_type:type,quantity_delta:delta});
  closeModal();await refreshData();
 }
 
@@ -206,6 +206,7 @@ async function saveCounts(){
   const {error}=await db.rpc("record_stock_count",{p_product_id:input.dataset.id,p_counted_quantity:Number(input.value),p_note:"Stocktake"});
   if(error)return toast(error.message);
  }
+ await recordAudit("stocktake_saved","stocktake",null,{product_count:inputs.length});
  toast("Stocktake saved");await refreshData();
 }
 
@@ -405,7 +406,9 @@ function editTask(id){
 }
 async function saveTask(id){
  const {error}=await db.from("ops_tasks").update({section:$("editSection").value.trim(),title:$("editTitle").value.trim(),instructions:$("editInstructions").value,shift_type:$("editStage").value,required:$("editRequired").value==="true",active:$("editActive").value==="true"}).eq("id",id);
- if(error)return toast(error.message);closeModal();await loadOperationsUI();toast("Checklist task updated");
+ if(error)return toast(error.message);
+ await recordAudit("checklist_task_updated","checklist_task",id,{section:$("editSection").value.trim(),title:$("editTitle").value.trim(),shift_type:$("editStage").value});
+ closeModal();await loadOperationsUI();toast("Checklist task updated");
 }
 async function toggleTask(taskId,checked){
  const existing=taskChecks.find(c=>c.task_id===taskId);let result;

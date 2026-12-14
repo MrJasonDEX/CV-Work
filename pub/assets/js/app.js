@@ -305,7 +305,7 @@ const DEFAULT_TASKS=[
  ["Final sign-off","Confirm dishwasher","Confirm the dishwasher has fully drained and the wall switch is off.","closing",""],
  ["Final sign-off","Confirm both Dojo readers","Confirm both card readers have been checked separately.","closing",""],
  ["Final sign-off","Confirm night email and reports","Confirm the night email, summary report and keg count have been sent.","closing",""],
- ["Final sign-off","Confirm bins, doors and alarm","Confirm bins, shutters, doors and alarm have been checked before leaving.","closing","",
+ ["Final sign-off","Confirm bins, doors and alarm","Confirm bins, shutters, doors and alarm have been checked before leaving.","closing",""],
  ["Cellar & equipment","Record cellar temperature","Take the cellar temperature using the venue thermometer, record the reading in shift notes and tell the manager if it is outside the venue's required range.","opening",""],
  ["Cellar & equipment","Record fridge and freezer temperatures","Check the bar fridges and freezers, record readings in shift notes and report any out-of-range reading immediately.","opening",""],
  ["Cellar & equipment","Check cellar floor and access","Keep cellar walkways clear, dry and free from obstructions. Report leaks or hazards.","all",""],

@@ -15,6 +15,9 @@ check((html.match(/assets\/css\/main\.css/g) || []).length === 1, "Application C
 check(existsSync(resolve(root, "assets/js/app.js")), "Application JavaScript file is missing.");
 check(existsSync(resolve(root, "assets/css/main.css")), "Application stylesheet is missing.");
 check(js.includes("createClient(SUPABASE_URL,SUPABASE_KEY)"), "Existing Supabase client initialisation was not found.");
+check(js.includes('from("ops_events")') && js.includes('from("ops_handover_notes")') && js.includes('from("ops_maintenance")'), "Operations dashboard must load the existing events, handover and maintenance data.");
+check(js.includes("Operations at a glance") && js.includes("Upcoming events") && js.includes("Maintenance requiring attention"), "Operations dashboard panels are missing.");
+check(js.includes('neq("status","resolved")') && js.includes('neq("status","completed")'), "Dashboard open-item filters are missing.");
 for (const id of ["auth", "app", "pageContent", "modalRoot", "toastRoot", "authUsername", "authPassword"]) {
   check(html.includes(`id="${id}"`), `Critical application element #${id} is missing.`);
 }

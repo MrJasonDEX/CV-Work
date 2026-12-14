@@ -14,8 +14,9 @@ This directory is the application root for the Chapmans Bar operations workspace
 - `index.html` is the application shell.
 - `assets/css/main.css` contains the original application stylesheet, extracted without redesign.
 - `assets/js/app.js` contains the original application logic, extracted without feature rewrites.
-- The current stock, order, shift checklist, handover, maintenance, team and settings flows remain together intentionally while compatibility tests are established.
+- The stock, order, shift checklist, handover, team and settings core remains in `assets/js/app.js`; standalone operational departments are extracted into their own modules.
 - `modules/events/events.js` adds the venue diary on the existing `ops_events` table, with manager-only create, edit and delete actions.
+- `modules/maintenance/maintenance.js` owns maintenance reporting, manager assignment and status progression using verified `ops_maintenance` fields.
 - `modules/suppliers/suppliers.js` adds a supplier directory using the verified `suppliers` table, with contact details, notes, product/order link counts and guarded deletion.
 - Inventory products can now be assigned to a supplier, and the order builder can filter a beer/spirit order to one supplier and save the supplier relationship on the order.
 - `modules/shift-book/handover.js` adds handover status progression on the existing `ops_handover_notes` table.

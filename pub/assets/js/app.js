@@ -252,11 +252,31 @@ async function beginOrder(cycle){
  $("orderBuilder").dataset.orderCycle=cycle;
  const list=products.filter(p=>p.order_cycle===cycle),title=cycle==="Wednesday"?"Beer Order":"Spirit Order";
  $("orderBuilder").innerHTML=`<div class="section-head"><h2>${title}</h2><span class="pill gold">${list.length} products</span></div><div class="card">
- <label>Supplier</label><select id="orderSupplier" onchange="filterOrderSupplier()"><option value="">All suppliers / not assigned</option>${suppliersForOrder.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("")}</select><p class="muted small">Choose a supplier to show only products assigned to them. Save a separate order for each supplier.</p>
+ <label>Supplier</label><select id="orderSupplier" onchange="filterOrderSupplier()"><option value="">All suppliers / not assigned</option>${suppliersForOrder.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("")}</select><p class="muted small">Choose a supplier to show only products assigned to them. Save a separate order for each supplier.</p><div class="actions" style="margin:10px 0"><button type="button" onclick="copyPreviousOrder()">↻ Load previous order quantities</button><span class="muted small">Copies the latest saved order for this cycle and supplier into the form. It does not save or receive anything.</span></div>
  <div class="card" style="margin:12px 0"><div class="eyebrow">QUICK STOCK COUNT IMPORT</div><label>Paste your Notepad stock count</label><textarea id="orderPaste" rows="4" placeholder="Paste one product per line, e.g. Smirnoff 3"></textarea><button onclick="importOrderCounts()">Import stock counts</button><div id="orderImportResult"></div><p class="muted small">Exact product names are matched only. Unmatched or duplicate lines are flagged for checking; order quantities are never changed by the importer.</p></div>
  <div class="toolbar"><input id="orderSearch" placeholder="Search order items..." oninput="filterOrderItems()"></div>
  <div id="orderItems">${list.map(p=>`<div class="product-row" data-search="${esc(p.name.toLowerCase())}" data-supplier="${p.supplier_id||""}"><div><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.category||"")} · Current: ${stockFor(p.id)}</div></div><div><label>Count</label><input type="number" min="0" step="0.01" id="count-${p.id}" placeholder="0"></div><div><label>To order</label><input type="number" min="0" step="0.01" id="order-${p.id}" value="0"></div></div>`).join("")}</div>
  <label>Order notes</label><textarea id="orderNotes" placeholder="Optional notes"></textarea><button class="primary" style="width:100%;margin-top:14px" onclick="saveOrder('${cycle}')">Save ${title}</button></div>`;
+}
+function copyPreviousOrder(){
+ const cycle=$("orderBuilder")?.dataset.orderCycle;
+ const supplierId=$("orderSupplier")?.value||"";
+ if(!cycle)return toast("Open an order first");
+ const previous=(orders||[]).filter(o=>o.order_cycle===cycle&&(o.supplier_id||"")===supplierId&&Array.isArray(o.stock_order_items)&&o.stock_order_items.length)
+  .sort((a,b)=>String(b.order_date||"").localeCompare(String(a.order_date||"")))[0];
+ if(!previous)return toast("No previous order found for this cycle and supplier");
+ const allowed=new Set(products.filter(p=>p.order_cycle===cycle&&(!supplierId||p.supplier_id===supplierId)).map(p=>p.id));
+ let copied=0,skipped=0;
+ for(const item of previous.stock_order_items){
+  if(!allowed.has(item.product_id)){skipped++;continue}
+  const field=$("order-"+item.product_id);
+  if(!field){skipped++;continue}
+  field.value=Number(item.quantity_to_order||0);
+  const countField=$("count-"+item.product_id);
+  if(countField)countField.value=item.quantity_counted==null?"":Number(item.quantity_counted);
+  copied++;
+ }
+ toast("Loaded "+copied+" item(s) from "+previous.order_date+(skipped?" · "+skipped+" unavailable item(s) skipped":""));
 }
 function filterOrderItems(){filterOrderSupplier()}
 function filterOrderSupplier(){

@@ -5,8 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#09070f">
-    <meta name="description" content="STOCKROOM - Page not found">
-    <title>404 | STOCKROOM</title>
+    <title>404 | Dashboard</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,25 +25,21 @@
             font-family: 'Rubik', sans-serif;
         }
 
-        .error-page {
+        .page {
             min-height: 100vh;
             display: flex;
-            justify-content: center;
             align-items: center;
-            padding: 25px;
+            justify-content: center;
+            padding: 24px;
             background:
-                radial-gradient(
-                    circle at 50% 40%,
-                    rgba(133,61,255,.16),
-                    transparent 50%
-                ),
+                radial-gradient(circle at 50% 40%, rgba(133,61,255,.16), transparent 50%),
                 #09070f;
         }
 
-        .error-card {
+        .card {
             width: 100%;
             max-width: 520px;
-            padding: 50px 35px;
+            padding: 45px 30px;
             text-align: center;
             background: #14101e;
             border: 1px solid #302440;
@@ -64,48 +59,29 @@
             }
         }
 
-        .error-brand {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            font-size: 20px;
+        .brand {
+            font-size: 19px;
             font-weight: 800;
             letter-spacing: 2px;
         }
 
-        .brand-icon {
-            width: 40px;
-            height: 40px;
-            display: grid;
-            place-items: center;
-            border-radius: 11px;
-            background: #853dff;
-            color: white;
-        }
-
-        .purple {
+        .brand span {
             color: #a56aff;
         }
 
-        .error-number {
+        .number {
             margin-top: 38px;
             font-size: clamp(100px, 22vw, 150px);
             font-weight: 800;
             line-height: 1;
             letter-spacing: -9px;
-            background: linear-gradient(
-                135deg,
-                #ffffff,
-                #853dff 65%,
-                #a56aff
-            );
+            background: linear-gradient(135deg, #fff, #853dff 65%, #a56aff);
             background-clip: text;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .error-divider {
+        .divider {
             width: 55px;
             height: 4px;
             margin: 25px auto;
@@ -114,9 +90,8 @@
         }
 
         h1 {
-            font-size: 26px;
-            font-weight: 700;
             margin-bottom: 14px;
+            font-size: 26px;
         }
 
         .description {
@@ -127,7 +102,7 @@
             line-height: 1.8;
         }
 
-        .error-button {
+        .button {
             display: inline-block;
             margin-top: 30px;
             padding: 15px 25px;
@@ -140,13 +115,13 @@
             transition: .25s ease;
         }
 
-        .error-button:hover {
+        .button:hover {
             background: #a56aff;
             transform: translateY(-3px);
             box-shadow: 0 8px 25px rgba(133,61,255,.3);
         }
 
-        .error-footer {
+        .footer {
             margin-top: 40px;
             padding-top: 22px;
             border-top: 1px solid #302440;
@@ -156,7 +131,7 @@
         }
 
         @media(max-width:480px) {
-            .error-card {
+            .card {
                 padding: 40px 22px;
             }
 
@@ -168,43 +143,34 @@
 </head>
 
 <body>
+    <main class="page">
+        <div class="card">
 
-    <main class="error-page">
-
-        <div class="error-card">
-
-            <div class="error-brand">
-                <div class="brand-icon">S</div>
-                <div>
-                    STOCK<span class="purple">ROOM</span>
-                </div>
+            <div class="brand">
+                YOUR<span> DASHBOARD</span>
             </div>
 
-            <div class="error-number">404</div>
+            <div class="number">404</div>
 
-            <div class="error-divider"></div>
+            <div class="divider"></div>
 
             <h1>Page not found</h1>
 
             <p class="description">
-                Looks like this page has gone missing.
-                The page you're looking for may have been
-                moved, deleted or never existed.
+                Sorry, the page you're looking for doesn't exist.
+                It may have been moved, deleted or the address
+                may have been entered incorrectly.
             </p>
 
-            <a href="index.html" class="error-button">
-                Back to dashboard →
+            <a href="index.html" class="button">
+                Back to Home →
             </a>
 
-            <div class="error-footer">
-                STOCKROOM INVENTORY MANAGEMENT
-                <br><br>
-                © 2026 STOCKROOM
+            <div class="footer">
+                PERSONAL DASHBOARD
             </div>
 
         </div>
-
     </main>
-
 </body>
 </html>

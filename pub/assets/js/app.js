@@ -231,8 +231,11 @@ async function renderOrders(){
 }
 function beginOrder(cycle){
  const list=products.filter(p=>p.order_cycle===cycle),title=cycle==="Wednesday"?"Beer Order":"Spirit Order";
+ $("orderBuilder").dataset.orderCycle=cycle;
  $("orderBuilder").innerHTML=`<div class="section-head"><h2>${title}</h2><span class="pill gold">${list.length} products</span></div><div class="card">
- <div class="toolbar"><input id="orderSearch" placeholder="Search order items..." oninput="filterOrderItems()"></div>
+ <div class="eyebrow">QUICK STOCK IMPORT</div><h3>Paste your notepad counts</h3><p class="muted small">One product per line. Use the exact catalogue name followed by its count, for example <strong>Smirnoff 5</strong> or <strong>Budweiser: 12</strong>. Only exact product-name matches are imported; unknown and duplicate lines are flagged.</p>
+ <textarea id="orderPaste" rows="5" placeholder="Smirnoff 5&#10;Budweiser: 12&#10;Jack Daniels - 3"></textarea><button onclick="importOrderCounts()">Import stock counts</button><div id="orderImportResult" style="margin-top:10px"></div>
+ <div class="divider" style="margin:18px 0"></div><div class="toolbar"><input id="orderSearch" placeholder="Search order items..." oninput="filterOrderItems()"></div>
  <div id="orderItems">${list.map(p=>`<div class="product-row" data-search="${esc(p.name.toLowerCase())}"><div><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.category||"")} · Current: ${stockFor(p.id)}</div></div><div><label>Count</label><input type="number" min="0" step="0.01" id="count-${p.id}" placeholder="0"></div><div><label>To order</label><input type="number" min="0" step="0.01" id="order-${p.id}" value="0"></div></div>`).join("")}</div>
  <label>Order notes</label><textarea id="orderNotes" placeholder="Optional notes"></textarea><button class="primary" style="width:100%;margin-top:14px" onclick="saveOrder('${cycle}')">Save ${title}</button></div>`;
 }

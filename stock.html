@@ -300,11 +300,23 @@ async function renderOrders(){
 }
 function beginOrder(cycle){
  const list=products.filter(p=>p.order_cycle===cycle),title=cycle==="Wednesday"?"Beer Order":"Spirit Order";
+ const suggested=p=>Math.max(0,Number(p.par_level??p.reorder_level??0)-stockFor(p.id));
  $("orderBuilder").innerHTML=`<div class="section-head"><h2>${title}</h2><span class="pill gold">${list.length} products</span></div><div class="card">
- <div class="toolbar"><input id="orderSearch" placeholder="Search order items..." oninput="filterOrderItems()"></div>
- <div id="orderItems">${list.map(p=>`<div class="product-row" data-search="${esc(p.name.toLowerCase())}"><div><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.category||"")} · Current: ${stockFor(p.id)}</div></div><div><label>Count</label><input type="number" min="0" step="0.01" id="count-${p.id}" placeholder="0"></div><div><label>To order</label><input type="number" min="0" step="0.01" id="order-${p.id}" value="0"></div></div>`).join("")}</div>
+ <div class="notice">Order suggestions are calculated from current stock and each product’s par level. Enter your physical count to recalculate; you can still edit every suggested quantity.</div>
+ <div class="toolbar"><input id="orderSearch" placeholder="Search order items..." oninput="filterOrderItems()"><span class="small muted">Suggested order = par level − stock counted</span></div>
+ <div id="orderItems">${list.map(p=>{const qty=suggested(p);return `<div class="product-row" data-search="${esc(p.name.toLowerCase())}"><div><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.category||"")} · Current: ${stockFor(p.id)} ${esc(p.stock_unit||"")}</div><div class="small muted">Par: ${Number(p.par_level??p.reorder_level??0)} · Suggested: <strong id="suggest-${p.id}">${qty}</strong></div></div><div><label>Count</label><input type="number" min="0" step="0.01" id="count-${p.id}" placeholder="Use current stock" oninput="recalculateOrderSuggestion('${p.id}')"></div><div><label>To order</label><input type="number" min="0" step="0.01" id="order-${p.id}" value="${qty}" oninput="markOrderEdited('${p.id}')"></div></div>`}).join("")}</div>
  <label>Order notes</label><textarea id="orderNotes" placeholder="Optional notes"></textarea><button class="primary" style="width:100%;margin-top:14px" onclick="saveOrder('${cycle}')">Save ${title}</button></div>`;
 }
+function recalculateOrderSuggestion(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const countInput=$("count-"+id),orderInput=$("order-"+id),suggestion=$("suggest-"+id);
+ const available=countInput&&countInput.value!==""?Number(countInput.value):stockFor(id);
+ const par=Number(p.par_level??p.reorder_level??0);
+ const qty=Math.max(0,par-available);
+ if(suggestion)suggestion.textContent=qty;
+ if(orderInput&&!orderInput.dataset.edited)orderInput.value=qty;
+}
+function markOrderEdited(id){const input=$("order-"+id);if(input)input.dataset.edited="true"}
 function filterOrderItems(){const q=$("orderSearch").value.toLowerCase();document.querySelectorAll("#orderItems .product-row").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
 async function saveOrder(cycle){
  const list=products.filter(p=>p.order_cycle===cycle);

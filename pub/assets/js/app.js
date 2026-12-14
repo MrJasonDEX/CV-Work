@@ -119,15 +119,20 @@ async function renderDashboard(){
  const pending=orders.filter(o=>["draft","submitted"].includes(o.status));
  const recent=movements.slice(0,7);
  const now=new Date().toISOString();
- const [accessResult,eventResult,handoverResult,maintenanceResult]=await Promise.all([
+ const [accessResult,eventResult,handoverResult,maintenanceResult,shiftTaskResult,shiftCheckResult]=await Promise.all([
   isAdmin()?db.from("access_requests").select("id",{count:"exact",head:true}).eq("workspace_id",workspaceId).eq("status","pending"):Promise.resolve({count:0}),
   db.from("ops_events").select("id,title,starts_at,event_type,expected_busy_level",{count:"exact"}).eq("workspace_id",workspaceId).gte("starts_at",now).order("starts_at",{ascending:true}).limit(5),
   db.from("ops_handover_notes").select("id,title,priority,status",{count:"exact"}).eq("workspace_id",workspaceId).neq("status","resolved").order("created_at",{ascending:false}).limit(5),
-  db.from("ops_maintenance").select("id,title,location,priority,status",{count:"exact"}).eq("workspace_id",workspaceId).neq("status","completed").order("created_at",{ascending:false}).limit(5)
+  db.from("ops_maintenance").select("id,title,location,priority,status",{count:"exact"}).eq("workspace_id",workspaceId).neq("status","completed").order("created_at",{ascending:false}).limit(5),
+  currentShift?db.from("ops_tasks").select("id,shift_type,required").eq("workspace_id",workspaceId).eq("active",true):Promise.resolve({data:[]}),
+  currentShift?db.from("ops_task_checks").select("task_id,completed").eq("shift_id",currentShift.id):Promise.resolve({data:[]})
  ]);
  const pendingAccess=accessResult.count||0;
  const events=eventResult.data||[],handovers=handoverResult.data||[],maintenance=maintenanceResult.data||[];
- const opsErrors=[eventResult.error,handoverResult.error,maintenanceResult.error].filter(Boolean);
+ const shiftTasks=(shiftTaskResult.data||[]).filter(t=>currentShift&&t.required&&(t.shift_type==="all"||t.shift_type===currentShift.shift_type));
+ const shiftDone=shiftTasks.filter(t=>(shiftCheckResult.data||[]).some(c=>c.task_id===t.id&&c.completed)).length;
+ const shiftPercent=shiftTasks.length?Math.round(shiftDone/shiftTasks.length*100):0;
+ const opsErrors=[eventResult.error,handoverResult.error,maintenanceResult.error,shiftTaskResult.error,shiftCheckResult.error].filter(Boolean);
  const eventRows=events.map(e=>`<div class="check-row"><div style="flex:1"><strong>${esc(e.title)}</strong><small>${dateText(e.starts_at)} · ${esc(String(e.event_type||"event").replaceAll("_"," "))}</small></div><span class="pill">${esc(String(e.expected_busy_level||"normal").replaceAll("_"," "))}</span></div>`).join("");
  const handoverRows=handovers.map(n=>`<div class="check-row"><div style="flex:1"><strong>${esc(n.title)}</strong><small>${esc(n.priority||"normal")} priority · ${esc(String(n.status||"open").replaceAll("_"," "))}</small></div><button onclick="go('handover')">Open</button></div>`).join("");
  const maintenanceRows=maintenance.map(n=>`<div class="check-row"><div style="flex:1"><strong>${esc(n.title)}</strong><small>${esc(n.location||"No location")} · ${esc(n.priority||"normal")} priority</small></div><span class="pill ${n.priority==="urgent"||n.priority==="high"?"red":""}">${esc(String(n.status||"reported").replaceAll("_"," "))}</span></div>`).join("");

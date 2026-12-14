@@ -40,6 +40,7 @@ async function saveEvent(){
  const payload={workspace_id:workspaceId,title,event_type:$("eventType").value,starts_at:startsAt,expected_busy_level:$("eventBusy").value,notes:$("eventNotes").value.trim()||null,created_by:user.id};
  const {error}=await db.from("ops_events").insert(payload);
  if(error)return toast("Could not save event: "+error.message);
+ await recordAudit("event_created","event",null,{title,event_type:payload.event_type,starts_at:startsAt});
  toast("Event added to the venue diary");
  go("events");
 }

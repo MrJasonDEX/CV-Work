@@ -25,7 +25,7 @@ This directory is the application root for the Chapmans Bar operations workspace
 - `modules/cleaning/cleaning.js` adds daily cleaning and hygiene checks, backed by the same shift task/check records and venue cleaning/COSHH guidance.
 - `modules/audit/audit.js` provides an admin-only activity history using the existing `audit_log` table.
 - `modules/reports/operations.js` provides date-filtered operational reports for shifts, checklist completion, handovers, maintenance, events and stock movement counts, without stock valuation. Key supplier, product, order, event, handover, maintenance and shift actions are recorded best-effort without blocking the underlying action.
-- The daily checklist now includes cellar/equipment and safety reminders. Unsupported `final` task-stage values were corrected to the database-supported `closing` stage.
+- The daily checklist now includes cellar/equipment, safety and cleaning reminders. Staff choose opening, day or closing when starting a shift, and the checklist only shows tasks for that stage plus all-shift tasks. Task editors use the database-supported opening/day/closing/all stages.
 
 ## Safe development rules
 

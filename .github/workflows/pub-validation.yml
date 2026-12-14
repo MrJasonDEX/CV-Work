@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: 22
       - name: Check application JavaScript syntax
-        run: node --check pub/assets/js/app.js
+        run: |
+          node --check pub/assets/js/app.js
+          node --check pub/modules/events/events.js
       - name: Validate application shell and critical handlers
         run: node pub/tests/validate.mjs

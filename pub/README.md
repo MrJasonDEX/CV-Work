@@ -21,6 +21,7 @@ This directory is the application root for the Chapmans Bar operations workspace
 - `modules/shift-book/handover.js` adds handover status progression on the existing `ops_handover_notes` table.
 - `modules/cellar/cellar.js` gives cellar checks their own view, backed by the existing `ops_tasks` and `ops_task_checks` tables.
 - `modules/compliance/compliance.js` gives safety reminders their own view, also backed by the existing shift task/check records.
+- `modules/cleaning/cleaning.js` adds daily cleaning and hygiene checks, backed by the same shift task/check records and venue cleaning/COSHH guidance.
 - The daily checklist now includes cellar/equipment and safety reminders. Unsupported `final` task-stage values were corrected to the database-supported `closing` stage.
 
 ## Safe development rules

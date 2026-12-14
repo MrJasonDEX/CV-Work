@@ -117,12 +117,37 @@ async function renderDashboard(){
  const low=products.filter(p=>stockFor(p.id)<=Number(p.reorder_level??p.par_level??0));
  const pending=orders.filter(o=>["draft","submitted"].includes(o.status));
  const recent=movements.slice(0,7);
- const {count:pendingAccess}=isAdmin()?await db.from("access_requests").select("*",{count:"exact",head:true}).eq("workspace_id",workspaceId).eq("status","pending"):{count:0};
+ const now=new Date().toISOString();
+ const [accessResult,eventResult,handoverResult,maintenanceResult]=await Promise.all([
+  isAdmin()?db.from("access_requests").select("id",{count:"exact",head:true}).eq("workspace_id",workspaceId).eq("status","pending"):Promise.resolve({count:0}),
+  db.from("ops_events").select("id,title,starts_at,event_type,expected_busy_level",{count:"exact"}).eq("workspace_id",workspaceId).gte("starts_at",now).order("starts_at",{ascending:true}).limit(5),
+  db.from("ops_handover_notes").select("id,title,priority,status",{count:"exact"}).eq("workspace_id",workspaceId).neq("status","resolved").order("created_at",{ascending:false}).limit(5),
+  db.from("ops_maintenance").select("id,title,location,priority,status",{count:"exact"}).eq("workspace_id",workspaceId).neq("status","completed").order("created_at",{ascending:false}).limit(5)
+ ]);
+ const pendingAccess=accessResult.count||0;
+ const events=eventResult.data||[],handovers=handoverResult.data||[],maintenance=maintenanceResult.data||[];
+ const opsErrors=[eventResult.error,handoverResult.error,maintenanceResult.error].filter(Boolean);
+ const eventRows=events.map(e=>`<div class="check-row"><div style="flex:1"><strong>${esc(e.title)}</strong><small>${dateText(e.starts_at)} · ${esc(String(e.event_type||"event").replaceAll("_"," "))}</small></div><span class="pill">${esc(String(e.expected_busy_level||"normal").replaceAll("_"," "))}</span></div>`).join("");
+ const handoverRows=handovers.map(n=>`<div class="check-row"><div style="flex:1"><strong>${esc(n.title)}</strong><small>${esc(n.priority||"normal")} priority · ${esc(String(n.status||"open").replaceAll("_"," "))}</small></div><button onclick="go('handover')">Open</button></div>`).join("");
+ const maintenanceRows=maintenance.map(n=>`<div class="check-row"><div style="flex:1"><strong>${esc(n.title)}</strong><small>${esc(n.location||"No location")} · ${esc(n.priority||"normal")} priority</small></div><span class="pill ${n.priority==="urgent"||n.priority==="high"?"red":""}">${esc(String(n.status||"reported").replaceAll("_"," "))}</span></div>`).join("");
  return `<div class="grid">
  <div class="card"><div class="stat-label">PRODUCTS</div><div class="stat">${products.length}</div><div class="muted small">Active catalogue</div></div>
  <div class="card"><div class="stat-label">LOW STOCK</div><div class="stat">${low.length}</div><div class="muted small">At or below reorder level</div></div>
  <div class="card"><div class="stat-label">OPEN ORDERS</div><div class="stat">${pending.length}</div><div class="muted small">Draft or submitted</div></div>
  <div class="card"><div class="stat-label">${isAdmin()?"ACCESS REQUESTS":"YOUR ACCESS"}</div><div class="stat" style="font-size:20px">${isAdmin()?pendingAccess:userRole.toUpperCase()}</div><div class="muted small">${isAdmin()?"Awaiting review":"Chapmans workspace"}</div></div></div>
+ <div class="section-head"><h2>Operations at a glance</h2><span class="muted small">Live workspace activity</span></div>
+ <div class="grid">
+ <div class="card"><div class="stat-label">UPCOMING EVENTS</div><div class="stat">${eventResult.count||0}</div><button onclick="go('events')">Venue diary →</button></div>
+ <div class="card"><div class="stat-label">OPEN HANDOVERS</div><div class="stat">${handoverResult.count||0}</div><button onclick="go('handover')">Shift book →</button></div>
+ <div class="card"><div class="stat-label">MAINTENANCE ISSUES</div><div class="stat">${maintenanceResult.count||0}</div><button onclick="go('maintenance')">Maintenance →</button></div>
+ <div class="card"><div class="stat-label">QUICK ACTIONS</div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px"><button onclick="go('operations')">Shift checks</button><button onclick="go('stocktake')">Stocktake</button><button onclick="go('orders')">New order</button></div></div></div>
+ ${opsErrors.length?'<div class="notice warning">Some operations summaries could not be loaded. Open the relevant section to retry.</div>':""}
+ <div class="grid two">
+ <div><div class="section-head"><h2>Upcoming events</h2><button onclick="go('events')">View all →</button></div><div class="card">${eventRows||'<div class="empty">No upcoming events recorded.</div>'}</div></div>
+ <div><div class="section-head"><h2>Open handovers</h2><button onclick="go('handover')">View all →</button></div><div class="card">${handoverRows||'<div class="empty">No outstanding handovers.</div>'}</div></div>
+ </div>
+ <div class="section-head"><h2>Maintenance requiring attention</h2><button onclick="go('maintenance')">View all →</button></div>
+ <div class="card">${maintenanceRows||'<div class="empty">No open maintenance issues.</div>'}</div>
  <div class="section-head"><h2>Low stock alerts</h2><button onclick="go('inventory')">View inventory →</button></div>
  <div class="card">${low.length?low.slice(0,10).map(p=>`<div class="check-row"><div style="flex:1"><strong>${esc(p.name)}</strong><small>${esc(p.category||"Uncategorised")} · Reorder level ${Number(p.reorder_level??p.par_level??0)}</small></div><span class="pill red">${stockFor(p.id)} left</span></div>`).join(""):'<div class="empty">No low-stock products detected.</div>'}</div>
  <div class="section-head"><h2>Recent stock activity</h2><button onclick="go('movements')">View all →</button></div>

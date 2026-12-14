@@ -155,7 +155,7 @@ async function renderDashboard(){
  <div class="card">${recent.length?recent.map(m=>`<div class="check-row"><div style="flex:1"><strong>${esc(productName(m.product_id))}</strong><small>${esc(m.movement_type)} · ${dateText(m.created_at)}</small></div><span class="pill">${Number(m.quantity_delta)>0?"+":""}${m.quantity_delta}</span></div>`).join(""):'<div class="empty">No stock movements recorded yet.</div>'}</div>`;
 }
 
-async async function renderInventory(){
+async function renderInventory(){
  const {data:supplierList,error:supplierError}=await db.from("suppliers").select("id,name").eq("workspace_id",workspaceId).order("name");
  supplierRecords=supplierList||[];
  return `<div class="toolbar"><input id="inventorySearch" placeholder="Search products..." oninput="filterInventory()"><select id="categoryFilter" onchange="filterInventory()"><option value="">All categories</option>${[...new Set(products.map(p=>p.category).filter(Boolean))].sort().map(c=>`<option>${esc(c)}</option>`).join("")}</select><button class="primary" onclick="openProduct()">+ Add product</button></div>

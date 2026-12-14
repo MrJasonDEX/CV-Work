@@ -42,6 +42,13 @@ check(handoverModule.includes("function updateHandover"), "Handover status actio
 check(js.includes("updateHandover"), "Handover update control is not connected.");
 check(js.includes("Cellar & equipment"), "Cellar checklist templates are missing.");
 check(js.includes("Safety & compliance"), "Safety checklist templates are missing.");
+const taskBlock = js.match(/const DEFAULT_TASKS=(\\[[\\s\\S]*?\\n\\]);\\nasync function ensureShift/);
+check(Boolean(taskBlock), "Default shift task template array could not be isolated for validation.");
+if (taskBlock) {
+  const taskRows = new Function(`return ${taskBlock[1]}`)();
+  check(taskRows.every(row => Array.isArray(row) && row.length === 5), "Every shift task must be a five-field top-level row; nested task groups are not allowed.");
+  check(taskRows.some(row => row[0] === "Cellar & equipment") && taskRows.some(row => row[0] === "Safety & compliance"), "Cellar and safety task groups must be seeded as individual tasks.");
+}
 check(!js.includes('"final",""'), "Checklist contains an unsupported shift type.");
 const cellarModule = readFileSync(resolve(root, "modules/cellar/cellar.js"), "utf8");
 check(html.includes("modules/cellar/cellar.js"), "Cellar module is not loaded.");

@@ -54,6 +54,13 @@ These should not be simulated with browser-only storage or hidden inside free-te
    - Training items, completion/expiry dates, evidence documents, manager verification and renewal reminders.
    - Restricted document access and a clear audit trail.
 
+## Release status
+
+- First pub workspace release is live at https://mrjasondex.github.io/CV-Work/pub/.
+- GitHub Pages deployment for the merged main commit completed successfully.
+- This is a first live release, not the end of the product build. Continue browser testing on mobile and desktop, verify all staff roles and critical stock/order workflows, and build the remaining departments in reviewed phases.
+- Keep the original stock app at https://mrjasondex.github.io/CV-Work/stock.html available as the rollback route until the new workspace has been accepted in day-to-day use.
+
 ## Safety and release rules
 
 - Do not apply schema or RLS changes to production without a reviewed migration and explicit release decision.

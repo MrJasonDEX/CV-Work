@@ -111,6 +111,7 @@ async function renderPage(){
  const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,suppliers:renderSuppliers,orders:renderOrders,history:renderHistory,operations:renderOperations,reports:renderReports,handover:renderHandover,maintenance:renderMaintenance,events:renderEvents,cellar:renderCellar,compliance:renderCompliance,cleaning:renderCleaning,audit:renderAuditLog,team:renderTeam,settings:renderSettings};
  $("pageContent").innerHTML=await (pages[currentPage]||renderDashboard)();
  if(currentPage==="operations")await loadOperationsUI();
+ if(currentPage==="reports")await loadOperationsReports();
 }
 
 async function renderDashboard(){

@@ -38,6 +38,9 @@ const maintenanceModule = readFileSync(resolve(root, "modules/maintenance/mainte
 check(html.includes("modules/maintenance/maintenance.js"), "Maintenance module is not loaded.");
 check(js.includes("maintenance:renderMaintenance"), "Maintenance route is not registered.");
 check(maintenanceModule.includes("function assignMaintenance") && maintenanceModule.includes("assigned_to:memberId||null"), "Manager maintenance assignment is missing.");
+check(maintenanceModule.includes("function filterMaintenance") && maintenanceModule.includes("maintenanceStatusFilter") && maintenanceModule.includes("maintenancePriorityFilter"), "Maintenance list must support text, status and priority filters.");
+check(maintenanceModule.includes("data-search=") && maintenanceModule.includes("data-status=") && maintenanceModule.includes("data-priority="), "Maintenance records must expose safe filter fields.");
+check(html.includes("modules/maintenance/maintenance.js?v=2"), "Maintenance module cache version must be refreshed after edits.");
 check(maintenanceModule.includes("completed_at:resolved?new Date().toISOString():null"), "Maintenance completion must use the verified completed_at column.");
 check(!maintenanceModule.includes("resolved_by:resolved") && !maintenanceModule.includes("resolved_at:resolved"), "Maintenance must not write unsupported resolution columns.");
 const supplierModule = readFileSync(resolve(root, "modules/suppliers/suppliers.js"), "utf8");

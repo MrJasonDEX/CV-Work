@@ -233,23 +233,33 @@ async function renderOrders(){
  <div class="card"><div class="eyebrow">WEDNESDAY ORDER</div><h2>Beer Order</h2><p class="muted small">Beer, kegs, bottles, BIB, cordials, soft drinks and mixers.</p><button class="primary" onclick="beginOrder('Wednesday')">Build Beer Order →</button></div>
  <div class="card"><div class="eyebrow">SUNDAY ORDER</div><h2>Spirit Order</h2><p class="muted small">Spirits, whisky, rum, gin, bourbon, brandy, liqueurs, shots and wine.</p><button class="primary" onclick="beginOrder('Sunday')">Build Spirit Order →</button></div></div><div id="orderBuilder" style="margin-top:20px"></div>`;
 }
-function beginOrder(cycle){
+async function beginOrder(cycle){
+ const supplierResult=await db.from("suppliers").select("id,name").eq("workspace_id",workspaceId).order("name");
+ if(supplierResult.error)return toast("Could not load suppliers: "+supplierResult.error.message);
+ const suppliersForOrder=supplierResult.data||[];
  const list=products.filter(p=>p.order_cycle===cycle),title=cycle==="Wednesday"?"Beer Order":"Spirit Order";
- $("orderBuilder").dataset.orderCycle=cycle;
  $("orderBuilder").innerHTML=`<div class="section-head"><h2>${title}</h2><span class="pill gold">${list.length} products</span></div><div class="card">
- <div class="eyebrow">QUICK STOCK IMPORT</div><h3>Paste your notepad counts</h3><p class="muted small">One product per line. Use the exact catalogue name followed by its count, for example <strong>Smirnoff 5</strong> or <strong>Budweiser: 12</strong>. Only exact product-name matches are imported; unknown and duplicate lines are flagged.</p>
- <textarea id="orderPaste" rows="5" placeholder="Smirnoff 5&#10;Budweiser: 12&#10;Jack Daniels - 3"></textarea><button onclick="importOrderCounts()">Import stock counts</button><div id="orderImportResult" style="margin-top:10px"></div>
- <div class="divider" style="margin:18px 0"></div><div class="toolbar"><input id="orderSearch" placeholder="Search order items..." oninput="filterOrderItems()"></div>
- <div id="orderItems">${list.map(p=>`<div class="product-row" data-search="${esc(p.name.toLowerCase())}"><div><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.category||"")} · Current: ${stockFor(p.id)}</div></div><div><label>Count</label><input type="number" min="0" step="0.01" id="count-${p.id}" placeholder="0"></div><div><label>To order</label><input type="number" min="0" step="0.01" id="order-${p.id}" value="0"></div></div>`).join("")}</div>
+ <label>Supplier</label><select id="orderSupplier" onchange="filterOrderSupplier()"><option value="">All suppliers / not assigned</option>${suppliersForOrder.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("")}</select><p class="muted small">Choose a supplier to show only products assigned to them. Save a separate order for each supplier.</p>
+ <div class="toolbar"><input id="orderSearch" placeholder="Search order items..." oninput="filterOrderItems()"></div>
+ <div id="orderItems">${list.map(p=>`<div class="product-row" data-search="${esc(p.name.toLowerCase())}" data-supplier="${p.supplier_id||""}"><div><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.category||"")} · Current: ${stockFor(p.id)}</div></div><div><label>Count</label><input type="number" min="0" step="0.01" id="count-${p.id}" placeholder="0"></div><div><label>To order</label><input type="number" min="0" step="0.01" id="order-${p.id}" value="0"></div></div>`).join("")}</div>
  <label>Order notes</label><textarea id="orderNotes" placeholder="Optional notes"></textarea><button class="primary" style="width:100%;margin-top:14px" onclick="saveOrder('${cycle}')">Save ${title}</button></div>`;
 }
 function filterOrderItems(){const q=$("orderSearch").value.toLowerCase();document.querySelectorAll("#orderItems .product-row").forEach(r=>r.style.display=r.dataset.search.includes(q)?"":"none")}
+function filterOrderSupplier(){
+ const supplier=$("orderSupplier")?.value||"",q=$("orderSearch")?.value.toLowerCase()||"";
+ document.querySelectorAll("#orderItems .product-row").forEach(r=>{
+  const supplierMatch=!supplier||r.dataset.supplier===supplier;
+  const searchMatch=r.dataset.search.includes(q);
+  r.style.display=supplierMatch&&searchMatch?"":"none";
+ });
+}
 async function saveOrder(cycle){
- const list=products.filter(p=>p.order_cycle===cycle);
+ const supplierId=$("orderSupplier")?.value||"";
+ const list=products.filter(p=>p.order_cycle===cycle&&(!supplierId||p.supplier_id===supplierId));
  const items=list.map(p=>({product_id:p.id,quantity_counted:$("count-"+p.id)?.value===""?null:Number($("count-"+p.id)?.value||0),quantity_to_order:Number($("order-"+p.id)?.value||0)})).filter(i=>i.quantity_counted!==null||i.quantity_to_order>0);
  if(!items.length)return toast("Enter a count or order quantity");
  if(items.some(i=>i.quantity_to_order<0||i.quantity_counted<0))return toast("Quantities cannot be negative");
- const created=await db.from("stock_orders").insert({workspace_id:workspaceId,order_cycle:cycle,status:"draft",order_date:today(),notes:$("orderNotes").value,created_by:user.id}).select().single();
+ const created=await db.from("stock_orders").insert({workspace_id:workspaceId,order_cycle:cycle,supplier_id:supplierId||null,status:"draft",order_date:today(),notes:$("orderNotes").value,created_by:user.id}).select().single();
  if(created.error)return toast(created.error.message);
  const result=await db.from("stock_order_items").insert(items.map(i=>({order_id:created.data.id,...i})));
  if(result.error)return toast(result.error.message);

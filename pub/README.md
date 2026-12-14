@@ -18,7 +18,7 @@ This directory is the application root for the Chapmans Bar operations workspace
 ## Current application state
 
 - `index.html` is the application shell.
-- `assets/css/main.css` contains the original application stylesheet, extracted without redesign.
+- `assets/css/main.css` contains the responsive visual system: Bootstrap 5.3.3, Bootstrap Icons, refined dark workspace styling, mobile navigation, accessible focus states, improved forms, cards and tables. The original application behaviours and DOM handler IDs are preserved.
 - `assets/js/app.js` contains the original application logic, extracted without feature rewrites.
 - The stock, order, shift checklist, handover, team and settings core remains in `assets/js/app.js`; standalone operational departments are extracted into their own modules.
 - `modules/events/events.js` adds the venue diary on the existing `ops_events` table, with manager-only create, edit and delete actions.

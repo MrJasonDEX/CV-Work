@@ -133,17 +133,7 @@ async function loadData(){
   db.from("stock_movements").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(150),
   db.from("stock_orders").select("*,stock_order_items(*)").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100)
  ]);
- for(c
- <div class="quick-start">
-  <div class="welcome-panel"><div class="eyebrow">CHAPMANS · DAILY WORKSPACE</div><h2>Good to have you here.</h2><p>Your shift tools, stock tasks and team updates are all in one place. Pick up where you need to.</p></div>
-  <div class="quick-actions">
-   <button class="quick-action" onclick="go('stocktake')"><strong>▦ Start stocktake</strong><span>Enter today's counts</span></button>
-   <button class="quick-action" onclick="go('orders')"><strong>▣ Create an order</strong><span>Beer or spirit order</span></button>
-   <button class="quick-action" onclick="go('operations')"><strong>✓ Shift checklist</strong><span>Open daily tasks</span></button>
-   <button class="quick-action" onclick="go('handover')"><strong>↗ Handover notes</strong><span>Leave an update</span></button>
-  </div>
- </div>
-onst x of r)if(x.error)console.error(x.error);
+ for(const x of r)if(x.error)console.error(x.error);
  products=r[0].data||[];levels=r[1].data||[];movements=r[2].data||[];orders=r[3].data||[];
 }
 async function refreshData(){await loadData();await renderPage();toast("Data refreshed")}

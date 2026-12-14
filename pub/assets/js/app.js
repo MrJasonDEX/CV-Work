@@ -186,6 +186,7 @@ async function saveProduct(id){
  if(payload.reorder_level<0||payload.par_level<0)return toast("Stock levels cannot be negative");
  const r=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);
  if(r.error)return toast(r.error.message);
+ await recordAudit(id?"product_updated":"product_created","product",id||null,{name:payload.name,supplier_id:payload.supplier_id,order_cycle:payload.order_cycle});
  closeModal();await refreshData();
 }
 
@@ -265,6 +266,7 @@ async function saveOrder(cycle){
  if(created.error)return toast(created.error.message);
  const result=await db.from("stock_order_items").insert(items.map(i=>({order_id:created.data.id,...i})));
  if(result.error)return toast(result.error.message);
+ await recordAudit("stock_order_created","stock_order",created.data.id,{order_cycle:cycle,supplier_id:supplierId||null,item_count:items.length});
  toast("Order saved");await loadData();go("history");
 }
 async function renderHistory(){
@@ -420,6 +422,7 @@ async function completeShift(){
  if(!confirm("Close this shift?"))return;
  const {error}=await db.from("ops_shifts").update({status:"completed",closed_by:user.id,closed_at:new Date().toISOString(),notes:$("shiftNotes").value}).eq("id",currentShift.id);
  if(error)return toast(error.message);
+ await recordAudit("shift_completed","shift",currentShift.id,{shift_date:currentShift.shift_date});
  currentShift=null;toast("Shift completed");await renderPage();
 }
 
@@ -433,7 +436,9 @@ async function saveHandover(){
  const title=$("handoverTitle").value.trim(),note=$("handoverNote").value.trim();
  if(!title||!note)return toast("Enter a title and note");
  const {error}=await db.from("ops_handover_notes").insert({workspace_id:workspaceId,shift_id:currentShift?.id||null,title,note,priority:$("handoverPriority").value,created_by:user.id});
- if(error)return toast(error.message);toast("Handover saved");go("handover");
+ if(error)return toast(error.message);
+ await recordAudit("handover_created","handover",null,{title,priority:$("handoverPriority").value});
+ toast("Handover saved");go("handover");
 }
 async function renderMaintenance(){
  const [issueResult,memberResult]=await Promise.all([
@@ -449,12 +454,15 @@ async function renderMaintenance(){
 async function saveMaintenance(){
  const title=$("maintTitle").value.trim();if(!title)return toast("Enter an issue title");
  const {error}=await db.from("ops_maintenance").insert({workspace_id:workspaceId,title,location:$("maintLocation").value,description:$("maintDescription").value,priority:$("maintPriority").value,status:"reported",reported_by:user.id});
- if(error)return toast(error.message);toast("Maintenance issue reported");go("maintenance");
+ if(error)return toast(error.message);
+ await recordAudit("maintenance_reported","maintenance",null,{title,priority:$("maintPriority").value,location:$("maintLocation").value});
+ toast("Maintenance issue reported");go("maintenance");
 }
 async function assignMaintenance(id,memberId){
  if(!isManager())return toast("Manager access required");
  const {error}=await db.from("ops_maintenance").update({assigned_to:memberId||null}).eq("id",id).eq("workspace_id",workspaceId);
  if(error)return toast("Could not assign issue: "+error.message);
+ await recordAudit("maintenance_assignment_changed","maintenance",id,{assigned_to:memberId||null});
  toast(memberId?"Maintenance issue assigned":"Assignment cleared");
  go("maintenance");
 }
@@ -469,6 +477,7 @@ async function updateMaintenance(id){
   resolved_at:resolved?new Date().toISOString():null
  }).eq("id",id).eq("workspace_id",workspaceId);
  if(error)return toast("Could not update issue: "+error.message);
+ await recordAudit("maintenance_status_changed","maintenance",id,{status});
  toast("Maintenance status updated");go("maintenance");
 }
 

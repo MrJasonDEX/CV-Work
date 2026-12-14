@@ -88,7 +88,7 @@ async function loadData(){
   db.from("products").select("*").eq("workspace_id",workspaceId).eq("active",true).order("sort_order"),
   db.from("stock_levels").select("*").eq("workspace_id",workspaceId),
   db.from("stock_movements").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(150),
-  db.from("stock_orders").select("*,stock_order_items(*)").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100)
+  db.from("stock_orders").select("*,stock_order_items(*),supplier:suppliers(name)").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100)
  ]);
  for(const x of r)if(x.error)console.error(x.error);
  products=r[0].data||[];levels=r[1].data||[];movements=r[2].data||[];orders=r[3].data||[];
@@ -272,11 +272,11 @@ async function saveOrder(cycle){
  toast("Order saved");await loadData();go("history");
 }
 async function renderHistory(){
- return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Order</th><th>Status</th><th>Products</th><th>Actions</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${esc(o.order_date)}</td><td><strong>${o.order_cycle==="Wednesday"?"Beer Order":"Spirit Order"}</strong></td><td><span class="pill">${esc(o.status)}</span></td><td>${o.stock_order_items?.length||0}</td><td class="actions"><button onclick="viewOrder('${o.id}')">View</button>${o.status!=="received"&&o.status!=="cancelled"?`<button class="success" onclick="receiveOrder('${o.id}')">Mark received</button>`:""}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No orders yet.</td></tr>'}</tbody></table></div>`;
+ return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Order</th><th>Supplier</th><th>Status</th><th>Products</th><th>Actions</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${esc(o.order_date)}</td><td><strong>${o.order_cycle==="Wednesday"?"Beer Order":"Spirit Order"}</strong></td><td>${esc(o.supplier?.name||"Not assigned")}</td><td><span class="pill">${esc(o.status)}</span></td><td>${o.stock_order_items?.length||0}</td><td class="actions"><button onclick="viewOrder('${o.id}')">View</button>${o.status!=="received"&&o.status!=="cancelled"?`<button class="success" onclick="receiveOrder('${o.id}')">Mark received</button>`:""}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">No orders yet.</td></tr>'}</tbody></table></div>`;
 }
 function viewOrder(id){
  const o=orders.find(x=>x.id===id);if(!o)return;
- $("modalRoot").innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2>${o.order_cycle==="Wednesday"?"Beer Order":"Spirit Order"}</h2><button onclick="closeModal()">✕</button></div><p class="muted small">${esc(o.order_date)} · ${esc(o.status)}</p>${o.stock_order_items?.map(i=>`<div class="check-row"><div style="flex:1"><strong>${esc(productName(i.product_id))}</strong><small>Counted: ${i.quantity_counted??"—"}</small></div><span class="pill">${i.quantity_to_order} to order</span></div>`).join("")||"No items"}<p>${esc(o.notes||"")}</p></div></div>`;
+ $("modalRoot").innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h2>${o.order_cycle==="Wednesday"?"Beer Order":"Spirit Order"}</h2><button onclick="closeModal()">✕</button></div><p class="muted small">${esc(o.order_date)} · ${esc(o.status)} · Supplier: ${esc(o.supplier?.name||"Not assigned")}</p>${o.stock_order_items?.map(i=>`<div class="check-row"><div style="flex:1"><strong>${esc(productName(i.product_id))}</strong><small>Counted: ${i.quantity_counted??"—"}</small></div><span class="pill">${i.quantity_to_order} to order</span></div>`).join("")||"No items"}<p>${esc(o.notes||"")}</p></div></div>`;
 }
 async function receiveOrder(id){
  const o=orders.find(x=>x.id===id);if(!o)return;

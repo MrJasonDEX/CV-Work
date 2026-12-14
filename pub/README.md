@@ -1,0 +1,40 @@
+# BAR STOCK AI — Pub workspace
+
+This directory is the application root for the Chapmans Bar operations workspace.
+
+## Runtime
+
+- Hosted as a static GitHub Pages site.
+- Supabase browser client uses the existing publishable key and existing project.
+- No server-side secrets belong in this directory.
+- The original standalone application remains at the repository root as a rollback copy until the migration is accepted.
+
+## Current migration state
+
+- `index.html` is the application shell.
+- `assets/css/main.css` contains the original application stylesheet, extracted without redesign.
+- `assets/js/app.js` contains the original application logic, extracted without feature rewrites.
+- The current stock, order, shift checklist, handover, maintenance, team and settings flows remain together intentionally while compatibility tests are established.
+
+## Safe development rules
+
+1. Do not change database schema or policies as part of a front-end file move.
+2. Do not remove or rename existing DOM IDs, inline handler functions, RPC names, table names or column names without a compatibility migration.
+3. Split JavaScript only after adding explicit exports or a stable namespace and testing every inline handler.
+4. Build new operational modules against verified existing database tables. If a module needs new tables, prepare and review a separate migration; never silently assume columns exist.
+5. Keep all changes on the migration branch until login and the critical workflows have been tested.
+6. Keep service-role and secret keys out of browser code. The publishable key is the only browser key.
+
+## Planned departments
+
+- Overview and alerts
+- Inventory and stocktake
+- Supplier orders and delivery receiving
+- Daily operations and shift checklists
+- Shift handover and maintenance
+- Cellar and equipment records
+- Staff hub and approvals
+- Compliance records
+- Events and functions
+
+The first goal is a safe, behaviour-preserving migration. Feature work follows in small, reviewable increments.

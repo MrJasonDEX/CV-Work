@@ -23,6 +23,12 @@ for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "l
 }
 check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must never appear in browser JavaScript.");
 check(css.includes(":root"), "Stylesheet root variables are missing.");
+const eventModule = readFileSync(resolve(root, "modules/events/events.js"), "utf8");
+check(html.includes("modules/events/events.js"), "Events module is not loaded by the application shell.");
+check(html.includes('data-page="events"'), "Events navigation item is missing.");
+check(js.includes("events:renderEvents"), "Events route is not registered.");
+check(eventModule.includes('from("ops_events")'), "Events module is not using the verified events table.");
+check(eventModule.includes("function renderEvents") && eventModule.includes("function saveEvent"), "Events module handlers are missing.");
 
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");

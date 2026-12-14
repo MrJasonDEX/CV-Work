@@ -32,6 +32,7 @@ jobs:
           node --check pub/modules/shift-book/handover.js
           node --check pub/modules/cellar/cellar.js
           node --check pub/modules/compliance/compliance.js
+          node --check pub/modules/cleaning/cleaning.js
           node --check pub/modules/orders/paste-import.js
           node --check pub/modules/suppliers/suppliers.js
       - name: Validate application shell and critical handlers

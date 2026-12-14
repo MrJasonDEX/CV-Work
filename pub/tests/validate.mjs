@@ -45,6 +45,7 @@ check(html.includes('data-page="suppliers"'), "Supplier navigation item is missi
 check(js.includes("suppliers:renderSuppliers"), "Supplier route is not registered.");
 check(js.includes("pSupplier") && js.includes("supplier_id:"), "Inventory product editor must support supplier assignment.");
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
+check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");
 const eventModule = readFileSync(resolve(root, "modules/events/events.js"), "utf8");

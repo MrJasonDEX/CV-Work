@@ -29,5 +29,6 @@ jobs:
         run: |
           node --check pub/assets/js/app.js
           node --check pub/modules/events/events.js
+          node --check pub/modules/shift-book/handover.js
       - name: Validate application shell and critical handlers
         run: node pub/tests/validate.mjs

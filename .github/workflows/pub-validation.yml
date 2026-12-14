@@ -34,6 +34,7 @@ jobs:
           node --check pub/modules/compliance/compliance.js
           node --check pub/modules/cleaning/cleaning.js
           node --check pub/modules/audit/audit.js
+          node --check pub/modules/reports/operations.js
           node --check pub/modules/orders/paste-import.js
           node --check pub/modules/suppliers/suppliers.js
       - name: Validate application shell and critical handlers

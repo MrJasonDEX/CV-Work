@@ -22,6 +22,30 @@ input,select,textarea{width:100%;background:#0c1018;color:var(--text);border:1px
 .notice{padding:13px;border-radius:10px;background:#1a2433;border:1px solid #2d405d;color:#c4d7f3;font-size:13px;line-height:1.5}.notice.warning{background:#302719;border-color:#59472a;color:#f0d6a5}.notice.error{background:#321d22;border-color:#65333b;color:#ffb8b8}.empty{text-align:center;padding:35px;color:var(--muted)}
 .modal-bg{position:fixed;inset:0;background:#000b;z-index:60;display:grid;place-items:center;padding:16px}.modal{width:min(650px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.modal-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.toast{position:fixed;bottom:20px;right:20px;z-index:100;background:#202a39;border:1px solid #3c4b62;padding:13px 17px;border-radius:10px;box-shadow:0 8px 35px #0008;max-width:90vw}footer{color:#566174;font-size:11px;margin-top:35px}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:.2s;width:260px}.sidebar.open{transform:translateX(0)}.main{margin:0;padding:17px}.mobile-menu{display:inline-block}.topbar{align-items:flex-start}.topbar h1{font-size:22px}.grid,.grid.two,.grid.three{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.product-row{grid-template-columns:1fr 75px 85px}.check-row{flex-wrap:wrap}}
+
+/* UX refinement: clearer hierarchy, touch-friendly controls and calmer surfaces */
+:root{--radius:17px}
+button{min-height:40px;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+button:hover{border-color:#526078;box-shadow:0 5px 18px #0003;transform:translateY(-1px)}
+button.primary:hover{background:#e4bf83;border-color:#e4bf83}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{box-shadow:0 8px 24px #00000012;transition:border-color .18s ease,transform .18s ease}
+.card:hover{border-color:#354155}
+.stat{letter-spacing:-1.2px}
+.section-head{margin-top:29px}
+.nav button{min-height:43px;border-radius:11px}
+.topbar{position:relative}
+.top-actions button{min-width:42px}
+.quick-start{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:20px}
+.welcome-panel{background:radial-gradient(ellipse at 85% 10%,#59472b55,transparent 48%),linear-gradient(135deg,#171e2a,#10151e);border:1px solid #343d4d;border-radius:18px;padding:22px;min-width:0}
+.welcome-panel h2{font-size:21px;margin:7px 0}
+.welcome-panel p{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:0}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.quick-action{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:5px;min-height:88px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.quick-action strong{font-size:13px}
+.quick-action span{font-size:11px;color:var(--muted);font-weight:500}
+@media(max-width:760px){.quick-start{grid-template-columns:1fr;gap:11px}.welcome-panel{padding:18px}.quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-action{min-height:76px;padding:12px}.main{padding:14px}.topbar{margin-bottom:20px}.section-head{margin-top:23px}.toolbar>*{min-width:100%}.table-wrap{border-radius:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -184,7 +208,17 @@ async function loadData(){
   db.from("stock_movements").select("*").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(150),
   db.from("stock_orders").select("*,stock_order_items(*)").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(100)
  ]);
- for(const x of r)if(x.error)console.error(x.error);
+ for(c
+ <div class="quick-start">
+  <div class="welcome-panel"><div class="eyebrow">CHAPMANS · DAILY WORKSPACE</div><h2>Good to have you here.</h2><p>Your shift tools, stock tasks and team updates are all in one place. Pick up where you need to.</p></div>
+  <div class="quick-actions">
+   <button class="quick-action" onclick="go('stocktake')"><strong>▦ Start stocktake</strong><span>Enter today's counts</span></button>
+   <button class="quick-action" onclick="go('orders')"><strong>▣ Create an order</strong><span>Beer or spirit order</span></button>
+   <button class="quick-action" onclick="go('operations')"><strong>✓ Shift checklist</strong><span>Open daily tasks</span></button>
+   <button class="quick-action" onclick="go('handover')"><strong>↗ Handover notes</strong><span>Leave an update</span></button>
+  </div>
+ </div>
+onst x of r)if(x.error)console.error(x.error);
  products=r[0].data||[];levels=r[1].data||[];movements=r[2].data||[];orders=r[3].data||[];
 }
 async function refreshData(){await loadData();await renderPage();toast("Data refreshed")}

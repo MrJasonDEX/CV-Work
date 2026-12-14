@@ -1,0 +1,37 @@
+/* BAR STOCK AI — Cellar & Equipment
+ * Uses existing ops_tasks and ops_task_checks tables only.
+ */
+async function renderCellar(){
+ if(!currentShift){
+  return '<div class="card"><div class="eyebrow">CELLAR & EQUIPMENT</div><h2>No active shift</h2><p class="muted">Open today’s shift before recording cellar checks.</p><button class="primary" onclick="go(&#39;operations&#39;)">Open daily operations</button></div>';
+ }
+ await seedTasks();
+ const results=await Promise.all([
+  db.from("ops_tasks").select("*").eq("workspace_id",workspaceId).eq("section","Cellar & equipment").eq("active",true).order("sort_order"),
+  db.from("ops_task_checks").select("*").eq("shift_id",currentShift.id)
+ ]);
+ const taskResult=results[0],checkResult=results[1];
+ if(taskResult.error||checkResult.error)return '<div class="notice error">'+esc(taskResult.error?.message||checkResult.error?.message)+'</div>';
+ const rows=taskResult.data||[],checks=checkResult.data||[];
+ const completed=rows.filter(t=>checks.some(c=>c.task_id===t.id&&c.completed)).length;
+ const items=rows.map(t=>{
+  const c=checks.find(x=>x.task_id===t.id);
+  return '<div class="check-row"><input type="checkbox" '+(c?.completed?'checked':'')+' onchange="toggleCellarTask(&#39;'+t.id+'&#39;,this.checked)"><label><strong>'+esc(t.title)+'</strong><small>'+esc(t.instructions||'')+'</small>'+(c?.completed?'<small>Completed '+dateText(c.completed_at)+'</small>':'')+'</label></div>';
+ }).join("");
+ return '<div class="card"><div class="section-head"><div><div class="eyebrow">LIVE SHIFT CHECKS</div><h2>Cellar & equipment</h2></div><span class="pill">'+completed+'/'+rows.length+' complete</span></div>'+
+ '<p class="muted small">Record readings in shift notes and report faults immediately. Follow venue procedures for equipment and cellar safety.</p>'+
+ (items||'<div class="empty">No cellar checks are configured yet.</div>')+
+ '<div class="section-head"><h3>Shift notes</h3></div><p class="muted small">Use the main shift checklist to record actual temperature readings, faults and follow-up notes.</p><button onclick="go(&#39;operations&#39;)">Open full shift checklist</button></div>';
+}
+async function toggleCellarTask(taskId,checked){
+ if(!currentShift)return toast("Open a shift first");
+ const {data:existing,error:lookupError}=await db.from("ops_task_checks").select("id").eq("shift_id",currentShift.id).eq("task_id",taskId).maybeSingle();
+ if(lookupError)return toast(lookupError.message);
+ const payload={completed:checked,completed_by:checked?user.id:null,completed_at:checked?new Date().toISOString():null};
+ const result=existing
+  ?await db.from("ops_task_checks").update(payload).eq("id",existing.id)
+  :await db.from("ops_task_checks").insert({workspace_id:workspaceId,shift_id:currentShift.id,task_id:taskId,...payload});
+ if(result.error)return toast(result.error.message);
+ toast(checked?"Cellar check completed":"Cellar check reopened");
+ go("cellar");
+}

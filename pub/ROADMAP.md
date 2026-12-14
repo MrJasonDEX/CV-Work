@@ -13,6 +13,7 @@ This roadmap keeps the static GitHub Pages frontend separate from deliberate dat
 - Opening/day/closing shifts with stage-specific required tasks.
 - Shift handovers with status progression and search/priority/status filters.
 - Maintenance reporting, assignment and completion tracking.
+- Events diary search, event-type and upcoming/all/past date filters, plus corrected event deletion lookup.
 - Events and functions diary with manager-controlled editing.
 - Cellar/equipment, safety/compliance and cleaning/hygiene checklists.
 - Date-filtered operations reports.

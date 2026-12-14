@@ -47,6 +47,9 @@ check(js.includes("suppliers:renderSuppliers"), "Supplier route is not registere
 check(js.includes("pSupplier") && js.includes("supplier_id:"), "Inventory product editor must support supplier assignment.");
 check(js.includes("supplierRecords.find(v=>v.id===p.supplier_id)") && js.includes("<th>Supplier</th>"), "Inventory must display and search by assigned supplier.");
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
+check(js.includes("function copyPreviousOrder") && js.includes("previous.stock_order_items") && js.includes("field.value=Number(item.quantity_to_order||0)"), "Order builder must safely reuse quantities from the latest matching saved order.");
+check(js.includes("↻ Load previous order quantities") && js.includes("does not save or receive anything"), "Previous-order reuse must be clearly labelled as a form-only copy.");
+check(html.includes("assets/js/app.js?v=26"), "Application bundle cache version must be refreshed after app.js changes.");
 check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");

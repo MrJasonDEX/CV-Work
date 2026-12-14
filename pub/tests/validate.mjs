@@ -1,0 +1,32 @@
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = resolve("pub");
+const html = readFileSync(resolve(root, "index.html"), "utf8");
+const js = readFileSync(resolve(root, "assets/js/app.js"), "utf8");
+const css = readFileSync(resolve(root, "assets/css/main.css"), "utf8");
+
+const failures = [];
+const check = (condition, message) => { if (!condition) failures.push(message); };
+
+check((html.match(/supabase-js@2/g) || []).length === 1, "Supabase JS CDN must be included exactly once.");
+check((html.match(/assets\/js\/app\.js/g) || []).length === 1, "Application JavaScript must be included exactly once.");
+check((html.match(/assets\/css\/main\.css/g) || []).length === 1, "Application CSS must be included exactly once.");
+check(existsSync(resolve(root, "assets/js/app.js")), "Application JavaScript file is missing.");
+check(existsSync(resolve(root, "assets/css/main.css")), "Application stylesheet is missing.");
+check(js.includes("createClient(SUPABASE_URL,SUPABASE_KEY)"), "Existing Supabase client initialisation was not found.");
+for (const id of ["auth", "app", "pageContent", "modalRoot", "toastRoot", "authUsername", "authPassword"]) {
+  check(html.includes(`id="${id}"`), `Critical application element #${id} is missing.`);
+}
+for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "loadData", "saveCounts", "saveOrder", "completeShift", "saveHandover", "saveMaintenance"]) {
+  check(new RegExp(`function\\s+${fn}\\s*\\(`).test(js), `Critical handler/function ${fn} is missing.`);
+}
+check(!/service[_-]?role/i.test(js), "A service-role key/reference must never appear in browser JavaScript.");
+check(css.includes(":root"), "Stylesheet root variables are missing.");
+
+if (failures.length) {
+  console.error("BAR STOCK AI validation failed:");
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exit(1);
+}
+console.log("BAR STOCK AI static validation passed.");

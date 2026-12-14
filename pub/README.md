@@ -34,7 +34,7 @@ This directory is the application root for the Chapmans Bar operations workspace
 
 - Overview and alerts
 - Inventory and stocktake
-- Supplier orders and delivery receiving
+- Supplier orders, notepad stock-count import and delivery receiving
 - Daily operations and shift checklists
 - Shift handover and maintenance
 - Cellar and equipment records

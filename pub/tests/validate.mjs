@@ -105,7 +105,8 @@ const stocktakeModule = readFileSync(resolve(root, "modules/stocktake/stocktake.
 check(html.includes("modules/stocktake/stocktake.js?v=3"), "Stocktake module is not loaded.");
 check(js.includes("renderStocktakeWorkspace") && js.includes("renderStocktake(){return renderStocktakeWorkspace();}"), "Stocktake route must use the area-based session module.");
 check(stocktakeModule.includes("start_stocktake") && stocktakeModule.includes("save_stocktake_count") && stocktakeModule.includes("complete_stocktake"), "Stocktake session RPC workflows are missing.");
-check(stocktakeModule.includes("indexedDB") && stocktakeModule.includes("syncStocktakeQueue"), "Offline stocktake queue and reconnect sync are missing.");\ncheck(stocktakeModule.includes("reviewStocktakeBeforeComplete") && stocktakeModule.includes("p_review_note"), "Manager review and variance reason before completion are missing.");
+check(stocktakeModule.includes("indexedDB") && stocktakeModule.includes("syncStocktakeQueue"), "Offline stocktake queue and reconnect sync are missing.");
+check(stocktakeModule.includes("reviewStocktakeBeforeComplete") && stocktakeModule.includes("p_review_note"), "Manager review and variance reason before completion are missing.");
 const pricingModule = readFileSync(resolve(root, "modules/pricing/pricing.js"), "utf8");
 const salesModule = readFileSync(resolve(root, "modules/sales/sales-import.js"), "utf8");
 const stockValueModule = readFileSync(resolve(root, "modules/reports/stock-value.js"), "utf8");

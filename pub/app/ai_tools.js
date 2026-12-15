@@ -200,8 +200,9 @@ async function tsAiSaveInvoice(){
  const invoiceNumber=$("tsInvoiceNumber")?.value.trim()||"";
  const invoiceDate=$("tsInvoiceDate")?.value||"";
  const dueDate=$("tsInvoiceDue")?.value||null;
- const net=Number($("tsInvoiceSubtotal")?.value),vat=Number($("tsInvoiceVat")?.value),gross=Number($("tsInvoiceTotal")?.value);
+ const netRaw=$("tsInvoiceSubtotal")?.value,vatRaw=$("tsInvoiceVat")?.value,grossRaw=$("tsInvoiceTotal")?.value,net=Number(netRaw),vat=Number(vatRaw),gross=Number(grossRaw);
  if(!supplierName||!invoiceNumber||!invoiceDate)return toast("Supplier, invoice number and invoice date are required");
+ if(netRaw===""||vatRaw===""||grossRaw==="")return toast("Enter all three invoice amounts before saving");
  if(!Number.isFinite(net)||!Number.isFinite(vat)||!Number.isFinite(gross)||net<0||vat<0||gross<=0)return toast("Enter valid net, VAT and gross amounts");
  if(Math.abs(net+vat-gross)>.02)return toast("Gross total must equal net plus VAT");
  const duplicate=await db.from("expense_records").select("id").eq("workspace_id",workspace).eq("supplier_name",supplierName).eq("invoice_number",invoiceNumber).neq("status","void").limit(1);if(duplicate.error)return toast("Could not check duplicate invoices: "+duplicate.error.message);if(duplicate.data?.length)return toast("This supplier invoice number is already recorded in Finance");

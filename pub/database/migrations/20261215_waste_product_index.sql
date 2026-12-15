@@ -1,0 +1,1 @@
+create index if not exists waste_records_workspace_product_idx on public.waste_records(workspace_id,product_id);

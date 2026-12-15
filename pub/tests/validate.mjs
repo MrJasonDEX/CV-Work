@@ -67,6 +67,8 @@ const roleSecurityTest = readFileSync(resolve(root, "database/tests/role_securit
 check(roleSecurityTest.includes("organisation_access_test") && roleSecurityTest.includes("public.accept_invitation") && roleSecurityTest.includes("public.consume_join_code"), "Database regression suite must cover email-bound invitations and join-code approvals.");
 check(roleSecurityTest.includes("platform_onboarding_test") && roleSecurityTest.includes("public.accept_platform_invitation"), "Database regression suite must cover isolated customer organisation onboarding.");
 check(existsSync(resolve(root, "database/migrations/20261215111925_platform_customer_onboarding.sql")), "Platform customer onboarding migration is missing.");
+check(existsSync(resolve(root, "database/migrations/20261215112154_platform_invitation_fk_indexes.sql")), "Platform invitation foreign-key indexes migration is missing.");
+
 
 check(existsSync(resolve(root, "database/migrations/20261215111820_enforce_invitation_only_auth_signup.sql")), "Invitation-only signup migration is missing.");
 check(roleSecurityTest.includes("signup_gate_test") && roleSecurityTest.includes("uninvited public signup unexpectedly succeeded"), "Database regression suite must reject uninvited Auth account creation.");

@@ -254,6 +254,7 @@ const publicHome = readFileSync(resolve(root, "index.html"), "utf8");
 check(!publicHome.includes("PRODUCT_ROADMAP.md") && !publicHome.includes("BRAND_GUIDELINES.md") && !publicHome.includes('id="roadmap"'), "Public product homepage must not link to removed Markdown documentation or unfinished roadmap.");
 check(css.includes("Product polish — navigation hierarchy") && css.includes("min-height:100dvh") && css.includes("position:sticky"), "Workspace product polish and mobile navigation improvements are missing.");
 
+check(js.includes('class="metric-card" aria-label="Your workspace role"') && !js.includes('class="metric-card" onclick="go(\'settings\')'), "Dashboard role summary must not send non-admin staff into restricted settings.");
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");
   for (const failure of failures) console.error(`- ${failure}`);

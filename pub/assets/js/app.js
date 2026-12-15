@@ -127,7 +127,7 @@ async function renderPage(){
 async function renderDashboard(){
  const low=products.filter(p=>stockFor(p.id)<=Number(p.reorder_level??p.par_level??0));
  const pending=orders.filter(o=>["draft","submitted"].includes(o.status));
- const recent=movements.slice(0,7);
+ const recent=movements.slice(0,6);
  const now=new Date().toISOString();
  const [accessResult,eventResult,handoverResult,maintenanceResult,shiftTaskResult,shiftCheckResult]=await Promise.all([
   isAdmin()?db.from("access_requests").select("id",{count:"exact",head:true}).eq("workspace_id",workspaceId).eq("status","pending"):Promise.resolve({count:0}),
@@ -137,40 +137,61 @@ async function renderDashboard(){
   currentShift?db.from("ops_tasks").select("id,shift_type,required").eq("workspace_id",workspaceId).eq("active",true):Promise.resolve({data:[]}),
   currentShift?db.from("ops_task_checks").select("task_id,completed").eq("shift_id",currentShift.id):Promise.resolve({data:[]})
  ]);
- const pendingAccess=accessResult.count||0;
- const events=eventResult.data||[],handovers=handoverResult.data||[],maintenance=maintenanceResult.data||[];
+ const pendingAccess=accessResult.count||0,events=eventResult.data||[],handovers=handoverResult.data||[],maintenance=maintenanceResult.data||[];
  const shiftTasks=(shiftTaskResult.data||[]).filter(t=>currentShift&&t.required&&(t.shift_type==="all"||t.shift_type===currentShift.shift_type));
- const shiftDone=shiftTasks.filter(t=>(shiftCheckResult.data||[]).some(c=>c.task_id===t.id&&c.completed)).length;
+ const checks=shiftCheckResult.data||[];
+ const shiftDone=shiftTasks.filter(t=>checks.some(c=>c.task_id===t.id&&c.completed)).length;
  const shiftPercent=shiftTasks.length?Math.round(shiftDone/shiftTasks.length*100):0;
- const opsErrors=[eventResult.error,handoverResult.error,maintenanceResult.error,shiftTaskResult.error,shiftCheckResult.error].filter(Boolean);
- const eventRows=events.map(e=>`<div class="check-row"><div style="flex:1"><strong>${esc(e.title)}</strong><small>${dateText(e.starts_at)} · ${esc(String(e.event_type||"event").replaceAll("_"," "))}</small></div><span class="pill">${esc(String(e.expected_busy_level||"normal").replaceAll("_"," "))}</span></div>`).join("");
- const handoverRows=handovers.map(n=>`<div class="check-row"><div style="flex:1"><strong>${esc(n.title)}</strong><small>${esc(n.priority||"normal")} priority · ${esc(String(n.status||"open").replaceAll("_"," "))}</small></div><button onclick="go('handover')">Open</button></div>`).join("");
- const maintenanceRows=maintenance.map(n=>`<div class="check-row"><div style="flex:1"><strong>${esc(n.title)}</strong><small>${esc(n.location||"No location")} · ${esc(n.priority||"normal")} priority</small></div><span class="pill ${n.priority==="urgent"||n.priority==="high"?"red":""}">${esc(String(n.status||"reported").replaceAll("_"," "))}</span></div>`).join("");
- return `<div class="grid">
- <div class="card"><div class="stat-label">PRODUCTS</div><div class="stat">${products.length}</div><div class="muted small">Active catalogue</div></div>
- <div class="card"><div class="stat-label">LOW STOCK</div><div class="stat">${low.length}</div><div class="muted small">At or below reorder level</div></div>
- <div class="card"><div class="stat-label">OPEN ORDERS</div><div class="stat">${pending.length}</div><div class="muted small">Draft or submitted</div></div>
- <div class="card"><div class="stat-label">${isAdmin()?"ACCESS REQUESTS":"YOUR ACCESS"}</div><div class="stat" style="font-size:20px">${isAdmin()?pendingAccess:userRole.toUpperCase()}</div><div class="muted small">${isAdmin()?"Awaiting review":"Chapmans workspace"}</div></div></div>
- <div class="section-head"><h2>Operations at a glance</h2><span class="muted small">Live workspace activity</span></div>
- <div class="grid">
- <div class="card"><div class="stat-label">UPCOMING EVENTS</div><div class="stat">${eventResult.count||0}</div><button onclick="go('events')">Venue diary →</button></div>
- <div class="card"><div class="stat-label">OPEN HANDOVERS</div><div class="stat">${handoverResult.count||0}</div><button onclick="go('handover')">Shift book →</button></div>
- <div class="card"><div class="stat-label">MAINTENANCE ISSUES</div><div class="stat">${maintenanceResult.count||0}</div><button onclick="go('maintenance')">Maintenance →</button></div>
- <div class="card"><div class="stat-label">CURRENT SHIFT</div><div class="stat">${currentShift?shiftPercent+"%":"—"}</div><div class="muted small">${currentShift?esc(currentShift.shift_type)+" · "+shiftDone+"/"+shiftTasks.length+" required tasks":"No open shift"}</div><button onclick="go(&quot;operations&quot;)">${currentShift?"Continue shift":"Start a shift"} →</button></div>
- <div class="card"><div class="stat-label">QUICK ACTIONS</div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px"><button onclick="go('operations')">Shift checks</button><button onclick="go('stocktake')">Stocktake</button><button onclick="go('orders')">New order</button><button onclick="go('suppliers')">Suppliers</button><button onclick="go('reports')">Reports</button></div></div></div>
- ${opsErrors.length?'<div class="notice warning">Some operations summaries could not be loaded. Open the relevant section to retry.</div>':""}
- <div class="grid two">
- <div><div class="section-head"><h2>Upcoming events</h2><button onclick="go('events')">View all →</button></div><div class="card">${eventRows||'<div class="empty">No upcoming events recorded.</div>'}</div></div>
- <div><div class="section-head"><h2>Open handovers</h2><button onclick="go('handover')">View all →</button></div><div class="card">${handoverRows||'<div class="empty">No outstanding handovers.</div>'}</div></div>
- </div>
- <div class="section-head"><h2>Maintenance requiring attention</h2><button onclick="go('maintenance')">View all →</button></div>
- <div class="card">${maintenanceRows||'<div class="empty">No open maintenance issues.</div>'}</div>
- <div class="section-head"><h2>Low stock alerts</h2><button onclick="go('inventory')">View inventory →</button></div>
- <div class="card">${low.length?low.slice(0,10).map(p=>`<div class="check-row"><div style="flex:1"><strong>${esc(p.name)}</strong><small>${esc(p.category||"Uncategorised")} · Reorder level ${Number(p.reorder_level??p.par_level??0)}</small></div><span class="pill red">${stockFor(p.id)} left</span></div>`).join(""):'<div class="empty">No low-stock products detected.</div>'}</div>
- <div class="section-head"><h2>Recent stock activity</h2><button onclick="go('movements')">View all →</button></div>
- <div class="card">${recent.length?recent.map(m=>`<div class="check-row"><div style="flex:1"><strong>${esc(productName(m.product_id))}</strong><small>${esc(m.movement_type)} · ${dateText(m.created_at)}</small></div><span class="pill">${Number(m.quantity_delta)>0?"+":""}${m.quantity_delta}</span></div>`).join(""):'<div class="empty">No stock movements recorded yet.</div>'}</div>`;
+ const outstanding=Math.max(0,shiftTasks.length-shiftDone);
+ const errors=[accessResult.error,eventResult.error,handoverResult.error,maintenanceResult.error,shiftTaskResult.error,shiftCheckResult.error].filter(Boolean);
+ const attention=[];
+ if(low.length)attention.push({icon:"bi-box-seam",tone:"warning",title:"Low stock needs checking",detail:low.length+" product"+(low.length===1?"":"s")+" at or below reorder level",action:"Review inventory",page:"inventory",count:low.length});
+ if(pending.length)attention.push({icon:"bi-cart3",tone:"warning",title:"Orders need attention",detail:"Draft or submitted orders awaiting the next step",action:"Review orders",page:"history",count:pending.length});
+ if(handovers.length)attention.push({icon:"bi-journal-text",tone:"urgent",title:"Open shift handovers",detail:"Outstanding notes for the team to review",action:"Open shift book",page:"handover",count:handoverResult.count||handovers.length});
+ if(maintenance.length)attention.push({icon:"bi-tools",tone:maintenance.some(x=>["urgent","high"].includes(x.priority))?"urgent":"warning",title:"Maintenance is outstanding",detail:"Faults and repairs still open",action:"View maintenance",page:"maintenance",count:maintenanceResult.count||maintenance.length});
+ if(outstanding)attention.push({icon:"bi-clipboard2-check",tone:"warning",title:"Shift checks remain",detail:shiftDone+" of "+shiftTasks.length+" required checks completed",action:"Continue checklist",page:"operations",count:outstanding});
+ if(pendingAccess)attention.push({icon:"bi-person-check",tone:"warning",title:"Staff access requests",detail:"New accounts waiting for approval",action:"Review requests",page:"team",count:pendingAccess});
+ const eventRows=events.map(e=>`<div class="dash-list-row"><div class="dash-list-icon"><i class="bi bi-calendar-event"></i></div><div class="dash-list-copy"><strong>${esc(e.title)}</strong><small>${dateText(e.starts_at)} · ${esc(String(e.event_type||"event").replaceAll("_"," "))}</small></div><span class="pill">${esc(String(e.expected_busy_level||"normal").replaceAll("_"," "))}</span></div>`).join("");
+ const handoverRows=handovers.slice(0,4).map(n=>`<div class="dash-list-row"><div class="dash-list-icon"><i class="bi bi-journal-text"></i></div><div class="dash-list-copy"><strong>${esc(n.title)}</strong><small>${esc(n.priority||"normal")} priority · ${esc(String(n.status||"open").replaceAll("_"," "))}</small></div><button onclick="go('handover')">Review</button></div>`).join("");
+ const attentionRows=attention.map(a=>`<div class="attention-row ${a.tone}"><div class="attention-icon"><i class="bi ${a.icon}"></i></div><div class="attention-copy"><strong>${esc(a.title)}</strong><small>${esc(a.detail)}</small></div><span class="attention-count">${a.count}</span><button onclick="go('${a.page}')">${a.action} <i class="bi bi-arrow-right"></i></button></div>`).join("");
+ const activityRows=recent.map(m=>`<div class="dash-list-row"><div class="dash-list-icon"><i class="bi bi-arrow-left-right"></i></div><div class="dash-list-copy"><strong>${esc(productName(m.product_id))}</strong><small>${esc(m.movement_type)} · ${dateText(m.created_at)}</small></div><span class="activity-quantity">${Number(m.quantity_delta)>0?"+":""}${Number(m.quantity_delta)}</span></div>`).join("");
+ const nextAction=currentShift?{title:outstanding?"Finish your shift checks":"Shift checklist up to date",detail:currentShift.shift_type+" shift · "+shiftDone+" of "+shiftTasks.length+" required checks complete",label:outstanding?"Continue checklist":"View checklist",page:"operations",icon:"bi-clipboard2-check"}:{title:"Get the shift ready",detail:"Start an opening, day or closing shift checklist when you begin work.",label:"Start a shift",page:"operations",icon:"bi-play-circle"};
+ const greeting=(()=>{const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"})();
+ return `<section class="dashboard-welcome">
+  <div><div class="eyebrow">CHAPMANS BAR · TODAY'S OPERATIONS</div><h2>${greeting}</h2><p>Here is what needs attention around the pub today.</p></div>
+  <div class="dashboard-date"><i class="bi bi-calendar3"></i><span>${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}</span></div>
+ </section>
+ <section class="shift-focus">
+  <div class="shift-focus-icon"><i class="bi ${nextAction.icon}"></i></div>
+  <div class="shift-focus-copy"><span class="eyebrow">YOUR NEXT ACTION</span><h2>${nextAction.title}</h2><p>${esc(nextAction.detail)}</p>${currentShift?`<div class="progress"><span style="width:${shiftPercent}%"></span></div>`:""}</div>
+  <button class="primary" onclick="go('${nextAction.page}')">${nextAction.label} <i class="bi bi-arrow-right"></i></button>
+ </section>
+ <section class="dashboard-section">
+  <div class="section-head"><div><span class="eyebrow">PRIORITIES</span><h2>Needs attention</h2></div><span class="muted small">${attention.length?attention.length+" areas to review":"All clear"}</span></div>
+  <div class="attention-panel">${attentionRows||'<div class="dashboard-clear"><i class="bi bi-check-circle"></i><div><strong>Nothing needs your attention right now</strong><small>Stock, handovers, shift checks and maintenance are looking clear.</small></div></div>'}</div>
+ </section>
+ <section class="dashboard-section">
+  <div class="section-head"><div><span class="eyebrow">THE VENUE</span><h2>Today's running order</h2></div><button onclick="go('events')">Open venue diary <i class="bi bi-arrow-up-right"></i></button></div>
+  <div class="dashboard-columns">
+   <div class="dashboard-panel"><div class="dashboard-panel-head"><div><i class="bi bi-calendar-event"></i><strong>Upcoming events</strong></div><span class="pill">${eventResult.count||0}</span></div>${eventRows||'<div class="dashboard-empty">No upcoming events have been added.</div>'}</div>
+   <div class="dashboard-panel"><div class="dashboard-panel-head"><div><i class="bi bi-journal-text"></i><strong>Shift handover</strong></div><button onclick="go('handover')">Open book</button></div>${handoverRows||'<div class="dashboard-empty">No outstanding handovers.</div>'}</div>
+  </div>
+ </section>
+ <section class="dashboard-section">
+  <div class="section-head"><div><span class="eyebrow">QUICK ACCESS</span><h2>Get things done</h2></div></div>
+  <div class="dashboard-actions">
+   <button onclick="go('stocktake')"><i class="bi bi-list-check"></i><span><strong>Record stocktake</strong><small>Update current quantities</small></span><i class="bi bi-chevron-right"></i></button>
+   <button onclick="go('orders')"><i class="bi bi-cart-plus"></i><span><strong>Create supplier order</strong><small>Build a beer or spirits order</small></span><i class="bi bi-chevron-right"></i></button>
+   <button onclick="go('maintenance')"><i class="bi bi-tools"></i><span><strong>Report a fault</strong><small>Log equipment or venue issues</small></span><i class="bi bi-chevron-right"></i></button>
+   <button onclick="go('events')"><i class="bi bi-calendar-plus"></i><span><strong>View events</strong><small>Check upcoming functions</small></span><i class="bi bi-chevron-right"></i></button>
+  </div>
+ </section>
+ <section class="dashboard-section">
+  <div class="section-head"><div><span class="eyebrow">RECENT CHANGES</span><h2>Stock activity</h2></div><button onclick="go('movements')">View all activity</button></div>
+  <div class="dashboard-panel">${activityRows||'<div class="dashboard-empty">No stock activity recorded yet.</div>'}</div>
+ </section>
+ ${errors.length?'<div class="notice warning">Some live summaries could not be loaded. Open the relevant section to retry.</div>':""}`;
 }
-
 async function renderInventory(){
  const {data:supplierList,error:supplierError}=await db.from("suppliers").select("id,name").eq("workspace_id",workspaceId).order("name");
  supplierRecords=supplierList||[];

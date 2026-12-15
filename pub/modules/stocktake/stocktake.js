@@ -1,106 +1,76 @@
-/* BAR STOCK AI — area-based stocktake sessions */
-const STOCKTAKE_DB_NAME="bar-stock-ai-offline";
-const STOCKTAKE_STORE="counts";
-function stocktakeDb(){
- return new Promise((resolve,reject)=>{
-  const request=indexedDB.open(STOCKTAKE_DB_NAME,1);
-  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STOCKTAKE_STORE))request.result.createObjectStore(STOCKTAKE_STORE,{keyPath:"client_id"});};
-  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
- });
+/* BAR STOCK AI — stocktake areas, sessions and offline counting */
+const STOCKTAKE_DB_NAME="bar-stock-ai-offline",STOCKTAKE_STORE="counts";
+function stocktakeDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(STOCKTAKE_DB_NAME,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(STOCKTAKE_STORE))q.result.createObjectStore(STOCKTAKE_STORE,{keyPath:"client_id"});};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
+async function queueStocktakeCount(row){const d=await stocktakeDb();await new Promise((ok,no)=>{const t=d.transaction(STOCKTAKE_STORE,"readwrite");t.objectStore(STOCKTAKE_STORE).put(row);t.oncomplete=ok;t.onerror=()=>no(t.error);});d.close();}
+async function pendingStocktakeCounts(){const d=await stocktakeDb();const a=await new Promise((ok,no)=>{const t=d.transaction(STOCKTAKE_STORE),q=t.objectStore(STOCKTAKE_STORE).getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error);});d.close();return a;}
+async function removePendingStocktakeCount(id){const d=await stocktakeDb();await new Promise((ok,no)=>{const t=d.transaction(STOCKTAKE_STORE,"readwrite");t.objectStore(STOCKTAKE_STORE).delete(id);t.oncomplete=ok;t.onerror=()=>no(t.error);});d.close();}
+let activeStocktakeId=null,stocktakeAreas=[],stocktakeRows=[],stocktakeMappings=[];
+const stocktakeManagers=["owner","admin","manager"].includes(typeof userRole==="undefined"?"staff":userRole);
+async function loadStocktakeAreas(){
+ const {data,error}=await db.from("storage_areas").select("id,name,sort_order").eq("workspace_id",workspaceId).order("sort_order").order("name");
+ if(error)throw error;stocktakeAreas=data||[];
+ if(!stocktakeAreas.length&&isManager()){
+  const defaults=[{workspace_id:workspaceId,name:"Back bar",sort_order:10},{workspace_id:workspaceId,name:"Cellar",sort_order:20},{workspace_id:workspaceId,name:"Store room",sort_order:30}];
+  const seeded=await db.from("storage_areas").insert(defaults);if(seeded.error)throw seeded.error;
+  const reload=await db.from("storage_areas").select("id,name,sort_order").eq("workspace_id",workspaceId).order("sort_order");if(reload.error)throw reload.error;stocktakeAreas=reload.data||[];
+ }
 }
-async function queueStocktakeCount(entry){
- const database=await stocktakeDb();
- await new Promise((resolve,reject)=>{const tx=database.transaction(STOCKTAKE_STORE,"readwrite");tx.objectStore(STOCKTAKE_STORE).put(entry);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
- database.close();
-}
-async function pendingStocktakeCounts(){
- const database=await stocktakeDb();
- const rows=await new Promise((resolve,reject)=>{const tx=database.transaction(STOCKTAKE_STORE,"readonly");const req=tx.objectStore(STOCKTAKE_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});
- database.close();return rows;
-}
-async function removePendingStocktakeCount(id){
- const database=await stocktakeDb();
- await new Promise((resolve,reject)=>{const tx=database.transaction(STOCKTAKE_STORE,"readwrite");tx.objectStore(STOCKTAKE_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
- database.close();
-}
-let activeStocktakeId=null,stocktakeAreas=[],stocktakeRows=[],stocktakeFilter="";
 async function renderStocktakeWorkspace(){
- const [areaResult,sessionResult]=await Promise.all([
-  db.from("storage_areas").select("id,name,sort_order").eq("workspace_id",workspaceId).order("sort_order").order("name"),
-  db.from("stocktakes").select("id,type,area_id,status,started_at,note").eq("workspace_id",workspaceId).in("status",["in_progress","submitted"]).order("started_at",{ascending:false})
- ]);
- if(areaResult.error||sessionResult.error)return '<div class="notice error">Could not load stocktake: '+esc((areaResult.error||sessionResult.error).message)+'</div>';
- stocktakeAreas=areaResult.data||[];
- const sessions=sessionResult.data||[];
- const canManage=["owner","admin","manager"].includes(userRole);
- return `<div class="section-head"><div><h2>Stocktake</h2><p class="muted small">Count by cellar, bar, store room or any area in your venue.</p></div><span class="pill" id="stocktakeSyncStatus">Online</span></div>
- <div class="card"><h3>Start a stocktake</h3><div class="form-grid"><div><label>Count type</label><select id="stocktakeType" onchange="toggleStocktakeArea()"><option value="full">Full venue count</option><option value="partial">One area</option></select></div><div id="stocktakeAreaWrap" class="hidden"><label>Area</label><select id="stocktakeArea"><option value="">Choose area</option>${stocktakeAreas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></div><div class="full"><label>Note (optional)</label><input id="stocktakeNote" placeholder="e.g. Sunday close"></div></div>
- <div class="toolbar"><button class="primary" onclick="startStocktakeSession()" ${canManage?"":"disabled"}>Start stocktake</button></div>
- ${canManage?'<div class="form-grid"><div><label>New storage area</label><input id="newStocktakeArea" placeholder="e.g. Main bar"></div><div class="align-end"><button onclick="createStocktakeArea()">Add area</button></div></div>':''}
- </div>
- <div class="card"><h3>Active counts</h3>${sessions.length?sessions.map(s=>`<div class="check-row"><div><strong>${s.type==="full"?"Full venue":esc(stocktakeAreas.find(a=>a.id===s.area_id)?.name||"Area")} stocktake</strong><div class="muted small">${dateText(s.started_at)} · ${esc(s.status)}</div></div><button class="primary" onclick="openStocktakeSession('${s.id}')">Continue</button></div>`).join(""):'<div class="empty">No active stocktakes.</div>'}</div>
- <div id="stocktakeSessionContent"></div>`;
-}
-function toggleStocktakeArea(){ $("stocktakeAreaWrap")?.classList.toggle("hidden",$("stocktakeType")?.value!=="partial"); }
-async function createStocktakeArea(){
- const name=$("newStocktakeArea")?.value.trim();if(!name)return toast("Enter an area name");
- const {error}=await db.from("storage_areas").insert({workspace_id:workspaceId,name,sort_order:stocktakeAreas.length});
- if(error)return toast(error.message);toast("Area added");go("stocktake");
-}
-async function startStocktakeSession(){
- const type=$("stocktakeType")?.value,area=$("stocktakeArea")?.value||null;
- if(type==="partial"&&!area)return toast("Choose an area");
- const {data,error}=await db.rpc("start_stocktake",{p_workspace_id:workspaceId,p_type:type,p_area_id:area,p_note:$("stocktakeNote")?.value||null});
- if(error)return toast(error.message);await openStocktakeSession(data);
-}
-async function openStocktakeSession(id){
- activeStocktakeId=id;
- const root=$("stocktakeSessionContent");if(!root)return;
- const [sessionResult,countResult,areaMapResult]=await Promise.all([
-  db.from("stocktakes").select("id,type,area_id,status,note").eq("id",id).single(),
-  db.from("stocktake_counts").select("id,product_id,expected_qty,counted_qty,counted_by,counted_at,note").eq("stocktake_id",id),
+ try{await loadStocktakeAreas();}catch(e){return '<div class="notice error">Could not load storage areas: '+esc(e.message)+'</div>';}
+ const [{data:sessions,error},{data:mappings}]=await Promise.all([
+  db.from("stocktakes").select("id,type,area_id,status,started_at,note").eq("workspace_id",workspaceId).in("status",["in_progress","submitted"]).order("started_at",{ascending:false}),
   db.from("product_areas").select("product_id,area_id,sort_order").eq("workspace_id",workspaceId)
  ]);
- const error=sessionResult.error||countResult.error||areaMapResult.error;
- if(error){root.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return}
- const session=sessionResult.data,counts=countResult.data||[],maps=areaMapResult.data||[];
+ if(error)return '<div class="notice error">'+esc(error.message)+'</div>';
+ stocktakeMappings=mappings||[];
+ const manager=isManager();
+ return `<div class="section-head"><div><h2>Stocktake</h2><p class="muted small">Count stock by physical area. Full counts include every active product.</p></div><span class="pill" id="stocktakeSyncStatus">Checking sync…</span></div>
+ ${manager?renderAreaManager():''}
+ <div class="card"><h3>Start a stocktake</h3><div class="form-grid"><div><label>Count type</label><select id="stocktakeType" onchange="toggleStocktakeArea()"><option value="full">Full venue count</option><option value="partial">One area</option></select></div><div id="stocktakeAreaWrap" class="hidden"><label>Area</label><select id="stocktakeArea"><option value="">Choose area</option>${stocktakeAreas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></div><div class="full"><label>Note (optional)</label><input id="stocktakeNote" placeholder="e.g. Sunday close"></div></div><div class="toolbar"><button class="primary" onclick="startStocktakeSession()" ${manager?'':'disabled'}>Start stocktake</button></div>${!manager?'<p class="muted small">Ask a manager to start a stocktake. You can join and count an active session.</p>':''}</div>
+ <div class="card"><h3>Active stocktakes</h3>${sessions?.length?sessions.map(s=>`<div class="check-row"><div><strong>${s.type==="full"?"Full venue":esc(stocktakeAreas.find(a=>a.id===s.area_id)?.name||"Area")} stocktake</strong><div class="muted small">${dateText(s.started_at)} · ${esc(s.status)}</div></div><button class="primary" onclick="openStocktakeSession('${s.id}')">Continue counting</button></div>`).join(""):'<div class="empty">No active stocktakes.</div>'}</div><div id="stocktakeSessionContent"></div>`;
+}
+function renderAreaManager(){
+ const assigned=new Set(stocktakeMappings.map(m=>m.product_id));
+ const unassigned=products.filter(p=>!assigned.has(p.id));
+ const categories=[...new Set(products.map(p=>p.category||"Uncategorised"))].sort();
+ return `<div class="card stocktake-area-manager"><div class="section-head"><div><h3>Storage areas & product assignments</h3><p class="muted small">A product can belong to more than one area.</p></div><span class="pill">${stocktakeAreas.length} areas</span></div>
+ <div class="form-grid"><div><label>New area</label><input id="newStocktakeArea" placeholder="e.g. Spirits gantry"></div><div class="align-end"><button class="primary" onclick="createStocktakeArea()">Add area</button></div></div>
+ ${stocktakeAreas.map((a,i)=>{const linked=products.filter(p=>stocktakeMappings.some(m=>m.product_id===p.id&&m.area_id===a.id));return `<section class="stocktake-area-row"><div class="section-head"><div><strong>${esc(a.name)}</strong><span class="muted small"> · ${linked.length} products</span></div><div class="toolbar"><button aria-label="Move area up" onclick="moveStocktakeArea('${a.id}',-1)" ${i===0?'disabled':''}>↑</button><button aria-label="Move area down" onclick="moveStocktakeArea('${a.id}',1)" ${i===stocktakeAreas.length-1?'disabled':''}>↓</button><button onclick="renameStocktakeArea('${a.id}','${esc(a.name).replace(/'/g,"&#39;")}')">Rename</button><button class="danger" onclick="deleteStocktakeArea('${a.id}')">Delete</button></div></div><div class="toolbar"><button onclick="openAreaProductPicker('${a.id}')">Assign products</button><select id="category-${a.id}"><option value="">Assign all in category…</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}</select><button onclick="assignStocktakeCategory('${a.id}')">Assign category</button></div><div class="stocktake-area-products">${linked.slice(0,12).map(p=>`<span class="pill">${esc(p.name)} <button aria-label="Remove ${esc(p.name)}" onclick="removeProductFromArea('${a.id}','${p.id}')">×</button></span>`).join("")}${linked.length>12?`<span class="muted small">+${linked.length-12} more</span>`:''}</div></section>`;}).join("")}
+ <div class="notice ${unassigned.length?'warning':''}"><strong>${unassigned.length} unassigned products</strong> ${unassigned.length?'will still appear at the end of a full count. Assign by category to organise them.':'All products have at least one area.'}</div>
+ <div class="toolbar"><select id="suggestCategory"><option value="">Choose category for suggestions</option>${categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}</select><select id="suggestArea"><option value="">Choose area</option>${stocktakeAreas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select><button onclick="assignStocktakeSuggestion()">One-tap assign by category</button></div></div>`;
+}
+function toggleStocktakeArea(){$("stocktakeAreaWrap")?.classList.toggle("hidden",$("stocktakeType")?.value!=="partial");}
+async function createStocktakeArea(){const name=$("newStocktakeArea")?.value.trim();if(!name)return toast("Enter an area name");const {error}=await db.from("storage_areas").insert({workspace_id:workspaceId,name,sort_order:(stocktakeAreas.length+1)*10});if(error)return toast(error.message);toast("Area created");go("stocktake");}
+async function renameStocktakeArea(id,current){const name=prompt("Rename storage area",current);if(!name||!name.trim())return;const {error}=await db.from("storage_areas").update({name:name.trim()}).eq("id",id).eq("workspace_id",workspaceId);if(error)return toast(error.message);go("stocktake");}
+async function moveStocktakeArea(id,delta){const i=stocktakeAreas.findIndex(a=>a.id===id),j=i+delta;if(j<0||j>=stocktakeAreas.length)return;const a=stocktakeAreas[i],b=stocktakeAreas[j];const {error}=await db.from("storage_areas").update({sort_order:b.sort_order}).eq("id",a.id);if(error)return toast(error.message);const second=await db.from("storage_areas").update({sort_order:a.sort_order}).eq("id",b.id);if(second.error)return toast(second.error.message);go("stocktake");}
+async function deleteStocktakeArea(id){if(!confirm("Delete this area? Product assignments will be removed; products remain in stock."))return;const {error}=await db.from("storage_areas").delete().eq("id",id).eq("workspace_id",workspaceId);if(error)return toast("Cannot delete this area while an active or historical stocktake refers to it. "+error.message);go("stocktake");}
+async function assignProductsToArea(areaId,ids){if(!ids.length)return toast("Select at least one product");const rows=ids.map(product_id=>({workspace_id:workspaceId,area_id:areaId,product_id}));const {error}=await db.from("product_areas").upsert(rows,{onConflict:"product_id,area_id"});if(error)return toast(error.message);toast(ids.length+" products assigned");go("stocktake");}
+async function assignStocktakeCategory(areaId){const cat=$("category-"+areaId)?.value;if(!cat)return toast("Choose a category");const ids=products.filter(p=>(p.category||"Uncategorised")===cat).map(p=>p.id);await assignProductsToArea(areaId,ids);}
+async function assignStocktakeSuggestion(){const cat=$("suggestCategory")?.value,area=$("suggestArea")?.value;if(!cat||!area)return toast("Choose a category and area");const ids=products.filter(p=>(p.category||"Uncategorised")===cat).map(p=>p.id);await assignProductsToArea(area,ids);}
+async function removeProductFromArea(areaId,productId){const {error}=await db.from("product_areas").delete().eq("area_id",areaId).eq("product_id",productId).eq("workspace_id",workspaceId);if(error)return toast(error.message);go("stocktake");}
+function openAreaProductPicker(areaId){const selected=new Set(stocktakeMappings.filter(m=>m.area_id===areaId).map(m=>m.product_id));$("modalRoot").innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><section class="modal-card" role="dialog" aria-modal="true"><div class="section-head"><h2>Assign products to area</h2><button class="icon-btn" onclick="closeModal()">×</button></div><input id="areaProductSearch" placeholder="Search products" oninput="filterAreaProductPicker()"><div id="areaProductPickerList" class="area-product-picker">${products.map(p=>`<label data-name="${esc(p.name.toLowerCase())}"><input type="checkbox" value="${p.id}" ${selected.has(p.id)?"checked":""}> <span>${esc(p.name)}</span><small>${esc(p.category||"Uncategorised")}</small></label>`).join("")}</div><button class="primary" onclick="saveAreaProductPicker('${areaId}')">Save assignments</button></section></div>`;}
+function filterAreaProductPicker(){const q=$("areaProductSearch").value.toLowerCase();document.querySelectorAll("#areaProductPickerList label").forEach(l=>l.hidden=!l.dataset.name.includes(q));}
+async function saveAreaProductPicker(areaId){const ids=[...document.querySelectorAll("#areaProductPickerList input:checked")].map(x=>x.value);const existing=stocktakeMappings.filter(m=>m.area_id===areaId).map(m=>m.product_id);const remove=existing.filter(id=>!ids.includes(id));if(remove.length){const {error}=await db.from("product_areas").delete().eq("area_id",areaId).eq("workspace_id",workspaceId).in("product_id",remove);if(error)return toast(error.message);}const add=ids.filter(id=>!existing.includes(id));if(add.length){const {error}=await db.from("product_areas").upsert(add.map(product_id=>({workspace_id:workspaceId,area_id:areaId,product_id})),{onConflict:"product_id,area_id"});if(error)return toast(error.message);}closeModal();toast("Area assignments saved");go("stocktake");}
+async function startStocktakeSession(){const type=$("stocktakeType")?.value,area=$("stocktakeArea")?.value||null;if(type==="partial"&&!area)return toast("Choose an area");const {data,error}=await db.rpc("start_stocktake",{p_workspace_id:workspaceId,p_type:type,p_area_id:area,p_note:$("stocktakeNote")?.value||null});if(error)return toast(error.message);activeStocktakeId=data;await openStocktakeSession(data);}
+async function openStocktakeSession(id){
+ activeStocktakeId=id;const root=$("stocktakeSessionContent");if(!root)return;
+ const [sr,cr,mr]=await Promise.all([db.from("stocktakes").select("id,type,area_id,status,started_at,note").eq("id",id).single(),db.from("stocktake_counts").select("id,product_id,expected_qty,counted_qty,counted_by,counted_at,note").eq("stocktake_id",id),db.from("product_areas").select("product_id,area_id,sort_order").eq("workspace_id",workspaceId)]);
+ const error=sr.error||cr.error||mr.error;if(error){root.innerHTML='<div class="notice error">'+esc(error.message)+'</div>';return;}
+ const session=sr.data,counts=cr.data||[],maps=mr.data||[];stocktakeMappings=maps;
  stocktakeRows=counts.map(c=>({...c,product:products.find(p=>p.id===c.product_id)})).filter(c=>c.product);
- const counted=stocktakeRows.filter(c=>Number(c.counted_qty)!==Number(c.expected_qty)||c.counted_at).length;
- const total=stocktakeRows.length,pct=total?Math.round(counted/total*100):0;
- root.innerHTML=`<div class="card"><div class="section-head"><div><h3>${session.type==="full"?"Full venue stocktake":"Area stocktake"}</h3><p class="muted small">${esc(session.status)} · ${counted} of ${total} counted</p></div><span class="pill">${pct}%</span></div><div class="progress" style="height:10px"><div class="progress-bar" style="width:${pct}%"></div></div>
- <div class="toolbar"><input id="stocktakeSearch" placeholder="Search products" oninput="filterStocktakeRows()"><select id="stocktakeCategory" onchange="filterStocktakeRows()"><option value="">All categories</option>${[...new Set(stocktakeRows.map(r=>r.product.category).filter(Boolean))].sort().map(x=>`<option>${esc(x)}</option>`).join("")}</select><label class="check-row"><input id="stocktakeUncounted" type="checkbox" onchange="filterStocktakeRows()"> Uncounted only</label></div>
- <div class="stocktake-count-list">${stocktakeRows.map(row=>{
-  const area=maps.filter(m=>m.product_id===row.product_id).map(m=>stocktakeAreas.find(a=>a.id===m.area_id)?.name).filter(Boolean).join(", ")||"Unassigned";
-  return `<article class="card stocktake-product" data-name="${esc(row.product.name.toLowerCase())}" data-category="${esc(row.product.category||"")}" data-area="${esc(area)}"><div class="section-head"><div><strong>${esc(row.product.name)}</strong><div class="muted small">${esc(row.product.category||"Uncategorised")} · ${esc(area)} · Expected ${row.expected_qty}</div></div><span class="pill">${row.counted_at?"Counted":"To count"}</span></div><div class="stocktake-counter"><button aria-label="Decrease count" onclick="adjustStocktakeCount('${row.product_id}',-1)">−</button><input id="stocktake-${row.product_id}" inputmode="decimal" type="number" min="0" step="0.01" value="${row.counted_at?row.counted_qty:""}" placeholder="Count" onchange="saveStocktakeEntry('${row.product_id}',this.value)"><button aria-label="Increase count" onclick="adjustStocktakeCount('${row.product_id}',1)">+</button></div><div class="stocktake-fractions"><button onclick="setStocktakeFraction('${row.product_id}',0.25)">¼</button><button onclick="setStocktakeFraction('${row.product_id}',0.5)">½</button><button onclick="setStocktakeFraction('${row.product_id}',0.75)">¾</button></div></article>`;
- }).join("")}</div>
- ${session.status==="in_progress"?'<div class="toolbar"><button onclick="submitStocktakeSession()">Submit for manager review</button></div>':''}
- ${["owner","admin","manager"].includes(userRole)&&session.status!=="completed"?'<div class="toolbar"><button class="primary" onclick="completeStocktakeSession()">Complete stocktake</button></div>':''}
- </div>`;
+ const grouped=stocktakeAreas.map(a=>({name:a.name,rows:stocktakeRows.filter(r=>maps.some(m=>m.product_id===r.product_id&&m.area_id===a.id))})).filter(g=>g.rows.length);
+ const assigned=new Set(maps.map(m=>m.product_id));const unassigned=stocktakeRows.filter(r=>!assigned.has(r.product_id));if(unassigned.length)grouped.push({name:"Unassigned",rows:unassigned});
+ const counted=stocktakeRows.filter(r=>r.counted_at).length,total=stocktakeRows.length,pct=total?Math.round(counted/total*100):0,locked=session.status!=="in_progress";
+ root.innerHTML=`<div class="card"><div class="section-head"><div><h3>${session.type==="full"?"Full venue":"Area"} stocktake</h3><p class="muted small">${esc(session.status)} · ${counted} / ${total} counted</p></div><span class="pill">${pct}%</span></div><div class="progress" style="height:10px"><div class="progress-bar" style="width:${pct}%"></div></div><div class="toolbar"><input id="stocktakeSearch" placeholder="Search products" oninput="filterStocktakeRows()"><select id="stocktakeCategory" onchange="filterStocktakeRows()"><option value="">All categories</option>${[...new Set(stocktakeRows.map(r=>r.product.category||"Uncategorised"))].sort().map(x=>`<option>${esc(x)}</option>`).join("")}</select><label><input id="stocktakeUncounted" type="checkbox" onchange="filterStocktakeRows()"> Uncounted only</label></div>
+ ${grouped.map(g=>`<section class="stocktake-group"><h4>${esc(g.name)} <small>${g.rows.filter(r=>r.counted_at).length}/${g.rows.length}</small></h4>${g.rows.map(r=>`<article class="card stocktake-product" data-name="${esc(r.product.name.toLowerCase())}" data-category="${esc(r.product.category||"Uncategorised")}"><div class="section-head"><div><strong>${esc(r.product.name)}</strong><div class="muted small">Expected ${r.expected_qty}</div></div><span class="pill">${r.counted_at?"Counted":"To count"}</span></div><div class="stocktake-counter"><button ${locked?'disabled':''} onclick="adjustStocktakeCount('${r.product_id}',-1)">−</button><input id="stocktake-${r.product_id}" inputmode="decimal" type="number" min="0" step="0.01" value="${r.counted_at?r.counted_qty:""}" placeholder="Count" ${locked?'disabled':''} onchange="saveStocktakeEntry('${r.product_id}',this.value)"><button ${locked?'disabled':''} onclick="adjustStocktakeCount('${r.product_id}',1)">+</button></div><div class="stocktake-fractions"><button ${locked?'disabled':''} onclick="setStocktakeFraction('${r.product_id}',0.25)">¼</button><button ${locked?'disabled':''} onclick="setStocktakeFraction('${r.product_id}',0.5)">½</button><button ${locked?'disabled':''} onclick="setStocktakeFraction('${r.product_id}',0.75)">¾</button></div></article>`).join("")}</section>`).join("")}
+ ${!locked?'<button onclick="submitStocktakeSession()">Submit for manager review</button>':''}${isManager()&&!["completed","cancelled"].includes(session.status)?'<button class="primary" onclick="completeStocktakeSession()">Complete stocktake</button>':''}</div>`;
  await syncStocktakeQueue();
 }
-function filterStocktakeRows(){
- const q=($("stocktakeSearch")?.value||"").toLowerCase(),cat=$("stocktakeCategory")?.value||"",uncounted=$("stocktakeUncounted")?.checked;
- document.querySelectorAll(".stocktake-product").forEach(card=>{const id=card.querySelector("input[id^='stocktake-']")?.id.replace("stocktake-","");const row=stocktakeRows.find(r=>r.product_id===id);card.hidden=!(card.dataset.name.includes(q)&&(!cat||card.dataset.category===cat)&&(!uncounted||!row?.counted_at));});
-}
-function adjustStocktakeCount(id,delta){const field=$("stocktake-"+id);const value=Number(field.value||0)+delta;field.value=String(Math.max(0,value));saveStocktakeEntry(id,field.value);}
-function setStocktakeFraction(id,value){const field=$("stocktake-"+id);field.value=String(value);saveStocktakeEntry(id,field.value);}
-async function saveStocktakeEntry(productId,value){
- if(value===""||!Number.isFinite(Number(value))||Number(value)<0)return toast("Enter a valid non-negative count");
- const entry={stocktake_id:activeStocktakeId,product_id:productId,counted_qty:Number(value),client_id:crypto.randomUUID(),note:null,created_at:new Date().toISOString()};
- await queueStocktakeCount(entry);await syncStocktakeQueue();
-}
-async function syncStocktakeQueue(){
- const badge=$("stocktakeSyncStatus");const queued=await pendingStocktakeCounts();
- if(!navigator.onLine){if(badge)badge.textContent="Offline · "+queued.length+" waiting";return}
- for(const item of queued){
-  const {error}=await db.rpc("save_stocktake_count",{p_stocktake_id:item.stocktake_id,p_product_id:item.product_id,p_counted_qty:item.counted_qty,p_client_id:item.client_id,p_note:item.note});
-  if(error){if(badge)badge.textContent="Sync paused · "+queued.length+" waiting";return}
-  await removePendingStocktakeCount(item.client_id);
- }
- const left=await pendingStocktakeCounts();if(badge)badge.textContent=left.length?"Sync pending · "+left.length:"All counts saved";
- if(activeStocktakeId&&left.length===0){const root=$("stocktakeSessionContent");if(root)await openStocktakeSession(activeStocktakeId);}
-}
-async function submitStocktakeSession(){if(!activeStocktakeId)return;await syncStocktakeQueue();const pending=await pendingStocktakeCounts();if(pending.length)return toast("Wait for offline counts to sync");const {error}=await db.rpc("submit_stocktake",{p_stocktake_id:activeStocktakeId});if(error)return toast(error.message);toast("Submitted for review");await openStocktakeSession(activeStocktakeId);}
-async function completeStocktakeSession(){if(!activeStocktakeId)return;if(!confirm("Apply every count to live stock levels and complete this stocktake?"))return;await syncStocktakeQueue();const pending=await pendingStocktakeCounts();if(pending.length)return toast("Wait for offline counts to sync");const {error}=await db.rpc("complete_stocktake",{p_stocktake_id:activeStocktakeId});if(error)return toast(error.message);toast("Stocktake completed");await refreshData();go("stocktake");}
-window.addEventListener("online",()=>syncStocktakeQueue());
-window.addEventListener("offline",()=>{const badge=$("stocktakeSyncStatus");if(badge)badge.textContent="Offline";});
+function filterStocktakeRows(){const q=($("stocktakeSearch")?.value||"").toLowerCase(),cat=$("stocktakeCategory")?.value||"",only=$("stocktakeUncounted")?.checked;document.querySelectorAll(".stocktake-product").forEach(c=>{const id=c.querySelector("input[id^='stocktake-']")?.id.slice(10),r=stocktakeRows.find(x=>x.product_id===id);c.hidden=!(c.dataset.name.includes(q)&&(!cat||c.dataset.category===cat)&&(!only||!r?.counted_at));});}
+function adjustStocktakeCount(id,delta){const f=$("stocktake-"+id);if(!f||f.disabled)return;f.value=String(Math.max(0,Number(f.value||0)+delta));saveStocktakeEntry(id,f.value);}
+function setStocktakeFraction(id,value){const f=$("stocktake-"+id);if(!f||f.disabled)return;f.value=String(value);saveStocktakeEntry(id,f.value);}
+async function saveStocktakeEntry(productId,value){if(!activeStocktakeId||value===""||!Number.isFinite(Number(value))||Number(value)<0)return toast("Enter a valid non-negative count");const row={stocktake_id:activeStocktakeId,product_id:productId,counted_qty:Number(value),client_id:crypto.randomUUID(),note:null,created_at:new Date().toISOString()};await queueStocktakeCount(row);await syncStocktakeQueue();}
+async function syncStocktakeQueue(){const badge=$("stocktakeSyncStatus"),queued=await pendingStocktakeCounts();if(!navigator.onLine){if(badge)badge.textContent="Offline · "+queued.length+" waiting";return;}for(const item of queued){const {error}=await db.rpc("save_stocktake_count",{p_stocktake_id:item.stocktake_id,p_product_id:item.product_id,p_counted_qty:item.counted_qty,p_client_id:item.client_id,p_note:item.note});if(error){if(badge)badge.textContent="Sync paused · "+queued.length+" waiting";return;}await removePendingStocktakeCount(item.client_id);}const left=await pendingStocktakeCounts();if(badge)badge.textContent=left.length?"Sync pending · "+left.length+" waiting":"All counts saved";}
+async function submitStocktakeSession(){await syncStocktakeQueue();if((await pendingStocktakeCounts()).length)return toast("Waiting for offline counts to sync");const {error}=await db.rpc("submit_stocktake",{p_stocktake_id:activeStocktakeId});if(error)return toast(error.message);toast("Submitted for review");await openStocktakeSession(activeStocktakeId);}
+async function completeStocktakeSession(){if(!isManager()||!confirm("Apply every count to live stock and complete this stocktake?"))return;await syncStocktakeQueue();if((await pendingStocktakeCounts()).length)return toast("Waiting for offline counts to sync");const {error}=await db.rpc("complete_stocktake",{p_stocktake_id:activeStocktakeId});if(error)return toast(error.message);toast("Stocktake completed");await refreshData();go("stocktake");}
+window.addEventListener("online",()=>syncStocktakeQueue());window.addEventListener("offline",()=>{const b=$("stocktakeSyncStatus");if(b)b.textContent="Offline";});

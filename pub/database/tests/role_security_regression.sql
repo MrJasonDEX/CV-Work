@@ -36,7 +36,8 @@ VALUES
  ('10000000-0000-0000-0000-000000000001','authenticated','authenticated','rls-staff@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
  ('10000000-0000-0000-0000-000000000002','authenticated','authenticated','rls-manager@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
  ('10000000-0000-0000-0000-000000000003','authenticated','authenticated','rls-admin@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
- ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','rls-dual@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now())
+ ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','rls-dual@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','rls-bonly@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now())
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO public.workspaces(id,name)
@@ -48,7 +49,8 @@ INSERT INTO public.workspace_members(workspace_id,user_id,role,email) VALUES
  ('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','10000000-0000-0000-0000-000000000002','manager','rls-manager@barstock.invalid'),
  ('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','10000000-0000-0000-0000-000000000003','admin','rls-admin@barstock.invalid'),
  ('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','10000000-0000-0000-0000-000000000004','manager','rls-dual@barstock.invalid'),
- ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','10000000-0000-0000-0000-000000000004','staff','rls-dual@barstock.invalid');
+ ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','10000000-0000-0000-0000-000000000004','staff','rls-dual@barstock.invalid'),
+ ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','10000000-0000-0000-0000-000000000005','staff','rls-bonly@barstock.invalid');
 
 INSERT INTO public.products(id,workspace_id,name,category,stock_unit,active)
 VALUES
@@ -150,7 +152,7 @@ INSERT INTO public.sales_imports(id,workspace_id,period_start,period_end,importe
 INSERT INTO public.sales_lines(id,workspace_id,import_id,product_id,qty_sold,net_value,source_product_name) VALUES('f1000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','f0000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',2,10,'RLS Test Product A');
 INSERT INTO public.sales_name_aliases(workspace_id,source_name,product_id,created_by) VALUES('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS Test Till Name','20000000-0000-0000-0000-000000000001',auth.uid());
 SELECT pg_temp.assert_denied('INSERT INTO public.sales_lines(workspace_id,import_id,product_id,qty_sold,net_value,source_product_name) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''f0000000-0000-0000-0000-000000000002'',''20000000-0000-0000-0000-000000000001'',1,1,''cross-venue import'')','manager cannot attach a different venue import to sales lines');
-SELECT pg_temp.assert_denied('INSERT INTO public.sales_imports(workspace_id,period_start,period_end,imported_by,source_filename,file_fingerprint) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',current_date,current_date,''10000000-0000-0000-0000-000000000004'',''wrong-user.csv'',''wrong-user-hash'')','manager cannot attribute import to a user outside the workspace');
+SELECT pg_temp.assert_denied('INSERT INTO public.sales_imports(workspace_id,period_start,period_end,imported_by,source_filename,file_fingerprint) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',current_date,current_date,''10000000-0000-0000-0000-000000000005'',''wrong-user.csv'',''wrong-user-hash'')','manager cannot attribute import to a user outside the workspace');
 INSERT INTO public.storage_areas(id,workspace_id,name,sort_order) VALUES('d0000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS Test Area',999);
 INSERT INTO public.product_areas(workspace_id,area_id,product_id,sort_order) VALUES('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','d0000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',0);
 SELECT set_config('test.stocktake_id',public.start_stocktake('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','partial','d0000000-0000-0000-0000-000000000001','RLS stocktake test')::text,true);

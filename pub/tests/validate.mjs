@@ -44,7 +44,7 @@ check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must neve
 check(css.includes(":root"), "Stylesheet root variables are missing.");
 check(css.includes("--accent:#7651d5") && css.includes("--bg:#f7f6fb") && css.includes(".org-hero{background:linear-gradient"), "Unified light and violet design tokens and organisation surfaces are missing.");
 check(html.includes('data-page="organisation"') && html.includes('modules/organisation/organisation.js'), "Organisation management navigation and module are missing.");
-check(html.includes("modules/organisation/organisation.css"), "Organisation management stylesheet is missing.");
+check(html.includes("modules/organisation/organisation.css") && html.includes("modules/organisation/organisation.css?v=3"), "Organisation management stylesheet is missing.");
 check(html.includes("modules/organisation/organisation.js?v=4"), "Organisation management module cache version must be refreshed.");
 
 const organisationModule = readFileSync(resolve(root, "modules/organisation/organisation.js"), "utf8");

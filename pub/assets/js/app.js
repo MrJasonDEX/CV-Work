@@ -263,8 +263,6 @@ async function saveProduct(id){
 }
 
 async function renderStocktake(){return renderStocktakeWorkspace();}
-
-
 async function renderMovements(){
  return `<div class="toolbar"><input id="movementSearch" placeholder="Search product..." oninput="filterMovements()"><button class="primary" onclick="openMovement()">+ Record movement</button></div>
  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Change</th><th>Notes</th></tr></thead><tbody id="movementRows">${movements.map(m=>`<tr data-search="${esc(productName(m.product_id).toLowerCase())}"><td>${dateText(m.created_at)}</td><td>${esc(productName(m.product_id))}</td><td><span class="pill">${esc(m.movement_type)}</span></td><td>${Number(m.quantity_delta)>0?"+":""}${m.quantity_delta}</td><td>${esc(m.note||"—")}</td></tr>`).join("")}</tbody></table></div>`;

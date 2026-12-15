@@ -16,7 +16,7 @@ check((html.match(/assets\/css\/main\.css/g) || []).length === 1, "Application C
 check(existsSync(resolve(root, "assets/js/app.js")), "Application JavaScript file is missing.");
 check(existsSync(resolve(root, "assets/css/main.css")), "Application stylesheet is missing.");
 check(js.includes("createClient(SUPABASE_URL,SUPABASE_KEY)"), "Existing Supabase client initialisation was not found.");
-check(js.includes('from("workspaces").select("id,name")') && js.includes('$("workspaceName").textContent=workspaceName'), "Workspace identity must be loaded from the selected venue record.");
+check(js.includes('from("workspaces").select("id,name,organisation_id")') && js.includes('$("workspaceName").textContent=workspaceName'), "Workspace identity and organisation link must be loaded from the selected venue record.");
 check(js.includes('from("workspace_members").select("workspace_id,role,email").eq("user_id",u.id)') && js.includes("workspaceMemberships"), "Users must be able to load and switch between every authorised venue membership.");
 check(html.includes('id="workspaceSwitcher"') && js.includes("function switchWorkspace(id)"), "Multi-venue workspace switcher is missing.");
 check(html.includes('id="workspaceName"') && html.includes('id="workspaceEyebrowName"') && html.includes('id="workspaceFooter"'), "Workspace identity placeholders are missing.");
@@ -40,6 +40,22 @@ for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "l
 }
 check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must never appear in browser JavaScript.");
 check(css.includes(":root"), "Stylesheet root variables are missing.");
+check(html.includes('data-page="organisation"') && html.includes('modules/organisation/organisation.js'), "Organisation management navigation and module are missing.");
+check(html.includes("modules/organisation/organisation.css"), "Organisation management stylesheet is missing.");
+const organisationModule = readFileSync(resolve(root, "modules/organisation/organisation.js"), "utf8");
+check(organisationModule.includes('api("create_venue"') && organisationModule.includes('api("invite"') && organisationModule.includes('api("create_join_code"'), "Organisation management actions are missing.");
+check(organisationModule.includes("function requestJoin") && organisationModule.includes("function review"), "Join-code request and approval actions are missing.");
+check(js.includes('organisation:()=>organisationModule.render()') && js.includes('page==="organisation"'), "Organisation route or permission guard is missing.");
+check(js.includes('action:"accept_invitation"') && js.includes('action:"request_join"'), "Invitation acceptance and join-code entry are not connected to login.");
+const organisationEdge = readFileSync(resolve(root, "database/edge-functions/organisation-access/index.ts"), "utf8");
+check(organisationEdge.includes('action === "accept_invitation"') && organisationEdge.includes('action === "request_join"'), "Organisation access Edge Function must support secure acceptance and join requests.");
+check(organisationEdge.includes('action === "create_join_code"') && organisationEdge.includes('action === "review_join_request"'), "Organisation access Edge Function must support code management and approvals.");
+check(organisationEdge.includes('token_hash: await hash(token)') && organisationEdge.includes('code_hash: await hash(normaliseCode(code))'), "Invitation and join-code secrets must be stored as hashes.");
+check(existsSync(resolve(root, "database/migrations/20261215130000_organisation_access_foundation.sql")), "Organisation foundation migration is missing.");
+check(existsSync(resolve(root, "database/migrations/20261215131000_secure_invitation_and_join_code_flows.sql")), "Secure invitation and join-code migration is missing.");
+check(existsSync(resolve(root, "database/migrations/20261215132000_organisation_tenant_boundary_hardening.sql")), "Organisation tenant-boundary hardening migration is missing.");
+check(existsSync(resolve(root, "database/tests/role_security_regression.sql")), "Role security regression suite is missing.");
+
 check(home.includes("BAR STOCK AI — Run your venue with clarity"), "Public product homepage title is missing.");
 check(home.includes("href=\"app.html\""), "Public homepage must link to the separate staff workspace.");
 check(home.includes("assets/css/home.css"), "Public homepage stylesheet is missing.");

@@ -207,7 +207,7 @@ Deno.serve(async (req: Request) => {
 
       const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
       const token = [...tokenBytes].map(v => v.toString(16).padStart(2, "0")).join("");
-      const redirectTo = "https://mrjasondex.github.io/CV-Work/pub/app.html?invite=" + encodeURIComponent(token) + "&username=" + encodeURIComponent(username);
+      const redirectTo = "https://mrjasondex.github.io/CV-Work/pub/app.html?invite=" + encodeURIComponent(token) + "&username=" + encodeURIComponent(username) + "&setup_password=1";
       const { data: row, error: insertError } = await db.from("invitations").insert({
         organisation_id: organisationId, workspace_id: workspaceId || null, email, role,
         token_hash: await hash(token), invited_by: actor.id,

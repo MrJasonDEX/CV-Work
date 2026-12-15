@@ -229,7 +229,7 @@ check(js.includes("pageRenderToken") && js.includes("Page render failed") && js.
 check(js.includes("function go") && js.includes("Record stock") && js.includes("Build an order") && js.includes("Write handover") && js.includes("Log an issue"), "Dashboard quick actions must route to real workspace modules.");
 check(css.includes(".dashboard-welcome") && css.includes(".dashboard-metrics") && css.includes(".dashboard-main-grid") && css.includes("@media(max-width:560px)"), "Rebuilt dashboard responsive design system is missing.");
 
-check(html.includes("assets/css/main.css?v=23"), "Workspace stylesheet cache version must be refreshed after UX edits.");
+check(html.includes("assets/css/main.css?v=24"), "Workspace stylesheet cache version must be refreshed after UX edits.");
 check(css.includes(".modal-backdrop") && css.includes(".modal-card"), "Stocktake modal layout styles are missing.");
 check(css.includes(":focus-visible") && css.includes("env(safe-area-inset-bottom)"), "Accessible focus and mobile safe-area refinements are missing.");
 check(css.includes("@media(max-width:390px)") && css.includes(".stocktake-product"), "Small-screen stocktake layout refinements are missing.");
@@ -262,8 +262,9 @@ check(html.includes('for="authUsername"') && html.includes('for="authPassword"')
 const homeCss = readFileSync(resolve(root, "assets/css/home.css"), "utf8");
 check(home.includes("assets/css/home.css?v=4") && homeCss.includes("final public brand tokens") && homeCss.includes("--brand-purple:#7651d5"), "Public product site must use the current aligned violet brand.");
 check(css.includes(".mobile-menu{") && css.includes("box-shadow:0 1px 3px rgba(48,32,82,.05)"), "Mobile menu must use a quiet light control style without a heavy dark shadow.");
+check(css.includes("--surface:#fff") && css.includes("button:focus-visible") && css.includes("@media(max-width:420px)"), "The unified interface must include accessible focus states and compact mobile layout rules.");
 check(css.includes("#pageContent .stocktake-area-manager") && css.includes("#pageContent .stocktake-product{"), "Stocktake manager and count cards must use consistent light surfaces.");
-check(css.includes("#sidebar .nav-group:not([open])> :not(summary)") && css.includes("#sidebar .nav-group[open]>button"), "Sidebar disclosure must hide closed group links and show open group links.");
+check(css.includes("#sidebar .nav-group:not([open])> :not(summary)") && css.includes("#sidebar .nav-group[open]>button:not(.hidden):not(.org-mode-hidden)") && css.includes("#sidebar .nav-group[open]>button.hidden"), "Sidebar disclosure must hide closed and unauthorised links while showing permitted links.");
 check(js.includes("document.addEventListener(\"toggle\"") && js.includes("aria-expanded"), "Sidebar disclosure state must be keyboard and screen-reader accessible.");
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");

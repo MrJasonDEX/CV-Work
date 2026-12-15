@@ -86,7 +86,7 @@ self.addEventListener("fetch", event => {
       const response = await fetch(request);
       if (response.ok) {
         const cache = await caches.open(CACHE_NAME);
-        cache.put(request, response.clone());
+        await cache.put(request, response.clone());
       }
       return response;
     } catch (_) {

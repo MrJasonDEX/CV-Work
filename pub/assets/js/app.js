@@ -273,20 +273,21 @@ async function renderDashboard(){
   db.from("ops_maintenance").select("id,title,location,priority,status",{count:"exact"}).eq("workspace_id",workspaceId).neq("status","completed").order("created_at",{ascending:false}).limit(5),
   currentShift?db.from("ops_tasks").select("id,shift_type,required").eq("workspace_id",workspaceId).eq("active",true):Promise.resolve({data:[]}),
   currentShift?db.from("ops_task_checks").select("task_id,completed").eq("shift_id",currentShift.id):Promise.resolve({data:[]}),
-  db.from("stocktakes").select("id,type,area_id,status,started_at,completed_at").eq("workspace_id",workspaceId).order("started_at",{ascending:false}).limit(8)
+  db.from("stocktakes").select("id,type,area_id,status,started_at,completed_at").eq("workspace_id",workspaceId).in("status",["in_progress","submitted"]).order("started_at",{ascending:false}).limit(1),
+  db.from("stocktakes").select("id,type,area_id,status,started_at,completed_at").eq("workspace_id",workspaceId).eq("status","completed").order("completed_at",{ascending:false}).limit(1)
  ]);
- const [eventResult,handoverResult,maintenanceResult,shiftTaskResult,shiftCheckResult,stocktakeResult]=results;
- const events=eventResult.data||[],handovers=handoverResult.data||[],maintenance=maintenanceResult.data||[],stocktakes=stocktakeResult.data||[];
+ const [eventResult,handoverResult,maintenanceResult,shiftTaskResult,shiftCheckResult,stocktakeResult,lastCompletedResult]=results;
+ const events=eventResult.data||[],handovers=handoverResult.data||[],maintenance=maintenanceResult.data||[];
  const shiftTasks=(shiftTaskResult.data||[]).filter(t=>currentShift&&t.required&&(t.shift_type==="all"||t.shift_type===currentShift.shift_type));
  const shiftDone=shiftTasks.filter(t=>(shiftCheckResult.data||[]).some(c=>c.task_id===t.id&&c.completed)).length;
  const shiftPercent=shiftTasks.length?Math.round(shiftDone/shiftTasks.length*100):0;
- const activeStocktake=stocktakes.find(s=>["in_progress","submitted"].includes(s.status));
- const lastCompleted=stocktakes.find(s=>s.status==="completed");
+ const activeStocktake=(stocktakeResult.data||[])[0]||null;
+ const lastCompleted=(lastCompletedResult.data||[])[0]||null;
  let stocktakeCounts=[],stocktakeError=null;
  if(activeStocktake){const countResult=await db.from("stocktake_counts").select("counted_at").eq("stocktake_id",activeStocktake.id);stocktakeCounts=countResult.data||[];stocktakeError=countResult.error||null;}
  const stocktakeDone=stocktakeCounts.filter(c=>c.counted_at).length;
  const stocktakePercent=stocktakeCounts.length?Math.round(stocktakeDone/stocktakeCounts.length*100):0;
- const opsErrors=[eventResult.error,handoverResult.error,maintenanceResult.error,shiftTaskResult.error,shiftCheckResult.error,stocktakeResult.error,stocktakeError].filter(Boolean);
+ const opsErrors=[eventResult.error,handoverResult.error,maintenanceResult.error,shiftTaskResult.error,shiftCheckResult.error,stocktakeResult.error,lastCompletedResult.error,stocktakeError].filter(Boolean);
  const eventRows=events.map(e=>'<div class="dashboard-list-row"><span class="dashboard-row-icon violet"><i class="bi bi-calendar-event"></i></span><div class="dashboard-row-copy"><strong>'+esc(e.title)+'</strong><small>'+dateText(e.starts_at)+' · '+esc(String(e.event_type||"event").replaceAll("_"," "))+'</small></div><span class="pill">'+esc(String(e.expected_busy_level||"normal").replaceAll("_"," "))+'</span></div>').join("");
  const handoverRows=handovers.map(n=>'<div class="dashboard-list-row"><span class="dashboard-row-icon blue"><i class="bi bi-journal-text"></i></span><div class="dashboard-row-copy"><strong>'+esc(n.title)+'</strong><small>'+esc(n.priority||"normal")+' priority · '+esc(String(n.status||"open").replaceAll("_"," "))+'</small></div><button class="dashboard-row-action" onclick="go(\'handover\')">Open</button></div>').join("");
  const maintenanceRows=maintenance.map(n=>'<div class="dashboard-list-row"><span class="dashboard-row-icon orange"><i class="bi bi-tools"></i></span><div class="dashboard-row-copy"><strong>'+esc(n.title)+'</strong><small>'+esc(n.location||"No location")+' · '+esc(n.priority||"normal")+' priority</small></div><span class="pill '+(n.priority==="urgent"||n.priority==="high"?"red":"")+'">'+esc(String(n.status||"reported").replaceAll("_"," "))+'</span></div>').join("");

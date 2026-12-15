@@ -109,3 +109,35 @@ footer{color:#8b95a3;border-top:1px solid #e4e8ef;padding-top:17px}
  .sidebar{box-shadow:12px 0 35px #101c2c30}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Navigation and page chrome refinement — Tabler-inspired, venue-specific */
+.sidebar{width:258px;padding:20px 13px}
+.sidebar-brand{display:flex;flex-direction:column;line-height:1.15;padding:7px 13px 22px!important}
+.sidebar-brand small{font-size:9px;letter-spacing:1.65px;color:#8392a6;font-weight:750;margin-top:8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-label{padding:17px 13px 7px}
+.nav button{display:flex;align-items:center;gap:12px;min-height:42px;padding:9px 13px;text-align:left}
+.nav button i{width:19px;text-align:center;font-size:16px;color:#91a2b8;flex:0 0 19px}
+.nav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav button.active i{color:#e0b879}
+.nav button.active{background:linear-gradient(90deg,#354a65,#2a3c53)}
+.main{margin-left:258px}
+.topbar{min-height:86px;align-items:center}
+.topbar>div:first-child{min-width:0}
+.topbar h1{font-size:26px}
+.mobile-menu{border:1px solid #dfe5ec;background:#fff;color:#344256;width:42px;height:42px;padding:0;font-size:21px}
+.refresh-button{width:42px;height:42px;padding:0;font-size:16px}
+.role-pill{letter-spacing:.5px}
+#pageContent{max-width:1540px}
+#pageContent>.grid:first-child .card{position:relative;overflow:hidden}
+#pageContent>.grid:first-child .card:after{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;background:#c7a16a;border-radius:0 4px 4px 0;opacity:.75}
+.section-head button{white-space:nowrap}
+@media(max-width:760px){
+ .sidebar{width:min(290px,86vw);padding:17px 12px}
+ .main{margin:0}
+ .topbar{min-height:74px;gap:9px}
+ .topbar>div:first-child{gap:8px!important}
+ .topbar h1{font-size:21px}
+ .role-pill{font-size:9px}
+ #pageContent{max-width:100%}
+}

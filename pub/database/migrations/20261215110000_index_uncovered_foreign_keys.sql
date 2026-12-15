@@ -1,0 +1,22 @@
+-- 006: cover the 21 foreign keys without a suitable leading-column index.
+CREATE INDEX IF NOT EXISTS access_requests_reviewed_by_idx ON public.access_requests(reviewed_by);
+CREATE INDEX IF NOT EXISTS access_requests_user_id_idx ON public.access_requests(user_id);
+CREATE INDEX IF NOT EXISTS audit_log_actor_user_id_idx ON public.audit_log(actor_user_id);
+CREATE INDEX IF NOT EXISTS ops_events_created_by_idx ON public.ops_events(created_by);
+CREATE INDEX IF NOT EXISTS ops_handover_notes_created_by_idx ON public.ops_handover_notes(created_by);
+CREATE INDEX IF NOT EXISTS ops_handover_notes_resolved_by_idx ON public.ops_handover_notes(resolved_by);
+CREATE INDEX IF NOT EXISTS ops_handover_notes_shift_id_idx ON public.ops_handover_notes(shift_id);
+CREATE INDEX IF NOT EXISTS ops_maintenance_assigned_to_idx ON public.ops_maintenance(assigned_to);
+CREATE INDEX IF NOT EXISTS ops_maintenance_reported_by_idx ON public.ops_maintenance(reported_by);
+CREATE INDEX IF NOT EXISTS ops_shifts_closed_by_idx ON public.ops_shifts(closed_by);
+CREATE INDEX IF NOT EXISTS ops_shifts_opened_by_idx ON public.ops_shifts(opened_by);
+CREATE INDEX IF NOT EXISTS ops_task_checks_completed_by_idx ON public.ops_task_checks(completed_by);
+CREATE INDEX IF NOT EXISTS ops_task_checks_task_id_idx ON public.ops_task_checks(task_id);
+CREATE INDEX IF NOT EXISTS ops_task_checks_workspace_id_idx ON public.ops_task_checks(workspace_id);
+CREATE INDEX IF NOT EXISTS products_supplier_id_idx ON public.products(supplier_id);
+CREATE INDEX IF NOT EXISTS stock_levels_workspace_id_idx ON public.stock_levels(workspace_id);
+CREATE INDEX IF NOT EXISTS stock_movements_created_by_idx ON public.stock_movements(created_by);
+CREATE INDEX IF NOT EXISTS stock_order_items_product_id_idx ON public.stock_order_items(product_id);
+CREATE INDEX IF NOT EXISTS stock_orders_created_by_idx ON public.stock_orders(created_by);
+CREATE INDEX IF NOT EXISTS stock_orders_supplier_id_idx ON public.stock_orders(supplier_id);
+CREATE INDEX IF NOT EXISTS workspace_members_user_id_idx ON public.workspace_members(user_id);

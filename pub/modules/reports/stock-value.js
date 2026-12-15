@@ -1,5 +1,6 @@
 /* Stock valuation, stocktake variance and gross profit reporting. */
-let stockValueReportData={};\nfunction calculateStockVariance(openingQty,netMovementQty,soldSaleUnits,saleUnitsPerStockUnit,countedClosing,costPrice){
+let stockValueReportData={};
+function calculateStockVariance(openingQty,netMovementQty,soldSaleUnits,saleUnitsPerStockUnit,countedClosing,costPrice){
  const soldStockUnits=Number(soldSaleUnits||0)/Math.max(Number(saleUnitsPerStockUnit||1),0.000001);
  const theoreticalClosing=Number(openingQty||0)+Number(netMovementQty||0)-soldStockUnits;
  const varianceUnits=Number(countedClosing||0)-theoreticalClosing;
@@ -9,7 +10,8 @@ function calculateGrossProfit(openingQty,purchasesQty,closingQty,costPrice,sales
  const cogs=(Number(openingQty||0)+Number(purchasesQty||0)-Number(closingQty||0))*Number(costPrice||0),revenue=Number(salesValue||0);
  return {cogs,grossProfit:revenue-cogs,gpPercent:revenue?(revenue-cogs)/revenue*100:null};
 }
-\nfunction calculateStockVariance(openingQty,netMovementQty,soldSaleUnits,saleUnitsPerStockUnit,countedClosing,costPrice){
+
+function calculateStockVariance(openingQty,netMovementQty,soldSaleUnits,saleUnitsPerStockUnit,countedClosing,costPrice){
  const soldStockUnits=Number(soldSaleUnits||0)/Math.max(Number(saleUnitsPerStockUnit||1),0.000001);
  const theoreticalClosing=Number(openingQty||0)+Number(netMovementQty||0)-soldStockUnits;
  const varianceUnits=Number(countedClosing||0)-theoreticalClosing;
@@ -45,7 +47,8 @@ async function loadStockValueReport(){
  const rows=products.map(p=>{const price=pricing.get(p.id),qty=levels.get(p.id)||0,cost=price?Number(price.cost_price):null;return {...p,qty,cost,value:cost===null?null:qty*cost,price};});
  const totalValue=rows.reduce((s,r)=>s+(r.value||0),0),missing=rows.filter(r=>r.cost===null);
  const byCategory={};rows.forEach(r=>{const k=r.category||"Uncategorised";byCategory[k]??={value:0,missing:0};if(r.value===null)byCategory[k].missing++;else byCategory[k].value+=r.value;});
- const areaNameResult=await db.from("storage_areas").select("id,name").eq("workspace_id",workspaceId);if(!areaNameResult.error)stocktakeAreas=areaNameResult.data||[];\n const byArea={};areas.forEach(a=>{const k=stocktakeAreasLabel(a.area_id);byArea[k]??={value:0,missing:0};const r=rows.find(x=>x.id===a.product_id);if(r){if(r.value===null)byArea[k].missing++;else byArea[k].value+=r.value;}});
+ const areaNameResult=await db.from("storage_areas").select("id,name").eq("workspace_id",workspaceId);if(!areaNameResult.error)stocktakeAreas=areaNameResult.data||[];
+ const byArea={};areas.forEach(a=>{const k=stocktakeAreasLabel(a.area_id);byArea[k]??={value:0,missing:0};const r=rows.find(x=>x.id===a.product_id);if(r){if(r.value===null)byArea[k].missing++;else byArea[k].value+=r.value;}});
  const variances=[];
  if(tr.data?.length===2){const opening=tr.data[1],closing=tr.data[0],openMap=new Map(counts.filter(c=>c.stocktake_id===opening.id).map(c=>[c.product_id,Number(c.counted_qty)])),closeMap=new Map(counts.filter(c=>c.stocktake_id===closing.id&&c.counted_at).map(c=>[c.product_id,Number(c.counted_qty)]));const salesBy={};sales.forEach(s=>salesBy[s.product_id]=(salesBy[s.product_id]||0)+Number(s.qty_sold));for(const p of products){if(!closeMap.has(p.id)||!openMap.has(p.id))continue;const mov=movements.filter(m=>m.product_id===p.id&&new Date(m.created_at)>new Date(opening.completed_at)&&new Date(m.created_at)<=new Date(closing.completed_at)&&!(m.note||"").includes(closing.id));const adjustment=mov.reduce((s,m)=>s+Number(m.quantity_delta),0);const saleUnits=Number(pricing.get(p.id)?.sale_units_per_stock_unit||1);const sold=(salesBy[p.id]||0)/saleUnits;const actual=closeMap.get(p.id),cost=pricing.get(p.id)?.cost_price,metrics=calculateStockVariance(openMap.get(p.id),adjustment,salesBy[p.id]||0,pricing.get(p.id)?.sale_units_per_stock_unit||1,actual,cost);variances.push({name:p.name,category:p.category,opening:openMap.get(p.id),adjustments:adjustment,sold:metrics.soldStockUnits,theoretical:metrics.theoreticalClosing,actual,variance:metrics.varianceUnits,cost:cost==null?null:Number(cost),value:metrics.varianceValue,percent:metrics.variancePercent});}}
  variances.sort((a,b)=>(a.value??0)-(b.value??0));

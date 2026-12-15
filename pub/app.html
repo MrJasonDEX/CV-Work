@@ -58,6 +58,9 @@
   <button data-page="dashboard" onclick="go('dashboard')"><i class="bi bi-grid-1x2-fill"></i> Dashboard</button>
   <button data-page="inventory" onclick="go('inventory')"><i class="bi bi-box-seam"></i> Inventory</button>
   <button data-page="stocktake" onclick="go('stocktake')"><i class="bi bi-clipboard2-check"></i> Stocktake</button>
+  <button data-page="pricing" class="manager-only hidden" onclick="go('pricing')"><i class="bi bi-currency-pound"></i> Product pricing</button>
+  <button data-page="sales" class="manager-only hidden" onclick="go('sales')"><i class="bi bi-file-earmark-spreadsheet"></i> Till sales import</button>
+  <button data-page="stock-value" class="manager-only hidden" onclick="go('stock-value')"><i class="bi bi-graph-up-arrow"></i> Stock value & GP</button>
   <button data-page="movements" onclick="go('movements')"><i class="bi bi-arrow-left-right"></i> Stock movements</button>
   <div class="nav-label">PURCHASING</div>
   <button data-page="suppliers" onclick="go(&quot;suppliers&quot;)"><i class="bi bi-truck"></i> Suppliers</button>
@@ -101,7 +104,10 @@
 <script src="modules/reports/operations.js?v=2"></script>
 <script src="modules/orders/paste-import.js?v=1"></script>
 <script src="modules/suppliers/suppliers.js?v=2"></script>
-<script src="modules/stocktake/stocktake.js?v=1"></script>
+<script src="modules/stocktake/stocktake.js?v=2"></script>
+<script src="modules/pricing/pricing.js?v=1"></script>
+<script src="modules/sales/sales-import.js?v=1"></script>
+<script src="modules/reports/stock-value.js?v=1"></script>
 <script src="assets/js/app.js?v=32"></script>
 </body>
 </html>

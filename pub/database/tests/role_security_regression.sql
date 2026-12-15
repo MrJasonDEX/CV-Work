@@ -37,7 +37,9 @@ VALUES
  ('10000000-0000-0000-0000-000000000002','authenticated','authenticated','rls-manager@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
  ('10000000-0000-0000-0000-000000000003','authenticated','authenticated','rls-admin@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
  ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','rls-dual@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
- ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','rls-bonly@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now())
+ ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','rls-bonly@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000006','authenticated','authenticated','rls-join@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000007','authenticated','authenticated','rls-invite@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now())
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO public.organisations(id,name,owner_user_id)
@@ -49,6 +51,10 @@ ON CONFLICT(organisation_id,user_id) DO NOTHING;
 INSERT INTO public.workspaces(id,name,organisation_id)
 VALUES('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','RLS Test Venue B','dddddddd-dddd-dddd-dddd-dddddddddddd')
 ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.join_codes(id,organisation_id,workspace_id,code_hash,label,approval_required,max_uses,uses_count,expires_at,created_by)
+VALUES('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee','dddddddd-dddd-dddd-dddd-dddddddddddd','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',repeat('a',64),'Regression approval code',true,10,0,now()+interval '2 days','10000000-0000-0000-0000-000000000003');
+INSERT INTO public.invitations(id,organisation_id,workspace_id,email,role,token_hash,invited_by,expires_at)
+VALUES('ffffffff-ffff-ffff-ffff-ffffffffffff','dddddddd-dddd-dddd-dddd-dddddddddddd','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','rls-invite@barstock.invalid','staff',repeat('b',64),'10000000-0000-0000-0000-000000000003',now()+interval '2 days');
 
 INSERT INTO public.workspace_members(workspace_id,user_id,role,email) VALUES
  ('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','10000000-0000-0000-0000-000000000001','staff','rls-staff@barstock.invalid'),
@@ -75,6 +81,43 @@ ON CONFLICT(id) DO NOTHING;
 INSERT INTO public.sales_imports(id,workspace_id,period_start,period_end,imported_by,source_filename,file_fingerprint)
 VALUES('f0000000-0000-0000-0000-000000000002','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',current_date-7,current_date,'10000000-0000-0000-0000-000000000004','venue-b.csv','fixture-b')
 ON CONFLICT(id) DO NOTHING;
+
+-- Organisation join and invitation paths: pending codes grant no access; approval and email-bound invitation do.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000006',true);
+SELECT pg_temp.assert_true((public.consume_join_code(repeat('a',64))->>'status')='pending','join code creates a pending request only');
+SELECT pg_temp.assert_denied('SELECT * FROM public.join_codes','authenticated cannot read stored join-code hashes');
+SELECT pg_temp.assert_denied('SELECT * FROM public.invitations','authenticated cannot read invitation token hashes');
+DO $organisation_access_test$
+DECLARE v_result jsonb; v_request uuid;
+BEGIN
+ PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000006',true);
+ v_result:=public.consume_join_code(repeat('a',64));
+ IF v_result->>'status'<>'pending' THEN RAISE EXCEPTION 'FAIL: join code did not remain pending'; END IF;
+ v_request:=(v_result->>'request_id')::uuid;
+ PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+ v_result:=public.review_join_request(v_request,true,'Regression approval');
+ IF v_result->>'status'<>'approved' THEN RAISE EXCEPTION 'FAIL: join request was not approved'; END IF;
+ PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000006',true);
+ IF NOT EXISTS(SELECT 1 FROM public.workspace_members WHERE workspace_id='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' AND user_id=auth.uid() AND role='staff') THEN
+  RAISE EXCEPTION 'FAIL: approved join request did not create staff membership';
+ END IF;
+ PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000007',true);
+ v_result:=public.accept_invitation(repeat('b',64));
+ IF v_result->>'status'<>'accepted' THEN RAISE EXCEPTION 'FAIL: valid invitation was not accepted'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.workspace_members WHERE workspace_id='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' AND user_id=auth.uid() AND role='staff') THEN
+  RAISE EXCEPTION 'FAIL: invitation did not create the intended venue membership';
+ END IF;
+ PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000006',true);
+ BEGIN
+  PERFORM public.accept_invitation(repeat('b',64));
+  RAISE EXCEPTION 'FAIL: invitation was accepted by the wrong email';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM LIKE 'FAIL:%' THEN RAISE; END IF;
+ END;
+END
+$organisation_access_test$;
+RESET ROLE;
 
 -- Anonymous must have no Data API access, even where an RLS policy would otherwise hide rows.
 SET LOCAL ROLE anon;

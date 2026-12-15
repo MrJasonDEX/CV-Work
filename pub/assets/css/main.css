@@ -230,3 +230,5 @@ footer span:first-child{color:#7651d5}
 
 .stocktake-product.variance-alert,.variance-alert{border-color:#e3a33b!important;background:#fff8e9!important}
 @media(max-width:600px){.stocktake-area-row .section-head{align-items:flex-start;flex-direction:column}.stocktake-area-row .toolbar{width:100%;flex-wrap:wrap}.modal-card{max-height:90vh;overflow:auto}}
+
+.stocktake-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.stocktake-suggestions strong{width:100%;font-size:13px;color:var(--muted)}.stocktake-suggestions button{min-height:42px}

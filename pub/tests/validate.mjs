@@ -203,7 +203,7 @@ check(js.includes("compliance:renderCompliance"), "Compliance route is not regis
 check(complianceModule.includes('from("ops_tasks")') && complianceModule.includes('from("ops_task_checks")'), "Compliance checklist is not using existing shift task tables.");
 check(complianceModule.includes("function toggleComplianceTask"), "Compliance task completion handler is missing.");
 
-check(html.includes('onclick="openGlobalSearch()"') && html.includes('id="globalSearchTitle"'), "Workspace-wide search control is missing.");
+check(html.includes('onclick="openGlobalSearch()"') && js.includes('id="globalSearchTitle"'), "Workspace-wide search control is missing.");
 check(js.includes("async function runGlobalSearch()") && js.includes('ilike("name",pattern)'), "Workspace-wide search must query authorised venue records.");
 
 check(js.includes("dashboard-welcome") && js.includes("Good morning") && js.includes("Get things moving"), "Dashboard must provide a personalised welcome and action-led layout.");

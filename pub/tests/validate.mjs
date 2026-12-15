@@ -243,7 +243,7 @@ check(html.includes('aria-expanded="false" onclick="toggleMenu()"'), "Mobile nav
 check(js.includes("inventory-heading") && js.includes("active products") && js.includes("Search by product, category or supplier"), "Inventory must provide a clear heading, catalogue summary and useful search.");
 check(js.includes("if(supplierError)return") && js.includes("No products yet"), "Inventory must handle supplier loading errors and empty catalogues clearly.");
 check(css.includes(".inventory-heading") && css.includes(".inventory-summary") && css.includes(".inventory-table"), "Inventory page layout styles are missing.");
-check(css.includes("--accent:#6f4bc3") && css.includes("BAR STOCK AI — light purple workspace"), "Workspace must use the white and purple brand palette.");
+check(css.includes("--accent:#7651d5") && css.includes("--bg:#f7f6fb") && css.includes("BAR STOCK AI — light purple workspace"), "Workspace must use the white and purple brand palette.");
 
 check(html.includes("modules/pricing/pricing.js?v=3") && html.includes("modules/sales/sales-import.js?v=5"), "Pricing and sales module cache versions must be refreshed.");
 check(pricing.includes("pricingSearch") && pricing.includes("pricingCategoryFilter") && pricing.includes("pricing-summary"), "Pricing needs catalogue search, category filtering and completeness summary.");

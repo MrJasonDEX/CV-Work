@@ -133,8 +133,8 @@ Potential plans could be based on venue count, team size and feature tier. No pr
 
 ## Current release status
 
-- Public marketing page: published under `/software/`.
-- Chapmans operations application: available under `/pub/`; current login and workflows still require end-to-end verification before commercial onboarding.
+- Public product homepage: published under `/pub/`; legacy `/software/` redirects to it.
+- Initial pilot operations application: available under `/pub/app.html`; workspace shell is being made venue-neutral. Existing Chapmans data remains the pilot dataset.
 - Product roadmap: this document.
 - Multi-tenant onboarding: planned, not yet available.
 - Subscription billing: planned, not yet available.
@@ -155,3 +155,15 @@ Potential plans could be based on venue count, team size and feature tier. No pr
 
 - Proposed owner/admin/manager/staff permissions are documented in `pub/database/ROLE_PERMISSION_MATRIX.md`; database enforcement and direct-API negative tests remain outstanding.
 - The existing workspace shell now loads its venue name from the workspace record rather than hard-coding Chapmans, preparing the interface for additional venues.
+
+
+## Organisation and staff joining model
+
+- Product hierarchy: one BAR STOCK AI organisation/company can contain one or many venue workspaces.
+- A user can belong to multiple organisations and venues with a different scoped role at each venue.
+- Staff can request access using an organisation join code or a venue-specific join code; codes create pending requests, not automatic access.
+- Owners and authorised administrators can send personal email invitations with a defined venue and role.
+- Venue managers can issue venue-scoped staff codes and invitations only if the organisation owner delegates that permission.
+- Join codes and invitations must be hashed, scoped, expiring, revocable, rate-limited, single-use where appropriate, and audited. No code can grant owner or organisation-admin privileges.
+- Detailed data model, approval rules and security tests: `pub/database/ORGANISATION_AND_JOIN_ACCESS_DESIGN.md`.
+- This is a design stage only. No production database changes or public join-code registration have been enabled.

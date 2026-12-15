@@ -1,6 +1,6 @@
 # BAR STOCK AI — Brand guidelines
 
-**Single source of truth:** the product interface at `pub/assets/css/main.css`. The marketing site, login, workspace, demo screens, documentation graphics and future customer-facing pages must use the same visual identity.
+**Single source of truth:** the product interface at `pub/assets/css/main.css`. The public homepage at `pub/index.html`, staff workspace at `pub/app.html`, login, demo screens and all future customer-facing pages must use the same visual identity.
 
 ## Brand character
 
@@ -12,16 +12,16 @@ These values are taken from the current app stylesheet and must not be independe
 
 | Token | Hex | Usage |
 |---|---|---|
-| Background | `#101722` | Main application/page canvas |
-| Panel | `#182231` | Cards, sidebar and primary surfaces |
-| Raised panel | `#202d3e` | Secondary surfaces, controls and hover states |
-| Border | `#2a394d` | Dividers, outlines and card edges |
-| Primary text | `#f4f7fb` | Main headings and readable content |
-| Muted text | `#a0aec0` | Supporting text and labels |
-| Champagne gold | `#e4b96f` | Brand accent, primary actions, focus and selected states |
-| Success green | `#4bc49a` | Positive status only |
-| Alert red | `#f07878` | Error/destructive status only |
-| Information blue | `#83b7ff` | Informational status only |
+| Background | `#090b10` | Main application/page canvas |
+| Panel | `#11151e` | Cards, sidebar and primary surfaces |
+| Raised panel | `#171d29` | Secondary surfaces, controls and hover states |
+| Border | `#252d3b` | Dividers, outlines and card edges |
+| Primary text | `#f2f5fa` | Main headings and readable content |
+| Muted text | `#8c98aa` | Supporting text and labels |
+| Champagne gold | `#d6ad69` | Brand accent, primary actions, focus and selected states |
+| Success green | `#54c69a` | Positive status only |
+| Alert red | `#ef7777` | Error/destructive status only |
+| Information blue | `#79aaff` | Informational status only |
 
 ## Usage rules
 
@@ -41,16 +41,16 @@ Use the same names/values in new stylesheets:
 
 ```css
 :root {
-  --bg: #101722;
-  --panel: #182231;
-  --panel2: #202d3e;
-  --line: #2a394d;
-  --text: #f4f7fb;
-  --muted: #a0aec0;
-  --accent: #e4b96f;
-  --green: #4bc49a;
-  --red: #f07878;
-  --blue: #83b7ff;
+  --bg: #090b10;
+  --panel: #11151e;
+  --panel2: #171d29;
+  --line: #252d3b;
+  --text: #f2f5fa;
+  --muted: #8c98aa;
+  --accent: #d6ad69;
+  --green: #54c69a;
+  --red: #ef7777;
+  --blue: #79aaff;
   --radius: 16px;
 }
 ```

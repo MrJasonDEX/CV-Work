@@ -126,6 +126,7 @@ SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000006'
 SELECT pg_temp.assert_true((public.consume_join_code(repeat('a',64))->>'status')='pending','join code creates a pending request only');
 SELECT pg_temp.assert_denied('SELECT * FROM public.join_codes','authenticated cannot read stored join-code hashes');
 SELECT pg_temp.assert_denied('SELECT * FROM public.invitations','authenticated cannot read invitation token hashes');
+SELECT pg_temp.assert_denied('SELECT * FROM public.auth_signup_allowlist','authenticated cannot read trusted signup allowlist');
 DO $organisation_access_test$
 DECLARE v_result jsonb; v_request uuid;
 BEGIN

@@ -637,3 +637,85 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 
 /* Product polish — navigation hierarchy */
 #app{min-height:100dvh}
+
+
+/* BAR STOCK AI — consistent light controls and stocktake surfaces */
+.mobile-menu{
+ display:none;width:42px;height:42px;min-width:42px;padding:0;
+ align-items:center;justify-content:center;border:1px solid #e5dfef;
+ border-radius:12px;background:#fff;color:#6746b5;
+ box-shadow:0 1px 3px rgba(48,32,82,.05);font-size:19px;line-height:1;
+}
+.mobile-menu:hover,.mobile-menu:focus-visible{
+ background:#f7f4ff;color:#5635a4;border-color:#d9cef1;
+ box-shadow:0 0 0 3px rgba(118,81,213,.12);
+}
+.mobile-menu:active{background:#f0eaff;transform:translateY(1px)}
+@media(max-width:760px){
+ .mobile-menu{display:inline-flex}
+ .sidebar{box-shadow:10px 0 28px rgba(45,31,76,.12)}
+ .sidebar.open:before{background:rgba(35,27,52,.34)}
+}
+
+/* Stocktake: remove dark legacy surfaces and make each counting step clear */
+#pageContent .stocktake-area-manager,
+#pageContent #stocktakeSessionContent>.card,
+#pageContent #stocktakeSessionContent .card{
+ background:#fff!important;color:#302741!important;
+ border:1px solid #e8e2f0!important;
+ box-shadow:0 3px 14px rgba(48,32,82,.045)!important;
+}
+#pageContent .stocktake-area-row{
+ background:#fbfaff;border:1px solid #eee9f5;border-radius:14px;
+ padding:15px;margin:12px 0;
+}
+#pageContent .stocktake-area-row .section-head{margin:0 0 10px}
+#pageContent .stocktake-area-row strong,
+#pageContent .stocktake-group>h4,
+#pageContent .stocktake-product strong{color:#302347}
+#pageContent .stocktake-group{display:grid;gap:10px;margin:18px 0}
+#pageContent .stocktake-group>h4{margin:5px 0 2px;font-size:14px;font-weight:800}
+#pageContent .stocktake-product{
+ background:#fff!important;color:#302741!important;
+ border:1px solid #e8e2ef!important;border-radius:14px;
+ box-shadow:0 2px 9px rgba(48,32,82,.035)!important;padding:14px;
+}
+#pageContent .stocktake-product .section-head{margin:0;gap:12px}
+#pageContent .stocktake-counter button{
+ background:#f1edfb!important;color:#6040ae!important;
+ border:1px solid #e2d9f3!important;box-shadow:none!important;
+}
+#pageContent .stocktake-counter button:hover{background:#e9e1fb!important}
+#pageContent .stocktake-counter input{
+ background:#fff!important;color:#302741!important;
+ border:1px solid #ded7eb!important;box-shadow:none!important;
+}
+#pageContent .stocktake-fractions button{
+ background:#faf8fe!important;color:#604b84!important;
+ border:1px solid #e8e2f0!important;box-shadow:none!important;
+}
+#pageContent .stocktake-suggestions{
+ background:#f8f6fc!important;border:1px solid #eee9f5;
+ border-radius:13px;padding:14px;
+}
+#pageContent .stocktake-suggestions button,
+#pageContent .area-product-picker label{
+ background:#fff!important;color:#43375c!important;
+ border:1px solid #e8e2ef!important;
+}
+#pageContent .area-product-picker label:has(input:checked){
+ background:#f3efff!important;border-color:#cdbdf0!important;
+}
+#pageContent .stocktake-product .pill{white-space:nowrap}
+#pageContent .stocktake-product .stocktake-count-state{
+ background:#f1edfa;color:#66538a;border:1px solid #e8e1f3;
+}
+#pageContent .stocktake-product.variance-alert,
+#pageContent .variance-alert{background:#fff9ed!important;border-color:#efd8ad!important}
+#pageContent .stocktake-area-products .pill{background:#f1edfa;color:#66538a}
+@media(max-width:600px){
+ #pageContent .stocktake-area-row{padding:12px}
+ #pageContent .stocktake-product{padding:12px}
+ #pageContent .stocktake-product .section-head{align-items:flex-start}
+ #pageContent .stocktake-counter{grid-template-columns:46px minmax(60px,1fr) 46px;gap:7px}
+}

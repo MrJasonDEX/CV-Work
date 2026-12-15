@@ -226,7 +226,7 @@ check(js.includes("dashboard-welcome") && js.includes("Good morning") && js.incl
 check(js.includes("function go") && js.includes("Record stock") && js.includes("Build an order") && js.includes("Write handover") && js.includes("Log an issue"), "Dashboard quick actions must route to real workspace modules.");
 check(css.includes(".dashboard-welcome") && css.includes(".dashboard-metrics") && css.includes("@media(max-width:520px)"), "Dashboard responsive design system is missing.");
 
-check(html.includes("assets/css/main.css?v=12"), "Workspace stylesheet cache version must be refreshed after UX edits.");
+check(html.includes("assets/css/main.css?v=13"), "Workspace stylesheet cache version must be refreshed after UX edits.");
 check(css.includes(".modal-backdrop") && css.includes(".modal-card"), "Stocktake modal layout styles are missing.");
 check(css.includes(":focus-visible") && css.includes("env(safe-area-inset-bottom)"), "Accessible focus and mobile safe-area refinements are missing.");
 check(css.includes("@media(max-width:390px)") && css.includes(".stocktake-product"), "Small-screen stocktake layout refinements are missing.");
@@ -248,6 +248,11 @@ check(pricing.includes('data-label="Cost / stock unit"') && pricing.includes("Sa
 check(sales.includes("sales-steps") && sales.includes("sales-preview-summary") && sales.includes("Choose your till export"), "Sales import needs guided steps, preview summary and clear upload control.");
 check(sales.includes('data-label="Till product"') && sales.includes('aria-label="Match '), "Sales preview must have accessible match controls and mobile labels.");
 check(css.includes(".pricing-summary") && css.includes(".sales-steps") && css.includes(".sales-preview-table"), "Pricing and sales responsive screen styles are missing.");
+
+check(html.includes('aria-label="Main workspace navigation"') && html.includes("STOCK CONTROL") && html.includes("VENUE OPERATIONS") && html.includes("ADMINISTRATION"), "Workspace navigation must be grouped into clear product areas.");
+const publicHome = readFileSync(resolve(root, "index.html"), "utf8");
+check(!publicHome.includes("PRODUCT_ROADMAP.md") && !publicHome.includes("BRAND_GUIDELINES.md") && !publicHome.includes('id="roadmap"'), "Public product homepage must not link to removed Markdown documentation or unfinished roadmap.");
+check(css.includes("Product polish — navigation hierarchy") && css.includes("min-height:100dvh") && css.includes("position:sticky"), "Workspace product polish and mobile navigation improvements are missing.");
 
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");

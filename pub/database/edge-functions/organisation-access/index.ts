@@ -133,10 +133,11 @@ Deno.serve(async (req: Request) => {
         .update({ revoked_at: new Date().toISOString() }).eq("id", invitationId)
         .is("accepted_at", null).is("revoked_at", null).select("id").maybeSingle();
       if (error || !data) return reply(404, { error: "Customer invitation not found or already completed." });
-      await db.from("platform_audit_log").insert({
+      const { error: auditError } = await db.from("platform_audit_log").insert({
         actor_user_id: actor.id, action: "customer_owner_invitation_revoked",
         entity_type: "platform_invitation", entity_id: invitationId, details: {}
       });
+      if (auditError) return reply(500, { error: "Invitation was revoked, but the platform audit record could not be written." });
       return reply(200, { success: true });
     }
 

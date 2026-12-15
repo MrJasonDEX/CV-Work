@@ -19,7 +19,7 @@
 <section id="auth" class="auth-wrap">
 <div class="auth-card">
  <div class="brand">BAR STOCK <span>AI</span></div>
- <p class="sub">Chapmans Bar · Stock and operations management</p>
+ <p class="sub">Venue stock and operations management</p>
  <div id="loginFields">
   <label>Username</label>
   <input id="authUsername" autocomplete="username" placeholder="Your username">
@@ -31,7 +31,7 @@
  </div>
  <div id="signupFields" class="hidden">
   <h2>Request access</h2>
-  <p class="sub">Create your account. A Chapmans administrator must approve your access.</p>
+  <p class="sub">Create your account. A workspace administrator must approve your access.</p>
   <label>Email address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com">
   <label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
   <button class="primary" onclick="signUp()">Create account</button>
@@ -51,7 +51,7 @@
 <section id="app" class="hidden">
 <aside class="sidebar" id="sidebar">
  <div class="brand"><span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span><span class="brand-name">BAR STOCK <b>AI</b></span></div>
- <div class="workspace-chip"><span class="workspace-dot"></span><span><strong>Chapmans Bar</strong><small>Rutherglen workspace</small></span></div>
+ <div class="workspace-chip"><span class="workspace-dot"></span><span><strong id="workspaceName">Your workspace</strong><small>Venue workspace</small></span></div>
  <div class="nav">
   <div class="nav-label">WORKSPACE</div>
   <button data-page="dashboard" onclick="go('dashboard')"><i class="bi bi-grid-1x2-fill"></i> Dashboard</button>
@@ -81,11 +81,11 @@
 </aside>
 <main class="main">
  <header class="topbar">
-  <div style="display:flex;gap:10px;align-items:center"><button class="mobile-menu" aria-label="Open navigation menu" onclick="toggleMenu()"><i class="bi bi-list"></i></button><div><div class="eyebrow"><span class="live-dot"></span> CHAPMANS BAR · RUTHERGLEN</div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="todayLabel"></div></div></div>
+  <div style="display:flex;gap:10px;align-items:center"><button class="mobile-menu" aria-label="Open navigation menu" onclick="toggleMenu()"><i class="bi bi-list"></i></button><div><div class="eyebrow"><span class="live-dot"></span> <span id="workspaceEyebrowName">YOUR WORKSPACE</span></div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="todayLabel"></div></div></div>
   <div class="top-actions"><span class="pill role-pill" id="roleBadge">STAFF</span><button class="icon-btn" aria-label="Refresh data" title="Refresh" onclick="refreshData()"><i class="bi bi-arrow-clockwise"></i></button></div>
  </header>
  <div id="pageContent"></div>
- <footer><span>BAR STOCK AI</span><span>Chapmans Bar · Rutherglen</span><span><i class="bi bi-shield-lock"></i> Secure workspace</span></footer>
+ <footer><span>BAR STOCK AI</span><span id="workspaceFooter">Your workspace</span><span><i class="bi bi-shield-lock"></i> Secure workspace</span></footer>
 </main>
 </section>
 <div id="modalRoot"></div><div id="toastRoot"></div>
@@ -100,6 +100,6 @@
 <script src="modules/reports/operations.js?v=2"></script>
 <script src="modules/orders/paste-import.js?v=1"></script>
 <script src="modules/suppliers/suppliers.js?v=2"></script>
-<script src="assets/js/app.js?v=26"></script>
+<script src="assets/js/app.js?v=27"></script>
 </body>
 </html>

@@ -11,6 +11,11 @@
   const selected = (id) => id === workspaceId ? "selected" : "";
 
   async function render() {
+    try { return await renderContent(); }
+    catch (error) { return `<div class="notice error">${esc(error.message || "Organisation data could not be loaded.")}<button class="secondary" onclick="go('organisation')">Try again</button></div>`; }
+  }
+
+  async function renderContent() {
     if (!orgId()) return '<div class="notice warning">This venue is not linked to an organisation.</div>';
     const [orgResult, memberResult, venueResult, codeResult, inviteResult, requestResult] = await Promise.all([
       db.from("organisations").select("id,name,status,owner_user_id").eq("id", orgId()).maybeSingle(),

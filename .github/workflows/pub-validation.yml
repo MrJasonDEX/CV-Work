@@ -27,6 +27,7 @@ jobs:
           node-version: 22
       - name: Check application JavaScript syntax
         run: |
+          node --check pub/service-worker.js
           node --check pub/assets/js/app.js
           node --check pub/modules/organisation/organisation.js
           node --check pub/modules/events/events.js

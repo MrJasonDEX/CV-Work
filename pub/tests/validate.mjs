@@ -65,7 +65,7 @@ check(js.includes("supplierRecords.find(v=>v.id===p.supplier_id)") && js.include
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
 check(js.includes("function copyPreviousOrder") && js.includes("previous.stock_order_items") && js.includes("field.value=Number(item.quantity_to_order||0)"), "Order builder must safely reuse quantities from the latest matching saved order.");
 check(js.includes("↻ Load previous order quantities") && js.includes("does not save or receive anything"), "Previous-order reuse must be clearly labelled as a form-only copy.");
-check(html.includes("assets/js/app.js?v=31"), "Application bundle cache version must be refreshed after app.js changes.");
+check(html.includes("assets/js/app.js?v=32"), "Application bundle cache version must be refreshed after app.js changes.");
 check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");
@@ -110,6 +110,16 @@ check(reportsModule.includes('from("ops_shifts")') && reportsModule.includes('fr
 check(reportsModule.includes("requiredFor") && reportsModule.includes("expectedChecks"), "Reports must calculate completion against required shift templates.");
 const auditModule = readFileSync(resolve(root, "modules/audit/audit.js"), "utf8");
 check(html.includes("modules/audit/audit.js"), "Audit module is not loaded.");
+check(html.includes("modules/audit/audit.js?v=3"), "Audit module cache version must be refreshed after edits.");
+check(auditModule.includes('db.rpc("record_audit_event"') && !auditModule.includes('db.from("audit_log").insert'), "Audit writes must use the controlled database RPC.");
+check(js.includes('body:{...body,workspace_id:workspaceId}'), "Admin requests must include the selected workspace.");
+check(js.includes("Public self-registration is disabled") && !js.includes("db.auth.signUp("), "Public self-registration must remain disabled.");
+check(html.includes("Need access? Ask your manager") && html.includes("Ask your manager for an invitation"), "Login must direct uninvited staff to their manager.");
+const adminUsersEdge = readFileSync(resolve(root, "database/edge-functions/admin-users/index.ts"), "utf8");
+check(adminUsersEdge.includes("body.workspace_id") && adminUsersEdge.includes('eq("workspace_id", workspaceId)') && !adminUsersEdge.includes(".limit(1)"), "admin-users must authorise the explicit workspace, not the first membership.");
+check(adminUsersEdge.includes('auth.rpc("record_audit_event"'), "admin-users must fail closed when controlled audit logging fails.");
+const usernameLoginEdge = readFileSync(resolve(root, "database/edge-functions/username-login/index.ts"), "utf8");
+check(usernameLoginEdge.includes("MAX_ATTEMPTS") && usernameLoginEdge.includes("Incorrect username or password."), "Username login must use generic errors and attempt throttling.");
 check(html.includes("data-page=" + String.fromCharCode(34) + "audit" + String.fromCharCode(34)), "Audit navigation item is missing.");
 check(js.includes("audit:renderAuditLog") && js.includes('["team","settings","audit"]'), "Audit page must be registered and admin-restricted.");
 check(auditModule.includes('from("audit_log")') && auditModule.includes("function recordAudit") && auditModule.includes("function renderAuditLog"), "Audit trail reader or writer is missing.");

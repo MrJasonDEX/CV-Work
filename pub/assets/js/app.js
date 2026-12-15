@@ -72,15 +72,16 @@ async function startApp(u){
  const inviteParams=new URLSearchParams(location.search);
  const ownerInviteToken=inviteParams.get("owner_invite");
  const inviteToken=inviteParams.get("invite");
+ const inviteUsername=inviteParams.get("username");
  if(ownerInviteToken||inviteToken)history.replaceState({},document.title,location.pathname);
  if(ownerInviteToken){
   const {data:ownerInviteData,error:ownerInviteError}=await db.functions.invoke("organisation-access",{body:{action:"accept_platform_invitation",token:ownerInviteToken}});
   if(ownerInviteError||ownerInviteData?.error)message(ownerInviteData?.error||ownerInviteError.message||"Customer invitation could not be accepted.","error");
-  else message("Your organisation and first venue are ready. Loading your workspace…");
+  else message((inviteUsername ? "Your username is "+inviteUsername+". " : "")+"Your organisation and first venue are ready. Loading your workspace…");
  }else if(inviteToken){
   const {data:inviteData,error:inviteError}=await db.functions.invoke("organisation-access",{body:{action:"accept_invitation",token:inviteToken}});
   if(inviteError||inviteData?.error)message(inviteData?.error||inviteError.message||"Invitation could not be accepted.","error");
-  else message("Invitation accepted. Loading your venue access…");
+  else message((inviteUsername ? "Your username is "+inviteUsername+". " : "")+"Invitation accepted. Loading your venue access…");
  }
  const {data:membershipRows,error}=await db.from("workspace_members").select("workspace_id,role,email").eq("user_id",u.id);
  if(error){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not verify workspace access: "+error.message,"error")}

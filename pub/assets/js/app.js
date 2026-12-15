@@ -284,9 +284,12 @@ async function renderDashboard(){
 
 async function renderInventory(){
  const {data:supplierList,error:supplierError}=await db.from("suppliers").select("id,name").eq("workspace_id",workspaceId).order("name");
+ if(supplierError)return `<div class="notice error">Could not load suppliers: ${esc(supplierError.message)}</div>`;
  supplierRecords=supplierList||[];
- return `<div class="toolbar"><input id="inventorySearch" placeholder="Search products..." oninput="filterInventory()"><select id="categoryFilter" onchange="filterInventory()"><option value="">All categories</option>${[...new Set(products.map(p=>p.category).filter(Boolean))].sort().map(c=>`<option>${esc(c)}</option>`).join("")}</select><button class="primary" onclick="openProduct()">+ Add product</button></div>
- <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Pack</th><th>Supplier</th><th>Current stock</th><th>Reorder level</th><th>Status</th><th></th></tr></thead><tbody id="inventoryRows">${products.map(inventoryRow).join("")}</tbody></table></div>`;
+ const lowCount=products.filter(p=>levelStatus(p)==="Low stock").length;
+ return `<section class="inventory-heading"><div><div class="eyebrow">STOCK CONTROL</div><h2>Product inventory</h2><p class="muted">Search your catalogue, check stock levels and update product details.</p></div><div class="inventory-summary"><span><strong>${products.length}</strong> active products</span><span class="${lowCount?"inventory-low":""}"><strong>${lowCount}</strong> low stock</span></div></section>
+ <div class="toolbar inventory-toolbar"><input id="inventorySearch" aria-label="Search inventory" placeholder="Search by product, category or supplier…" oninput="filterInventory()"><select id="categoryFilter" aria-label="Filter inventory by category" onchange="filterInventory()"><option value="">All categories</option>${[...new Set(products.map(p=>p.category).filter(Boolean))].sort().map(c=>`<option>${esc(c)}</option>`).join("")}</select><button class="primary" onclick="openProduct()"><i class="bi bi-plus-lg"></i> Add product</button></div>
+ <div class="table-wrap inventory-table"><table><thead><tr><th>Product</th><th>Category</th><th>Pack</th><th>Supplier</th><th>Current stock</th><th>Reorder level</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inventoryRows">${products.map(inventoryRow).join("")}</tbody></table></div>${products.length?"":'<div class="empty inventory-empty"><i class="bi bi-box-seam"></i><h3>No products yet</h3><p>Add your first product to start managing venue stock.</p><button class="primary" onclick="openProduct()">Add your first product</button></div>'}`;
 }
 function inventoryRow(p){
  const low=levelStatus(p)==="Low stock",supplier=supplierRecords.find(v=>v.id===p.supplier_id)?.name||"Unassigned";

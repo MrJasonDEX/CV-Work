@@ -241,7 +241,7 @@ async function go(page){
  if(["team","settings","audit"].includes(page)&&!isAdmin())return toast("Administrator access required");
  if(page==="organisation"&&!isAdmin()&&!["owner","admin"].includes(organisationRole||""))return toast("Organisation owner/admin access required.");
  if(["pricing","sales","stock-value"].includes(page)&&!isManager())return toast("Manager access required");
- currentPage=page;closeMenu();
+ currentPage=page;document.querySelectorAll(".nav-group").forEach(group=>{if(group.querySelector(`[data-page="${page}"]`))group.open=true;});closeMenu();
  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  $("pageTitle").textContent=pageNames[page]||"Dashboard";
  $("todayLabel").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});

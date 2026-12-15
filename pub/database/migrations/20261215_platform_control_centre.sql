@@ -7,20 +7,26 @@ insert into public.platform_admins(user_id) select id from auth.users where lowe
 create or replace function private.is_platform_admin() returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.platform_admins where user_id=(select auth.uid())) $$;
 revoke all on function private.is_platform_admin() from public;
 grant execute on function private.is_platform_admin() to authenticated;
+drop policy if exists platform_admins_self_read on public.platform_admins;
 create policy platform_admins_self_read on public.platform_admins for select to authenticated using(user_id=(select auth.uid()));
 create table if not exists public.platform_settings(id boolean primary key default true check(id=true),payment_provider text not null default 'manual' check(payment_provider in('manual','revolut')),revolut_merchant_account_id text,revolut_environment text not null default 'sandbox' check(revolut_environment in('sandbox','production')),revolut_checkout_url text,billing_contact_email text,updated_at timestamptz not null default now(),updated_by uuid references auth.users(id));
 alter table public.platform_settings enable row level security;
 revoke all on public.platform_settings from anon,authenticated;
 grant select,insert,update on public.platform_settings to authenticated;
+drop policy if exists platform_settings_platform_admin on public.platform_settings;
 create policy platform_settings_platform_admin on public.platform_settings for all to authenticated using(private.is_platform_admin()) with check(private.is_platform_admin());
 create table if not exists public.subscription_plans(code text primary key,name text not null,monthly_price_pence integer not null default 0 check(monthly_price_pence>=0),annual_price_pence integer not null default 0 check(annual_price_pence>=0),venue_limit integer not null default 1 check(venue_limit>=1),description text,active boolean not null default true,sort_order integer not null default 0,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
 alter table public.subscription_plans enable row level security;
 grant select,insert,update,delete on public.subscription_plans to authenticated;
+drop policy if exists subscription_plans_platform_admin on public.subscription_plans;
 create policy subscription_plans_platform_admin on public.subscription_plans for all to authenticated using(private.is_platform_admin()) with check(private.is_platform_admin());
 insert into public.subscription_plans(code,name,monthly_price_pence,annual_price_pence,venue_limit,description,sort_order) values('starter','Starter',3900,39000,1,'Core pub operations for one venue.',1),('professional','Professional',7900,79000,1,'Workforce, payroll, finance and compliance.',2),('enterprise','Enterprise',14900,149000,5,'Multi-venue management and head-office controls.',3) on conflict(code) do update set name=excluded.name,monthly_price_pence=excluded.monthly_price_pence,annual_price_pence=excluded.annual_price_pence,venue_limit=excluded.venue_limit,description=excluded.description,sort_order=excluded.sort_order,updated_at=now();
 alter table public.subscription_accounts add column if not exists trial_started_at timestamptz,add column if not exists subscription_started_at timestamptz,add column if not exists current_period_end timestamptz,add column if not exists cancelled_at timestamptz,add column if not exists admin_notes text,add column if not exists billing_provider text not null default 'manual';
+drop policy if exists subscription_accounts_platform_admin on public.subscription_accounts;
 create policy subscription_accounts_platform_admin on public.subscription_accounts for all to authenticated using(private.is_platform_admin()) with check(private.is_platform_admin());
+drop policy if exists workspaces_platform_admin_read on public.workspaces;
 create policy workspaces_platform_admin_read on public.workspaces for select to authenticated using(private.is_platform_admin());
+drop policy if exists venues_platform_admin_read on public.venues;
 create policy venues_platform_admin_read on public.venues for select to authenticated using(private.is_platform_admin());
 create or replace function public.platform_create_customer_workspace(p_company_name text,p_venue_name text,p_owner_email text,p_plan_code text default 'starter',p_trial_days integer default 14,p_venue_limit integer default 1,p_admin_notes text default null) returns jsonb language plpgsql security definer set search_path='' as $$
 declare v_user_id uuid;v_workspace_id uuid;v_venue_id uuid;v_plan public.subscription_plans%rowtype;v_days integer:=greatest(0,least(coalesce(p_trial_days,14),90));

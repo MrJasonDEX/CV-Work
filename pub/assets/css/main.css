@@ -1240,3 +1240,12 @@ footer span:first-child{color:#7651d5!important;font-weight:900;letter-spacing:1
 #sidebar .nav-group:not([open])> :not(summary){display:none!important}
 #sidebar .nav-group[open]>button{display:flex!important}
 #sidebar .nav-group>summary{display:flex!important;cursor:pointer;touch-action:manipulation}
+
+/* Route loading and recoverable error states */
+#pageContent{transition:opacity .16s ease}
+#pageContent.page-render-loading{opacity:.68;pointer-events:none}
+#pageContent.page-render-loading:before{content:"";display:block;height:3px;width:100%;margin-bottom:12px;border-radius:99px;background:linear-gradient(90deg,#7651d5 0 34%,#e8e1f5 34% 100%);background-size:200% 100%;animation:page-loading 1.1s linear infinite}
+@keyframes page-loading{from{background-position:100% 0}to{background-position:-100% 0}}
+#pageContent .page-error-state{max-width:620px;margin:clamp(24px,6vh,70px) auto;padding:28px!important}
+#pageContent .page-error-state h2{margin:8px 0;font-size:22px;font-weight:850;color:#302347}
+@media(prefers-reduced-motion:reduce){#pageContent,#pageContent.page-render-loading:before{animation:none;transition:none}}

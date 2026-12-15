@@ -20,7 +20,7 @@ function tsAiOpen(task){tsAiTask=task;tsAiResult=null;tsAiAttachment=null;const 
 async function tsAiLoadFile(e){
  const f=e.target.files&&e.target.files[0];if(!f)return;
  if(f.size>4500000)return toast("Please use a file smaller than 4.5 MB");
- const textFile=/\\.(txt|csv|md|log)$/i.test(f.name)||f.type==="text/plain"||f.type==="text/csv";
+ const textFile=/\.(txt|csv|md|log)$/i.test(f.name)||f.type==="text/plain"||f.type==="text/csv";
  if(textFile){tsAiAttachment=null;$("tsAiInput").value=await f.text();$("tsAiInput").dispatchEvent(new Event("input"));return}
  if(f.type!=="application/pdf"&&!["image/png","image/jpeg","image/webp"].includes(f.type))return toast("Supported files: TXT, CSV, PDF, PNG, JPG and WEBP");
  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("File could not be read"));reader.readAsDataURL(f)});

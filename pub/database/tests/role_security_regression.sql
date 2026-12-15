@@ -56,7 +56,9 @@ VALUES
  ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','rls-dual@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
  ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','rls-bonly@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
  ('10000000-0000-0000-0000-000000000006','authenticated','authenticated','rls-join@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
- ('10000000-0000-0000-0000-000000000007','authenticated','authenticated','rls-invite@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now())
+ ('10000000-0000-0000-0000-000000000007','authenticated','authenticated','rls-invite@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000009','authenticated','authenticated','rls-platform-owner@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000010','authenticated','authenticated','rls-platform-outsider@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now())
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO public.organisations(id,name,owner_user_id)
@@ -72,6 +74,8 @@ INSERT INTO public.join_codes(id,organisation_id,workspace_id,code_hash,label,ap
 VALUES('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee','dddddddd-dddd-dddd-dddd-dddddddddddd','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',repeat('a',64),'Regression approval code',true,10,0,now()+interval '2 days','10000000-0000-0000-0000-000000000003');
 INSERT INTO public.invitations(id,organisation_id,workspace_id,email,role,token_hash,invited_by,expires_at)
 VALUES('ffffffff-ffff-ffff-ffff-ffffffffffff','dddddddd-dddd-dddd-dddd-dddddddddddd','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','rls-invite@barstock.invalid','staff',repeat('b',64),'10000000-0000-0000-0000-000000000003',now()+interval '2 days');
+INSERT INTO public.platform_invitations(id,email,organisation_name,first_workspace_name,token_hash,invited_by,expires_at)
+VALUES('11000000-0000-0000-0000-000000000011','rls-platform-owner@barstock.invalid','Regression Platform Customer','Regression First Venue',repeat('c',64),'8320f05c-3883-4172-889d-469521bd0250',now()+interval '2 days');
 
 INSERT INTO public.workspace_members(workspace_id,user_id,role,email) VALUES
  ('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','10000000-0000-0000-0000-000000000001','staff','rls-staff@barstock.invalid'),
@@ -134,6 +138,28 @@ BEGIN
  END;
 END
 $organisation_access_test$;
+DO $platform_onboarding_test$
+DECLARE v jsonb; v_org uuid; v_workspace uuid;
+BEGIN
+ PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000009',true);
+ v:=public.accept_platform_invitation(repeat('c',64));
+ IF v->>'status'<>'accepted' THEN RAISE EXCEPTION 'FAIL: customer owner invitation not accepted'; END IF;
+ v_org:=(v->>'organisation_id')::uuid; v_workspace:=(v->>'workspace_id')::uuid;
+ IF NOT EXISTS(SELECT 1 FROM public.organisation_members m WHERE m.organisation_id=v_org AND m.user_id=auth.uid() AND m.role='owner') THEN RAISE EXCEPTION 'FAIL: customer organisation owner missing'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.workspace_members wm WHERE wm.workspace_id=v_workspace AND wm.user_id=auth.uid() AND wm.role='owner') THEN RAISE EXCEPTION 'FAIL: customer first venue owner missing'; END IF;
+ v:=public.accept_platform_invitation(repeat('c',64));
+ IF v->>'status'<>'already_accepted' THEN RAISE EXCEPTION 'FAIL: platform invitation is not idempotent'; END IF;
+ IF (SELECT count(*) FROM public.platform_admins)<>0 THEN RAISE EXCEPTION 'FAIL: customer owner inherited platform admin privileges'; END IF;
+ PERFORM set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000010',true);
+ IF (SELECT count(*) FROM public.organisations o WHERE o.id=v_org)<>0 THEN RAISE EXCEPTION 'FAIL: platform customer organisation is visible to another user'; END IF;
+ BEGIN
+  PERFORM * FROM public.platform_invitations;
+  RAISE EXCEPTION 'FAIL: platform invitation table was directly readable';
+ EXCEPTION WHEN insufficient_privilege THEN
+  NULL;
+ END;
+END
+$platform_onboarding_test$;
 RESET ROLE;
 
 -- Anonymous must have no Data API access, even where an RLS policy would otherwise hide rows.

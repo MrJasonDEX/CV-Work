@@ -48,6 +48,8 @@ check(html.includes("modules/organisation/organisation.js?v=4"), "Organisation m
 
 const organisationModule = readFileSync(resolve(root, "modules/organisation/organisation.js"), "utf8");
 const organisationEdge = readFileSync(resolve(root, "database/edge-functions/organisation-access/index.ts"), "utf8");
+const adminEdge = readFileSync(resolve(root, "database/edge-functions/admin-users/index.ts"), "utf8");
+
 check(organisationModule.includes('api("create_venue"') && organisationModule.includes('api("invite"') && organisationModule.includes('api("create_join_code"'), "Organisation management actions are missing.");
 check(organisationModule.includes('api("invite_new_organisation_owner"') && organisationModule.includes("Onboard a new customer"), "Platform-admin customer onboarding UI is missing.");
 check(organisationModule.includes('id="orgInviteUsername"') && organisationModule.includes('id="platformOwnerUsername"'), "Staff and customer owner username fields are missing.");
@@ -69,6 +71,9 @@ check(organisationEdge.includes('action === "accept_invitation"') && organisatio
 check(organisationEdge.includes('action === "create_join_code"') && organisationEdge.includes('action === "review_join_request"'), "Organisation access Edge Function must support code management and approvals.");
 check(organisationEdge.includes('action === "invite_new_organisation_owner"') && organisationEdge.includes('action === "accept_platform_invitation"'), "Platform customer owner provisioning actions are missing.");
 check(organisationEdge.includes("validUsername") && organisationEdge.includes('from("usernames").insert'), "New invitations must reserve a username for username-based sign-in.");
+check(organisationEdge.includes('from("auth_signup_allowlist").upsert') && adminEdge.includes('from("auth_signup_allowlist").upsert'), "Every trusted invitation flow must use the server-side signup allowlist.");
+check(adminEdge.includes("Username is required") && adminEdge.includes("setup_password=1"), "Workspace invitations must reserve a username and start password setup.");
+
 const usernameLogin = readFileSync(resolve(root, "database/edge-functions/username-login/index.ts"), "utf8");
 check(usernameLogin.includes('from("organisation_members")') && usernameLogin.includes('eq("status", "active")'), "Organisation-only admins must be able to sign in with their username.");
 
@@ -90,6 +95,9 @@ check(existsSync(resolve(root, "database/migrations/20261215112154_platform_invi
 
 check(existsSync(resolve(root, "database/migrations/20261215111820_enforce_invitation_only_auth_signup.sql")), "Invitation-only signup migration is missing.");
 check(roleSecurityTest.includes("signup_gate_test") && roleSecurityTest.includes("uninvited public signup unexpectedly succeeded"), "Database regression suite must reject uninvited Auth account creation.");
+check(roleSecurityTest.includes("auth_signup_allowlist") && roleSecurityTest.includes("trusted signup allowlist"), "Database regression suite must prove user metadata cannot bypass invitation-only signup.");
+check(existsSync(resolve(root, "database/migrations/20261215113108_trusted_auth_signup_allowlist.sql")), "Trusted Auth signup allowlist migration is missing.");
+
 
 
 

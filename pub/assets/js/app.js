@@ -11,6 +11,10 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const isAdmin=()=>["owner","admin"].includes(userRole);
 const isOwner=()=>userRole==="owner";
 const isManager=()=>["owner","admin","manager"].includes(userRole);
+function updateOrganisationNav(){
+ const visible=organisationOnlyMode||["owner","admin"].includes(organisationRole||"");
+ document.querySelectorAll('[data-page="organisation"]').forEach(el=>el.classList.toggle("hidden",!visible));
+}
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const money=n=>"£"+Number(n||0).toFixed(2);
 const dateText=d=>d?new Date(d).toLocaleString("en-GB"):"—";
@@ -81,7 +85,7 @@ async function savePassword(){
  await startApp(user);
 }
 async function signOut(){
- await db.auth.signOut();user=null;workspaceId=null;organisationId=null;organisationRole=null;organisationOnlyMode=false;passwordSetupRequired=false;currentShift=null;
+ await db.auth.signOut();user=null;workspaceId=null;organisationId=null;organisationRole=null;organisationOnlyMode=false;passwordSetupRequired=false;updateOrganisationNav();currentShift=null;
  $("app").classList.add("hidden");$("auth").classList.remove("hidden");showLogin();
 }
 async function startApp(u){
@@ -116,7 +120,7 @@ async function startApp(u){
    const orgMember=orgRows[0];
    const {data:org}=await db.from("organisations").select("id,name").eq("id",orgMember.organisation_id).maybeSingle();
    if(org){
-    organisationId=org.id;organisationRole=orgMember.role;organisationOnlyMode=true;workspaceId=null;workspaceMemberships=[];workspaceName=org.name;userRole="staff";
+    organisationId=org.id;organisationRole=orgMember.role;organisationOnlyMode=true;updateOrganisationNav();workspaceId=null;workspaceMemberships=[];workspaceName=org.name;userRole="staff";
     $("workspaceName").textContent=org.name;$("workspaceEyebrowName").textContent=org.name.toUpperCase();$("workspaceFooter").textContent=org.name;
     $("workspaceSwitcher").classList.add("hidden");document.querySelector(".global-search-trigger")?.classList.add("hidden");
     $("auth").classList.add("hidden");$("app").classList.remove("hidden");
@@ -150,7 +154,7 @@ async function activateWorkspace(id){
  if(!membership)return toast("You do not have access to that venue.");
  workspaceId=membership.workspace_id;userRole=membership.role;workspaceName=membership.name;organisationId=membership.organisation_id;organisationOnlyMode=false;
  const {data:orgMembership}=await db.from("organisation_members").select("role,status").eq("organisation_id",organisationId).eq("user_id",user.id).eq("status","active").maybeSingle();
- organisationRole=orgMembership?.role||null;
+ organisationRole=orgMembership?.role||null;updateOrganisationNav();
  document.querySelectorAll(".org-mode-hidden").forEach(e=>e.classList.remove("org-mode-hidden"));document.querySelector(".global-search-trigger")?.classList.remove("hidden");
  localStorage.setItem("barstock.workspace."+user.id,workspaceId);
  $("workspaceName").textContent=workspaceName;

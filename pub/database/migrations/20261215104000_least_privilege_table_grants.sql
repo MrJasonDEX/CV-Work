@@ -1,0 +1,20 @@
+-- 004: least-privilege Data API grants. RLS remains the row-level authority.
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON ALL TABLES IN SCHEMA private FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.workspaces,public.workspace_members,public.access_requests,public.usernames,public.products,public.suppliers,public.stock_levels,public.stock_movements,public.stock_orders,public.stock_order_items,public.ops_shifts,public.ops_tasks,public.ops_task_checks,public.ops_handover_notes,public.ops_maintenance,public.ops_events,public.audit_log TO authenticated;
+GRANT UPDATE(name) ON public.workspaces TO authenticated;
+GRANT INSERT,UPDATE,DELETE ON public.products TO authenticated;
+GRANT INSERT,UPDATE,DELETE ON public.suppliers TO authenticated;
+GRANT INSERT,UPDATE,DELETE ON public.stock_orders TO authenticated;
+GRANT INSERT,UPDATE,DELETE ON public.stock_order_items TO authenticated;
+GRANT INSERT,UPDATE ON public.ops_shifts TO authenticated;
+GRANT INSERT,UPDATE,DELETE ON public.ops_tasks TO authenticated;
+GRANT INSERT,UPDATE ON public.ops_task_checks TO authenticated;
+GRANT INSERT,UPDATE ON public.ops_handover_notes TO authenticated;
+GRANT INSERT,UPDATE ON public.ops_maintenance TO authenticated;
+GRANT INSERT,UPDATE,DELETE ON public.ops_events TO authenticated;
+REVOKE ALL ON TABLE public.audit_log FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT ON TABLE public.audit_log TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM PUBLIC,anon,authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA private REVOKE ALL ON TABLES FROM PUBLIC,anon,authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA private REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC,anon,authenticated;

@@ -7,3 +7,71 @@
 @media(max-width:991px){.hero{padding:130px 0 80px}.product-window{transform:none}.floating-note{margin:-12px 0 0 10px}.section-pad{padding:75px 0}}
 @media(max-width:575px){.hero h1{letter-spacing:-2.5px}.hero-copy{font-size:15px}.hero-proof{gap:10px 15px}.window-body{padding:16px}.mini-stats{gap:6px}.mini-stats>div{padding:9px 7px}.mini-stats b{font-size:11px}.mini-stats span{font-size:8px}.floating-note{margin:12px 0 0}.section-pad{padding:65px 0}.workflow{padding:5px 16px}.workflow-step{gap:11px}.closing-panel{padding:25px 20px}.footer-links{gap:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* BAR STOCK AI — White & purple public brand */
+:root{color-scheme:light;--bg:#f8f7fc;--panel:#fff;--panel2:#f2effa;--line:#e9e4f2;--text:#241b39;--muted:#766f86;--accent:#7651d5;--green:#1a9a6a;--blue:#5d72d4}
+body{background:#fff;color:#241b39}
+.navbar{background:rgba(255,255,255,.93);border-bottom:1px solid #eeeaf5;box-shadow:0 4px 20px #30205a06}
+.navbar-brand,.footer-brand{color:#241b39}
+.navbar-brand b,.footer-brand b{color:#7651d5}
+.brand-mark{background:linear-gradient(145deg,#8c6be5,#6541c2);color:#fff}
+.nav-link{color:#6e6680!important}.nav-link:hover{color:#7651d5!important}
+.navbar-toggler{color:#4f4268;border-color:#e6e0f0}
+.btn-gold{background:linear-gradient(135deg,#8664e2,#6844c7);border-color:#7651d5;color:#fff;box-shadow:0 6px 18px #7651d52a}
+.btn-gold:hover{background:#5e3bb9;color:#fff}
+.btn-quiet,.btn-outline-gold{border:1px solid #ded6ee;color:#5f4b85;background:#fff}
+.btn-quiet:hover,.btn-outline-gold:hover{border-color:#7651d5;color:#6844c7;background:#f8f5ff}
+.hero{background:radial-gradient(ellipse at 85% 20%,#e9e0ff 0,transparent 35%),linear-gradient(135deg,#fff 0%,#faf8ff 55%,#f1edfc 100%)}
+.hero:after{opacity:.35;background-image:linear-gradient(#7651d50b 1px,transparent 1px),linear-gradient(90deg,#7651d50b 1px,transparent 1px)}
+.hero-glow{background:#8e6de514}
+.eyebrow{color:#7651d5}
+.pulse{background:#1a9a6a;box-shadow:0 0 0 5px #1a9a6a18}
+.hero h1{color:#241b39}
+.hero h1 span{color:#7651d5}
+.hero-copy{color:#716981}
+.hero-proof{color:#7e778e}
+.hero-proof i{color:#7651d5}
+.product-window{background:#fff;border:1px solid #e4def0;box-shadow:0 35px 100px #38245f1a}
+.window-head{border-color:#eeeaf5;color:#958da4}
+.window-dots i{background:#c9c2d6}
+.window-live{color:#19835c}
+.window-body{color:#2b2142}
+.window-greeting small{color:#7651d5}
+.window-greeting span,.mini-stats span{color:#817990}
+.mini-stats>div{background:#f8f6fc;border-color:#eae5f2}
+.mini-stats small,.mini-stats span{color:#898198}
+.mini-stats b{color:#33264e}
+.mini-stats b i,.window-list>div i{color:#7651d5}
+.window-list{border-color:#eeeaf5}
+.list-heading{color:#3b3051}
+.list-heading span,.window-list em{color:#9a92a8}
+.window-list>div:not(.list-heading){border-color:#f0edf5;color:#5e566f}
+.floating-note{background:#fff;border-color:#e5def2;box-shadow:0 15px 40px #38245f18;color:#33264e}
+.floating-note>i{color:#7651d5}
+.trustbar{background:#faf9fd;border-color:#eeeaf5;color:#777087}
+.section-pad{background:#fff}
+.section-intro h2,.section-alt h2,.closing h2{color:#261d3b}
+.section-intro p,.section-copy{color:#777087}
+.feature-card{background:#fff;border-color:#e9e4f1;box-shadow:0 7px 24px #33204f08}
+.feature-card:hover{border-color:#c9b9ef;box-shadow:0 16px 36px #4d328b12}
+.feature-icon{background:#f1edfc;border-color:#e4daf9;color:#7651d5}
+.feature-card h3,.roadmap-card h3{color:#302545}
+.feature-card p,.roadmap-card p{color:#777087}
+.feature-tag.live{background:#e9f8f0;color:#197c56;border-color:#cdeedb}
+.section-alt{background:#f8f7fc;border-color:#eeeaf5}
+.workflow{border-color:#e8e2f0;background:#fff}
+.workflow-step{border-color:#f0edf5}
+.step-number,.text-link{color:#7651d5}
+.workflow-step b{color:#34294a}
+.workflow-step p{color:#7b748a}
+.workflow-step>i{color:#8b7ba8}
+.roadmap-card{background:#fff;border-color:#e8e2f0;box-shadow:0 6px 22px #38245f08}
+.roadmap-card>i{color:#7651d5}
+.roadmap-card span{color:#725b9c;border-color:#e5def2;background:#f8f5ff}
+.closing-panel{background:radial-gradient(ellipse at 85% 15%,#d9ccff 0,transparent 38%),linear-gradient(135deg,#f4f0ff,#fff);border-color:#e4dcf3}
+.closing p{color:#6e6680}
+.closing-note{color:#827a91}
+.footer-links a{color:#777087}.footer-links a:hover{color:#7651d5}
+footer{background:#faf9fd;border-color:#eeeaf5;color:#777087}
+@media(max-width:991px){.hero{background:radial-gradient(ellipse at 80% 15%,#eee8ff 0,transparent 40%),linear-gradient(135deg,#fff,#f6f3fc)}}

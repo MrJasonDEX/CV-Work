@@ -47,11 +47,11 @@ check(html.includes("modules/organisation/organisation.css"), "Organisation mana
 check(html.includes("modules/organisation/organisation.js?v=4"), "Organisation management module cache version must be refreshed.");
 
 const organisationModule = readFileSync(resolve(root, "modules/organisation/organisation.js"), "utf8");
+const organisationEdge = readFileSync(resolve(root, "database/edge-functions/organisation-access/index.ts"), "utf8");
 check(organisationModule.includes('api("create_venue"') && organisationModule.includes('api("invite"') && organisationModule.includes('api("create_join_code"'), "Organisation management actions are missing.");
 check(organisationModule.includes('api("invite_new_organisation_owner"') && organisationModule.includes("Onboard a new customer"), "Platform-admin customer onboarding UI is missing.");
 check(organisationModule.includes('id="orgInviteUsername"') && organisationModule.includes('id="platformOwnerUsername"'), "Staff and customer owner username fields are missing.");
 
-const organisationEdge = readFileSync(resolve(root, "database/edge-functions/organisation-access/index.ts"), "utf8");
 check(js.includes('action:"accept_platform_invitation"') && js.includes("owner_invite"), "New customer owner invitation acceptance is not connected to login.");
 check(html.includes('id="passwordSetupFields"') && html.includes('onclick="savePassword()"'), "Invitation and recovery password setup form is missing.");
 check(js.includes('db.auth.updateUser({password})') && js.includes('setup_password=1'), "Password recovery and invitation password setup must complete in-app.");

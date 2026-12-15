@@ -60,7 +60,8 @@ create index if not exists payroll_adjustments_period_idx on public.payroll_adju
 create index if not exists expense_records_date_idx on public.expense_records(workspace_id,venue_id,expense_date desc);
 create index if not exists equipment_assets_venue_idx on public.equipment_assets(workspace_id,venue_id,status);
 create index if not exists maintenance_jobs_status_idx on public.maintenance_jobs(workspace_id,venue_id,status,reported_at desc);
-create unique index if not exists shift_cashups_unique_idx on public.shift_cashups(workspace_id,venue_id,trading_date,shift_label,recorded_by);
+drop index if exists public.shift_cashups_unique_idx;
+create unique index shift_cashups_unique_idx on public.shift_cashups(workspace_id,venue_id,trading_date,shift_label,recorded_by);
 alter table public.employee_profiles enable row level security;
 alter table public.staff_availability enable row level security;
 alter table public.shift_swap_requests enable row level security;

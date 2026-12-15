@@ -22,6 +22,8 @@ check(html.includes('id="workspaceSwitcher"') && js.includes("function switchWor
 check(html.includes('id="workspaceName"') && html.includes('id="workspaceEyebrowName"') && html.includes('id="workspaceFooter"'), "Workspace identity placeholders are missing.");
 check(!html.includes("Chapmans Bar") && !html.includes("Rutherglen") && !js.includes("Chapmans"), "Reusable workspace shell and defaults must not hard-code the initial venue.");
 const orderImporter = readFileSync(resolve(root, "modules/orders/paste-import.js"), "utf8");
+const pricing = readFileSync(resolve(root, "modules/pricing/pricing.js"), "utf8");
+const sales = readFileSync(resolve(root, "modules/sales/sales-import.js"), "utf8");
 check(html.includes("modules/orders/paste-import.js"), "Notepad order importer is not loaded.");
 check(js.includes("importOrderCounts()"), "Order builder is not connected to the stock-count importer.");
 check(orderImporter.includes("function importOrderCounts") && orderImporter.includes('p.order_cycle===cycle'), "Order importer must be scoped to the selected order cycle.");
@@ -197,13 +199,6 @@ check(js.includes("compliance:renderCompliance"), "Compliance route is not regis
 check(complianceModule.includes('from("ops_tasks")') && complianceModule.includes('from("ops_task_checks")'), "Compliance checklist is not using existing shift task tables.");
 check(complianceModule.includes("function toggleComplianceTask"), "Compliance task completion handler is missing.");
 
-if (failures.length) {
-  console.error("BAR STOCK AI validation failed:");
-  for (const failure of failures) console.error(`- ${failure}`);
-  process.exit(1);
-}
-console.log("BAR STOCK AI static validation passed.");
-
 check(html.includes('onclick="openGlobalSearch()"') && html.includes('id="globalSearchTitle"'), "Workspace-wide search control is missing.");
 check(js.includes("async function runGlobalSearch()") && js.includes('ilike("name",pattern)'), "Workspace-wide search must query authorised venue records.");
 
@@ -227,9 +222,17 @@ check(js.includes("if(supplierError)return") && js.includes("No products yet"), 
 check(css.includes(".inventory-heading") && css.includes(".inventory-summary") && css.includes(".inventory-table"), "Inventory page layout styles are missing.");
 check(css.includes("--accent:#6f4bc3") && css.includes("BAR STOCK AI — light purple workspace"), "Workspace must use the white and purple brand palette.");
 
-check(html.includes("modules/pricing/pricing.js?v=3") && html.includes("modules/sales/sales-import.js?v=4"), "Pricing and sales module cache versions must be refreshed.");
+check(html.includes("modules/pricing/pricing.js?v=3") && html.includes("modules/sales/sales-import.js?v=5"), "Pricing and sales module cache versions must be refreshed.");
 check(pricing.includes("pricingSearch") && pricing.includes("pricingCategoryFilter") && pricing.includes("pricing-summary"), "Pricing needs catalogue search, category filtering and completeness summary.");
 check(pricing.includes('data-label="Cost / stock unit"') && pricing.includes("Save price"), "Pricing rows must be accessible and mobile labelled.");
 check(sales.includes("sales-steps") && sales.includes("sales-preview-summary") && sales.includes("Choose your till export"), "Sales import needs guided steps, preview summary and clear upload control.");
 check(sales.includes('data-label="Till product"') && sales.includes('aria-label="Match '), "Sales preview must have accessible match controls and mobile labels.");
 check(css.includes(".pricing-summary") && css.includes(".sales-steps") && css.includes(".sales-preview-table"), "Pricing and sales responsive screen styles are missing.");
+
+if (failures.length) {
+  console.error("BAR STOCK AI validation failed:");
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exit(1);
+}
+console.log("BAR STOCK AI static validation passed.");
+

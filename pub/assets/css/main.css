@@ -351,3 +351,26 @@ table td button{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
 }
+
+/* Inventory — switch wide data tables into readable cards on phones */
+@media(max-width:600px){
+ #pageContent .table-wrap:has(#inventoryRows){overflow:visible;border:0;background:transparent}
+ #pageContent .table-wrap:has(#inventoryRows) table{display:block;min-width:0;width:100%}
+ #pageContent .table-wrap:has(#inventoryRows) thead{display:none}
+ #pageContent .table-wrap:has(#inventoryRows) tbody{display:grid;gap:10px}
+ #inventoryRows tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:10px 13px;background:#fff;border:1px solid #e9e5f1;border-radius:14px;box-shadow:0 4px 14px #38245f06}
+ #inventoryRows tr[style*="display: none"]{display:none!important}
+ #inventoryRows td{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;padding:9px 0;border:0;border-bottom:1px solid #f0edf5;font-size:11px;text-align:right}
+ #inventoryRows td:before{content:attr(data-label);color:#9188a2;font-size:9px;font-weight:800;letter-spacing:.45px;text-align:left;flex:0 0 auto}
+ #inventoryRows td:first-child{grid-column:1/-1;justify-content:flex-start;padding:7px 0 11px;border-bottom:1px solid #eae5f2;font-size:15px;text-align:left}
+ #inventoryRows td:first-child:before{display:none}
+ #inventoryRows td:nth-child(5){font-size:12px;font-weight:750}
+ #inventoryRows td:nth-child(7){border-bottom:0}
+ #inventoryRows td:last-child{border:0;justify-content:flex-end}
+ #inventoryRows td:last-child:before{display:none}
+ #inventoryRows td button{min-height:34px;padding:7px 11px;font-size:10px}
+}
+@media(max-width:360px){
+ #inventoryRows tr{grid-template-columns:1fr}
+ #inventoryRows td:first-child{grid-column:auto}
+}

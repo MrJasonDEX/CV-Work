@@ -63,3 +63,56 @@ async function tsAiSaveOrder(){
  const items=rows.map(x=>{const p=products.find(z=>z.id===x.matched_product_id);return {workspace_id:workspace,order_id:head.data.id,product_id:p.id,quantity_counted:null,quantity_ordered:Number(x.quantity),unit_cost:Number(p.unit_cost)||0}});
  const ins=await db.from("purchase_order_items").insert(items);if(ins.error)return toast("Draft order created but its lines failed: "+ins.error.message);await refresh();toast("Draft supplier order saved");go("orders");
 }
+
+/* Structured operational drafts with explicit save actions. */
+const tsAiPriorRender=tsAiRenderGeneric;
+tsAiRenderGeneric=function(){
+ if(tsAiTask==="incident_structuring"){tsAiRenderIncident();return}
+ if(tsAiTask==="maintenance_classification"){tsAiRenderMaintenance();return}
+ if(tsAiTask==="announcement_writer"){tsAiRenderAnnouncement();return}
+ if(tsAiTask==="event_copy"){tsAiRenderEvent();return}
+ if(tsAiTask==="checklist_generator"){tsAiRenderChecklist();return}
+ tsAiPriorRender();
+};
+function tsAiRenderIncident(){
+ const r=tsAiResult||{};$("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Check the facts and complete the required fields before saving.")+'</div><label>Incident type</label><input id="tsIncType" value="'+esc(r.incident_type||"Other")+'"><label>Severity</label><select id="tsIncSeverity"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="critical">Critical</option></select><label>When did it happen?</label><input id="tsIncTime" type="datetime-local" value="'+(r.occurred_at?esc(String(r.occurred_at).slice(0,16)):"")+'"><label>Description</label><textarea id="tsIncDesc" rows="5">'+esc(r.description||"")+'</textarea><label>Immediate action taken</label><textarea id="tsIncAction" rows="3">'+esc((r.immediate_actions||[]).join("\n"))+'</textarea><div class="notice">AI has only structured the supplied facts. Check the details and add missing information before saving the incident record.</div><button class="primary" onclick="tsAiSaveIncident()">Save incident report</button>';
+}
+async function tsAiSaveIncident(){
+ if(!venue||!venue.id)return toast("Select a venue first");const description=$("tsIncDesc").value.trim();if(!description)return toast("Incident description is required");
+ const result=await db.from("incident_reports").insert({workspace_id:workspace,venue_id:venue.id,incident_type:$("tsIncType").value.trim()||"Other",severity:$("tsIncSeverity").value,occurred_at:$("tsIncTime").value?new Date($("tsIncTime").value).toISOString():new Date().toISOString(),description:description,immediate_action:$("tsIncAction").value.trim()||null,reported_by:user.id,status:"open"});
+ if(result.error)return toast(result.error.message);toast("Incident report saved");go("operations");
+}
+function tsAiRenderMaintenance(){
+ const r=tsAiResult||{};$("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Review the maintenance request before saving.")+'</div><label>Request title</label><input id="tsMaintTitle" value="'+esc(r.title||"Maintenance request")+'"><label>Category</label><input id="tsMaintCategory" value="'+esc(r.category||"General")+'"><label>Priority</label><select id="tsMaintPriority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select><label>Location / asset</label><input id="tsMaintLocation" value="'+esc(r.location||r.asset||"")+'"><label>Description</label><textarea id="tsMaintDesc" rows="5">'+esc(r.description||"")+'</textarea><label>Immediate action</label><textarea id="tsMaintAction" rows="2">'+esc(r.immediate_action||"")+'</textarea><button class="primary" onclick="tsAiSaveMaintenance()">Create maintenance request</button>';
+}
+async function tsAiSaveMaintenance(){
+ const title=$("tsMaintTitle").value.trim(),description=$("tsMaintDesc").value.trim();if(!title)return toast("Request title is required");
+ const location=$("tsMaintLocation").value.trim();const fullDescription=(location?"Location / asset: "+location+"\n":"")+description+( $("tsMaintAction").value.trim()?"\nImmediate action: "+$("tsMaintAction").value.trim():"");
+ const result=await db.from("maintenance_jobs").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,title:title,description:fullDescription,priority:$("tsMaintPriority").value,status:"open",reported_by:user.id,reported_at:new Date().toISOString(),cost:0});
+ if(result.error)return toast(result.error.message);toast("Maintenance request created");go("maintenance");
+}
+function tsAiRenderAnnouncement(){
+ const r=tsAiResult||{};$("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Review the wording before saving as an unpublished draft.")+'</div><label>Announcement title</label><input id="tsAnnTitle" value="'+esc(r.title||"Staff announcement")+'"><label>Message</label><textarea id="tsAnnBody" rows="8">'+esc(r.message||"")+'</textarea><label>Priority</label><select id="tsAnnPriority"><option value="normal">Normal</option><option value="important">Important</option><option value="urgent">Urgent</option></select><div class="notice">This saves an unpublished draft. It will not appear to staff until a manager publishes it.</div><button class="primary" onclick="tsAiSaveAnnouncement()">Save announcement draft</button>';
+}
+async function tsAiSaveAnnouncement(){
+ if(!manager())return toast("Manager access required");const title=$("tsAnnTitle").value.trim(),body=$("tsAnnBody").value.trim();if(!title||!body)return toast("Title and message are required");
+ const result=await db.from("staff_announcements").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,title:title,body:body,priority:$("tsAnnPriority").value,published:false,created_by:user.id});
+ if(result.error)return toast(result.error.message);toast("Unpublished announcement draft saved");go("mywork");
+}
+function tsAiRenderEvent(){
+ const r=tsAiResult||{};$("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Review the event details and fill in the date and time.")+'</div><label>Event title</label><input id="tsEventTitle" value="'+esc(r.title||"")+'"><label>Start date and time</label><input id="tsEventStart" type="datetime-local"><label>End date and time (optional)</label><input id="tsEventEnd" type="datetime-local"><label>Public description</label><textarea id="tsEventDesc" rows="7">'+esc(r.public_description||"")+'</textarea><div class="notice">The event is saved as planned in the selected venue diary. It is not posted to social media.</div><button class="primary" onclick="tsAiSaveEvent()">Save event to pub diary</button>';
+}
+async function tsAiSaveEvent(){
+ if(!manager())return toast("Manager access required");if(!venue||!venue.id)return toast("Select a venue first");const title=$("tsEventTitle").value.trim(),start=$("tsEventStart").value;if(!title||!start)return toast("Event title and start date/time are required");
+ const end=$("tsEventEnd").value;const result=await db.from("pub_events").insert({workspace_id:workspace,venue_id:venue.id,title:title,event_type:"general",description:$("tsEventDesc").value.trim()||null,starts_at:new Date(start).toISOString(),ends_at:end?new Date(end).toISOString():null,status:"planned",created_by:user.id});
+ if(result.error)return toast(result.error.message);toast("Event saved to pub diary");go("operations");
+}
+function tsAiRenderChecklist(){
+ const r=tsAiResult||{},items=Array.isArray(r.records)?r.records:[];$("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Review each task before adding it to your venue checklist templates.")+'</div><label>Checklist title / section</label><input id="tsChecklistTitle" value="'+esc(r.title||"AI generated checklist")+'">'+items.map((x,i)=>'<div class="check"><input type="checkbox" id="tsCheck'+i+'" checked><label for="tsCheck'+i+'"><strong>'+esc(x.task||"Unnamed task")+'</strong><small>'+esc(x.instructions||"")+'</small></label></div>').join("")+'<button class="primary" onclick="tsAiSaveChecklist()">Add selected tasks to checklist templates</button>';
+}
+async function tsAiSaveChecklist(){
+ if(!manager())return toast("Manager access required");const items=tsAiResult.records||[],rows=items.filter((x,i)=>$("tsCheck"+i)&&$("tsCheck"+i).checked);if(!rows.length)return toast("Select at least one task");
+ const title=$("tsChecklistTitle").value.trim()||"AI generated checklist";const existing=await db.from("task_templates").select("sort_order").eq("workspace_id",workspace).order("sort_order",{ascending:false}).limit(1);const start=existing.data&&existing.data[0]?Number(existing.data[0].sort_order)+1:0;
+ const payload=rows.map((x,i)=>({workspace_id:workspace,title:String(x.task||"Task").trim(),instructions:x.instructions||null,section:title,stage:"throughout",required:x.required!==false,active:true,sort_order:start+i}));
+ const result=await db.from("task_templates").insert(payload);if(result.error)return toast(result.error.message);toast(rows.length+" checklist tasks added");go("operations");
+}

@@ -141,3 +141,9 @@ footer{color:#8b95a3;border-top:1px solid #e4e8ef;padding-top:17px}
  .role-pill{font-size:9px}
  #pageContent{max-width:100%}
 }
+
+.sidebar-backdrop{display:none}
+@media(max-width:760px){
+ .sidebar-backdrop:not(.hidden){display:block;position:fixed;inset:0;background:#10182780;border:0;border-radius:0;padding:0;z-index:19;box-shadow:none;backdrop-filter:blur(2px)}
+ body.menu-open{overflow:hidden}
+}

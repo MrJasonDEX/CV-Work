@@ -214,9 +214,18 @@ Deno.serve(async (req: Request) => {
         expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
       }).select("id").single();
       if (insertError || !row) return reply(500, { error: "Secure invitation record could not be created." });
+      const { error: allowlistError } = await db.from("auth_signup_allowlist").upsert({
+        email, invited_by: actor.id, source: "organisation_access",
+        expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString()
+      });
+      if (allowlistError) {
+        await db.from("invitations").delete().eq("id", row.id);
+        return reply(500, { error: "Secure invitation authorisation could not be created." });
+      }
       const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email, {
         redirectTo, data: { bar_stock_invite: true, organisation_id: organisationId, username }
       });
+      await db.from("auth_signup_allowlist").delete().eq("email", email);
       if (inviteError || !invited.user) {
         await db.from("invitations").delete().eq("id", row.id);
         return reply(400, { error: inviteError?.message ?? "Invitation email could not be sent." });

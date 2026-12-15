@@ -40,3 +40,15 @@ async function loadStockValueReport(){
 }
 function stocktakeAreasLabel(id){return stocktakeAreas?.find(a=>a.id===id)?.name||"Unassigned";}
 function exportStockValueCsv(){const r=stockValueReportData.rows||[];downloadCsv("bar-stock-ai-stock-value.csv",[["Product","Category","Quantity","Cost per stock unit","Stock value"],...r.map(x=>[x.name,x.category,x.qty,x.cost??"No cost",x.value??"No cost"])]);}
+
+async function loadDashboardStocktakeCard(){
+ const host=$("pageContent");if(!host||!isManager())return;
+ const {data,error}=await db.from("stocktakes").select("id,completed_at").eq("workspace_id",workspaceId).eq("status","completed").order("completed_at",{ascending:false}).limit(1);
+ if(error||!data?.length)return;
+ const session=data[0],{data:counts}=await db.from("stocktake_counts").select("product_id,expected_qty,counted_qty").eq("stocktake_id",session.id).not("counted_at","is",null);
+ const {data:prices}=await db.from("product_pricing").select("product_id,cost_price").eq("workspace_id",workspaceId);
+ const pmap=new Map((prices||[]).map(p=>[p.product_id,Number(p.cost_price)]));
+ const variance=(counts||[]).reduce((sum,c)=>sum+(pmap.has(c.product_id)?(Number(c.counted_qty)-Number(c.expected_qty))*pmap.get(c.product_id):0),0);
+ const card=document.createElement("section");card.className="card dashboard-stocktake-card";card.innerHTML='<div class="section-head"><div><h3>Last stocktake</h3><p class="muted small">'+esc(dateText(session.completed_at))+'</p></div><strong>'+money(variance)+'</strong></div><p class="muted small">Valued count variance · GP% available in Stock value & GP report.</p><button onclick="go(\'stock-value\')">View stock & GP reports</button>';
+ host.appendChild(card);
+}

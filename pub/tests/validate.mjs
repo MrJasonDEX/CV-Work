@@ -42,6 +42,8 @@ check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must neve
 check(css.includes(":root"), "Stylesheet root variables are missing.");
 check(html.includes('data-page="organisation"') && html.includes('modules/organisation/organisation.js'), "Organisation management navigation and module are missing.");
 check(html.includes("modules/organisation/organisation.css"), "Organisation management stylesheet is missing.");
+check(html.includes("modules/organisation/organisation.js?v=3"), "Organisation management module cache version must be refreshed.");
+
 const organisationModule = readFileSync(resolve(root, "modules/organisation/organisation.js"), "utf8");
 check(organisationModule.includes('api("create_venue"') && organisationModule.includes('api("invite"') && organisationModule.includes('api("create_join_code"'), "Organisation management actions are missing.");
 check(organisationModule.includes('api("invite_new_organisation_owner"') && organisationModule.includes("Onboard a new customer"), "Platform-admin customer onboarding UI is missing.");

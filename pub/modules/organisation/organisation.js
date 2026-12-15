@@ -17,13 +17,14 @@
 
   async function renderContent() {
     if (!orgId()) return '<div class="notice warning">This venue is not linked to an organisation.</div>';
-    const [orgResult, memberResult, venueResult, codeResult, inviteResult, requestResult] = await Promise.all([
+    const [orgResult, memberResult, venueResult, codeResult, inviteResult, requestResult, platformAdminResult] = await Promise.all([
       db.from("organisations").select("id,name,status,owner_user_id").eq("id", orgId()).maybeSingle(),
       db.from("organisation_members").select("role,status").eq("organisation_id", orgId()).eq("user_id", user.id).maybeSingle(),
       api("list_venues", { organisation_id: orgId() }),
       api("list_join_codes", { organisation_id: orgId() }),
       api("list_invitations", { organisation_id: orgId() }),
-      api("list_join_requests", { organisation_id: orgId() })
+      api("list_join_requests", { organisation_id: orgId() }),
+      db.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle()
     ]);
     if (orgResult.error) return `<div class="notice error">${esc(orgResult.error.message)}</div>`;
     const org = orgResult.data;
@@ -32,12 +33,28 @@
     const codes = codeResult.join_codes || [];
     const invites = inviteResult.invitations || [];
     const requests = requestResult.join_requests || [];
+    const platformAdmin = !!platformAdminResult.data;
+    const platformInvites = platformAdmin ? (await api("list_platform_invitations")).platform_invitations || [] : [];
     const venueOptions = venues.map(v => `<option value="${esc(v.id)}" ${selected(v.id)}>${esc(v.name)}</option>`).join("");
     return `
       <section class="org-hero">
         <div><div class="eyebrow">COMPANY CONTROL CENTRE</div><h2>${esc(org.name)}</h2><p>Manage your organisation, venues and controlled staff access from one place.</p></div>
         <div class="org-hero-meta"><span class="org-status active">${esc(memberResult.data.role.toUpperCase())}</span><span class="muted small">Organisation ${esc(org.status)}</span></div>
       </section>
+      ${platformAdmin ? `
+      <section class="card org-panel org-platform-panel">
+        <div class="section-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h3>Onboard a new customer</h3></div><span class="org-status active">PLATFORM ADMIN</span></div>
+        <p class="muted small">Invite a pub owner to create a separate organisation and first venue. Their data and team will be isolated from this pilot.</p>
+        <form class="org-form" onsubmit="organisationModule.inviteNewOrganisation(event)">
+          <div class="org-field-row"><div><label for="platformOwnerEmail">Owner email</label><input id="platformOwnerEmail" type="email" placeholder="owner@pub.co.uk" required></div><div><label for="platformOrganisationName">Organisation name</label><input id="platformOrganisationName" maxlength="120" placeholder="The Riverside Group" required></div></div>
+          <label for="platformFirstVenue">First venue name</label><input id="platformFirstVenue" maxlength="100" placeholder="The Riverside Bar" required>
+          <button class="primary" type="submit">Send new customer invitation</button>
+          <small>The invitation is email-bound, single-use and expires after seven days. The customer becomes owner of their own organisation.</small>
+        </form>
+        <div class="org-record-list">
+          ${platformInvites.map(i=>`<div class="org-record"><div><strong>${esc(i.organisation_name)}</strong><small>${esc(i.email)} · First venue: ${esc(i.first_workspace_name)} · ${date(i.created_at)}</small></div><div class="org-record-actions">${i.accepted_at?statusPill("accepted"):i.revoked_at?statusPill("revoked"):new Date(i.expires_at)<=new Date()?statusPill("expired"):`<button class="danger" onclick="organisationModule.revokePlatformInvitation('${esc(i.id)}')">Revoke</button>`}</div></div>`).join("") || '<div class="empty">No customer invitations sent yet.</div>'}
+        </div>
+      </section>` : ""}
       <div class="org-stat-grid">
         <div class="org-stat"><span>VENUES</span><strong>${venues.length}</strong><small>Linked to this organisation</small></div>
         <div class="org-stat"><span>OPEN INVITATIONS</span><strong>${invites.filter(x=>!x.accepted_at&&!x.revoked_at&&new Date(x.expires_at)>new Date()).length}</strong><small>Awaiting acceptance</small></div>
@@ -101,6 +118,26 @@
   }
 
   async function refresh() { await go("organisation"); }
+  async function inviteNewOrganisation(event) {
+    event.preventDefault();
+    const email = $("platformOwnerEmail").value.trim();
+    const organisationName = $("platformOrganisationName").value.trim();
+    const firstWorkspaceName = $("platformFirstVenue").value.trim();
+    try {
+      await api("invite_new_organisation_owner", { email, organisation_name: organisationName, first_workspace_name: firstWorkspaceName });
+      toast("New customer owner invitation sent");
+      await refresh();
+    } catch (error) { toast(error.message); }
+  }
+  async function revokePlatformInvitation(id) {
+    if (!confirm("Revoke this new customer invitation?")) return;
+    try {
+      await api("revoke_platform_invitation", { invitation_id: id });
+      toast("Customer invitation revoked");
+      await refresh();
+    } catch (error) { toast(error.message); }
+  }
+
   async function createVenue(event) {
     event.preventDefault();
     const name = $("orgVenueName").value.trim();
@@ -178,5 +215,5 @@
     } else message("Your join code was processed.");
   }
 
-  window.organisationModule = { render, createVenue, invite, createCode, revokeCode, revokeInvitation, review, requestJoin };
+  window.organisationModule = { render, createVenue, invite, createCode, revokeCode, revokeInvitation, review, requestJoin, inviteNewOrganisation, revokePlatformInvitation };
 })();

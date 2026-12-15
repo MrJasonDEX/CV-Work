@@ -85,9 +85,9 @@ SELECT pg_temp.assert_denied('DELETE FROM public.audit_log WHERE id=(SELECT id F
 SELECT pg_temp.assert_denied('TRUNCATE TABLE public.audit_log','staff cannot truncate audit log');
 SELECT pg_temp.assert_denied('UPDATE public.workspace_members SET role=''owner'' WHERE workspace_id=''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'' AND user_id=auth.uid()','staff cannot promote themselves');
 SELECT pg_temp.assert_denied('UPDATE public.ops_tasks SET title=title WHERE id=''30000000-0000-0000-0000-000000000001''','staff cannot edit task templates');
-SELECT pg_temp.assert_denied('INSERT INTO public.ops_events(workspace_id,title,created_by) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''forbidden' ',auth.uid())','staff cannot create events');
+SELECT pg_temp.assert_denied('INSERT INTO public.ops_events(workspace_id,title,created_by) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''forbidden'',auth.uid())','staff cannot create events');
 SELECT pg_temp.assert_denied('INSERT INTO public.stock_orders(workspace_id,order_cycle,created_by) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''Wednesday'',auth.uid())','staff cannot build orders');
-SELECT pg_temp.assert_denied('INSERT INTO public.ops_handover_notes(workspace_id,title,note,created_by) VALUES(''bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'',''cross venue'',''no' ',auth.uid())','staff cannot write handover into another workspace');
+SELECT pg_temp.assert_denied('INSERT INTO public.ops_handover_notes(workspace_id,title,note,created_by) VALUES(''bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'',''cross venue'',''no'',auth.uid())','staff cannot write handover into another workspace');
 SELECT pg_temp.assert_denied('SELECT public.record_stock_count(''20000000-0000-0000-0000-000000000002'',10,''cross venue'')','stock RPC rejects product from another workspace');
 SELECT public.record_stock_count('20000000-0000-0000-0000-000000000001',10,'RLS test count');
 SELECT public.record_stock_movement('20000000-0000-0000-0000-000000000001','adjustment',1,'RLS test plus');

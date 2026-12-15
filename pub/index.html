@@ -38,7 +38,35 @@
     .ticker-item b{color:var(--purple);font-size:15px;margin-right:18px}
     @keyframes ts-marquee{to{transform:translateX(-50%)}}
     @media(prefers-reduced-motion:reduce){.ticker-track{animation:none!important}}
-  </style>
+
+    /* Expanded product, workforce, finance and SaaS sections */
+    .expansion-section{background:#f5f2fb}
+    .expansion-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .expansion-card{display:flex;gap:16px;padding:21px;background:#fff;border:1px solid var(--line);border-radius:17px;min-width:0}
+    .expansion-icon{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#f0ebff;color:#6e49ce;display:grid;place-items:center;font-size:19px}
+    .expansion-card h3{font-size:14px;letter-spacing:-.02em;margin:1px 0 6px}
+    .expansion-card p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
+    .cap-status{display:inline-flex;margin-top:10px;padding:5px 8px;border-radius:99px;background:#f1edfa;color:#6b50aa;font-size:8px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+    .cap-status.live{background:#e5f6ed;color:#21815d}
+    .cap-status.build{background:#fff3dc;color:#9a6c1d}
+    .billing-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+    .billing-step{padding:20px;border:1px solid rgba(255,255,255,.14);border-radius:15px;background:rgba(255,255,255,.045)}
+    .billing-step b{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(172,145,244,.2);color:#d7caff;font-size:11px;margin-bottom:13px}
+    .billing-step strong{display:block;font-size:12px;margin-bottom:6px}
+    .billing-step span{display:block;font-size:10px;line-height:1.65;color:#c4bdcf}
+    .price-amount{font-size:34px;letter-spacing:-.06em;font-weight:850;margin:6px 0 2px}
+    .price-amount small{font-size:11px;letter-spacing:0;font-weight:600;color:#8c8499}
+    .price-card .btn{width:100%;margin-top:18px}
+    .faq-list{max-width:850px;margin:0 auto;display:grid;gap:10px}
+    .faq-list details{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 19px}
+    .faq-list summary{cursor:pointer;font-size:12px;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:15px}
+    .faq-list summary::-webkit-details-marker{display:none}
+    .faq-list summary:after{content:"+";font-size:17px;color:var(--purple)}
+    .faq-list details[open] summary:after{content:"−"}
+    .faq-list details p{font-size:11px;line-height:1.75;color:var(--muted);margin:12px 0 0}
+    .pricing-footnote{font-size:10px;line-height:1.7;color:#8b8498;text-align:center;max-width:800px;margin:18px auto 0}
+    @media(max-width:640px){.expansion-grid,.billing-steps{grid-template-columns:1fr}.expansion-card{padding:17px;gap:12px}.price-amount{font-size:31px}}
+\n  </style>
 </head>
 <body>
   <div class="announcement"><strong>Built for the people behind the bar.</strong> One connected workspace for better-run venues.</div>
@@ -49,7 +77,7 @@
         <span>TAVERNSTACK<small>PUB & HOSPITALITY OPERATIONS</small></span>
       </a>
       <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
-        <a href="#platform">Platform</a><a href="#features">What it does</a><a href="#workflow">How it works</a><a href="#teams">For your team</a><a href="#pricing">Pricing</a>
+        <a href="#platform">Platform</a><a href="#features">What it does</a><a href="#workflow">How it works</a><a href="#teams">For your team</a><a href="#capabilities">Capabilities</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
       </nav>
       <div class="nav-actions"><a class="btn btn-primary" href="/pub/app/">Open the management app <span aria-hidden="true">↗</span></a><button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     </div>
@@ -62,7 +90,7 @@
           <span class="eyebrow"><i></i> THE OPERATING SYSTEM FOR PUBS</span>
           <h1>RUN THE WHOLE<br><em>HOUSE.</em></h1>
           <p class="hero-copy">From spirit counts and keg orders to shift handovers, compliance and group-wide reporting — one connected operating system built around how pubs actually run.</p>
-          <div class="hero-actions"><a class="btn btn-primary" href="#platform">Discover the platform <span aria-hidden="true">→</span></a><a class="btn btn-quiet" href="#features">See what’s included</a></div>
+          <div class="hero-actions"><a class="btn btn-primary" href="/pub/app/">Get started <span aria-hidden="true">→</span></a><a class="btn btn-quiet" href="#capabilities">Explore all capabilities</a></div>
           <div class="hero-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Built around the realities of the trade. From the cellar to the close.</div>
         </div>
         <div class="visual-wrap" aria-label="Illustrative TAVERNSTACK venue dashboard preview">
@@ -155,21 +183,70 @@
     </section>
 
 
-    <section class="section" id="pricing"><div class="wrap"><div class="section-head reveal"><span class="eyebrow">A platform that can grow with you</span><h2>For one local pub.<br>Or an entire estate.</h2><p>TAVERNSTACK is being shaped for independent venues, growing operators and larger pub groups. Packages and pricing will be confirmed as the platform develops.</p></div><div class="pricing-grid">
-      <article class="price-card reveal"><span class="plan">Independent</span><h3>One venue</h3><p>Bring the essential routines of a single pub into one organised workspace.</p><ul><li>Stock and stocktakes</li><li>Supplier order workflows</li><li>Daily tasks and handovers</li></ul><span class="plan-note">Package details coming soon</span></article>
-      <article class="price-card featured reveal"><span class="plan">Growing operator</span><h3>Multiple venues</h3><p>Support managers and teams across a growing collection of hospitality sites.</p><ul><li>Venue-level operations</li><li>Consistent processes</li><li>Management oversight</li></ul><span class="plan-note">Package details coming soon</span></article>
-      <article class="price-card reveal"><span class="plan">Enterprise</span><h3>Pub groups</h3><p>A foundation for larger operators looking for visibility and consistency across an estate.</p><ul><li>Multi-site reporting concepts</li><li>Role-based working</li><li>Central operational visibility</li></ul><span class="plan-note">Enterprise requirements to be discussed</span></article>
-    </div></div></section>
+    <section class="section expansion-section" id="capabilities">
+      <div class="wrap">
+        <div class="section-head reveal"><span class="eyebrow">The bigger TavernStack picture</span><h2>More than stock.<br>Run the whole business.</h2><p>One connected platform for the people, money, equipment and daily routines behind a successful pub. These are the ten expansion projects shaping the full TavernStack product.</p></div>
+        <div class="expansion-grid">
+          <article class="expansion-card reveal"><span class="expansion-icon">◷</span><div><h3>Payroll-ready timesheets & wage control</h3><p>Clock-in and clock-out records, breaks, approved hours, hourly rates, overtime rules, wage cost estimates and payroll-ready exports. Managers review exceptions before hours are finalised.</p><span class="cap-status build">Expansion project</span></div></article>
+          <article class="expansion-card reveal"><span class="expansion-icon">♙</span><div><h3>Employee profiles & holiday allowances</h3><p>Staff records, job roles, contact details, employment documents, training records, holiday balances, leave requests and absence history with controlled access to personal information.</p><span class="cap-status build">Expansion project</span></div></article>
+          <article class="expansion-card reveal"><span class="expansion-icon">▦</span><div><h3>Rotas, availability & shift swaps</h3><p>Publish rotas, collect availability, manage time-off requests, offer shifts, request swaps and give managers a clear calendar of staffing gaps and cover.</p><span class="cap-status build">Expansion project</span></div></article>
+          <article class="expansion-card reveal"><span class="expansion-icon">£</span><div><h3>Daily cash-up & financial reporting</h3><p>Record cash, card, refunds, paid-outs and takings; reconcile expected against counted cash; review discrepancies and report sales, gross profit and labour percentage.</p><span class="cap-status">Core finance foundation</span></div></article>
+          <article class="expansion-card reveal"><span class="expansion-icon">▤</span><div><h3>Invoice scanning & expense tracking</h3><p>Capture supplier invoices, extract key details for review, match invoices to orders and deliveries, track operating expenses and organise records for bookkeeping and VAT workflows.</p><span class="cap-status build">Expansion project</span></div></article>
+          <article class="expansion-card reveal"><span class="expansion-icon">⌁</span><div><h3>Advanced stock forecasting</h3><p>Use sales, stocktakes, historic usage, lead times and upcoming events to suggest replenishment, flag unusual variances and help reduce over-ordering and stockouts.</p><span class="cap-status build">Expansion project</span></div></article>
+          <article class="expansion-card reveal"><span class="expansion-icon">✓</span><div><h3>Compliance & inspection centre</h3><p>Centralise opening and closing checks, cleaning schedules, temperature logs, cellar checks, food-safety records, incident and refusal logs, inspection evidence and renewal reminders.</p><span class="cap-status">Operational foundation</span></div></article>
+          <article class="expansion-card reveal"><span class="expansion-icon">⌖</span><div><h3>QR maintenance & equipment register</h3><p>Give equipment a QR identity so staff can report faults on the spot. Track assets, service history, photos, contractors, warranties, inspection dates, costs and repair status.</p><span class="cap-status build">Expansion project</span></div></article>
+          <article class="expansion-card reveal"><span class="expansion-icon">▥</span><div><h3>Multi-pub head-office dashboard</h3><p>Compare sales, wages, stock, purchasing, compliance and maintenance across venues. Set group standards, manage permissions and see which locations need attention.</p><span class="cap-status build">Expansion project</span></div></article>
+          <article class="expansion-card reveal"><span class="expansion-icon">◎</span><div><h3>Subscriptions & customer onboarding</h3><p>Company accounts, configurable plans, trial periods, venue limits, onboarding controls, billing status and a platform-owner view for managing TavernStack customers.</p><span class="cap-status">Platform controls foundation</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing"><div class="wrap">
+      <div class="section-head reveal"><span class="eyebrow">Simple plans for hospitality</span><h2>Start with one pub.<br>Scale when you're ready.</h2><p>Choose the level of operational control that fits your business. Plans are structured per company, with venue allowances for growing operators.</p></div>
+      <div class="pricing-grid">
+        <article class="price-card reveal"><span class="plan">Starter · Independent pub</span><h3>Starter</h3><div class="price-amount">£39<small> / month</small></div><p>For a single venue bringing its day-to-day operation into one workspace.</p><ul><li>1 venue included</li><li>Stock control & stocktakes</li><li>Supplier ordering workflows</li><li>Shift tasks & handovers</li><li>Core operational reporting</li></ul><span class="plan-note">A straightforward starting point for one pub.</span><a class="btn btn-quiet" href="/pub/app/">Get started</a></article>
+        <article class="price-card featured reveal"><span class="plan">Professional · Full operations</span><h3>Professional</h3><div class="price-amount">£79<small> / month</small></div><p>For operators who want stronger workforce, finance and compliance control.</p><ul><li>1 venue included</li><li>Everything in Starter</li><li>Workforce & rota tools as released</li><li>Cash-up & wage reporting</li><li>Compliance and maintenance tools</li></ul><span class="plan-note">For a pub team that wants more control.</span><a class="btn btn-primary" href="/pub/app/">Get started</a></article>
+        <article class="price-card reveal"><span class="plan">Enterprise · Pub groups</span><h3>Enterprise</h3><div class="price-amount">£149<small> / month</small></div><p>For multi-site operators who need central oversight and consistent ways of working.</p><ul><li>Up to 5 venues included</li><li>Everything in Professional</li><li>Group-level reporting direction</li><li>Central company administration</li><li>Additional venue capacity available</li></ul><span class="plan-note">For growing groups and multi-site operators.</span><a class="btn btn-quiet" href="/pub/app/">Talk to us / get started</a></article>
+      </div>
+      <p class="pricing-footnote">Prices shown are proposed launch pricing in GBP, billed monthly, and are not yet a live checkout offer. Final plan inclusions, VAT treatment, billing terms and payment processing will be confirmed before subscriptions open. Some capabilities above are expansion projects and are not yet available in the live app.</p>
+    </div></section>
+    <section class="section assurance" id="billing"><div class="wrap">
+      <div class="assurance-grid"><div class="reveal"><span class="eyebrow">From trial to subscription</span><h2>Clear onboarding.<br>No billing surprises.</h2><p>Each customer company gets its own workspace. A trial can be assigned by the TavernStack platform team, with the selected plan and venue allowance recorded against that company. Payment collection will be enabled once the secure payment integration is ready.</p></div>
+      <div class="assurance-list reveal">
+        <div class="assurance-item"><strong>1 · Create your account</strong><span>The company owner registers for a TavernStack login and provides the business details.</span></div>
+        <div class="assurance-item"><strong>2 · Set up the workspace</strong><span>The company, first venue, owner access and chosen plan are configured.</span></div>
+        <div class="assurance-item"><strong>3 · Explore the trial</strong><span>A trial period gives the team time to set up the venue and explore the available tools.</span></div>
+        <div class="assurance-item"><strong>4 · Choose ongoing billing</strong><span>When payment processing is live, the customer can confirm a plan and pay through a secure checkout.</span></div>
+      </div></div>
+      <div class="billing-steps">
+        <div class="billing-step"><b>01</b><strong>Company-based accounts</strong><span>One customer account can manage its workspace, people and permitted venues.</span></div>
+        <div class="billing-step"><b>02</b><strong>Flexible trial administration</strong><span>Trial length, plan and venue allowance can be configured by the platform owner.</span></div>
+        <div class="billing-step"><b>03</b><strong>Secure payment connection</strong><span>Revolut Merchant integration is planned; entering an account reference does not itself collect payments.</span></div>
+      </div>
+    </div></section>
+    <section class="section" id="faq"><div class="wrap"><div class="section-head reveal"><span class="eyebrow">Good to know</span><h2>Questions, answered.</h2><p>A straightforward view of what TavernStack is designed to do and how access will work.</p></div>
+      <div class="faq-list reveal">
+        <details><summary>Is TavernStack just a stock management tool?</summary><p>No. Stock and purchasing are important foundations, but the product direction covers workforce management, payroll-ready hours, cash-up, financial reporting, invoices, compliance, maintenance and multi-venue oversight.</p></details>
+        <details><summary>Can an independent pub use it?</summary><p>Yes. The Starter plan is designed around one venue. The wider platform is being developed so a business can add more operational tools as it grows.</p></details>
+        <details><summary>Can a pub group manage several venues?</summary><p>That is a core product goal. Company-level workspaces and venue allowances are part of the subscription structure, with group-wide reporting and head-office tools in the expansion programme.</p></details>
+        <details><summary>How do free trials work?</summary><p>The platform owner can create a customer workspace and assign a trial period. Self-service trial signup and automated conversion to paid subscriptions will follow once onboarding and payment processing are connected.</p></details>
+        <details><summary>Can I pay with Revolut?</summary><p>Revolut is the intended payment provider to integrate. A Revolut Pro account alone does not automatically enable recurring SaaS billing; the appropriate Revolut Merchant/API setup, secure checkout and webhook handling must be completed first.</p></details>
+        <details><summary>Are all the features available today?</summary><p>No. The homepage distinguishes the existing operational foundation from the expansion projects being built. Payroll calculations, full HR records, invoice extraction, forecasting and some multi-site capabilities must not be treated as live until released and tested.</p></details>
+      </div>
+    </div></section>
     <section class="section assurance" id="trust"><div class="wrap assurance-grid"><div class="reveal"><span class="eyebrow">Designed for responsible operations</span><h2>Clear controls.<br>Accountable teams.</h2><p>Operational software needs to give businesses confidence in who can see information, who can make changes and what has happened. These are core design priorities for the platform — not claims that every control is already live.</p></div><div class="assurance-list reveal">
       <div class="assurance-item"><strong>Roles & permissions</strong><span>Separate responsibilities for owners, managers and team members.</span></div><div class="assurance-item"><strong>Venue separation</strong><span>Keep each venue’s operational information appropriately organised.</span></div><div class="assurance-item"><strong>Audit history</strong><span>Build a traceable record of important stock and operational changes.</span></div><div class="assurance-item"><strong>Data protection</strong><span>Develop secure access and sensible handling of business information.</span></div>
     </div></div></section>
-    <section class="section" id="roadmap"><div class="wrap"><div class="section-head reveal"><span class="eyebrow">Where the platform can go next</span><h2>Smarter tools for<br>better decisions.</h2><p>Our longer-term direction is to reduce repetitive admin and help teams act on the information they already collect.</p></div><div class="roadmap-grid">
-      <article class="roadmap-card reveal"><small>Planned capability</small><h3>AI-assisted ordering</h3><p>Use previous orders, stock levels and venue routines to help prepare replenishment suggestions.</p></article><article class="roadmap-card reveal"><small>Planned capability</small><h3>Variance insights</h3><p>Highlight unusual stock movement and help managers focus on the exceptions that matter.</p></article><article class="roadmap-card reveal"><small>Planned capability</small><h3>Supplier connections</h3><p>Explore ways to reduce re-keying and make supplier workflows more connected.</p></article>
-    </div><p class="section-kicker">Roadmap items are planned concepts and are not represented as currently available features.</p></div></section>
+    <section class="section" id="roadmap"><div class="wrap"><div class="section-head reveal"><span class="eyebrow">Built in sensible stages</span><h2>One platform.<br>Connected in the right order.</h2><p>The expansion programme focuses first on the people and numbers that managers need every day, then extends into finance, compliance, equipment and group-wide control.</p></div><div class="roadmap-grid">
+      <article class="roadmap-card reveal"><small>Priority 01 · Workforce</small><h3>People, rotas & payroll</h3><p>Timesheets, wage calculations, employee profiles, holiday allowances, staff availability and shift swaps.</p></article>
+      <article class="roadmap-card reveal"><small>Priority 02 · Finance</small><h3>Cash, invoices & expenses</h3><p>Daily cash-up, financial reporting, invoice capture, expense tracking and cost visibility.</p></article>
+      <article class="roadmap-card reveal"><small>Priority 03 · Operations</small><h3>Stock, safety & assets</h3><p>Advanced forecasting, inspection records, QR maintenance and equipment lifecycle management.</p></article>
+      <article class="roadmap-card reveal"><small>Priority 04 · Growth</small><h3>Head office & subscriptions</h3><p>Multi-pub oversight, customer onboarding, configurable trials, plan controls and secure billing.</p></article>
+    </div><p class="section-kicker">This is the product development sequence, not a claim that every listed capability is already released.</p></div></section>
     <section class="closing"><div class="wrap"><div class="closing-panel reveal"><div><h2>Make every shift<br>count for more.</h2><p>One connected workspace for the work behind a well-run venue.</p></div><a class="btn btn-primary" href="/pub/app/">Open TavernStack <span aria-hidden="true">→</span></a></div></div></section>
   </main>
 
-  <footer class="footer"><div class="wrap"><div class="footer-top"><div><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">T<span>+</span></span><span>TAVERNSTACK<small>HOSPITALITY OPERATIONS</small></span></a><p class="footer-copy">A clearer way to manage stock, performance and the everyday work of hospitality.</p></div><div class="footer-links"><div class="footer-col"><strong>Platform</strong><a href="#features">Features</a><a href="#platform">How it connects</a><a href="#teams">Who it’s for</a></div><div class="footer-col"><strong>Explore</strong><a href="#top">Home</a><a href="#workflow">Workflow</a><a href="#demo">Interactive demo</a><a href="#pricing">Pricing</a><a href="#trust">Trust & controls</a><a href="/pub/app/">Management app sign in</a></div></div></div><div class="footer-bottom"><span>© <span id="year">2026</span> TAVERNSTACK. All rights reserved.</span><span>Designed for hospitality. Built for the shift.</span></div></div></footer>
+  <footer class="footer"><div class="wrap"><div class="footer-top"><div><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">T<span>+</span></span><span>TAVERNSTACK<small>HOSPITALITY OPERATIONS</small></span></a><p class="footer-copy">A clearer way to manage stock, performance and the everyday work of hospitality.</p></div><div class="footer-links"><div class="footer-col"><strong>Platform</strong><a href="#features">Features</a><a href="#platform">How it connects</a><a href="#teams">Who it’s for</a></div><div class="footer-col"><strong>Explore</strong><a href="#top">Home</a><a href="#workflow">Workflow</a><a href="#demo">Interactive demo</a><a href="#pricing">Pricing</a><a href="#billing">Subscriptions</a><a href="#faq">FAQ</a><a href="#trust">Trust & controls</a><a href="/pub/app/">Management app sign in</a></div></div></div><div class="footer-bottom"><span>© <span id="year">2026</span> TAVERNSTACK. All rights reserved.</span><span>Designed for hospitality. Built for the shift.</span></div></div></footer>
   <script>
 
     const demoTabs=[...document.querySelectorAll('.demo-tab')];

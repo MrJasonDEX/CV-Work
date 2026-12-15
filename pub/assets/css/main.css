@@ -1325,3 +1325,14 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible,in
  .connection-status{min-height:28px;padding:4px 7px;font-size:9px}
  .connection-status i{font-size:11px}
 }
+
+
+/* Navigation visibility is derived from permitted links, never viewport or disclosure state. */
+#sidebar .nav-group:not(.hidden){
+ display:block!important;visibility:visible!important;flex:0 0 auto!important;
+}
+#sidebar .nav-group:not(.hidden)>summary{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+}
+#sidebar .nav-group.hidden{display:none!important;visibility:hidden!important}
+#sidebar .nav{min-height:0!important;align-content:flex-start!important}

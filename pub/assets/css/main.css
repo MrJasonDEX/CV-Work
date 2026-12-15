@@ -1233,3 +1233,10 @@ footer span:first-child{color:#7651d5!important;font-weight:900;letter-spacing:1
 #sidebar .nav-group>summary{cursor:pointer;touch-action:manipulation}
 #sidebar .nav-group[open]>summary:after{transform:rotate(45deg)!important}
 #sidebar .nav-group:not([open])>summary:after{transform:rotate(-45deg)!important}
+
+
+/* Fix native details disclosure: explicit child visibility beats button display rules */
+#sidebar .nav-group.hidden{display:none!important}
+#sidebar .nav-group:not([open])> :not(summary){display:none!important}
+#sidebar .nav-group[open]>button{display:flex!important}
+#sidebar .nav-group>summary{display:flex!important;cursor:pointer;touch-action:manipulation}

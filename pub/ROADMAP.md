@@ -19,7 +19,7 @@ This roadmap keeps the static GitHub Pages frontend separate from deliberate dat
 - Date-filtered operations reports.
 - Admin-only audit history and best-effort activity logging.
 
-## Product experience and collaboration direction\n\n- Bootstrap 5 visual refresh and responsive design system: see [UX and platform direction](UX_AND_PLATFORM_DIRECTION.md).\n- Planned workspace areas include announcements, team chat, shared tasks and documents alongside rota and venue operations. These are roadmap items, not yet live features.\n\n## Next features that need a reviewed database migration
+## UX research and design review\n\n- External UI references, design assessment and implementation sequence: [UX research and design review](UX_RESEARCH_AND_DESIGN.md).\n\n## Product experience and collaboration direction\n\n- Bootstrap 5 visual refresh and responsive design system: see [UX and platform direction](UX_AND_PLATFORM_DIRECTION.md).\n- Planned workspace areas include announcements, team chat, shared tasks and documents alongside rota and venue operations. These are roadmap items, not yet live features.\n\n## Next features that need a reviewed database migration
 
 These should not be simulated with browser-only storage or hidden inside free-text notes.
 

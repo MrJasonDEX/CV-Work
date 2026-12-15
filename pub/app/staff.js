@@ -32,16 +32,16 @@ async function myWorkPage(){
  "<div class='section'><h2>My clocking history</h2></div><div class='table-wrap'><table><thead><tr><th>Clocked in</th><th>Clocked out</th><th>Break</th><th>Hours</th></tr></thead><tbody>"+((c.data||[]).map(x=>{const hrs=x.clock_out?(new Date(x.clock_out)-new Date(x.clock_in))/3600000-(x.break_minutes||0)/60:null;return "<tr><td>"+new Date(x.clock_in).toLocaleString("en-GB")+"</td><td>"+(x.clock_out?new Date(x.clock_out).toLocaleString("en-GB"):"<span class='pill green'>On shift</span>")+"</td><td>"+(x.break_minutes||0)+" min</td><td>"+(hrs===null?"—":hrs.toFixed(2))+"</td></tr>"}).join("")||"<tr><td colspan='4' class='empty'>No clocking records yet.</td></tr>")+"</tbody></table></div>";
 }
 async function clockIn(){
- const {data:open,error:check}=await db.from("staff_clockings").select("id").eq("workspace_id",workspace).eq("venue_id",venue.id).eq("user_id",user.id).is("clock_out",null).maybeSingle();
- if(check)return toast(check.message);if(open)return toast("You are already clocked in");
+ const {data:open,error:check}=await db.from("staff_clockings").select("id").eq("workspace_id",workspace).eq("user_id",user.id).is("clock_out",null).maybeSingle();
+ if(check)return toast(check.message);if(open)return toast("You are already clocked in at another venue or shift.");
  const note=prompt("Optional note for your clock-in:")||null;
  const {error}=await db.from("staff_clockings").insert({workspace_id:workspace,venue_id:venue.id,user_id:user.id,clock_in:new Date().toISOString(),clock_in_note:note});
  if(error)return toast(error.message);await render();toast("Clocked in successfully");
 }
 async function clockOut(){
- const {data:open,error:check}=await db.from("staff_clockings").select("id,clock_in").eq("workspace_id",workspace).eq("venue_id",venue.id).eq("user_id",user.id).is("clock_out",null).maybeSingle();
+ const {data:open,error:check}=await db.from("staff_clockings").select("id,clock_in,venue_id").eq("workspace_id",workspace).eq("user_id",user.id).is("clock_out",null).maybeSingle();
  if(check)return toast(check.message);if(!open)return toast("No open clocking found");
- const note=prompt("Optional shift handover note:")||null;const breakMinutes=Math.max(0,Number(prompt("Unpaid break minutes (0 if none):","0")||0));
+ const note=prompt("Optional shift handover note:")||null;const rawBreak=Number(prompt("Unpaid break minutes (0 if none):","0")||0);const breakMinutes=Number.isFinite(rawBreak)?Math.min(480,Math.max(0,Math.round(rawBreak))):0;
  const {error}=await db.from("staff_clockings").update({clock_out:new Date().toISOString(),clock_out_note:note,break_minutes:breakMinutes}).eq("id",open.id);
  if(error)return toast(error.message);await render();toast("Clocked out. Thanks for your shift.");
 }

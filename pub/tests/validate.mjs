@@ -12,6 +12,13 @@ const check = (condition, message) => { if (!condition) failures.push(message); 
 check((html.match(/supabase-js@2/g) || []).length === 1, "Supabase JS CDN must be included exactly once.");
 check((html.match(/assets\/js\/app\.js/g) || []).length === 1, "Application JavaScript must be included exactly once.");
 check((html.match(/assets\/css\/main\.css/g) || []).length === 1, "Application CSS must be included exactly once.");
+check(html.includes("bootstrap@5.3.3/dist/css/bootstrap.min.css"), "Bootstrap 5.3 stylesheet must be loaded before the app theme.");
+check(html.includes("bootstrap-icons@1.11.3"), "Bootstrap Icons must be available to the interface.");
+check(html.includes("assets/css/main.css?v=3"), "UX theme cache version must be refreshed.");
+check(css.includes("--bg:#f3f5f8") && css.includes("--panel:#fff"), "The refreshed light workspace theme tokens are missing.");
+check(css.includes(".sidebar{background:#172333") && css.includes(".topbar{position:sticky"), "The redesigned navigation and sticky page header are missing.");
+check(css.includes("@media(max-width:760px)") && css.includes("prefers-reduced-motion:reduce"), "Responsive and reduced-motion UX rules are required.");
+
 check(existsSync(resolve(root, "assets/js/app.js")), "Application JavaScript file is missing.");
 check(existsSync(resolve(root, "assets/css/main.css")), "Application stylesheet is missing.");
 check(js.includes("createClient(SUPABASE_URL,SUPABASE_KEY)"), "Existing Supabase client initialisation was not found.");

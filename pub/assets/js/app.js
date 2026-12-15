@@ -69,9 +69,15 @@ async function signOut(){
 async function startApp(u){
  if(!u)return;
  user=u;
- const inviteToken=new URLSearchParams(location.search).get("invite");
- if(inviteToken){
-  history.replaceState({},document.title,location.pathname);
+ const inviteParams=new URLSearchParams(location.search);
+ const ownerInviteToken=inviteParams.get("owner_invite");
+ const inviteToken=inviteParams.get("invite");
+ if(ownerInviteToken||inviteToken)history.replaceState({},document.title,location.pathname);
+ if(ownerInviteToken){
+  const {data:ownerInviteData,error:ownerInviteError}=await db.functions.invoke("organisation-access",{body:{action:"accept_platform_invitation",token:ownerInviteToken}});
+  if(ownerInviteError||ownerInviteData?.error)message(ownerInviteData?.error||ownerInviteError.message||"Customer invitation could not be accepted.","error");
+  else message("Your organisation and first venue are ready. Loading your workspace…");
+ }else if(inviteToken){
   const {data:inviteData,error:inviteError}=await db.functions.invoke("organisation-access",{body:{action:"accept_invitation",token:inviteToken}});
   if(inviteError||inviteData?.error)message(inviteData?.error||inviteError.message||"Invitation could not be accepted.","error");
   else message("Invitation accepted. Loading your venue access…");

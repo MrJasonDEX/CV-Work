@@ -104,3 +104,65 @@ footer span:first-child{color:#c5a56d;font-weight:800;letter-spacing:1px}
 .search-result-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
 .search-result-copy strong,.search-result-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search-result-copy small{color:var(--muted);font-size:12px}
+
+
+/* BAR STOCK AI — White & purple product system */
+:root{color-scheme:light;--bg:#f6f5fb;--panel:#ffffff;--panel2:#f1effa;--line:#e7e3f1;--text:#211a35;--muted:#77718a;--accent:#7651d5;--green:#16865f;--red:#c94b62;--blue:#5b70cf;--radius:17px;--bs-body-bg:var(--bg);--bs-body-color:var(--text);--bs-border-color:var(--line)}
+body{background:radial-gradient(ellipse at 82% -15%,#e8e0ff 0,transparent 38%),var(--bg);color:var(--text)}
+a{color:#6844c5}
+.eyebrow{color:#7956d7}
+.sidebar{background:#fff;border-right:1px solid #e9e5f2;box-shadow:8px 0 30px #39216a08}
+.brand-mark{background:linear-gradient(145deg,#8b6be5,#6541c2);color:#fff;box-shadow:0 6px 18px #7651d52c}
+.brand-name b,.brand span{color:#7651d5}
+.workspace-chip{background:#f6f3ff;border:1px solid #e6defa;color:#2b2144}
+.workspace-dot,.live-dot{background:#26a879;box-shadow:0 0 0 4px #26a87920}
+.nav-label{color:#9891a9}
+.nav button{color:#625b73}
+.nav button i{color:#8d83a8}
+.nav button.active{background:linear-gradient(100deg,#f0ebff,#f8f6ff);border-color:#e4dbfb;color:#5635aa;box-shadow:inset 3px 0 #7651d5}
+.nav button.active i{color:#7651d5}
+.nav button:hover{background:#f7f4ff;border-color:#e9e1fb;color:#5535a4}
+.sidebar-bottom{border-color:#eeeaf5}
+.user-mini{color:#77718a}
+.signout-btn{background:#f5f2fc;color:#62527f;border-color:#e7e0f4}
+.main{color:var(--text)}
+.topbar{background:rgba(246,245,251,.91);border-color:#e7e3f1}
+.topbar h1{color:#241c39}
+.role-pill{background:#f0ebff;color:#6543b8;border:1px solid #e3d9fa}
+.icon-btn,.mobile-menu{background:#fff;color:#65538d;border-color:#e6e0f0;box-shadow:0 2px 8px #30205a08}
+.card{background:#fff;border:1px solid #e9e5f1;box-shadow:0 5px 22px #38245f08}
+.stat{color:#2c2144}
+.toolbar{background:#fff;border-color:#e8e3f0}
+button,.btn{background:#fff;color:#55476f;border-color:#e5dfef}
+button:hover,.btn:hover{background:#f7f4ff;border-color:#d6c9f4;color:#5534a5}
+button.primary,.btn-primary{background:linear-gradient(135deg,#8664e2,#6844c7);border-color:#7651d5;color:#fff;box-shadow:0 5px 14px #7651d52b}
+button.primary:hover,.btn-primary:hover{background:#5e3bb9;border-color:#5e3bb9;color:#fff}
+input,select,textarea,.form-control,.form-select{background:#fff;color:#29213b;border-color:#ded8eb}
+input::placeholder,textarea::placeholder{color:#a19aae}
+input:focus,select:focus,textarea:focus,.form-control:focus,.form-select:focus{background:#fff;color:#29213b;border-color:#8c6be0;box-shadow:0 0 0 .2rem #7651d51c}
+select option{background:#fff;color:#29213b}
+label{color:#716981}
+.table-wrap{background:#fff;border-color:#e7e2ef}
+th{background:#f6f3fc;color:#756b89}
+td{color:#373047}
+tr:hover td{background:#f8f6fc}
+.pill{background:#f0edfa;color:#68558e}
+.pill.green{background:#e7f7ef;color:#187b56}.pill.red{background:#fff0f2;color:#b83c55}.pill.gold{background:#f1edff;color:#6747bc}
+.notice{background:#f0edff;border-color:#ded4fb;color:#56418a}
+.notice.warning{background:#fff7e8;border-color:#f2dfb5;color:#805a18}
+.notice.error{background:#fff0f2;border-color:#f3cbd2;color:#a5364c}
+.progress{background:#eeeaf5}.progress span{background:linear-gradient(90deg,#7651d5,#a68ae9)}
+.modal{background:#fff;border-color:#e5def2;box-shadow:0 25px 90px #2c1a4a24}
+.toast{background:#fff;color:#33264e;border-color:#e3d9f5;box-shadow:0 12px 35px #2c1a4a1a}
+footer{color:#938ba2;border-color:#e8e3f0}
+footer span:first-child{color:#7651d5}
+.auth-wrap{background:radial-gradient(ellipse at 50% 15%,#e8e0ff 0,transparent 48%),#f7f6fb}
+.auth-card{background:#fff;border:1px solid #e8e2f3;box-shadow:0 28px 90px #3a266b12}
+.auth-card .brand{color:#281e40}
+.auth-card .brand span{color:#7651d5}
+.auth-card .sub{color:#77718a}
+.workspace-switcher{background:#fff;color:#47365f;border-color:#e1daee}
+.global-search-result{color:#33264e;border-color:#eeeaf5}
+.global-search-result:hover{background:#f6f3fc}
+.search-result-icon{background:#f0ebff;color:#7651d5}
+@media(max-width:760px){.topbar{background:rgba(246,245,251,.96)}.sidebar{box-shadow:20px 0 70px #24143c20}.sidebar.open:before{background:#21153666}}

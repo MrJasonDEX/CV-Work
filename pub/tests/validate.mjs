@@ -34,7 +34,7 @@ check(orderImporter.includes("p.supplier_id===supplierId"), "Order importer must
 check(orderImporter.includes("slice(0,name.length).toLowerCase()"), "Order importer must use exact product-name matching, not fuzzy guesses.");
 check(js.includes('from("ops_events")') && js.includes('from("ops_handover_notes")') && js.includes('from("ops_maintenance")'), "Operations dashboard must load the existing events, handover and maintenance data.");
 check(js.includes("Needs attention") && js.includes("YOUR NEXT ACTION") && js.includes("dashboard-actions"), "Shift-led dashboard hierarchy and quick actions are missing.");
-check(js.includes("shiftPercent") && js.includes("CURRENT SHIFT") && js.includes("shiftCheckResult"), "Dashboard must show progress for the current shift.");
+check(js.includes("shiftDone") && js.includes("shiftTasks") && js.includes("shiftCheckResult") && js.includes("YOUR NEXT ACTION"), "Dashboard must show progress for the current shift.");
 check(js.includes('neq("status","resolved")') && js.includes('neq("status","completed")'), "Dashboard open-item filters are missing.");
 for (const id of ["auth", "app", "pageContent", "modalRoot", "toastRoot", "authUsername", "authPassword"]) {
   check(html.includes(`id="${id}"`), `Critical application element #${id} is missing.`);

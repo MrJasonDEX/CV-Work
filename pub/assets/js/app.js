@@ -87,6 +87,7 @@ async function activateWorkspace(id){
  $("userMini").textContent=(user.email||"")+"\n"+userRole.toUpperCase();
  $("roleBadge").textContent=userRole.toUpperCase();
  document.querySelectorAll(".admin-only").forEach(e=>e.classList.toggle("hidden",!isAdmin()));
+ document.querySelectorAll(".manager-only").forEach(e=>e.classList.toggle("hidden",!isManager()));
  document.querySelectorAll(".audit-access").forEach(e=>e.classList.toggle("hidden",!(isAdmin()||userRole==="manager")));
  await loadData();await ensureShift();await go("dashboard");
 }

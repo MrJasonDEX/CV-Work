@@ -87,7 +87,7 @@ check(js.includes("supplierRecords.find(v=>v.id===p.supplier_id)") && js.include
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
 check(js.includes("function copyPreviousOrder") && js.includes("previous.stock_order_items") && js.includes("field.value=Number(item.quantity_to_order||0)"), "Order builder must safely reuse quantities from the latest matching saved order.");
 check(js.includes("↻ Load previous order quantities") && js.includes("does not save or receive anything"), "Previous-order reuse must be clearly labelled as a form-only copy.");
-check(html.includes("assets/js/app.js?v=36"), "Application bundle cache version must be refreshed after app.js changes.");
+check(html.includes("assets/js/app.js?v=37"), "Application bundle cache version must be refreshed after app.js changes.");
 check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");
@@ -197,3 +197,6 @@ check(css.includes("@media(max-width:390px)") && css.includes(".stocktake-produc
 
 check(js.includes('data-label="Current stock"') && js.includes('data-label="Actions"'), "Inventory rows must expose mobile card labels.");
 check(css.includes("#inventoryRows tr") && css.includes("content:attr(data-label)"), "Inventory must have a labelled mobile-card layout.");
+
+check(js.includes('event.key==="Escape"') && js.includes('event.target.closest(".mobile-menu")'), "Mobile navigation must close with Escape and outside taps.");
+check(html.includes('aria-expanded="false" onclick="toggleMenu()"'), "Mobile navigation toggle must expose its expanded state.");

@@ -58,6 +58,7 @@ jobs:
             ['Partial bottle stocktake', /2.5 bottles/.test(app)],
             ['Product CSV import/export', /importProducts/.test(app) && /exportProducts/.test(app)],
             ['Copy-ready supplier orders', /copyOrder/.test(app)],
+            ['Wednesday non-spirits and separate spirits', /Non-spirits, beer & cellar/.test(app) && /SEPARATE SPIRITS LIST/.test(app)],
             ['Password recovery', /resetPasswordForEmail/.test(app)],
             ['Secure team invite function', invite.includes('withSupabase({ auth: "user" }, async') && invite.includes('inviteUserByEmail')],
             ['Publishable key only', /sb_publishable_/.test(app) && !/service_role|secret_key/.test(app)],

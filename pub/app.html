@@ -12,7 +12,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <title>BAR STOCK AI | Workspace</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="assets/css/main.css?v=25">
+<link rel="stylesheet" href="assets/css/main.css?v=26">
 <link rel="stylesheet" href="modules/organisation/organisation.css?v=3">
 </head>
 <body>
@@ -105,7 +105,7 @@
 <main class="main">
  <header class="topbar">
   <div style="display:flex;gap:10px;align-items:center"><button class="mobile-menu" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()"><i class="bi bi-list"></i></button><div><div class="eyebrow"><span class="live-dot"></span> <span id="workspaceEyebrowName">YOUR WORKSPACE</span></div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="todayLabel"></div></div></div>
-  <div class="top-actions"><button class="icon-btn global-search-trigger" onclick="openGlobalSearch()" aria-label="Search workspace" title="Search workspace"><i class="bi bi-search"></i></button><select id="workspaceSwitcher" class="workspace-switcher hidden" aria-label="Switch venue" onchange="switchWorkspace(this.value)"></select><span class="pill role-pill" id="roleBadge">STAFF</span><button class="icon-btn" aria-label="Refresh data" title="Refresh" onclick="refreshData()"><i class="bi bi-arrow-clockwise"></i></button></div>
+  <div class="top-actions"><button class="icon-btn global-search-trigger" onclick="openGlobalSearch()" aria-label="Search workspace" title="Search workspace"><i class="bi bi-search"></i></button><select id="workspaceSwitcher" class="workspace-switcher hidden" aria-label="Switch venue" onchange="switchWorkspace(this.value)"></select><span class="connection-status" id="connectionStatus" role="status" aria-live="polite"><i class="bi bi-wifi"></i><span>Online</span></span><span class="pill role-pill" id="roleBadge">STAFF</span><button class="icon-btn" aria-label="Refresh data" title="Refresh" onclick="refreshData()"><i class="bi bi-arrow-clockwise"></i></button></div>
  </header>
  <div id="pageContent"></div>
  <footer><span>BAR STOCK AI</span><span id="workspaceFooter">Your workspace</span><span><i class="bi bi-shield-lock"></i> Secure workspace</span></footer>
@@ -128,7 +128,7 @@
 <script src="modules/sales/sales-import.js?v=5"></script>
 <script src="modules/reports/stock-value.js?v=8"></script>
 <script src="modules/organisation/organisation.js?v=4"></script>
-<script src="assets/js/app.js?v=49"></script>
+<script src="assets/js/app.js?v=50"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{scope:"./"}).catch(error=>console.warn("Offline app shell unavailable:",error)));}</script>
 </body>
 </html>

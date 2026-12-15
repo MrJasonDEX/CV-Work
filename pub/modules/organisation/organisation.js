@@ -46,7 +46,8 @@
         <div class="section-head"><div><div class="eyebrow">PLATFORM OPERATIONS</div><h3>Onboard a new customer</h3></div><span class="org-status active">PLATFORM ADMIN</span></div>
         <p class="muted small">Invite a pub owner to create a separate organisation and first venue. Their data and team will be isolated from this pilot.</p>
         <form class="org-form" onsubmit="organisationModule.inviteNewOrganisation(event)">
-          <div class="org-field-row"><div><label for="platformOwnerEmail">Owner email</label><input id="platformOwnerEmail" type="email" placeholder="owner@pub.co.uk" required></div><div><label for="platformOrganisationName">Organisation name</label><input id="platformOrganisationName" maxlength="120" placeholder="The Riverside Group" required></div></div>
+          <div class="org-field-row"><div><label for="platformOwnerEmail">Owner email</label><input id="platformOwnerEmail" type="email" placeholder="owner@pub.co.uk" required></div><div><label for="platformOwnerUsername">Owner username</label><input id="platformOwnerUsername" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" placeholder="e.g. riversideowner" required></div></div>
+          <label for="platformOrganisationName">Organisation name</label><input id="platformOrganisationName" maxlength="120" placeholder="The Riverside Group" required>
           <label for="platformFirstVenue">First venue name</label><input id="platformFirstVenue" maxlength="100" placeholder="The Riverside Bar" required>
           <button class="primary" type="submit">Send new customer invitation</button>
           <small>The invitation is email-bound, single-use and expires after seven days. The customer becomes owner of their own organisation.</small>
@@ -75,6 +76,7 @@
           <div class="section-head"><div><div class="eyebrow">TEAM ACCESS</div><h3>Invite someone</h3></div></div>
           <form class="org-form" onsubmit="organisationModule.invite(event)">
             <label for="orgInviteEmail">Email address</label><input id="orgInviteEmail" type="email" autocomplete="email" placeholder="person@example.com" required>
+            <label for="orgInviteUsername">Username</label><input id="orgInviteUsername" maxlength="24" pattern="[A-Za-z0-9._-]{3,24}" autocomplete="username" placeholder="e.g. johnsmith" required>
             <label for="orgInviteRole">Access level</label>
             <select id="orgInviteRole"><option value="staff">Venue staff</option><option value="manager">Venue manager</option><option value="admin">Organisation admin</option></select>
             <label for="orgInviteVenue">Venue</label>
@@ -121,10 +123,11 @@
   async function inviteNewOrganisation(event) {
     event.preventDefault();
     const email = $("platformOwnerEmail").value.trim();
+    const username = $("platformOwnerUsername").value.trim().toLowerCase();
     const organisationName = $("platformOrganisationName").value.trim();
     const firstWorkspaceName = $("platformFirstVenue").value.trim();
     try {
-      await api("invite_new_organisation_owner", { email, organisation_name: organisationName, first_workspace_name: firstWorkspaceName });
+      await api("invite_new_organisation_owner", { email, username, organisation_name: organisationName, first_workspace_name: firstWorkspaceName });
       toast("New customer owner invitation sent");
       await refresh();
     } catch (error) { toast(error.message); }
@@ -158,11 +161,12 @@
   async function invite(event) {
     event.preventDefault();
     const email = $("orgInviteEmail").value.trim();
+    const username = $("orgInviteUsername").value.trim().toLowerCase();
     const role = $("orgInviteRole").value;
     const venue = $("orgInviteVenue").value;
     if (role !== "admin" && !venue) return toast("Choose a venue for this invitation.");
     try {
-      await api("invite", { organisation_id: orgId(), workspace_id: venue || null, email, role });
+      await api("invite", { organisation_id: orgId(), workspace_id: venue || null, email, username, role });
       toast("Invitation email sent");
       await refresh();
     } catch (error) { toast(error.message); }

@@ -262,25 +262,8 @@ async function saveProduct(id){
  closeModal();await refreshData();
 }
 
-async function renderStocktake(){
- return `<div class="notice">Enter the physical quantity counted. Each saved count is recorded through the secure stock-count function.</div>
- <div class="toolbar" style="margin-top:14px"><input id="countSearch" placeholder="Search products..." oninput="filterCounts()"><button class="primary" onclick="saveCounts()">Save stocktake</button></div>
- <div class="table-wrap"><table><thead><tr><th>Product</th><th>Current stock</th><th>Physical count</th><th>Difference</th></tr></thead><tbody>${products.map(p=>`<tr data-search="${esc(p.name.toLowerCase())}"><td>${esc(p.name)}</td><td>${stockFor(p.id)}</td><td><input class="count-input" data-id="${p.id}" type="number" min="0" step="0.01" placeholder="Count" oninput="showDifference('${p.id}',this.value)"></td><td id="diff-${p.id}">—</td></tr>`).join("")}</tbody></table></div>`;
-}
-function showDifference(id,value){$("diff-"+id).textContent=value===""?"—":(Number(value)-stockFor(id)>0?"+":"")+(Number(value)-stockFor(id))}
-function filterCounts(){const q=$("countSearch").value.toLowerCase();document.querySelectorAll("#pageContent tbody tr").forEach(tr=>tr.style.display=tr.dataset.search?.includes(q)?"":"none")}
-async function saveCounts(){
- const inputs=[...document.querySelectorAll(".count-input")].filter(i=>i.value!=="");
- if(!inputs.length)return toast("Enter at least one count");
- if(inputs.some(i=>!Number.isFinite(Number(i.value))||Number(i.value)<0))return toast("Counts must be valid non-negative numbers");
- if(!confirm(`Save ${inputs.length} stock counts?`))return;
- for(const input of inputs){
-  const {error}=await db.rpc("record_stock_count",{p_product_id:input.dataset.id,p_counted_quantity:Number(input.value),p_note:"Stocktake"});
-  if(error)return toast(error.message);
- }
- await recordAudit("stocktake_saved","stocktake",null,{product_count:inputs.length});
- toast("Stocktake saved");await refreshData();
-}
+async function renderStocktake(){return renderStocktakeWorkspace();}
+
 
 async function renderMovements(){
  return `<div class="toolbar"><input id="movementSearch" placeholder="Search product..." oninput="filterMovements()"><button class="primary" onclick="openMovement()">+ Record movement</button></div>

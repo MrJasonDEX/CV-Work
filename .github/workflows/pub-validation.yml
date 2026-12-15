@@ -28,6 +28,7 @@ jobs:
       - name: Check application JavaScript syntax
         run: |
           node --check pub/assets/js/app.js
+          node --check pub/modules/organisation/organisation.js
           node --check pub/modules/events/events.js
           node --check pub/modules/maintenance/maintenance.js
           node --check pub/modules/shift-book/handover.js

@@ -2,7 +2,7 @@ const SUPABASE_URL="https://nrueqeftisjayvfdnqgo.supabase.co";
 const SUPABASE_KEY="sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let user=null,workspaceId=null,workspaceName="Your workspace",userRole="staff",currentPage="dashboard";
+let user=null,workspaceId=null,workspaceName="Your workspace",userRole="staff",currentPage="dashboard",workspaceMemberships=[];
 let products=[],levels=[],movements=[],orders=[],members=[];
 let currentShift=null,tasks=[],taskChecks=[];
 const $=id=>document.getElementById(id);
@@ -57,28 +57,49 @@ async function signOut(){
 async function startApp(u){
  if(!u)return;
  user=u;
- const {data:membership,error}=await db.from("workspace_members").select("workspace_id,role,email").eq("user_id",u.id).maybeSingle();
+ const {data:membershipRows,error}=await db.from("workspace_members").select("workspace_id,role,email").eq("user_id",u.id);
  if(error){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not verify workspace access: "+error.message,"error")}
- if(!membership){
-  workspaceId=null;$("app").classList.add("hidden");$("auth").classList.remove("hidden");
+ if(!membershipRows?.length){
+  workspaceId=null;workspaceMemberships=[];$("app").classList.add("hidden");$("auth").classList.remove("hidden");
   const {data:req}=await db.from("access_requests").select("status").eq("user_id",u.id).order("requested_at",{ascending:false}).limit(1);
   const status=req?.[0]?.status;
   $("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");
   $("authMessage").innerHTML=`<div class="notice warning"><strong>${status==="rejected"?"Access request not approved":"Account awaiting approval"}</strong><br>${status==="rejected"?"Your access request was not approved. Please contact your workspace administrator.":"Your account is not yet linked to a workspace. If you were invited, use the invitation email; otherwise ask a workspace administrator for access."}</div><button style="width:100%;margin-top:12px" onclick="checkAccess()">Check access again</button><button style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>`;
   return;
  }
- workspaceId=membership.workspace_id;userRole=membership.role;
- const {data:workspace,error:workspaceError}=await db.from("workspaces").select("name").eq("id",workspaceId).maybeSingle();
- if(workspaceError||!workspace){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not load your workspace details. Please try again.","error")}
- workspaceName=workspace.name||"Your workspace";
+ const ids=[...new Set(membershipRows.map(m=>m.workspace_id))];
+ const {data:workspaces,error:workspaceError}=await db.from("workspaces").select("id,name").in("id",ids);
+ if(workspaceError||!workspaces?.length){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not load your venue access. Please try again.","error")}
+ const names=new Map(workspaces.map(w=>[w.id,w.name||"Venue"]));
+ workspaceMemberships=membershipRows.filter(m=>names.has(m.workspace_id)).map(m=>({...m,name:names.get(m.workspace_id)}));
+ if(!workspaceMemberships.length){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Your venue access could not be matched. Please contact an administrator.","error")}
+ const saved=localStorage.getItem("barstock.workspace."+u.id);
+ const selected=workspaceMemberships.find(m=>m.workspace_id===saved)||workspaceMemberships[0];
+ await activateWorkspace(selected.workspace_id);
+}
+async function activateWorkspace(id){
+ const membership=workspaceMemberships.find(m=>m.workspace_id===id);
+ if(!membership)return toast("You do not have access to that venue.");
+ workspaceId=membership.workspace_id;userRole=membership.role;workspaceName=membership.name;
+ localStorage.setItem("barstock.workspace."+user.id,workspaceId);
  $("workspaceName").textContent=workspaceName;
  $("workspaceEyebrowName").textContent=workspaceName.toUpperCase();
  $("workspaceFooter").textContent=workspaceName;
+ const selector=$("workspaceSwitcher");
+ selector.innerHTML=workspaceMemberships.map(m=>`<option value="${esc(m.workspace_id)}">${esc(m.name)}</option>`).join("");
+ selector.value=workspaceId;
+ selector.classList.toggle("hidden",workspaceMemberships.length<2);
  $("auth").classList.add("hidden");$("app").classList.remove("hidden");
- $("userMini").textContent=(u.email||"")+"\n"+userRole.toUpperCase();
+ $("userMini").textContent=(user.email||"")+"\n"+userRole.toUpperCase();
  $("roleBadge").textContent=userRole.toUpperCase();
  document.querySelectorAll(".admin-only").forEach(e=>e.classList.toggle("hidden",!isAdmin()));
  await loadData();await ensureShift();await go("dashboard");
+}
+async function switchWorkspace(id){
+ if(!id||id===workspaceId)return;
+ if(!workspaceMemberships.some(m=>m.workspace_id===id))return toast("You do not have access to that venue.");
+ await activateWorkspace(id);
+ toast("Venue switched");
 }
 async function checkAccess(){const {data}=await db.auth.getSession();if(data.session)await startApp(data.session.user)}
 let authStarting=false;

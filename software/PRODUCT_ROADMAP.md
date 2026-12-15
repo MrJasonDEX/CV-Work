@@ -6,7 +6,7 @@
 
 BAR STOCK AI is intended to become a subscription software service for independent pubs, bars and hospitality operators. Chapmans is the initial real-world workspace and proving ground; it must not become a hard-coded tenant or the limit of the product.
 
-The public marketing site lives in `software/`. The staff application lives in `pub/`. The repository root portfolio and the legacy `stock.html` must remain separate and protected.
+The public homepage lives at `pub/index.html`. The private staff workspace lives at `pub/app.html`. The old `/software/` URL redirects to the main product homepage. The repository root portfolio and the legacy `stock.html` must remain separate and protected.
 
 ## Product principles
 

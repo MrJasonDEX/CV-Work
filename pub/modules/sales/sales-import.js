@@ -14,17 +14,19 @@ async function previewSalesCsv(){
  $("salesPreview").innerHTML=`<div class="notice ${unmatched||duplicates?'warning':'success'}">${salesCsvMatches.length} valid lines · ${matches} matched · ${unmatched} unmatched · ${duplicates} repeated names (will be combined).</div><div class="table-wrap"><table><thead><tr><th>Till product</th><th>Qty</th><th>Net</th><th>Match / assign</th></tr></thead><tbody>${salesCsvMatches.map((r,i)=>`<tr><td>${esc(r.name)} ${r.duplicate?'<span class="pill">Repeated</span>':''}</td><td>${r.qty}</td><td>${money(r.net)}</td><td><select data-sales-match="${i}"><option value="">Unmatched</option>${products.map(p=>`<option value="${p.id}" ${r.productId===p.id?'selected':''}>${esc(p.name)}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>`;
  $("salesImportButton").disabled=!salesCsvMatches.length;
 }
+async function salesFileFingerprint(file){const bytes=await file.arrayBuffer();const digest=await crypto.subtle.digest("SHA-256",bytes);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,"0")).join("");}
 async function commitSalesImport(){
  const start=$("salesPeriodStart").value,end=$("salesPeriodEnd").value;if(!start||!end||end<start)return toast("Choose a valid reporting period");
  const combined=new Map();salesCsvMatches.forEach((r,i)=>{const productId=document.querySelector('[data-sales-match="'+i+'"]')?.value;if(!productId)return;const key=productId;const old=combined.get(key)||{product_id:productId,qty_sold:0,net_value:0,source_product_name:r.name};old.qty_sold+=r.qty;old.net_value+=r.net;combined.set(key,old);});
  if(!combined.size)return toast("Assign at least one till product to a venue product");
- const {data:dupes,error:dupeError}=await db.from("sales_imports").select("id,source_filename").eq("workspace_id",workspaceId).eq("period_start",start).eq("period_end",end).eq("source_filename",salesCsvFile.name);
+ const fingerprint=await salesFileFingerprint(salesCsvFile);
+ const {data:dupes,error:dupeError}=await db.from("sales_imports").select("id,source_filename").eq("workspace_id",workspaceId).eq("period_start",start).eq("period_end",end).eq("file_fingerprint",fingerprint);
  if(dupeError)return toast(dupeError.message);if(dupes?.length&&!confirm("This file has already been imported for this period. Replace the earlier import?"))return;
  if(dupes?.length){const del=await db.from("sales_imports").delete().eq("id",dupes[0].id);if(del.error)return toast(del.error.message);}
- const imp=await db.from("sales_imports").insert({workspace_id:workspaceId,period_start:start,period_end:end,imported_by:user.id,source_filename:salesCsvFile.name}).select("id").single();if(imp.error)return toast(imp.error.message);
+ const imp=await db.from("sales_imports").insert({workspace_id:workspaceId,period_start:start,period_end:end,imported_by:user.id,source_filename:salesCsvFile.name,file_fingerprint:fingerprint}).select("id").single();if(imp.error)return toast(imp.error.message);
  const lines=[...combined.values()].map(v=>({...v,workspace_id:workspaceId,import_id:imp.data.id}));
  const saved=await db.from("sales_lines").insert(lines);if(saved.error){await db.from("sales_imports").delete().eq("id",imp.data.id);return toast(saved.error.message);}
- const aliases=[];salesCsvMatches.forEach((r,i)=>{const productId=document.querySelector('[data-sales-match="'+i+'"]')?.value;if(productId&&!salesAliases.some(a=>a.source_name.toLowerCase()===r.name.toLowerCase()))aliases.push({workspace_id:workspaceId,source_name:r.name,product_id:productId,created_by:user.id});});
+ const aliasMap=new Map();salesCsvMatches.forEach((r,i)=>{const productId=document.querySelector('[data-sales-match="'+i+'"]')?.value;if(productId&&!salesAliases.some(a=>a.source_name.toLowerCase()===r.name.toLowerCase()))aliasMap.set(r.name.toLowerCase(),{workspace_id:workspaceId,source_name:r.name,product_id:productId,created_by:user.id});});const aliases=[...aliasMap.values()];
  if(aliases.length){const a=await db.from("sales_name_aliases").upsert(aliases,{onConflict:"workspace_id,source_name"});if(a.error)toast("Sales imported, but alias memory failed: "+a.error.message);}
  toast("Sales imported successfully");go("sales");
 }

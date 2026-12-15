@@ -269,7 +269,7 @@ async function renderInventory(){
 }
 function inventoryRow(p){
  const low=levelStatus(p)==="Low stock",supplier=supplierRecords.find(v=>v.id===p.supplier_id)?.name||"Unassigned";
- return `<tr data-name="${esc((p.name+" "+p.category+" "+supplier).toLowerCase())}" data-category="${esc(p.category||"")}"><td><strong>${esc(p.name)}</strong></td><td>${esc(p.category||"—")}</td><td>${esc(p.pack_size||"—")}</td><td>${esc(supplier)}</td><td><strong>${stockFor(p.id)}</strong> ${esc(p.stock_unit||"")}</td><td>${Number(p.reorder_level??p.par_level??0)}</td><td><span class="pill ${low?"red":"green"}">${low?"Low stock":"In stock"}</span></td><td><button onclick="openProduct('${p.id}')">Edit</button></td></tr>`;
+ return `<tr data-name="${esc((p.name+" "+p.category+" "+supplier).toLowerCase())}" data-category="${esc(p.category||"")}"><td data-label="Product"><strong>${esc(p.name)}</strong></td><td data-label="Category">${esc(p.category||"—")}</td><td data-label="Pack">${esc(p.pack_size||"—")}</td><td data-label="Supplier">${esc(supplier)}</td><td data-label="Current stock"><strong>${stockFor(p.id)}</strong> ${esc(p.stock_unit||"")}</td><td data-label="Reorder level">${Number(p.reorder_level??p.par_level??0)}</td><td data-label="Status"><span class="pill ${low?"red":"green"}">${low?"Low stock":"In stock"}</span></td><td data-label="Actions"><button onclick="openProduct('${p.id}')">Edit product</button></td></tr>`;
 }
 function filterInventory(){
  const q=$("inventorySearch").value.toLowerCase(),cat=$("categoryFilter").value;

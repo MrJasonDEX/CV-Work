@@ -53,6 +53,7 @@ jobs:
             ['Sales reporting', /daily_sales/.test(app)],
             ['Audit activity', /audit_log/.test(app)],
             ['Reports navigation', /data-page="reports"/.test(app)],
+            ['Multi-venue workspace', /data-page="venues"/.test(app) && /switchVenue/.test(app)],
             ['Password recovery', /resetPasswordForEmail/.test(app)],
             ['Secure team invite function', invite.includes('withSupabase({ auth: "user" })') && invite.includes('inviteUserByEmail')],
             ['Publishable key only', /sb_publishable_/.test(app) && !/service_role|secret_key/.test(app)],

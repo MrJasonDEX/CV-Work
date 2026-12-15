@@ -30,16 +30,33 @@ BEGIN
   IF n < 1 THEN RAISE EXCEPTION 'FAIL: % affected no rows',p_label; END IF;
 END $$;
 
--- Synthetic users. bar_stock_invite prevents the legacy auth trigger from making signup requests.
+-- Synthetic users. The invitation marker belongs to raw_user_meta_data because the auth trigger reads that field.
+DO $signup_gate_test$
+BEGIN
+  BEGIN
+    INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+    VALUES('10000000-0000-0000-0000-000000000008','authenticated','authenticated','rls-uninvited@barstock.invalid','!',now(),'{}'::jsonb,'{}'::jsonb,now(),now());
+    RAISE EXCEPTION 'FAIL: uninvited public signup unexpectedly succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM LIKE 'FAIL:%' THEN RAISE; END IF;
+  END;
+  INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  VALUES('10000000-0000-0000-0000-000000000008','authenticated','authenticated','rls-invited@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now());
+  IF EXISTS(SELECT 1 FROM public.access_requests WHERE user_id='10000000-0000-0000-0000-000000000008') THEN
+    RAISE EXCEPTION 'FAIL: invited account created a public access request';
+  END IF;
+END
+$signup_gate_test$;
+
 INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 VALUES
- ('10000000-0000-0000-0000-000000000001','authenticated','authenticated','rls-staff@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
- ('10000000-0000-0000-0000-000000000002','authenticated','authenticated','rls-manager@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
- ('10000000-0000-0000-0000-000000000003','authenticated','authenticated','rls-admin@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
- ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','rls-dual@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
- ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','rls-bonly@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
- ('10000000-0000-0000-0000-000000000006','authenticated','authenticated','rls-join@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
- ('10000000-0000-0000-0000-000000000007','authenticated','authenticated','rls-invite@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now())
+ ('10000000-0000-0000-0000-000000000001','authenticated','authenticated','rls-staff@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000002','authenticated','authenticated','rls-manager@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000003','authenticated','authenticated','rls-admin@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','rls-dual@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','rls-bonly@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000006','authenticated','authenticated','rls-join@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000007','authenticated','authenticated','rls-invite@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now())
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO public.organisations(id,name,owner_user_id)

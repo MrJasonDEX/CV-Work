@@ -92,6 +92,8 @@ check(roleSecurityTest.includes("signup_gate_test") && roleSecurityTest.includes
 check(home.includes("BAR STOCK AI — Run your venue with clarity"), "Public product homepage title is missing.");
 check(home.includes("href=\"app.html\""), "Public homepage must link to the separate staff workspace.");
 check(home.includes("assets/css/home.css"), "Public homepage stylesheet is missing.");
+check(home.includes("Multi-venue management") && home.includes("multi-venue"), "Homepage must promote live multi-venue organisation management.");
+
 check(existsSync(resolve(root, "app.html")), "Private workspace shell is missing at app.html.");
 check(existsSync(resolve(root, "assets/css/home.css")), "Public homepage stylesheet file is missing.");
 check(!home.includes("supabase-js@2"), "Public marketing homepage must not load the private workspace client.");

@@ -108,7 +108,7 @@
       const { data: workspaces } = await db.from("workspaces").select("id,name,organisation_id").in("id", ids);
       workspaceMemberships = (data || []).map(m => ({ ...m, ...(workspaces || []).find(w => w.id === m.workspace_id) })).filter(m => m.id);
       if (result.venue?.id) {
-        workspaceMemberships.push({ workspace_id: result.venue.id, id: result.venue.id, name: result.venue.name, organisation_id: orgId(), role: isOwner() ? "owner" : "admin" });
+        workspaceMemberships.push({ workspace_id: result.venue.id, id: result.venue.id, name: result.venue.name, organisation_id: orgId(), role: organisationRole === "owner" ? "owner" : "admin" });
         await activateWorkspace(result.venue.id);
       } else await refresh();
     } catch (error) { toast(error.message); }

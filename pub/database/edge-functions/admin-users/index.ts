@@ -111,8 +111,8 @@ Deno.serve(async (req: Request) => {
     if (["admin", "owner"].includes(role) && actor !== "owner") {
       return reply(403, { error: "Only the owner can invite admins or owners." });
     }
-    if (username && !validUsername(username)) {
-      return reply(400, { error: "Username must be 3–24 characters using letters, numbers, dots, hyphens or underscores." });
+    if (!validUsername(username)) {
+      return reply(400, { error: "Username is required and must be 3–24 characters using letters, numbers, dots, hyphens or underscores." });
     }
 
     if (username) {
@@ -122,9 +122,16 @@ Deno.serve(async (req: Request) => {
       if (existing) return reply(409, { error: "That username is already taken." });
     }
 
+    const { error: allowlistError } = await db.from("auth_signup_allowlist").upsert({
+      email, invited_by: ud.user.id, source: "admin_users",
+      expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString()
+    });
+    if (allowlistError) return reply(500, { error: "Secure invitation authorisation could not be created." });
+    const redirectTo = "https://mrjasondex.github.io/CV-Work/pub/app.html?setup_password=1&username=" + encodeURIComponent(username);
     const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(
-      email, { data: { bar_stock_invite: true } }
+      email, { redirectTo, data: { bar_stock_invite: true, username } }
     );
+    await db.from("auth_signup_allowlist").delete().eq("email", email);
     if (inviteError || !invited.user) return reply(400, { error: inviteError?.message ?? "Invitation failed." });
 
     const newUserId = invited.user.id;

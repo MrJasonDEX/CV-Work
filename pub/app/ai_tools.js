@@ -53,8 +53,8 @@ async function tsAiSaveCatalogue(){
  if(!manager())return toast("Manager access required");
  const rows=(tsAiResult.records||[]).filter(x=>x.include);if(!rows.length)return toast("Select products to add");
  const names=new Set(products.map(p=>p.name.trim().toLowerCase()));
- if(rows.some(x=>!x.name||names.has(String(x.name).trim().toLowerCase())))return toast("Remove missing or duplicate product names before importing");
- const payload=rows.map(x=>({workspace_id:workspace,name:String(x.name).trim(),category:x.category||null,stock_unit:x.stock_unit||"unit",pack_size:x.pack_size||null,unit_cost:x.unit_cost===null||x.unit_cost===undefined?0:Number(x.unit_cost)||0,sale_price:x.sale_price===null||x.sale_price===undefined?0:Number(x.sale_price)||0,reorder_level:Number(x.reorder_level)||0,par_level:0,active:true,supplier_id:(suppliers.find(s=>String(s.name).toLowerCase()===String(x.supplier||"").toLowerCase())||{}).id||null}));
+ for(const x of rows){const key=String(x.name||"").trim().toLowerCase();if(!key||names.has(key))return toast("Remove missing or duplicate product names before importing");names.add(key)}
+ const payload=rows.map(x=>({workspace_id:workspace,name:String(x.name).trim(),category:x.category||null,stock_unit:x.stock_unit||"unit",pack_size:x.pack_size||null,unit_cost:x.unit_cost===null||x.unit_cost===undefined?0:Number(x.unit_cost)||0,sale_price:x.sale_price===null||x.sale_price===undefined?0:Number(x.sale_price)||0,reorder_level:Number(x.reorder_level)||0,par_level:0,sku:x.sku||null,barcode:x.barcode||null,active:true,supplier_id:(suppliers.find(s=>String(s.name).toLowerCase()===String(x.supplier||"").toLowerCase())||{}).id||null}));
  const ins=await db.from("products").insert(payload);if(ins.error)return toast(ins.error.message);await refresh();toast(rows.length+" products added to catalogue");go("inventory");
 }
 function tsAiRenderOrder(){
@@ -68,9 +68,9 @@ async function tsAiSaveOrder(){
  if(!manager())return toast("Manager access required");const rows=(tsAiResult.items||[]).filter(x=>x.include!==false);if(!rows.length)return toast("Select order lines");
  if(!rows.every(x=>x.matched_product_id&&products.some(p=>p.id===x.matched_product_id)&&x.quantity!==null&&Number.isFinite(Number(x.quantity))&&Number(x.quantity)>0))return toast("Match each included product and enter a quantity, or untick the row");
  const supplierId=$("tsAiSupplier").value;if(!supplierId)return toast("Choose a supplier");
- const head=await db.from("purchase_orders").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,supplier_id:supplierId,order_cycle:"ad_hoc",status:"draft",order_date:today(),expected_date:$("tsAiExpected").value||null,notes:$("tsAiOrderNotes").value||"Created with TavernStack Smart Order Builder",created_by:user.id}).select().single();
+ const estimatedSubtotal=rows.reduce((sum,x)=>{const p=products.find(z=>z.id===x.matched_product_id);return sum+Number(x.quantity)*Number(p.unit_cost||0)},0);const head=await db.from("purchase_orders").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,supplier_id:supplierId,order_cycle:"ad_hoc",status:"draft",order_date:today(),expected_date:$("tsAiExpected").value||null,notes:$("tsAiOrderNotes").value||"Created with TavernStack Smart Order Builder",subtotal:estimatedSubtotal,created_by:user.id}).select().single();
  if(head.error)return toast(head.error.message);
- const items=rows.map(x=>{const p=products.find(z=>z.id===x.matched_product_id);return {workspace_id:workspace,order_id:head.data.id,product_id:p.id,quantity_counted:null,quantity_ordered:Number(x.quantity),unit_cost:Number(p.unit_cost)||0}});
+ const items=rows.map(x=>{const p=products.find(z=>z.id===x.matched_product_id);return {workspace_id:workspace,order_id:head.data.id,product_id:p.id,quantity_counted:null,quantity_ordered:Number(x.quantity),unit_cost:Number(p.unit_cost)||0,line_total:Number(x.quantity)*(Number(p.unit_cost)||0)}});
  const ins=await db.from("purchase_order_items").insert(items);if(ins.error)return toast("Draft order created but its lines failed: "+ins.error.message);await refresh();toast("Draft supplier order saved");go("orders");
 }
 
@@ -85,10 +85,10 @@ tsAiRenderGeneric=function(){
  tsAiPriorRender();
 };
 function tsAiRenderIncident(){
- const r=tsAiResult||{};$("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Check the facts and complete the required fields before saving.")+'</div><label>Incident type</label><input id="tsIncType" value="'+esc(r.incident_type||"Other")+'"><label>Severity</label><select id="tsIncSeverity"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="critical">Critical</option></select><label>When did it happen?</label><input id="tsIncTime" type="datetime-local" value="'+(r.occurred_at?esc(String(r.occurred_at).slice(0,16)):"")+'"><label>Description</label><textarea id="tsIncDesc" rows="5">'+esc(r.description||"")+'</textarea><label>Immediate action taken</label><textarea id="tsIncAction" rows="3">'+esc((r.immediate_actions||[]).join("\n"))+'</textarea><div class="notice">AI has only structured the supplied facts. Check the details and add missing information before saving the incident record.</div><button class="primary" onclick="tsAiSaveIncident()">Save incident report</button>';
+ const r=tsAiResult||{};$("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Check the facts and complete the required fields before saving.")+'</div><label>Incident type</label><input id="tsIncType" value="'+esc(r.incident_type||"Other")+'"><label>Severity</label><select id="tsIncSeverity"><option value="">Choose severity…</option><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="critical">Critical</option></select><label>When did it happen?</label><input id="tsIncTime" type="datetime-local" value="'+(r.occurred_at?esc(String(r.occurred_at).slice(0,16)):"")+'"><label>Description</label><textarea id="tsIncDesc" rows="5">'+esc(r.description||"")+'</textarea><label>Immediate action taken</label><textarea id="tsIncAction" rows="3">'+esc((r.immediate_actions||[]).join("\n"))+'</textarea><div class="notice">AI has only structured the supplied facts. Check the details and add missing information before saving the incident record.</div><button class="primary" onclick="tsAiSaveIncident()">Save incident report</button>';
 }
 async function tsAiSaveIncident(){
- if(!venue||!venue.id)return toast("Select a venue first");const description=$("tsIncDesc").value.trim();if(!description)return toast("Incident description is required");
+ if(!venue||!venue.id)return toast("Select a venue first");const description=$("tsIncDesc").value.trim();if(!description)return toast("Incident description is required");if(!$("tsIncTime").value)return toast("Enter the incident date and time before saving");if(!$("tsIncSeverity").value)return toast("Choose an incident severity before saving");
  const result=await db.from("incident_reports").insert({workspace_id:workspace,venue_id:venue.id,incident_type:$("tsIncType").value.trim()||"Other",severity:$("tsIncSeverity").value,occurred_at:$("tsIncTime").value?new Date($("tsIncTime").value).toISOString():new Date().toISOString(),description:description,immediate_action:$("tsIncAction").value.trim()||null,reported_by:user.id,status:"open"});
  if(result.error)return toast(result.error.message);toast("Incident report saved");go("hub");
 }
@@ -171,6 +171,6 @@ function tsAiRenderInvoice(){
 }
 async function tsAiSaveInvoice(){
  const title=$("tsInvoiceTitle").value.trim();if(!title)return toast("Invoice title is required");
- const result=await db.from("venue_documents").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,title:title,category:"supplier_invoice",storage_path:null,expires_on:$("tsInvoiceDue").value||null,visibility:"management",notes:$("tsInvoiceNotes").value,uploaded_by:user.id});
+ const result=await db.from("venue_documents").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,title:title,category:"supplier_invoice",storage_path:null,expires_on:null,visibility:"management",notes:$("tsInvoiceNotes").value,uploaded_by:user.id});
  if(result.error)return toast(result.error.message);toast("Invoice record saved to document register");go("hub");
 }

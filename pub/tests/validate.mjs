@@ -41,7 +41,7 @@ for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "l
   check(new RegExp(`function\\s+${fn}\\s*\\(`).test(js), `Critical handler/function ${fn} is missing.`);
 }
 check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must never appear in browser JavaScript.");
-check((css.match(/:root\\s*\\{/g)||[]).length===1, "Workspace theme tokens must have one consolidated source of truth.");
+check((css.match(/:root\s*\{/g)||[]).length===1, "Workspace theme tokens must have one consolidated source of truth.");
 check(css.includes("--accent:#7651d5") && css.includes("--bg:#f7f6fb") && css.includes(".org-hero{background:linear-gradient"), "Unified light and violet design tokens and organisation surfaces are missing.");
 check(html.includes('data-page="organisation"') && html.includes('modules/organisation/organisation.js'), "Organisation management navigation and module are missing.");
 check(html.includes("modules/organisation/organisation.css") && html.includes("modules/organisation/organisation.css?v=3"), "Organisation management stylesheet is missing.");

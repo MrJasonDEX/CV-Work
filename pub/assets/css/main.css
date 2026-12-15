@@ -1225,3 +1225,11 @@ footer span:first-child{color:#7651d5!important;font-weight:900;letter-spacing:1
  .sidebar-backdrop{z-index:60!important;background:rgba(31,24,46,.48)!important;backdrop-filter:blur(2px)!important}
  #sidebar.open+.sidebar-backdrop{display:block!important}
 }
+
+
+/* Explicit disclosure state: do not rely on browser default details rendering */
+#sidebar .nav-group:not([open])>button{display:none!important}
+#sidebar .nav-group[open]>button:not(.hidden):not(.org-mode-hidden){display:flex!important}
+#sidebar .nav-group>summary{cursor:pointer;touch-action:manipulation}
+#sidebar .nav-group[open]>summary:after{transform:rotate(45deg)!important}
+#sidebar .nav-group:not([open])>summary:after{transform:rotate(-45deg)!important}

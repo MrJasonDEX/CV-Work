@@ -28,7 +28,7 @@ async function loadStockValueReport(){
   db.from("stocktakes").select("id,type,status,started_at,completed_at").eq("workspace_id",workspaceId).eq("status","completed").gte("completed_at",from+"T00:00:00Z").lte("completed_at",to+"T23:59:59Z").order("completed_at",{ascending:false}).limit(2)
  ]);
  const err=[lr,pr,ar,mr,ir,tr].find(x=>x.error);if(err){host.innerHTML='<div class="notice error">'+esc(err.error.message)+'</div>';return;}
- const ids=(ir.data||[]).map(x=>x.id);let sales=[];
+ const validImports=(ir.data||[]).filter(i=>tr.data?.length===2&&i.period_start<=new Date(tr.data[0].completed_at).toISOString().slice(0,10)&&i.period_end>=new Date(tr.data[1].completed_at).toISOString().slice(0,10));const ids=validImports.map(x=>x.id);let sales=[];
  if(ids.length){const sr=await db.from("sales_lines").select("product_id,qty_sold,net_value,import_id").eq("workspace_id",workspaceId).in("import_id",ids);if(sr.error){host.innerHTML='<div class="notice error">'+esc(sr.error.message)+'</div>';return;}sales=sr.data||[];}
  let counts=[];if((tr.data||[]).length){const cr=await db.from("stocktake_counts").select("stocktake_id,product_id,expected_qty,counted_qty,counted_at").in("stocktake_id",tr.data.map(x=>x.id));if(cr.error){host.innerHTML='<div class="notice error">'+esc(cr.error.message)+'</div>';return;}counts=cr.data||[];}
  const pricing=new Map((pr.data||[]).map(x=>[x.product_id,x])),levels=new Map((lr.data||[]).map(x=>[x.product_id,Number(x.quantity)])),areas=ar.data||[],movements=mr.data||[];
@@ -64,9 +64,22 @@ async function loadDashboardStocktakeCard(){
  let gpLabel="—";
  const {data:two}=await db.from("stocktakes").select("id,completed_at").eq("workspace_id",workspaceId).eq("status","completed").order("completed_at",{ascending:false}).limit(2);
  if(two?.length===2){
-  const [ct,pr,im]=await Promise.all([db.from("stocktake_counts").select("stocktake_id,product_id,counted_qty").in("stocktake_id",two.map(x=>x.id)).not("counted_at","is",null),db.from("product_pricing").select("product_id,cost_price").eq("workspace_id",workspaceId),db.from("sales_imports").select("id").eq("workspace_id",workspaceId).gte("period_start",new Date(two[1].completed_at).toISOString().slice(0,10)).lte("period_end",new Date(two[0].completed_at).toISOString().slice(0,10))]);
-  if(!ct.error&&!pr.error&&!im.error&&im.data?.length){const sl=await db.from("sales_lines").select("product_id,net_value").eq("workspace_id",workspaceId).in("import_id",im.data.map(x=>x.id));if(!sl.error){const costMap=new Map(pr.data.map(x=>[x.product_id,Number(x.cost_price)])),open=new Map(ct.data.filter(x=>x.stocktake_id===two[1].id).map(x=>[x.product_id,Number(x.counted_qty)])),close=new Map(ct.data.filter(x=>x.stocktake_id===two[0].id).map(x=>[x.product_id,Number(x.counted_qty)]));let revenue=0,cogs=0;for(const line of sl.data){const cost=costMap.get(line.product_id);if(cost===undefined||!open.has(line.product_id)||!close.has(line.product_id))continue;revenue+=Number(line.net_value||0);cogs+=(open.get(line.product_id)-close.get(line.product_id))*cost;}if(revenue>0)gpLabel=((revenue-cogs)/revenue*100).toFixed(1)+"%";}}
+  const [ct,pr,im,mv]=await Promise.all([
+   db.from("stocktake_counts").select("stocktake_id,product_id,counted_qty").in("stocktake_id",two.map(x=>x.id)).not("counted_at","is",null),
+   db.from("product_pricing").select("product_id,cost_price").eq("workspace_id",workspaceId),
+   db.from("sales_imports").select("id").eq("workspace_id",workspaceId).lte("period_start",new Date(two[0].completed_at).toISOString().slice(0,10)).gte("period_end",new Date(two[1].completed_at).toISOString().slice(0,10)),
+   db.from("stock_movements").select("product_id,quantity_delta,movement_type,created_at").eq("workspace_id",workspaceId).gte("created_at",two[1].completed_at).lte("created_at",two[0].completed_at)
+  ]);
+  if(!ct.error&&!pr.error&&!im.error&&!mv.error&&im.data?.length){
+   const sl=await db.from("sales_lines").select("product_id,net_value").eq("workspace_id",workspaceId).in("import_id",im.data.map(x=>x.id));
+   if(!sl.error){
+    const costMap=new Map(pr.data.map(x=>[x.product_id,Number(x.cost_price)])),open=new Map(ct.data.filter(x=>x.stocktake_id===two[1].id).map(x=>[x.product_id,Number(x.counted_qty)])),close=new Map(ct.data.filter(x=>x.stocktake_id===two[0].id).map(x=>[x.product_id,Number(x.counted_qty)]));
+    let revenue=0,cogs=0;
+    for(const line of sl.data){const cost=costMap.get(line.product_id);if(cost===undefined||!open.has(line.product_id)||!close.has(line.product_id))continue;const purchases=mv.data.filter(x=>x.product_id===line.product_id&&x.movement_type==="delivery"&&Number(x.quantity_delta)>0).reduce((sum,x)=>sum+Number(x.quantity_delta),0);const gp=calculateGrossProfit(open.get(line.product_id),purchases,close.get(line.product_id),cost,line.net_value);revenue+=Number(line.net_value||0);cogs+=gp.cogs;}
+    if(revenue>0)gpLabel=((revenue-cogs)/revenue*100).toFixed(1)+"%";
+   }
+  }
  }
- const card=document.createElement("section");card.className="card dashboard-stocktake-card";card.innerHTML='<div class="section-head"><div><h3>Last stocktake</h3><p class="muted small">'+esc(dateText(session.completed_at))+'</p></div><strong>'+money(variance)+'</strong></div><p class="muted small">Valued count variance · GP% '+gpLabel+'</p><button onclick="go(\'stock-value\')">View stock & GP reports</button>';
+ const card=document.createElement("section");card.className="card dashboard-stocktake-card";card.innerHTML='<div class="section-head"><div><h3>Last stocktake</h3><p class="muted small">'+esc(dateText(session.completed_at))+'</p></div><strong>'+money(variance)+'</strong></div><p class="muted small">Valued count variance · GP% '+gpLabel+'</p><button onclick="go(\\'stock-value\\')">View stock & GP reports</button>';
  host.appendChild(card);
 }

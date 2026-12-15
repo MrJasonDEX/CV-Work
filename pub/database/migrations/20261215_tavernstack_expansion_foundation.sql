@@ -60,6 +60,15 @@ create index if not exists payroll_adjustments_period_idx on public.payroll_adju
 create index if not exists expense_records_date_idx on public.expense_records(workspace_id,venue_id,expense_date desc);
 create index if not exists equipment_assets_venue_idx on public.equipment_assets(workspace_id,venue_id,status);
 create index if not exists maintenance_jobs_status_idx on public.maintenance_jobs(workspace_id,venue_id,status,reported_at desc);
+create index if not exists employee_profiles_venue_fk_idx on public.employee_profiles(venue_id);
+create index if not exists equipment_assets_venue_fk_idx on public.equipment_assets(venue_id);
+create index if not exists expense_records_venue_fk_idx on public.expense_records(venue_id);
+create index if not exists maintenance_jobs_asset_fk_idx on public.maintenance_jobs(asset_id);
+create index if not exists maintenance_jobs_venue_fk_idx on public.maintenance_jobs(venue_id);
+create index if not exists payroll_adjustments_venue_fk_idx on public.payroll_adjustments(venue_id);
+create index if not exists shift_swap_requests_shift_fk_idx on public.shift_swap_requests(shift_id);
+create index if not exists shift_swap_requests_venue_fk_idx on public.shift_swap_requests(venue_id);
+create index if not exists staff_availability_venue_fk_idx on public.staff_availability(venue_id);
 alter table public.employee_profiles enable row level security;
 alter table public.staff_availability enable row level security;
 alter table public.shift_swap_requests enable row level security;

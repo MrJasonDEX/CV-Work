@@ -3,7 +3,7 @@ const SUPABASE_KEY="sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let user=null,workspaceId=null,workspaceName="Your workspace",userRole="staff",currentPage="dashboard",workspaceMemberships=[];
-let organisationId=null,organisationRole=null,organisationOnlyMode=false;
+let organisationId=null,organisationRole=null,organisationOnlyMode=false,passwordSetupRequired=false;
 let products=[],levels=[],movements=[],orders=[],members=[];
 let currentShift=null,tasks=[],taskChecks=[];
 const $=id=>document.getElementById(id);
@@ -17,9 +17,9 @@ const dateText=d=>d?new Date(d).toLocaleString("en-GB"):"—";
 
 function toast(t){$("toastRoot").innerHTML=`<div class="toast">${esc(t)}</div>`;setTimeout(()=>$("toastRoot").innerHTML="",3500)}
 function message(t,type=""){$("authMessage").innerHTML=`<div class="notice ${type}">${esc(t)}</div>`}
-function showLogin(){$("loginFields").classList.remove("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");$("authMessage").innerHTML=""}
-function showSignup(){$("loginFields").classList.add("hidden");$("signupFields").classList.remove("hidden");$("recoveryFields").classList.add("hidden");message("Public self-registration is disabled. Ask your manager for an invitation.");}
-function showRecovery(){$("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.remove("hidden");$("authMessage").innerHTML=""}
+function showLogin(){$("loginFields").classList.remove("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");$("passwordSetupFields").classList.add("hidden");$("authMessage").innerHTML=""}
+function showSignup(){$("loginFields").classList.add("hidden");$("signupFields").classList.remove("hidden");$("recoveryFields").classList.add("hidden");$("passwordSetupFields").classList.add("hidden");message("Public self-registration is disabled. Ask your manager for an invitation.");}
+function showRecovery(){$("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.remove("hidden");$("passwordSetupFields").classList.add("hidden");$("authMessage").innerHTML=""}
 function toggleMenu(){
  const sidebar=$("sidebar"),button=document.querySelector(".mobile-menu");
  const open=sidebar.classList.toggle("open");
@@ -59,11 +59,29 @@ async function signUp(){
 async function resetPassword(){
  const email=$("recoveryEmail").value.trim();
  if(!email)return message("Enter your account email address.","error");
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
- message(error?error.message:"Password reset email sent.");
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?setup_password=1"});
+ message(error?error.message:"Password reset email sent. Open the link to choose a new password.");
+}
+function showPasswordSetup(){
+ $("app").classList.add("hidden");$("auth").classList.remove("hidden");
+ $("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");
+ $("passwordSetupFields").classList.remove("hidden");
+ message("Choose a password to finish activating your account.");
+}
+async function savePassword(){
+ const password=$("newAccountPassword").value;
+ const confirmPassword=$("confirmAccountPassword").value;
+ if(password.length<8)return message("Use a password with at least 8 characters.","error");
+ if(password!==confirmPassword)return message("The passwords do not match.","error");
+ const {error}=await db.auth.updateUser({password});
+ if(error)return message(error.message,"error");
+ $("newAccountPassword").value="";$("confirmAccountPassword").value="";
+ passwordSetupRequired=false;
+ message("Password saved. Loading your workspace…");
+ await startApp(user);
 }
 async function signOut(){
- await db.auth.signOut();user=null;workspaceId=null;organisationId=null;organisationRole=null;organisationOnlyMode=false;currentShift=null;
+ await db.auth.signOut();user=null;workspaceId=null;organisationId=null;organisationRole=null;organisationOnlyMode=false;passwordSetupRequired=false;currentShift=null;
  $("app").classList.add("hidden");$("auth").classList.remove("hidden");showLogin();
 }
 async function startApp(u){
@@ -73,16 +91,23 @@ async function startApp(u){
  const ownerInviteToken=inviteParams.get("owner_invite");
  const inviteToken=inviteParams.get("invite");
  const inviteUsername=inviteParams.get("username");
- if(ownerInviteToken||inviteToken)history.replaceState({},document.title,location.pathname);
+ if(inviteParams.get("setup_password")==="1")passwordSetupRequired=true;
+ if(ownerInviteToken||inviteToken||passwordSetupRequired)history.replaceState({},document.title,location.pathname);
+ let invitationFailed=false;
  if(ownerInviteToken){
   const {data:ownerInviteData,error:ownerInviteError}=await db.functions.invoke("organisation-access",{body:{action:"accept_platform_invitation",token:ownerInviteToken}});
-  if(ownerInviteError||ownerInviteData?.error)message(ownerInviteData?.error||ownerInviteError.message||"Customer invitation could not be accepted.","error");
-  else message((inviteUsername ? "Your username is "+inviteUsername+". " : "")+"Your organisation and first venue are ready. Loading your workspace…");
+  if(ownerInviteError||ownerInviteData?.error){message(ownerInviteData?.error||ownerInviteError.message||"Customer invitation could not be accepted.","error");invitationFailed=true;}
+  else message((inviteUsername ? "Your username is "+inviteUsername+". " : "")+"Your organisation and first venue are ready.");
  }else if(inviteToken){
   const {data:inviteData,error:inviteError}=await db.functions.invoke("organisation-access",{body:{action:"accept_invitation",token:inviteToken}});
-  if(inviteError||inviteData?.error)message(inviteData?.error||inviteError.message||"Invitation could not be accepted.","error");
-  else message((inviteUsername ? "Your username is "+inviteUsername+". " : "")+"Invitation accepted. Loading your venue access…");
+  if(inviteError||inviteData?.error){message(inviteData?.error||inviteError.message||"Invitation could not be accepted.","error");invitationFailed=true;}
+  else message((inviteUsername ? "Your username is "+inviteUsername+". " : "")+"Invitation accepted.");
  }
+ if(invitationFailed){
+  passwordSetupRequired=false;$("app").classList.add("hidden");$("auth").classList.remove("hidden");
+  $("loginFields").classList.remove("hidden");$("passwordSetupFields").classList.add("hidden");return;
+ }
+ if(passwordSetupRequired){showPasswordSetup();return;}
  const {data:membershipRows,error}=await db.from("workspace_members").select("workspace_id,role,email").eq("user_id",u.id);
  if(error){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not verify workspace access: "+error.message,"error")}
  if(!membershipRows?.length){

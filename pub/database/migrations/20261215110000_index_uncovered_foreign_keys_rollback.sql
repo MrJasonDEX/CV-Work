@@ -1,0 +1,22 @@
+-- Rollback 006: remove only the 21 indexes introduced by this migration.
+DROP INDEX IF EXISTS public.access_requests_reviewed_by_idx;
+DROP INDEX IF EXISTS public.access_requests_user_id_idx;
+DROP INDEX IF EXISTS public.audit_log_actor_user_id_idx;
+DROP INDEX IF EXISTS public.ops_events_created_by_idx;
+DROP INDEX IF EXISTS public.ops_handover_notes_created_by_idx;
+DROP INDEX IF EXISTS public.ops_handover_notes_resolved_by_idx;
+DROP INDEX IF EXISTS public.ops_handover_notes_shift_id_idx;
+DROP INDEX IF EXISTS public.ops_maintenance_assigned_to_idx;
+DROP INDEX IF EXISTS public.ops_maintenance_reported_by_idx;
+DROP INDEX IF EXISTS public.ops_shifts_closed_by_idx;
+DROP INDEX IF EXISTS public.ops_shifts_opened_by_idx;
+DROP INDEX IF EXISTS public.ops_task_checks_completed_by_idx;
+DROP INDEX IF EXISTS public.ops_task_checks_task_id_idx;
+DROP INDEX IF EXISTS public.ops_task_checks_workspace_id_idx;
+DROP INDEX IF EXISTS public.products_supplier_id_idx;
+DROP INDEX IF EXISTS public.stock_levels_workspace_id_idx;
+DROP INDEX IF EXISTS public.stock_movements_created_by_idx;
+DROP INDEX IF EXISTS public.stock_order_items_product_id_idx;
+DROP INDEX IF EXISTS public.stock_orders_created_by_idx;
+DROP INDEX IF EXISTS public.stock_orders_supplier_id_idx;
+DROP INDEX IF EXISTS public.workspace_members_user_id_idx;

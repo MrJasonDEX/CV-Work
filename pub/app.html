@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<meta name="description" content="Secure BAR STOCK AI venue workspace for authorised staff.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<title>BAR STOCK AI | Workspace</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="assets/css/main.css?v=4">
+</head>
+<body>
+
+<a class="skip-link" href="#pageContent">Skip to main content</a>
+<section id="auth" class="auth-wrap">
+<div class="auth-card">
+ <div class="brand">BAR STOCK <span>AI</span></div>
+ <p class="sub">Chapmans Bar · Stock and operations management</p>
+ <div id="loginFields">
+  <label>Username</label>
+  <input id="authUsername" autocomplete="username" placeholder="Your username">
+  <label>Password</label>
+  <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
+  <button class="primary" onclick="signIn()">Sign in</button>
+  <div class="auth-switch"><a onclick="showSignup()">Request an account</a></div>
+  <div class="auth-switch"><a onclick="showRecovery()">Forgot password?</a></div>
+ </div>
+ <div id="signupFields" class="hidden">
+  <h2>Request access</h2>
+  <p class="sub">Create your account. A Chapmans administrator must approve your access.</p>
+  <label>Email address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com">
+  <label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+  <button class="primary" onclick="signUp()">Create account</button>
+  <div class="auth-switch"><a onclick="showLogin()">Back to sign in</a></div>
+ </div>
+ <div id="recoveryFields" class="hidden">
+  <h2>Password recovery</h2>
+  <p class="sub">Enter the email address linked to your account. A reset link will be sent to you.</p>
+  <label>Email address</label><input id="recoveryEmail" type="email" placeholder="Account email">
+  <button class="primary" onclick="resetPassword()">Send reset email</button>
+  <div class="auth-switch"><a onclick="showLogin()">Back to sign in</a></div>
+ </div>
+ <div id="authMessage"></div>
+</div>
+</section>
+
+<section id="app" class="hidden">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span><span class="brand-name">BAR STOCK <b>AI</b></span></div>
+ <div class="workspace-chip"><span class="workspace-dot"></span><span><strong>Chapmans Bar</strong><small>Rutherglen workspace</small></span></div>
+ <div class="nav">
+  <div class="nav-label">WORKSPACE</div>
+  <button data-page="dashboard" onclick="go('dashboard')"><i class="bi bi-grid-1x2-fill"></i> Dashboard</button>
+  <button data-page="inventory" onclick="go('inventory')"><i class="bi bi-box-seam"></i> Inventory</button>
+  <button data-page="stocktake" onclick="go('stocktake')"><i class="bi bi-clipboard2-check"></i> Stocktake</button>
+  <button data-page="movements" onclick="go('movements')"><i class="bi bi-arrow-left-right"></i> Stock movements</button>
+  <div class="nav-label">PURCHASING</div>
+  <button data-page="suppliers" onclick="go(&quot;suppliers&quot;)"><i class="bi bi-truck"></i> Suppliers</button>
+  <div class="nav-label">ORDERS</div>
+  <button data-page="orders" onclick="go('orders')"><i class="bi bi-cart-plus"></i> Create order</button>
+  <button data-page="history" onclick="go('history')"><i class="bi bi-clock-history"></i> Order history</button>
+  <div class="nav-label">OPERATIONS</div>
+  <button data-page="operations" onclick="go('operations')"><i class="bi bi-list-check"></i> Shift checklist</button>
+  <button data-page="reports" onclick="go(&quot;reports&quot;)"><i class="bi bi-graph-up"></i> Operations reports</button>
+  <button data-page="handover" onclick="go('handover')"><i class="bi bi-journal-text"></i> Handover notes</button>
+  <button data-page="maintenance" onclick="go('maintenance')"><i class="bi bi-tools"></i> Maintenance</button>
+  <button data-page="events" onclick="go('events')"><i class="bi bi-calendar-event"></i> Events & functions</button>
+  <button data-page="cellar" onclick="go('cellar')"><i class="bi bi-thermometer-half"></i> Cellar & equipment</button>
+  <button data-page="compliance" onclick="go('compliance')"><i class="bi bi-shield-check"></i> Safety & compliance</button>
+  <button data-page="cleaning" onclick="go(&quot;cleaning&quot;)"><i class="bi bi-stars"></i> Cleaning & hygiene</button>
+  <div class="nav-label admin-only hidden">ADMINISTRATION</div>
+  <button data-page="audit" class="admin-only hidden" onclick="go(&quot;audit&quot;)"><i class="bi bi-activity"></i> Activity history</button>
+  <button data-page="team" class="admin-only hidden" onclick="go('team')"><i class="bi bi-people"></i> Staff & approvals</button>
+  <button data-page="settings" class="admin-only hidden" onclick="go('settings')"><i class="bi bi-gear"></i> Settings</button>
+ </div>
+ <div class="sidebar-bottom"><div class="user-mini" id="userMini"></div><button class="signout-btn" style="width:100%" onclick="signOut()"><i class="bi bi-box-arrow-right"></i> Sign out</button></div>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <div style="display:flex;gap:10px;align-items:center"><button class="mobile-menu" aria-label="Open navigation menu" onclick="toggleMenu()"><i class="bi bi-list"></i></button><div><div class="eyebrow"><span class="live-dot"></span> CHAPMANS BAR · RUTHERGLEN</div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="todayLabel"></div></div></div>
+  <div class="top-actions"><span class="pill role-pill" id="roleBadge">STAFF</span><button class="icon-btn" aria-label="Refresh data" title="Refresh" onclick="refreshData()"><i class="bi bi-arrow-clockwise"></i></button></div>
+ </header>
+ <div id="pageContent"></div>
+ <footer><span>BAR STOCK AI</span><span>Chapmans Bar · Rutherglen</span><span><i class="bi bi-shield-lock"></i> Secure workspace</span></footer>
+</main>
+</section>
+<div id="modalRoot"></div><div id="toastRoot"></div>
+
+<script src="modules/events/events.js?v=3"></script>
+<script src="modules/maintenance/maintenance.js?v=2"></script>
+<script src="modules/shift-book/handover.js?v=4"></script>
+<script src="modules/cellar/cellar.js?v=2"></script>
+<script src="modules/compliance/compliance.js?v=2"></script>
+<script src="modules/cleaning/cleaning.js?v=2"></script>
+<script src="modules/audit/audit.js?v=2"></script>
+<script src="modules/reports/operations.js?v=2"></script>
+<script src="modules/orders/paste-import.js?v=1"></script>
+<script src="modules/suppliers/suppliers.js?v=2"></script>
+<script src="assets/js/app.js?v=26"></script>
+</body>
+</html>

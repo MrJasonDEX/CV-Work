@@ -6,6 +6,7 @@
  const moneyP=p=>'£'+(Number(p||0)/100).toFixed(2);
  const dateP=d=>d?new Date(d).toLocaleDateString('en-GB'):'—';
  const msgP=s=>typeof toast==='function'?toast(s):alert(s);
+ window.platformCloseModal=()=>{const m=document.getElementById('modal');if(m)m.innerHTML=''};
  async function checkPlatformAdmin(){
    if(!user?.id){platformAdmin=false;return false}
    const {data,error}=await db.from('platform_admins').select('user_id').eq('user_id',user.id).maybeSingle();
@@ -80,7 +81,7 @@
    if(error)return msgP(error.message);
    const plans=await db.from('subscription_plans').select('code,name').order('sort_order');
    const options=(plans.data||[]).map(p=>'<option value="'+escp(p.code)+'" '+(p.code===sub?.plan_code?'selected':'')+'>'+escp(p.name)+'</option>').join('');
-   $('modal').innerHTML='<div class="modal-bg"><div class="modal"><div class="modal-head"><h2>Manage '+escp(w?.name||'customer')+'</h2><button onclick="closeModal()">✕</button></div><label>Plan</label><select id="pePlan">'+options+'</select><label>Subscription status</label><select id="peStatus">'+['trial','active','past_due','suspended','cancelled'].map(x=>'<option '+(x===(sub?.status||'trial')?'selected':'')+' value="'+x+'">'+x.replace('_',' ')+'</option>').join('')+'</select><label>Trial end date</label><input id="peTrial" type="date" value="'+(sub?.trial_ends_at?new Date(sub.trial_ends_at).toISOString().slice(0,10):'')+'"><label>Venue allowance</label><input id="peLimit" type="number" min="1" value="'+Number(sub?.venue_limit||1)+'"><label>Billing email</label><input id="peEmail" type="email" value="'+escp(sub?.billing_email||'')+'"><label>Internal notes</label><textarea id="peNotes">'+escp(sub?.admin_notes||'')+'</textarea><button class="primary" style="width:100%;margin-top:15px" onclick="platformSaveSubscription(\''+workspaceId+'\')">Save subscription</button></div></div>';
+   $('modal').innerHTML='<div class="modal-bg"><div class="modal"><div class="modal-head"><h2>Manage '+escp(w?.name||'customer')+'</h2><button onclick="platformCloseModal()">✕</button></div><label>Plan</label><select id="pePlan">'+options+'</select><label>Subscription status</label><select id="peStatus">'+['trial','active','past_due','suspended','cancelled'].map(x=>'<option '+(x===(sub?.status||'trial')?'selected':'')+' value="'+x+'">'+x.replace('_',' ')+'</option>').join('')+'</select><label>Trial end date</label><input id="peTrial" type="date" value="'+(sub?.trial_ends_at?new Date(sub.trial_ends_at).toISOString().slice(0,10):'')+'"><label>Venue allowance</label><input id="peLimit" type="number" min="1" value="'+Number(sub?.venue_limit||1)+'"><label>Billing email</label><input id="peEmail" type="email" value="'+escp(sub?.billing_email||'')+'"><label>Internal notes</label><textarea id="peNotes">'+escp(sub?.admin_notes||'')+'</textarea><button class="primary" style="width:100%;margin-top:15px" onclick="platformSaveSubscription(\''+workspaceId+'\')">Save subscription</button></div></div>';
  };
  window.platformSaveSubscription=async function(workspaceId){
    if(!await checkPlatformAdmin())return msgP('Platform owner access required.');
@@ -88,7 +89,7 @@
    const payload={plan_code:$p('pePlan').value,status:$p('peStatus').value,trial_ends_at:trial?new Date(trial+'T23:59:59Z').toISOString():null,venue_limit:Math.max(1,Number($p('peLimit').value)||1),billing_email:$p('peEmail').value.trim()||null,admin_notes:$p('peNotes').value.trim()||null,updated_at:new Date().toISOString()};
    if(payload.status==='trial'&&!payload.trial_ends_at)return msgP('Set a trial end date for a trial subscription.');
    const {error}=await db.from('subscription_accounts').update(payload).eq('workspace_id',workspaceId);
-   if(error)return msgP(error.message);closeModal();msgP('Customer subscription updated.');await render();
+   if(error)return msgP(error.message);platformCloseModal();msgP('Customer subscription updated.');await render();
  };
  window.platformPageRefresh=()=>render();
  const platformRoutes={platform:platformPage};

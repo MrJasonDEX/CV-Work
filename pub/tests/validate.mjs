@@ -51,6 +51,7 @@ check(organisationModule.includes('api("create_venue"') && organisationModule.in
 check(organisationModule.includes('api("invite_new_organisation_owner"') && organisationModule.includes("Onboard a new customer"), "Platform-admin customer onboarding UI is missing.");
 check(organisationModule.includes('id="orgInviteUsername"') && organisationModule.includes('id="platformOwnerUsername"'), "Staff and customer owner username fields are missing.");
 
+const organisationEdge = readFileSync(resolve(root, "database/edge-functions/organisation-access/index.ts"), "utf8");
 check(js.includes('action:"accept_platform_invitation"') && js.includes("owner_invite"), "New customer owner invitation acceptance is not connected to login.");
 check(html.includes('id="passwordSetupFields"') && html.includes('onclick="savePassword()"'), "Invitation and recovery password setup form is missing.");
 check(js.includes('db.auth.updateUser({password})') && js.includes('setup_password=1'), "Password recovery and invitation password setup must complete in-app.");
@@ -60,7 +61,6 @@ check(organisationEdge.includes('&setup_password=1'), "Invitation links must rou
 check(organisationModule.includes("function requestJoin") && organisationModule.includes("function review"), "Join-code request and approval actions are missing.");
 check(js.includes('organisation:()=>organisationModule.render()') && js.includes('page==="organisation"'), "Organisation route or permission guard is missing.");
 check(js.includes('action:"accept_invitation"') && organisationModule.includes('action: "request_join"'), "Invitation acceptance and join-code entry are not connected to login.");
-const organisationEdge = readFileSync(resolve(root, "database/edge-functions/organisation-access/index.ts"), "utf8");
 check(organisationEdge.includes('action === "accept_invitation"') && organisationEdge.includes('action === "request_join"'), "Organisation access Edge Function must support secure acceptance and join requests.");
 check(organisationEdge.includes('action === "create_join_code"') && organisationEdge.includes('action === "review_join_request"'), "Organisation access Edge Function must support code management and approvals.");
 check(organisationEdge.includes('action === "invite_new_organisation_owner"') && organisationEdge.includes('action === "accept_platform_invitation"'), "Platform customer owner provisioning actions are missing.");

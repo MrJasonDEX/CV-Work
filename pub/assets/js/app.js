@@ -18,6 +18,12 @@ function updateAdminNavGroup(){
  const visible=[...group.querySelectorAll("button[data-page]")].some(button=>!button.classList.contains("hidden")&&!button.classList.contains("org-mode-hidden"));
  group.classList.toggle("hidden",!visible);
 }
+function refreshNavigationVisibility(){
+ document.querySelectorAll("#sidebar .nav-group").forEach(group=>{
+  const visible=[...group.querySelectorAll(":scope > button[data-page]")].some(button=>!button.classList.contains("hidden")&&!button.classList.contains("org-mode-hidden"));
+  group.classList.toggle("hidden",!visible);
+ });
+}
 function updateOrganisationNav(){
  const visible=["owner","admin"].includes(organisationRole||"");
  document.querySelectorAll('[data-page="organisation"]').forEach(el=>el.classList.toggle("hidden",!visible));
@@ -159,7 +165,7 @@ async function startApp(u){
     $("userMini").textContent=(user.email||"")+"\nORGANISATION "+organisationRole.toUpperCase();
     $("roleBadge").textContent="ORG "+organisationRole.toUpperCase();
     document.querySelectorAll(".nav button[data-page]").forEach(b=>{if(b.dataset.page!=="organisation")b.classList.add("org-mode-hidden")});
-    document.querySelectorAll(".organisation-admin").forEach(e=>e.classList.remove("hidden"));updateAdminNavGroup();
+    document.querySelectorAll(".organisation-admin").forEach(e=>e.classList.remove("hidden"));refreshNavigationVisibility();
     await go("organisation");return;
    }
   }
@@ -202,7 +208,7 @@ async function activateWorkspace(id){
  document.querySelectorAll(".admin-only").forEach(e=>e.classList.toggle("hidden",!isAdmin()));
  document.querySelectorAll(".manager-only").forEach(e=>e.classList.toggle("hidden",!isManager()));
  document.querySelectorAll(".audit-access").forEach(e=>e.classList.toggle("hidden",!(isAdmin()||userRole==="manager")));
- document.querySelectorAll(".organisation-admin").forEach(e=>e.classList.toggle("hidden",!["owner","admin"].includes(organisationRole||"")));updateAdminNavGroup();
+ document.querySelectorAll(".organisation-admin").forEach(e=>e.classList.toggle("hidden",!["owner","admin"].includes(organisationRole||"")));refreshNavigationVisibility();
  await loadData();await ensureShift();await go("dashboard");
 }
 async function switchWorkspace(id){

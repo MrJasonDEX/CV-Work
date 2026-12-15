@@ -62,19 +62,21 @@ An owner/admin or delegated venue manager enters an email address, chooses the o
 
 An owner/admin creates a code for the organisation. A user signs in, enters the code and requests to join.
 
-- A join code is not a password and never grants access immediately by itself.
-- The request appears in the organisation's pending access queue.
-- An authorised owner/admin reviews the person's identity and selects the permitted venue and role before approval.
-- The code can have an expiry, usage limit, optional email-domain restriction and revocation.
-- The default join-code role is a pending applicant / staff candidate only; the applicant cannot browse organisation data while pending.
+- The owner chooses the organisation's join policy: **approval required** (recommended default) or **instant staff access** for trusted, restricted codes.
+- Under approval required, the code creates a pending request. An authorised owner/admin reviews the applicant and selects the permitted venue and role.
+- Under instant staff access, a valid code can create only the preconfigured staff membership for its exact organisation/venue scope. It cannot grant manager, admin, owner or billing rights.
+- Instant codes should be restricted to a single venue by default, with a short expiry, a use limit, optional email-domain restriction, rate limiting and immediate revocation controls.
+- A manager-created code can only grant staff access to the manager's own venue and only if the owner has enabled that delegation.
+- Codes must never expose organisation data before successful validation and membership creation.
 
 ### 3. Venue join code
 
 A delegated venue manager creates a code restricted to their own venue.
 
-- The applicant requests access to that venue only.
-- The request goes to the venue manager or organisation approver according to the company's configured approval policy.
-- The code cannot be used to request owner/admin privileges or access another venue.
+- The applicant can either request access or join instantly as staff, depending on the owner-controlled policy for that code.
+- Pending requests go to the venue manager or organisation approver according to the company's configured approval policy.
+- Instant access can only create the preconfigured staff membership in that one venue.
+- The code cannot grant manager/admin privileges or access another venue.
 - Managers cannot create codes for venues outside their own scope.
 
 ### Invitation and join-code security
@@ -110,8 +112,9 @@ The current app's dynamic workspace name is a start, but the app must also load 
 
 The organisation owner controls the default access policy:
 
-- Invite-only: no join-code requests; invitations required.
+- Invite-only: no join-code requests; personal invitations required.
 - Code + approval: valid code creates a pending request; an owner/admin approves.
+- Controlled instant staff join: an owner enables specific codes to add staff directly to a defined venue, with expiry, use limits and revocation.
 - Venue approval: venue manager may approve staff only for their own venue, within a role ceiling set by the owner.
 
 No setting should permit a code to grant owner, billing or organisation-admin rights.
@@ -119,20 +122,21 @@ No setting should permit a code to grant owner, billing or organisation-admin ri
 ## Required test cases
 
 1. A user with no membership cannot read any organisation or venue data.
-2. A valid join code creates a pending request and grants no data access.
-3. An expired, revoked, exhausted or malformed code is rejected.
-4. A code for organisation A cannot request membership in organisation B.
-5. A venue code cannot grant membership to a sibling venue.
-6. A venue manager cannot create an owner/admin invitation or grant a role above their ceiling.
-7. An invitation to a different email cannot be accepted by the wrong user.
-8. An invitation can be accepted once only; concurrent/retried acceptance is idempotent.
-9. Existing users can join a second company without a duplicate Auth account.
-10. A user who is manager at venue A and staff at venue B receives different permissions at each venue.
-11. Removing membership revokes access to that venue and organisation data.
-12. Company-level reporting aggregates only venues in that organisation.
-13. Direct REST calls using substituted organisation, venue, membership or record IDs are denied.
-14. Company owner can see all company venues but cannot read another company's records.
-15. Subscription entitlements are checked server-side for organisation and venue limits.
+2. A code configured for approval creates a pending request and grants no data access.
+3. A code configured for instant staff access creates only the exact pre-authorised staff membership.
+4. An expired, revoked, exhausted or malformed code is rejected.
+5. A code for organisation A cannot join or request membership in organisation B.
+6. A venue code cannot grant membership to a sibling venue.
+7. A venue manager cannot create an owner/admin invitation or grant a role above their ceiling.
+8. An invitation to a different email cannot be accepted by the wrong user.
+9. An invitation can be accepted once only; concurrent/retried acceptance is idempotent.
+10. Existing users can join a second company without a duplicate Auth account.
+11. A user who is manager at venue A and staff at venue B receives different permissions at each venue.
+12. Removing membership revokes access to that venue and organisation data.
+13. Company-level reporting aggregates only venues in that organisation.
+14. Direct REST calls using substituted organisation, venue, membership or record IDs are denied.
+15. Company owner can see all company venues but cannot read another company's records.
+16. Subscription entitlements are checked server-side for organisation and venue limits.
 
 ## Implementation phases
 

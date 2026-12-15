@@ -36,6 +36,18 @@ function toggleMenu(){
  button?.setAttribute("aria-expanded",String(open));
  button?.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
 }
+// Make the collapsible sidebar groups reliable on mobile browsers.
+document.addEventListener("click",event=>{
+ const summary=event.target.closest("#sidebar .nav-group>summary");
+ if(!summary)return;
+ event.preventDefault();
+ const group=summary.parentElement;
+ group.open=!group.open;
+ summary.setAttribute("aria-expanded",String(group.open));
+});
+document.querySelectorAll("#sidebar .nav-group>summary").forEach(summary=>{
+ summary.setAttribute("aria-expanded",String(summary.parentElement.open));
+});
 function closeMenu(){
  $("sidebar").classList.remove("open");
  const button=document.querySelector(".mobile-menu");

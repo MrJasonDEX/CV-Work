@@ -1222,19 +1222,16 @@ footer span:first-child{color:#7651d5!important;font-weight:900;letter-spacing:1
 }
 
 
-/* Explicit disclosure state: do not rely on browser default details rendering */
-#sidebar .nav-group:not([open])>button{display:none!important}
-#sidebar .nav-group[open]>button:not(.hidden):not(.org-mode-hidden){display:flex!important}
-#sidebar .nav-group>summary{cursor:pointer;touch-action:manipulation}
-#sidebar .nav-group[open]>summary:after{transform:rotate(45deg)!important}
-#sidebar .nav-group:not([open])>summary:after{transform:rotate(-45deg)!important}
-
-
-/* Fix native details disclosure: explicit child visibility beats button display rules */
+/* Sidebar disclosure: closed groups hide links; open groups reveal only authorised links. */
 #sidebar .nav-group.hidden{display:none!important}
 #sidebar .nav-group:not([open])> :not(summary){display:none!important}
-#sidebar .nav-group[open]>button{display:flex!important}
+#sidebar .nav-group[open]>button:not(.hidden):not(.org-mode-hidden){display:flex!important}
+#sidebar .nav-group[open]>button.hidden,
+#sidebar .nav-group[open]>button.org-mode-hidden{display:none!important}
 #sidebar .nav-group>summary{display:flex!important;cursor:pointer;touch-action:manipulation}
+#sidebar .nav-group>summary:after{transition:transform .16s ease}
+#sidebar .nav-group[open]>summary:after{transform:rotate(45deg)!important}
+#sidebar .nav-group:not([open])>summary:after{transform:rotate(-45deg)!important}
 
 /* Route loading and recoverable error states */
 #pageContent{transition:opacity .16s ease}
@@ -1244,3 +1241,71 @@ footer span:first-child{color:#7651d5!important;font-weight:900;letter-spacing:1
 #pageContent .page-error-state{max-width:620px;margin:clamp(24px,6vh,70px) auto;padding:28px!important}
 #pageContent .page-error-state h2{margin:8px 0;font-size:22px;font-weight:850;color:#302347}
 @media(prefers-reduced-motion:reduce){#pageContent,#pageContent.page-render-loading:before{animation:none;transition:none}}
+
+
+/* 2027 product polish — accessible controls, calm surfaces and predictable responsive behaviour */
+:root{
+ --surface:#fff;
+ --surface-muted:#faf9fd;
+ --surface-raised:#f4f0fb;
+ --text-strong:#302347;
+ --text-body:#514761;
+ --text-muted:#827990;
+ --line-soft:#eeeaf4;
+ --accent-hover:#6240bc;
+ --success-soft:#eaf7f0;
+ --warning-soft:#fff7e9;
+ --danger-soft:#fff0f1;
+ --shadow-float:0 16px 42px rgba(48,35,71,.12);
+}
+html{scroll-behavior:smooth}
+body{font-feature-settings:"ss01" on,"cv11" on}
+button,.btn,.form-control,.form-select,input,select,textarea{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease}
+button:focus-visible,.btn:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid rgba(118,81,213,.34)!important;outline-offset:2px!important;
+}
+#pageContent{min-width:0}
+#pageContent .card{min-width:0}
+#pageContent input:not([type=checkbox]):not([type=radio]):not([type=range]),
+#pageContent select,#pageContent textarea,
+.auth-card input,.workspace-switcher{
+ min-height:44px;border-radius:11px;
+}
+#pageContent textarea{min-height:100px;line-height:1.5}
+#pageContent input:disabled,#pageContent select:disabled,#pageContent textarea:disabled{
+ background:#f4f2f7!important;color:#938ba0!important;cursor:not-allowed;opacity:1;
+}
+#pageContent input[type=checkbox],#pageContent input[type=radio]{width:18px;height:18px;vertical-align:middle}
+#pageContent .toolbar{gap:10px}
+#pageContent .section-head{flex-wrap:wrap}
+#pageContent .table-wrap{-webkit-overflow-scrolling:touch}
+#pageContent table{margin-bottom:0}
+#pageContent th{white-space:nowrap}
+#pageContent td{vertical-align:middle}
+#pageContent .empty{border:1px dashed #e8e1f0;border-radius:14px;background:#fbfaff}
+#pageContent .notice{border-radius:12px}
+#pageContent button:disabled,#pageContent .btn:disabled{box-shadow:none!important;transform:none!important}
+@media(max-width:760px){
+ #sidebar{width:min(310px,88vw);padding:18px 14px 14px}
+ #sidebar .nav{overscroll-behavior:contain}
+ #sidebar .nav-group>summary{min-height:44px}
+ #sidebar .nav-group>button{min-height:46px;font-size:13px}
+ .topbar{gap:9px}
+ .top-actions{min-width:0}
+ .workspace-switcher{max-width:112px}
+ #pageContent .section-head{align-items:flex-start}
+ #pageContent .table-wrap{max-width:100%}
+}
+@media(max-width:420px){
+ .main{padding:11px}
+ .topbar{margin:-11px -11px 16px;padding:12px 11px}
+ .topbar h1{font-size:19px}
+ .top-actions{gap:5px}
+ .icon-btn,.mobile-menu{width:38px;height:38px;min-width:38px}
+ #pageContent .card{padding:14px}
+ #pageContent .toolbar>*{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ button,.btn,.form-control,.form-select,input,select,textarea{transition:none}
+}

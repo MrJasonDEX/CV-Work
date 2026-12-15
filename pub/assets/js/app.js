@@ -36,15 +36,12 @@ function toggleMenu(){
  button?.setAttribute("aria-expanded",String(open));
  button?.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
 }
-// Make the collapsible sidebar groups reliable on mobile browsers.
-document.addEventListener("click",event=>{
- const summary=event.target.closest("#sidebar .nav-group>summary");
- if(!summary)return;
- event.preventDefault();
- const group=summary.parentElement;
- group.open=!group.open;
- summary.setAttribute("aria-expanded",String(group.open));
-});
+// Keep disclosure labels accessible while allowing native <details> toggling.
+document.addEventListener("toggle",event=>{
+ if(event.target.matches?.("#sidebar .nav-group")){
+  event.target.querySelector(":scope > summary")?.setAttribute("aria-expanded",String(event.target.open));
+ }
+},true);
 document.querySelectorAll("#sidebar .nav-group>summary").forEach(summary=>{
  summary.setAttribute("aria-expanded",String(summary.parentElement.open));
 });

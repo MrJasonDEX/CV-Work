@@ -86,7 +86,21 @@ Deno.serve(async (req: Request) => {
 
   const { data: member, error: memberError } = await admin.from("workspace_members")
     .select("user_id").eq("user_id", mapping.user_id).limit(1).maybeSingle();
-  if (memberError || !member) {
+  if (memberError) {
+    recordFailure(key, now);
+    return reply(401, { error: genericError });
+  }
+  let hasAccess = !!member;
+  if (!hasAccess) {
+    const { data: organisationMember, error: organisationError } = await admin.from("organisation_members")
+      .select("user_id").eq("user_id", mapping.user_id).eq("status", "active").limit(1).maybeSingle();
+    if (organisationError || !organisationMember) {
+      recordFailure(key, now);
+      return reply(401, { error: genericError });
+    }
+    hasAccess = true;
+  }
+  if (!hasAccess) {
     recordFailure(key, now);
     return reply(401, { error: genericError });
   }

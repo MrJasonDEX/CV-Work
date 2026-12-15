@@ -22,10 +22,10 @@
  <div class="brand">BAR STOCK <span>AI</span></div>
  <p class="sub">Venue stock and operations management</p>
  <div id="loginFields">
-  <label>Username</label>
-  <input id="authUsername" autocomplete="username" placeholder="Your username">
-  <label>Password</label>
-  <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
+  <label for="authUsername">Username</label>
+  <input id="authUsername" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="authMessage" placeholder="Your username">
+  <label for="authPassword">Password</label>
+  <input id="authPassword" type="password" autocomplete="current-password" aria-describedby="authMessage" placeholder="Your password" onkeydown="if(event.key==='Enter'){event.preventDefault();signIn()}">
   <button class="primary" onclick="signIn()">Sign in</button>
   <div class="auth-switch"><a onclick="showSignup()">Need access? Ask your manager</a></div>
   <div class="auth-switch"><a onclick="showRecovery()">Forgot password?</a></div>
@@ -54,7 +54,7 @@
   <button class="primary" onclick="savePassword()">Save password and continue</button>
   <div class="auth-switch"><a onclick="signOut()">Sign out</a></div>
  </div>
- <div id="authMessage"></div>
+ <div id="authMessage" role="status" aria-live="polite"></div>
 </div>
 </section>
 

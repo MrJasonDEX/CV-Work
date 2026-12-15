@@ -26,15 +26,16 @@
   <label>Password</label>
   <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
   <button class="primary" onclick="signIn()">Sign in</button>
-  <div class="auth-switch"><a onclick="showSignup()">Request an account</a></div>
+  <div class="auth-switch"><a onclick="showSignup()">Need access? Ask your manager</a></div>
   <div class="auth-switch"><a onclick="showRecovery()">Forgot password?</a></div>
  </div>
  <div id="signupFields" class="hidden">
-  <h2>Request access</h2>
-  <p class="sub">Create your account. A workspace administrator must approve your access.</p>
-  <label>Email address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com">
-  <label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
-  <button class="primary" onclick="signUp()">Create account</button>
+  <h2>Need access?</h2>
+  <p class="sub">Public self-registration is disabled. Ask your manager for an invitation to your venue.</p>
+  <div class="hidden" aria-hidden="true">
+   <label>Email address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com">
+   <label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+  </div>
   <div class="auth-switch"><a onclick="showLogin()">Back to sign in</a></div>
  </div>
  <div id="recoveryFields" class="hidden">
@@ -72,8 +73,8 @@
   <button data-page="cellar" onclick="go('cellar')"><i class="bi bi-thermometer-half"></i> Cellar & equipment</button>
   <button data-page="compliance" onclick="go('compliance')"><i class="bi bi-shield-check"></i> Safety & compliance</button>
   <button data-page="cleaning" onclick="go(&quot;cleaning&quot;)"><i class="bi bi-stars"></i> Cleaning & hygiene</button>
-  <div class="nav-label admin-only hidden">ADMINISTRATION</div>
-  <button data-page="audit" class="admin-only hidden" onclick="go(&quot;audit&quot;)"><i class="bi bi-activity"></i> Activity history</button>
+  <div class="nav-label audit-access hidden">ACTIVITY</div>
+  <button data-page="audit" class="audit-access hidden" onclick="go(&quot;audit&quot;)"><i class="bi bi-activity"></i> Activity history</button>
   <button data-page="team" class="admin-only hidden" onclick="go('team')"><i class="bi bi-people"></i> Staff & approvals</button>
   <button data-page="settings" class="admin-only hidden" onclick="go('settings')"><i class="bi bi-gear"></i> Settings</button>
  </div>
@@ -96,10 +97,10 @@
 <script src="modules/cellar/cellar.js?v=2"></script>
 <script src="modules/compliance/compliance.js?v=2"></script>
 <script src="modules/cleaning/cleaning.js?v=2"></script>
-<script src="modules/audit/audit.js?v=2"></script>
+<script src="modules/audit/audit.js?v=3"></script>
 <script src="modules/reports/operations.js?v=2"></script>
 <script src="modules/orders/paste-import.js?v=1"></script>
 <script src="modules/suppliers/suppliers.js?v=2"></script>
-<script src="assets/js/app.js?v=31"></script>
+<script src="assets/js/app.js?v=32"></script>
 </body>
 </html>

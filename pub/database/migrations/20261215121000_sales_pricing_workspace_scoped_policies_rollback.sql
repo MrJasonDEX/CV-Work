@@ -1,0 +1,21 @@
+-- Rollback 011: restore the original manager-only RLS policies.
+DROP POLICY IF EXISTS product_pricing_manager_read ON public.product_pricing;
+DROP POLICY IF EXISTS product_pricing_manager_insert ON public.product_pricing;
+DROP POLICY IF EXISTS product_pricing_manager_update ON public.product_pricing;
+DROP POLICY IF EXISTS product_pricing_manager_delete ON public.product_pricing;
+DROP POLICY IF EXISTS sales_imports_manager_read ON public.sales_imports;
+DROP POLICY IF EXISTS sales_imports_manager_insert ON public.sales_imports;
+DROP POLICY IF EXISTS sales_imports_manager_update ON public.sales_imports;
+DROP POLICY IF EXISTS sales_imports_manager_delete ON public.sales_imports;
+DROP POLICY IF EXISTS sales_lines_manager_read ON public.sales_lines;
+DROP POLICY IF EXISTS sales_lines_manager_insert ON public.sales_lines;
+DROP POLICY IF EXISTS sales_lines_manager_update ON public.sales_lines;
+DROP POLICY IF EXISTS sales_lines_manager_delete ON public.sales_lines;
+DROP POLICY IF EXISTS sales_aliases_manager_read ON public.sales_name_aliases;
+DROP POLICY IF EXISTS sales_aliases_manager_insert ON public.sales_name_aliases;
+DROP POLICY IF EXISTS sales_aliases_manager_update ON public.sales_name_aliases;
+DROP POLICY IF EXISTS sales_aliases_manager_delete ON public.sales_name_aliases;
+CREATE POLICY product_pricing_manager_all ON public.product_pricing FOR ALL TO authenticated USING(private.has_workspace_role(workspace_id,ARRAY['owner','admin','manager'])) WITH CHECK(private.has_workspace_role(workspace_id,ARRAY['owner','admin','manager']));
+CREATE POLICY sales_imports_manager_all ON public.sales_imports FOR ALL TO authenticated USING(private.has_workspace_role(workspace_id,ARRAY['owner','admin','manager'])) WITH CHECK(private.has_workspace_role(workspace_id,ARRAY['owner','admin','manager']));
+CREATE POLICY sales_lines_manager_all ON public.sales_lines FOR ALL TO authenticated USING(private.has_workspace_role(workspace_id,ARRAY['owner','admin','manager'])) WITH CHECK(private.has_workspace_role(workspace_id,ARRAY['owner','admin','manager']));
+CREATE POLICY sales_aliases_manager_all ON public.sales_name_aliases FOR ALL TO authenticated USING(private.has_workspace_role(workspace_id,ARRAY['owner','admin','manager'])) WITH CHECK(private.has_workspace_role(workspace_id,ARRAY['owner','admin','manager']));

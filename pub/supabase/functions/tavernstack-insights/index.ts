@@ -44,6 +44,10 @@ Deno.serve(async (req: Request) => {
     if (!response.ok) throw new Error("Your account cannot access one of the requested data sources.");
     return await response.json();
   };
+  const write = async (path: string, payload: unknown) => {
+    const response = await fetch(rest + path, { method: "POST", headers: { ...headers, Prefer: "return=minimal" }, body: JSON.stringify(payload) });
+    if (!response.ok) throw new Error("Unable to record assistant usage.");
+  };
 
   try {
     const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", { headers });
@@ -51,6 +55,10 @@ Deno.serve(async (req: Request) => {
     const authUser = await authResponse.json();
     const memberRows = await read("workspace_members?select=role&workspace_id=eq." + workspaceId + "&user_id=eq." + authUser.id + "&limit=1");
     if (!memberRows.length) return json({ error: "You do not have access to this workspace." }, 403);
+    const usageSince = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const recentUsage = await read("ai_usage_events?select=id&workspace_id=eq." + workspaceId + "&user_id=eq." + authUser.id + "&created_at=gte." + usageSince + "&limit=20");
+    if (recentUsage.length >= 20) return json({ error: "You've reached the limit of 20 Insights questions per hour. Please try again later." }, 429);
+    await write("ai_usage_events", { workspace_id: workspaceId, user_id: authUser.id, model, request_chars: question.length });
     const role = String(memberRows[0].role || "staff");
     const isManager = ["owner", "admin", "manager"].includes(role);
     const venueRows = await read("venues?select=id,name&workspace_id=eq." + workspaceId + "&id=eq." + venueId + "&limit=1");

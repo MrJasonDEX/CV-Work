@@ -1,0 +1,12 @@
+DROP INDEX IF EXISTS public.organisation_audit_actor_user_id_idx;
+DROP INDEX IF EXISTS public.join_requests_reviewed_by_idx;
+DROP INDEX IF EXISTS public.join_requests_user_id_idx;
+DROP INDEX IF EXISTS public.join_requests_code_org_workspace_idx;
+DROP INDEX IF EXISTS public.join_requests_workspace_org_idx;
+DROP INDEX IF EXISTS public.join_codes_created_by_idx;
+DROP INDEX IF EXISTS public.join_codes_workspace_org_idx;
+DROP INDEX IF EXISTS public.invitations_accepted_by_idx;
+DROP INDEX IF EXISTS public.invitations_invited_by_idx;
+DROP INDEX IF EXISTS public.invitations_workspace_org_idx;
+DROP INDEX IF EXISTS public.organisation_members_user_id_idx;
+DROP INDEX IF EXISTS public.organisations_owner_user_id_idx;

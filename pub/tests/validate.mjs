@@ -228,7 +228,7 @@ check(js.includes("pageRenderToken") && js.includes("Page render failed") && js.
 check(js.includes("function go") && js.includes("Record stock") && js.includes("Build an order") && js.includes("Write handover") && js.includes("Log an issue"), "Dashboard quick actions must route to real workspace modules.");
 check(css.includes(".dashboard-welcome") && css.includes(".dashboard-metrics") && css.includes(".dashboard-main-grid") && css.includes("@media(max-width:560px)"), "Rebuilt dashboard responsive design system is missing.");
 
-check(html.includes("assets/css/main.css?v=21"), "Workspace stylesheet cache version must be refreshed after UX edits.");
+check(html.includes("assets/css/main.css?v=22"), "Workspace stylesheet cache version must be refreshed after UX edits.");
 check(css.includes(".modal-backdrop") && css.includes(".modal-card"), "Stocktake modal layout styles are missing.");
 check(css.includes(":focus-visible") && css.includes("env(safe-area-inset-bottom)"), "Accessible focus and mobile safe-area refinements are missing.");
 check(css.includes("@media(max-width:390px)") && css.includes(".stocktake-product"), "Small-screen stocktake layout refinements are missing.");

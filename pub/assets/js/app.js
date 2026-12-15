@@ -12,7 +12,7 @@ const isAdmin=()=>["owner","admin"].includes(userRole);
 const isOwner=()=>userRole==="owner";
 const isManager=()=>["owner","admin","manager"].includes(userRole);
 function updateOrganisationNav(){
- const visible=organisationOnlyMode||["owner","admin"].includes(organisationRole||"");
+ const visible=["owner","admin"].includes(organisationRole||"");
  document.querySelectorAll('[data-page="organisation"]').forEach(el=>el.classList.toggle("hidden",!visible));
 }
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};

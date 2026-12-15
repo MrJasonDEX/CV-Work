@@ -1,4 +1,4 @@
-const CACHE_NAME = "bar-stock-ai-shell-v2";
+const CACHE_NAME = "bar-stock-ai-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const APP_SHELL = [
   "./assets/brand/icon.svg",
   "./assets/css/main.css?v=26",
   "./assets/css/home.css?v=4",
-  "./assets/js/app.js?v=50",
+  "./assets/js/app.js?v=51",
   "./modules/organisation/organisation.css?v=3",
   "./modules/events/events.js?v=3",
   "./modules/maintenance/maintenance.js?v=2",

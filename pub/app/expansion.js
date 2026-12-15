@@ -195,10 +195,17 @@ window.tsLoadWeather=async function(){
 };
 window.tsLookupBarcode=async function(){
  const code=document.getElementById('tsBarcode')?.value.trim(),out=document.getElementById('tsBarcodeResult');if(!out)return;if(!/^\d{8,14}$/.test(code||''))return toast('Enter an 8–14 digit barcode');out.textContent='Looking up barcode…';
- try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,brands,quantity,categories,code,image_url',{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Product lookup failed ('+r.status+')');const j=await r.json();if(j.status!==1||!j.product)throw new Error('No matching product found');const p=j.product,name=p.product_name||'Unnamed product';out.innerHTML='<strong>'+escv(name)+'</strong><div>'+escv(p.brands||'Brand not listed')+'</div><div>'+escv(p.quantity||'Pack size not listed')+'</div><div class="small muted">'+escv(p.categories||'Category not listed')+'</div><button class="soft" style="margin-top:8px" onclick="tsCopyBarcodeProduct()">Copy product details</button>';window.tsBarcodeLast={name,brand:p.brands||'',quantity:p.quantity||'',barcode:code}}
+ try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,brands,quantity,categories,code,image_url',{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Product lookup failed ('+r.status+')');const j=await r.json();if(j.status!==1||!j.product)throw new Error('No matching product found');const p=j.product,name=p.product_name||'Unnamed product';out.innerHTML='<strong>'+escv(name)+'</strong><div>'+escv(p.brands||'Brand not listed')+'</div><div>'+escv(p.quantity||'Pack size not listed')+'</div><div class="small muted">'+escv(p.categories||'Category not listed')+'</div><button class="soft" style="margin-top:8px" onclick="tsCopyBarcodeProduct()">Copy product details</button> <button class="primary" style="margin-top:8px" onclick="tsAddBarcodeProduct()">Add to product catalogue</button>';window.tsBarcodeLast={name,brand:p.brands||'',quantity:p.quantity||'',barcode:code,category:p.categories||''}}
  catch(e){out.textContent='Could not find product: '+e.message}
 };
 window.tsCopyBarcodeProduct=function(){const p=window.tsBarcodeLast;if(!p)return;const s=[p.name,p.brand,p.quantity,p.barcode].filter(Boolean).join(' | ');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>toast('Product details copied')).catch(()=>toast('Clipboard unavailable'));else toast('Clipboard unavailable')};
+window.tsAddBarcodeProduct=async function(){
+ const p=window.tsBarcodeLast;if(!p)return toast('Look up a barcode first');if(!manager())return toast('Manager access required');
+ if((products||[]).some(x=>String(x.barcode||'')===p.barcode))return toast('This barcode is already in the product catalogue');
+ if((products||[]).some(x=>String(x.name||'').trim().toLowerCase()===p.name.trim().toLowerCase()))return toast('A product with this name already exists');
+ const {error}=await db.from('products').insert({workspace_id:workspace,name:p.name,category:p.category||null,stock_unit:'unit',pack_size:p.quantity||null,unit_cost:0,sale_price:0,reorder_level:0,par_level:0,barcode:p.barcode,active:true});
+ if(error)return toast(error.message);await refresh();toast('Product added. Review its unit, pack size and costs in Inventory.');go('inventory');
+};
 
 
 async function managerBriefingPage(){

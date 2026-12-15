@@ -20,8 +20,23 @@ function message(t,type=""){$("authMessage").innerHTML=`<div class="notice ${typ
 function showLogin(){$("loginFields").classList.remove("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");$("authMessage").innerHTML=""}
 function showSignup(){$("loginFields").classList.add("hidden");$("signupFields").classList.remove("hidden");$("recoveryFields").classList.add("hidden");message("Public self-registration is disabled. Ask your manager for an invitation.");}
 function showRecovery(){$("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.remove("hidden");$("authMessage").innerHTML=""}
-function toggleMenu(){$("sidebar").classList.toggle("open")}
-function closeMenu(){$("sidebar").classList.remove("open")}
+function toggleMenu(){
+ const sidebar=$("sidebar"),button=document.querySelector(".mobile-menu");
+ const open=sidebar.classList.toggle("open");
+ button?.setAttribute("aria-expanded",String(open));
+ button?.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
+}
+function closeMenu(){
+ $("sidebar").classList.remove("open");
+ const button=document.querySelector(".mobile-menu");
+ button?.setAttribute("aria-expanded","false");
+ button?.setAttribute("aria-label","Open navigation menu");
+}
+document.addEventListener("click",event=>{
+ const sidebar=$("sidebar");
+ if(sidebar?.classList.contains("open")&&!sidebar.contains(event.target)&&!event.target.closest(".mobile-menu"))closeMenu();
+});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();});
 function closeModal(){$("modalRoot").innerHTML=""}
 
 async function signIn(){

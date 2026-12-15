@@ -6,6 +6,16 @@ let stockValueReportData={};\nfunction calculateStockVariance(openingQty,netMove
  return {soldStockUnits,theoreticalClosing,varianceUnits,varianceValue:costPrice==null?null:varianceUnits*Number(costPrice),variancePercent:theoreticalClosing?varianceUnits/theoreticalClosing*100:0};
 }
 function calculateGrossProfit(openingQty,purchasesQty,closingQty,costPrice,salesValue){
+ const cogs=(Number(openingQty||0)+Number(purchasesQty||0)-Number(closingQty||0))*Number(costPrice||0),revenue=Number(salesValue||0);
+ return {cogs,grossProfit:revenue-cogs,gpPercent:revenue?(revenue-cogs)/revenue*100:null};
+}
+\nfunction calculateStockVariance(openingQty,netMovementQty,soldSaleUnits,saleUnitsPerStockUnit,countedClosing,costPrice){
+ const soldStockUnits=Number(soldSaleUnits||0)/Math.max(Number(saleUnitsPerStockUnit||1),0.000001);
+ const theoreticalClosing=Number(openingQty||0)+Number(netMovementQty||0)-soldStockUnits;
+ const varianceUnits=Number(countedClosing||0)-theoreticalClosing;
+ return {soldStockUnits,theoreticalClosing,varianceUnits,varianceValue:costPrice==null?null:varianceUnits*Number(costPrice),variancePercent:theoreticalClosing?varianceUnits/theoreticalClosing*100:0};
+}
+function calculateGrossProfit(openingQty,purchasesQty,closingQty,costPrice,salesValue){
  const cogs=(Number(openingQty||0)+Number(purchasesQty||0)-Number(closingQty||0))*Number(costPrice||0);
  const revenue=Number(salesValue||0);
  return {cogs,grossProfit:revenue-cogs,gpPercent:revenue?(revenue-cogs)/revenue*100:null};

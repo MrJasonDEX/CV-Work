@@ -42,11 +42,13 @@ check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must neve
 check(css.includes(":root"), "Stylesheet root variables are missing.");
 check(html.includes('data-page="organisation"') && html.includes('modules/organisation/organisation.js'), "Organisation management navigation and module are missing.");
 check(html.includes("modules/organisation/organisation.css"), "Organisation management stylesheet is missing.");
-check(html.includes("modules/organisation/organisation.js?v=3"), "Organisation management module cache version must be refreshed.");
+check(html.includes("modules/organisation/organisation.js?v=4"), "Organisation management module cache version must be refreshed.");
 
 const organisationModule = readFileSync(resolve(root, "modules/organisation/organisation.js"), "utf8");
 check(organisationModule.includes('api("create_venue"') && organisationModule.includes('api("invite"') && organisationModule.includes('api("create_join_code"'), "Organisation management actions are missing.");
 check(organisationModule.includes('api("invite_new_organisation_owner"') && organisationModule.includes("Onboard a new customer"), "Platform-admin customer onboarding UI is missing.");
+check(organisationModule.includes('id="orgInviteUsername"') && organisationModule.includes('id="platformOwnerUsername"'), "Staff and customer owner username fields are missing.");
+
 check(js.includes('action:"accept_platform_invitation"') && js.includes("owner_invite"), "New customer owner invitation acceptance is not connected to login.");
 
 check(organisationModule.includes("function requestJoin") && organisationModule.includes("function review"), "Join-code request and approval actions are missing.");
@@ -56,6 +58,10 @@ const organisationEdge = readFileSync(resolve(root, "database/edge-functions/org
 check(organisationEdge.includes('action === "accept_invitation"') && organisationEdge.includes('action === "request_join"'), "Organisation access Edge Function must support secure acceptance and join requests.");
 check(organisationEdge.includes('action === "create_join_code"') && organisationEdge.includes('action === "review_join_request"'), "Organisation access Edge Function must support code management and approvals.");
 check(organisationEdge.includes('action === "invite_new_organisation_owner"') && organisationEdge.includes('action === "accept_platform_invitation"'), "Platform customer owner provisioning actions are missing.");
+check(organisationEdge.includes("validUsername") && organisationEdge.includes('from("usernames").insert'), "New invitations must reserve a username for username-based sign-in.");
+const usernameLogin = readFileSync(resolve(root, "database/edge-functions/username-login/index.ts"), "utf8");
+check(usernameLogin.includes('from("organisation_members")') && usernameLogin.includes('eq("status", "active")'), "Organisation-only admins must be able to sign in with their username.");
+
 
 check(organisationEdge.includes('token_hash: await hash(token)') && organisationEdge.includes('code_hash: await hash(normaliseCode(code))'), "Invitation and join-code secrets must be stored as hashes.");
 check(existsSync(resolve(root, "database/migrations/20261215130000_organisation_access_foundation.sql")), "Organisation foundation migration is missing.");

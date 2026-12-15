@@ -133,7 +133,7 @@ async function runGlobalSearch(){
  if(q.length<2){host.innerHTML='<div class="empty">Enter at least two characters to search.</div>';return}
  const seq=++globalSearchSequence;
  host.innerHTML='<div class="empty"><span class="spinner-border spinner-border-sm" role="status"></span> Searching this venue...</div>';
- const pattern="%"+q.replace(/[\\%_]/g,"\\async function refreshData(){await loadData();await renderPage();toast("Data refreshed")}")+"%";
+ const pattern="%"+q+"%";
  const jobs=[
   ["Products","inventory","bi-box-seam",db.from("products").select("id,name,category").eq("workspace_id",workspaceId).eq("active",true).ilike("name",pattern).limit(6)],
   ["Suppliers","suppliers","bi-truck",db.from("suppliers").select("id,name,contact_name").eq("workspace_id",workspaceId).ilike("name",pattern).limit(5)],

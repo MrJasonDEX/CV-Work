@@ -255,7 +255,7 @@ const publicHome = readFileSync(resolve(root, "index.html"), "utf8");
 check(!publicHome.includes("PRODUCT_ROADMAP.md") && !publicHome.includes("BRAND_GUIDELINES.md") && !publicHome.includes('id="roadmap"'), "Public product homepage must not link to removed Markdown documentation or unfinished roadmap.");
 check(css.includes("Product polish — navigation hierarchy") && css.includes("min-height:100dvh") && css.includes("position:sticky"), "Workspace product polish and mobile navigation improvements are missing.");
 
-check(js.includes('class="metric-card" aria-label="Your workspace role"') && !js.includes('class="metric-card" onclick="go(\'settings\')'), "Dashboard role summary must not send non-admin staff into restricted settings.");
+check(js.includes('class="dashboard-role-note"') && !js.includes('onclick="go(\'settings\')'), "Dashboard role summary must not send non-admin staff into restricted settings.");
 check(html.includes('for="authUsername"') && html.includes('for="authPassword"') && html.includes("event.key==='Enter'") && html.includes('aria-live="polite"'), "Sign-in must support accessible labels, keyboard submission and announced feedback.");
 const homeCss = readFileSync(resolve(root, "assets/css/home.css"), "utf8");
 check(home.includes("assets/css/home.css?v=4") && homeCss.includes("final public brand tokens") && homeCss.includes("--brand-purple:#7651d5"), "Public product site must use the current aligned violet brand.");

@@ -57,7 +57,7 @@ check(js.includes("function updateOrganisationNav()") && js.includes('document.q
 
 check(html.includes('id="passwordSetupFields"') && html.includes('onclick="savePassword()"'), "Invitation and recovery password setup form is missing.");
 check(js.includes('db.auth.updateUser({password})') && js.includes('setup_password=1'), "Password recovery and invitation password setup must complete in-app.");
-check(organisationEdge.includes('&setup_password=1'), "Invitation links must route through password setup.");
+check((organisationEdge.match(/&setup_password=1/g) || []).length >= 2, "Staff and customer owner invitation links must route through password setup.");
 
 
 check(organisationModule.includes("function requestJoin") && organisationModule.includes("function review"), "Join-code request and approval actions are missing.");

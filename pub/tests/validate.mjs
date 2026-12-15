@@ -2,7 +2,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve("pub");
-const html = readFileSync(resolve(root, "index.html"), "utf8");
+const html = readFileSync(resolve(root, "app.html"), "utf8");
+const home = readFileSync(resolve(root, "index.html"), "utf8");
 const js = readFileSync(resolve(root, "assets/js/app.js"), "utf8");
 const css = readFileSync(resolve(root, "assets/css/main.css"), "utf8");
 
@@ -34,6 +35,13 @@ for (const fn of ["signIn", "signUp", "resetPassword", "signOut", "startApp", "l
 }
 check(!/service[_-]?role\s*[:=]\s*["']/i.test(js), "A service-role key must never appear in browser JavaScript.");
 check(css.includes(":root"), "Stylesheet root variables are missing.");
+check(home.includes("BAR STOCK AI — Run your venue with clarity"), "Public product homepage title is missing.");
+check(home.includes("href=\"app.html\""), "Public homepage must link to the separate staff workspace.");
+check(home.includes("assets/css/home.css"), "Public homepage stylesheet is missing.");
+check(existsSync(resolve(root, "app.html")), "Private workspace shell is missing at app.html.");
+check(existsSync(resolve(root, "assets/css/home.css")), "Public homepage stylesheet file is missing.");
+check(!home.includes("supabase-js@2"), "Public marketing homepage must not load the private workspace client.");
+check(home.includes("COMMERCIAL SUBSCRIPTIONS") || home.includes("Commercial subscriptions"), "Homepage must disclose that self-service subscriptions are not yet available.");
 const maintenanceModule = readFileSync(resolve(root, "modules/maintenance/maintenance.js"), "utf8");
 check(html.includes("modules/maintenance/maintenance.js"), "Maintenance module is not loaded.");
 check(js.includes("maintenance:renderMaintenance"), "Maintenance route is not registered.");

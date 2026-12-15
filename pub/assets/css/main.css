@@ -620,3 +620,16 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 @media(prefers-reduced-motion:reduce){
  .sidebar .nav button{transition:none}
 }
+
+
+/* Compact, collapsible workspace navigation */
+.nav-group{margin:2px 0 5px;border-radius:12px}
+.nav-group>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 11px 7px;color:#9189a4;font-size:9px;font-weight:850;letter-spacing:1.35px;cursor:pointer;user-select:none}
+.nav-group>summary::-webkit-details-marker{display:none}
+.nav-group>summary:after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .16s;margin-right:4px;margin-top:-3px}
+.nav-group:not([open])>summary:after{transform:rotate(-45deg)}
+.nav-group>summary:hover{color:#7651d5}
+.nav-group>button{margin:1px 0}
+.nav-group[open]{padding-bottom:3px}
+.nav-group:focus-within>summary{color:#7651d5}
+@media(max-width:760px){.nav-group>summary{padding-top:15px;padding-bottom:8px}.nav{padding-bottom:16px}}

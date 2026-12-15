@@ -142,6 +142,62 @@ Deno.serve(async (req: Request) => {
       return reply(200, { success: true, code, join_code: row, warning: "Copy this code now. It cannot be retrieved later." });
     }
 
+
+    if (action === "list_venues" || action === "create_venue") {
+      const organisationId = String(body.organisation_id ?? "");
+      const role = validUuid(organisationId) ? await orgRole(organisationId) : null;
+      if (!["owner", "admin"].includes(role ?? "")) return reply(403, { error: "Organisation owner/admin access required." });
+      if (action === "list_venues") {
+        const { data, error } = await db.from("workspaces").select("id,name,created_at")
+          .eq("organisation_id", organisationId).order("created_at", { ascending: true });
+        if (error) return reply(500, { error: "Could not load venues." });
+        return reply(200, { success: true, venues: data ?? [] });
+      }
+      const name = String(body.name ?? "").trim();
+      if (name.length < 2 || name.length > 100) return reply(400, { error: "Venue name must be between 2 and 100 characters." });
+      const { data: venue, error } = await db.from("workspaces")
+        .insert({ name, organisation_id: organisationId }).select("id,name").single();
+      if (error || !venue) return reply(500, { error: "Venue could not be created." });
+      const venueRole = role === "owner" ? "owner" : "admin";
+      const { error: memberError } = await db.from("workspace_members").insert({
+        workspace_id: venue.id, user_id: actor.id, role: venueRole, email: actor.email ?? null
+      });
+      if (memberError) {
+        await db.from("workspaces").delete().eq("id", venue.id);
+        return reply(500, { error: "Venue membership could not be created." });
+      }
+      await db.from("organisation_audit_log").insert({
+        organisation_id: organisationId, actor_user_id: actor.id, action: "venue_created",
+        entity_type: "workspace", entity_id: venue.id, details: { name }
+      });
+      return reply(200, { success: true, venue });
+    }
+
+    if (action === "list_invitations" || action === "revoke_invitation") {
+      const organisationId = String(body.organisation_id ?? "");
+      if (!validUuid(organisationId) || !["owner", "admin"].includes(await orgRole(organisationId) ?? ""))
+        return reply(403, { error: "Organisation owner/admin access required." });
+      if (action === "list_invitations") {
+        const { data, error } = await db.from("invitations")
+          .select("id,workspace_id,email,role,expires_at,accepted_at,revoked_at,created_at")
+          .eq("organisation_id", organisationId).order("created_at", { ascending: false });
+        if (error) return reply(500, { error: "Could not load invitations." });
+        return reply(200, { success: true, invitations: data ?? [] });
+      }
+      const invitationId = String(body.invitation_id ?? "");
+      if (!validUuid(invitationId)) return reply(400, { error: "Invalid invitation." });
+      const { data, error } = await db.from("invitations")
+        .update({ revoked_at: new Date().toISOString() }).eq("id", invitationId)
+        .eq("organisation_id", organisationId).is("accepted_at", null).is("revoked_at", null)
+        .select("id").maybeSingle();
+      if (error || !data) return reply(404, { error: "Invitation not found or already completed." });
+      await db.from("organisation_audit_log").insert({
+        organisation_id: organisationId, actor_user_id: actor.id, action: "invitation_revoked",
+        entity_type: "invitation", entity_id: invitationId, details: {}
+      });
+      return reply(200, { success: true });
+    }
+
     if (action === "list_join_codes" || action === "list_join_requests") {
       const organisationId = String(body.organisation_id ?? "");
       if (!validUuid(organisationId) || !["owner", "admin"].includes(await orgRole(organisationId) ?? ""))

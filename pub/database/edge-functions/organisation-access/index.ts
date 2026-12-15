@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
       const redirectTo = "https://mrjasondex.github.io/CV-Work/pub/app.html?owner_invite=" + encodeURIComponent(token) + "&username=" + encodeURIComponent(username) + "&setup_password=1";
       const { error: allowlistError } = await db.from("auth_signup_allowlist").upsert({
         email, invited_by: actor.id, source: "platform_onboarding",
-        expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString()
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
       });
       if (allowlistError) {
         await db.from("platform_invitations").delete().eq("id", row.id);
@@ -121,8 +121,8 @@ Deno.serve(async (req: Request) => {
       const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email, {
         redirectTo, data: { bar_stock_invite: true, bar_stock_owner_invite: true, username }
       });
-      await db.from("auth_signup_allowlist").delete().eq("email", email);
       if (inviteError || !invited.user) {
+        await db.from("auth_signup_allowlist").delete().eq("email", email);
         await db.from("platform_invitations").delete().eq("id", row.id);
         return reply(400, { error: inviteError?.message ?? "Owner invitation email could not be sent." });
       }
@@ -130,12 +130,14 @@ Deno.serve(async (req: Request) => {
         .select("username").eq("user_id", invited.user.id).maybeSingle();
       if (currentUsernameError || (currentUsername && currentUsername.username !== username)) {
         await db.from("platform_invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+        await db.from("auth_signup_allowlist").delete().eq("email", email);
         return reply(409, { error: "This account already has a different username. Use its existing username or invite a new account." });
       }
       if (!currentUsername) {
         const { error: usernameInsertError } = await db.from("usernames").insert({ user_id: invited.user.id, username });
         if (usernameInsertError) {
           await db.from("platform_invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+          await db.from("auth_signup_allowlist").delete().eq("email", email);
           return reply(409, { error: "Username could not be reserved. Choose another and retry." });
         }
       }
@@ -225,7 +227,7 @@ Deno.serve(async (req: Request) => {
       if (insertError || !row) return reply(500, { error: "Secure invitation record could not be created." });
       const { error: allowlistError } = await db.from("auth_signup_allowlist").upsert({
         email, invited_by: actor.id, source: "organisation_access",
-        expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString()
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
       });
       if (allowlistError) {
         await db.from("invitations").delete().eq("id", row.id);
@@ -234,8 +236,8 @@ Deno.serve(async (req: Request) => {
       const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email, {
         redirectTo, data: { bar_stock_invite: true, organisation_id: organisationId, username }
       });
-      await db.from("auth_signup_allowlist").delete().eq("email", email);
       if (inviteError || !invited.user) {
+        await db.from("auth_signup_allowlist").delete().eq("email", email);
         await db.from("invitations").delete().eq("id", row.id);
         return reply(400, { error: inviteError?.message ?? "Invitation email could not be sent." });
       }
@@ -243,12 +245,14 @@ Deno.serve(async (req: Request) => {
         .select("username").eq("user_id", invited.user.id).maybeSingle();
       if (currentUsernameError || (currentUsername && currentUsername.username !== username)) {
         await db.from("invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+        await db.from("auth_signup_allowlist").delete().eq("email", email);
         return reply(409, { error: "This account already has a different username. Use its existing username or invite a new account." });
       }
       if (!currentUsername) {
         const { error: usernameInsertError } = await db.from("usernames").insert({ user_id: invited.user.id, username });
         if (usernameInsertError) {
           await db.from("invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+          await db.from("auth_signup_allowlist").delete().eq("email", email);
           return reply(409, { error: "Username could not be reserved. Choose another and retry." });
         }
       }
@@ -258,6 +262,7 @@ Deno.serve(async (req: Request) => {
       });
       if (auditError) {
         await db.from("invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+        await db.from("auth_signup_allowlist").delete().eq("email", email);
         return reply(500, { error: "Invitation was revoked because its audit record could not be written." });
       }
       return reply(200, { success: true, invitation_id: row.id, message: "Invitation sent. It expires in seven days." });

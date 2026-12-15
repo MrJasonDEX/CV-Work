@@ -1,0 +1,1 @@
+DROP INDEX IF EXISTS public.auth_signup_allowlist_invited_by_idx;

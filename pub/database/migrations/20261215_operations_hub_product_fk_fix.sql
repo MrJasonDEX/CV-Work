@@ -1,0 +1,2 @@
+alter table public.waste_records drop constraint if exists waste_records_product_tenant_fk;
+alter table public.waste_records add constraint waste_records_product_tenant_fk foreign key(workspace_id,product_id) references public.products(workspace_id,id) on delete set null (product_id);

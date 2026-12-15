@@ -102,7 +102,7 @@ check(js.includes("supplierRecords.find(v=>v.id===p.supplier_id)") && js.include
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
 check(js.includes("function copyPreviousOrder") && js.includes("previous.stock_order_items") && js.includes("field.value=Number(item.quantity_to_order||0)"), "Order builder must safely reuse quantities from the latest matching saved order.");
 check(js.includes("↻ Load previous order quantities") && js.includes("does not save or receive anything"), "Previous-order reuse must be clearly labelled as a form-only copy.");
-check(html.includes("assets/js/app.js?v=37"), "Application bundle cache version must be refreshed after app.js changes.");
+check(html.includes("assets/js/app.js?v=38"), "Application bundle cache version must be refreshed after app.js changes.");
 check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");
@@ -205,7 +205,7 @@ check(js.includes("dashboard-welcome") && js.includes("Good morning") && js.incl
 check(js.includes("function go") && js.includes("Record stock") && js.includes("Build an order") && js.includes("Write handover") && js.includes("Log an issue"), "Dashboard quick actions must route to real workspace modules.");
 check(css.includes(".dashboard-welcome") && css.includes(".dashboard-metrics") && css.includes("@media(max-width:520px)"), "Dashboard responsive design system is missing.");
 
-check(html.includes("assets/css/main.css?v=10"), "Workspace stylesheet cache version must be refreshed after UX edits.");
+check(html.includes("assets/css/main.css?v=11"), "Workspace stylesheet cache version must be refreshed after UX edits.");
 check(css.includes(".modal-backdrop") && css.includes(".modal-card"), "Stocktake modal layout styles are missing.");
 check(css.includes(":focus-visible") && css.includes("env(safe-area-inset-bottom)"), "Accessible focus and mobile safe-area refinements are missing.");
 check(css.includes("@media(max-width:390px)") && css.includes(".stocktake-product"), "Small-screen stocktake layout refinements are missing.");
@@ -215,3 +215,8 @@ check(css.includes("#inventoryRows tr") && css.includes("content:attr(data-label
 
 check(js.includes('event.key==="Escape"') && js.includes('event.target.closest(".mobile-menu")'), "Mobile navigation must close with Escape and outside taps.");
 check(html.includes('aria-expanded="false" onclick="toggleMenu()"'), "Mobile navigation toggle must expose its expanded state.");
+
+check(js.includes("inventory-heading") && js.includes("active products") && js.includes("Search by product, category or supplier"), "Inventory must provide a clear heading, catalogue summary and useful search.");
+check(js.includes("if(supplierError)return") && js.includes("No products yet"), "Inventory must handle supplier loading errors and empty catalogues clearly.");
+check(css.includes(".inventory-heading") && css.includes(".inventory-summary") && css.includes(".inventory-table"), "Inventory page layout styles are missing.");
+check(css.includes("--accent:#6f4bc3") && css.includes("BAR STOCK AI — light purple workspace"), "Workspace must use the white and purple brand palette.");

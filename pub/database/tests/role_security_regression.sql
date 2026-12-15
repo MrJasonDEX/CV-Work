@@ -30,16 +30,18 @@ BEGIN
   IF n < 1 THEN RAISE EXCEPTION 'FAIL: % affected no rows',p_label; END IF;
 END $$;
 
--- Synthetic users. The invitation marker belongs to raw_user_meta_data because the auth trigger reads that field.
+-- Synthetic users. The trigger requires a short-lived allowlist row created by a trusted Edge Function; user metadata alone is not trusted.
 DO $signup_gate_test$
 BEGIN
   BEGIN
     INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
-    VALUES('10000000-0000-0000-0000-000000000008','authenticated','authenticated','rls-uninvited@barstock.invalid','!',now(),'{}'::jsonb,'{}'::jsonb,now(),now());
+    VALUES('10000000-0000-0000-0000-000000000008','authenticated','authenticated','rls-uninvited@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now());
     RAISE EXCEPTION 'FAIL: uninvited public signup unexpectedly succeeded';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM LIKE 'FAIL:%' THEN RAISE; END IF;
   END;
+  INSERT INTO public.auth_signup_allowlist(email,invited_by,source,expires_at)
+  VALUES('rls-invited@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes');
   INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   VALUES('10000000-0000-0000-0000-000000000008','authenticated','authenticated','rls-invited@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now());
   IF EXISTS(SELECT 1 FROM public.access_requests WHERE user_id='10000000-0000-0000-0000-000000000008') THEN
@@ -48,6 +50,17 @@ BEGIN
 END
 $signup_gate_test$;
 
+INSERT INTO public.auth_signup_allowlist(email,invited_by,source,expires_at) VALUES
+ ('rls-staff@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes'),
+ ('rls-manager@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes'),
+ ('rls-admin@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes'),
+ ('rls-dual@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes'),
+ ('rls-bonly@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes'),
+ ('rls-join@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes'),
+ ('rls-invite@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes'),
+ ('rls-platform-owner@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes'),
+ ('rls-platform-outsider@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes'),
+ ('rls-org-admin@barstock.invalid','8320f05c-3883-4172-889d-469521bd0250','regression_test',now()+interval '10 minutes');
 INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
 VALUES
  ('10000000-0000-0000-0000-000000000001','authenticated','authenticated','rls-staff@barstock.invalid','!',now(),'{}'::jsonb,'{"bar_stock_invite":true}'::jsonb,now(),now()),

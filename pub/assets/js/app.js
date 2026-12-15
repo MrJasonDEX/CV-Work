@@ -3,6 +3,7 @@ const SUPABASE_KEY="sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let user=null,workspaceId=null,workspaceName="Your workspace",userRole="staff",currentPage="dashboard",workspaceMemberships=[];
+let organisationId=null,organisationRole=null,organisationOnlyMode=false;
 let products=[],levels=[],movements=[],orders=[],members=[];
 let currentShift=null,tasks=[],taskChecks=[];
 const $=id=>document.getElementById(id);
@@ -47,25 +48,51 @@ async function resetPassword(){
  message(error?error.message:"Password reset email sent.");
 }
 async function signOut(){
- await db.auth.signOut();user=null;workspaceId=null;currentShift=null;
+ await db.auth.signOut();user=null;workspaceId=null;organisationId=null;organisationRole=null;organisationOnlyMode=false;currentShift=null;
  $("app").classList.add("hidden");$("auth").classList.remove("hidden");showLogin();
 }
 async function startApp(u){
  if(!u)return;
  user=u;
+ const inviteToken=new URLSearchParams(location.search).get("invite");
+ if(inviteToken){
+  history.replaceState({},document.title,location.pathname);
+  const {data:inviteData,error:inviteError}=await db.functions.invoke("organisation-access",{body:{action:"accept_invitation",token:inviteToken}});
+  if(inviteError||inviteData?.error)message(inviteData?.error||inviteError.message||"Invitation could not be accepted.","error");
+  else message("Invitation accepted. Loading your venue access…");
+ }
  const {data:membershipRows,error}=await db.from("workspace_members").select("workspace_id,role,email").eq("user_id",u.id);
  if(error){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not verify workspace access: "+error.message,"error")}
  if(!membershipRows?.length){
+  const {data:orgRows}=await db.from("organisation_members").select("organisation_id,role,status").eq("user_id",u.id).eq("status","active");
+  if(orgRows?.length){
+   const orgMember=orgRows[0];
+   const {data:org}=await db.from("organisations").select("id,name").eq("id",orgMember.organisation_id).maybeSingle();
+   if(org){
+    organisationId=org.id;organisationRole=orgMember.role;organisationOnlyMode=true;workspaceId=null;workspaceMemberships=[];workspaceName=org.name;userRole="staff";
+    $("workspaceName").textContent=org.name;$("workspaceEyebrowName").textContent=org.name.toUpperCase();$("workspaceFooter").textContent=org.name;
+    $("workspaceSwitcher").classList.add("hidden");document.querySelector(".global-search-trigger")?.classList.add("hidden");
+    $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+    $("userMini").textContent=(user.email||"")+"\nORGANISATION "+organisationRole.toUpperCase();
+    $("roleBadge").textContent="ORG "+organisationRole.toUpperCase();
+    document.querySelectorAll(".nav button[data-page]").forEach(b=>{if(b.dataset.page!=="organisation")b.classList.add("org-mode-hidden")});
+    document.querySelectorAll(".organisation-admin").forEach(e=>e.classList.remove("hidden"));
+    await go("organisation");return;
+   }
+  }
   workspaceId=null;workspaceMemberships=[];$("app").classList.add("hidden");$("auth").classList.remove("hidden");
   $("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");
-  $("authMessage").innerHTML=`<div class="notice warning"><strong>Venue access required</strong><br>Your account is not linked to a venue. Ask your manager for an invitation, then use the invitation email to finish setting up your account.</div><button style="width:100%;margin-top:12px" onclick="checkAccess()">Check access again</button><button style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>`;
+  $("authMessage").innerHTML=`<div class="notice warning"><strong>Venue access required</strong><br>Your account is not linked to a venue yet. Enter the join code supplied by your organisation owner or accept a venue invitation.</div>
+   <label for="joinCodeInput" style="display:block;margin-top:14px">Venue join code</label><input id="joinCodeInput" autocomplete="one-time-code" placeholder="BS-XXXXX-XXXXX">
+   <button class="primary" style="width:100%;margin-top:10px" onclick="organisationModule.requestJoin()">Use join code</button>
+   <button style="width:100%;margin-top:10px" onclick="checkAccess()">Check access again</button><button style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>`;
   return;
  }
  const ids=[...new Set(membershipRows.map(m=>m.workspace_id))];
- const {data:workspaces,error:workspaceError}=await db.from("workspaces").select("id,name").in("id",ids);
+ const {data:workspaces,error:workspaceError}=await db.from("workspaces").select("id,name,organisation_id").in("id",ids);
  if(workspaceError||!workspaces?.length){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not load your venue access. Please try again.","error")}
- const names=new Map(workspaces.map(w=>[w.id,w.name||"Venue"]));
- workspaceMemberships=membershipRows.filter(m=>names.has(m.workspace_id)).map(m=>({...m,name:names.get(m.workspace_id)}));
+ const names=new Map(workspaces.map(w=>[w.id,w]));
+ workspaceMemberships=membershipRows.filter(m=>names.has(m.workspace_id)).map(m=>({...m,name:names.get(m.workspace_id).name||"Venue",organisation_id:names.get(m.workspace_id).organisation_id}));
  if(!workspaceMemberships.length){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Your venue access could not be matched. Please contact an administrator.","error")}
  const saved=localStorage.getItem("barstock.workspace."+u.id);
  const selected=workspaceMemberships.find(m=>m.workspace_id===saved)||workspaceMemberships[0];
@@ -74,7 +101,10 @@ async function startApp(u){
 async function activateWorkspace(id){
  const membership=workspaceMemberships.find(m=>m.workspace_id===id);
  if(!membership)return toast("You do not have access to that venue.");
- workspaceId=membership.workspace_id;userRole=membership.role;workspaceName=membership.name;
+ workspaceId=membership.workspace_id;userRole=membership.role;workspaceName=membership.name;organisationId=membership.organisation_id;organisationOnlyMode=false;
+ const {data:orgMembership}=await db.from("organisation_members").select("role,status").eq("organisation_id",organisationId).eq("user_id",user.id).eq("status","active").maybeSingle();
+ organisationRole=orgMembership?.role||null;
+ document.querySelectorAll(".org-mode-hidden").forEach(e=>e.classList.remove("org-mode-hidden"));document.querySelector(".global-search-trigger")?.classList.remove("hidden");
  localStorage.setItem("barstock.workspace."+user.id,workspaceId);
  $("workspaceName").textContent=workspaceName;
  $("workspaceEyebrowName").textContent=workspaceName.toUpperCase();
@@ -89,6 +119,7 @@ async function activateWorkspace(id){
  document.querySelectorAll(".admin-only").forEach(e=>e.classList.toggle("hidden",!isAdmin()));
  document.querySelectorAll(".manager-only").forEach(e=>e.classList.toggle("hidden",!isManager()));
  document.querySelectorAll(".audit-access").forEach(e=>e.classList.toggle("hidden",!(isAdmin()||userRole==="manager")));
+ document.querySelectorAll(".organisation-admin").forEach(e=>e.classList.toggle("hidden",!["owner","admin"].includes(organisationRole||"")));
  await loadData();await ensureShift();await go("dashboard");
 }
 async function switchWorkspace(id){
@@ -116,7 +147,7 @@ async function loadData(){
  for(const x of r)if(x.error)console.error(x.error);
  products=r[0].data||[];levels=r[1].data||[];movements=r[2].data||[];orders=r[3].data||[];
 }
-async function refreshData(){await loadData();await renderPage();toast("Data refreshed")}
+async function refreshData(){if(!workspaceId)return go("organisation");await loadData();await renderPage();toast("Data refreshed")}
 
 let globalSearchSequence=0;
 function openGlobalSearch(){
@@ -152,9 +183,10 @@ function stockFor(id){return Number(levels.find(x=>x.product_id===id)?.quantity|
 function productName(id){return products.find(p=>p.id===id)?.name||"Unknown product"}
 function levelStatus(p){return stockFor(p.id)<=Number(p.reorder_level??p.par_level??0)?"Low stock":"In stock"}
 
-const pageNames={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",suppliers:"Suppliers",orders:"Create order",history:"Order history",operations:"Shift checklist",reports:"Operations reports",handover:"Handover notes",maintenance:"Maintenance",team:"Staff & approvals",settings:"Settings",events:"Events & functions",cellar:"Cellar & equipment",compliance:"Safety & compliance",cleaning:"Cleaning & hygiene",audit:"Activity history",pricing:"Product pricing",sales:"Till sales import","stock-value":"Stock value & GP"};
+const pageNames={dashboard:"Dashboard",inventory:"Inventory",stocktake:"Stocktake",movements:"Stock movements",suppliers:"Suppliers",orders:"Create order",history:"Order history",operations:"Shift checklist",reports:"Operations reports",handover:"Handover notes",maintenance:"Maintenance",team:"Staff & approvals",settings:"Settings",organisation:"Organisation",events:"Events & functions",cellar:"Cellar & equipment",compliance:"Safety & compliance",cleaning:"Cleaning & hygiene",audit:"Activity history",pricing:"Product pricing",sales:"Till sales import","stock-value":"Stock value & GP"};
 async function go(page){
  if(["team","settings","audit"].includes(page)&&!isAdmin())return toast("Administrator access required");
+ if(page==="organisation"&&!isAdmin()&&!["owner","admin"].includes(organisationRole||""))return toast("Organisation owner/admin access required.");
  if(["pricing","sales","stock-value"].includes(page)&&!isManager())return toast("Manager access required");
  currentPage=page;closeMenu();
  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
@@ -163,7 +195,7 @@ async function go(page){
  await renderPage();
 }
 async function renderPage(){
- const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,suppliers:renderSuppliers,orders:renderOrders,history:renderHistory,operations:renderOperations,reports:renderReports,handover:renderHandover,maintenance:renderMaintenance,events:renderEvents,cellar:renderCellar,compliance:renderCompliance,cleaning:renderCleaning,audit:renderAuditLog,team:renderTeam,settings:renderSettings,pricing:renderPricing,sales:renderSalesImport,"stock-value":renderStockValueReport};
+ const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,suppliers:renderSuppliers,orders:renderOrders,history:renderHistory,operations:renderOperations,reports:renderReports,handover:renderHandover,maintenance:renderMaintenance,events:renderEvents,cellar:renderCellar,compliance:renderCompliance,cleaning:renderCleaning,audit:renderAuditLog,team:renderTeam,settings:renderSettings,organisation:()=>organisationModule.render(),pricing:renderPricing,sales:renderSalesImport,"stock-value":renderStockValueReport};
  $("pageContent").innerHTML=await (pages[currentPage]||renderDashboard)();
  if(currentPage==="operations")await loadOperationsUI();
  if(currentPage==="reports")await loadOperationsReports();

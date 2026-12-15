@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#7651d5">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="BAR STOCK AI brings stock control, purchasing, daily pub operations and multi-venue management into one secure workspace.">
 <meta property="og:title" content="BAR STOCK AI — Run your venue with clarity">
 <meta property="og:description" content="Stock, suppliers, orders, shifts and multi-venue operations in one practical platform.">
@@ -87,4 +88,5 @@
 <footer><div class="container d-flex flex-column flex-md-row justify-content-between gap-3"><div><a class="footer-brand" href="./">BAR STOCK <b>AI</b></a><div class="footer-copy">A practical operations workspace for hospitality.</div></div><div class="footer-links"><a href="#platform">Platform</a><a href="#workflow">How it works</a><a href="app.html">Staff sign in</a></div><div class="footer-copy">© <span id="year"></span> BAR STOCK AI</div></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{scope:"./"}).catch(error=>console.warn("Offline app shell unavailable:",error)));}</script>
 </body></html>

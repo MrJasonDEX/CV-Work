@@ -27,3 +27,39 @@ function tsAiRenderGeneric(){const r=tsAiResult||{},records=Array.isArray(r.reco
 const tsAiOriginalRender=render;render=function(){if(page==="ai_tools"){$("pageTitle").textContent="Smart tools";$("content").innerHTML=tsAiPage();return}tsAiOriginalRender()};
 const tsAiOriginalStocktake=stocktake;stocktake=function(){return tsAiOriginalStocktake().replace('<div class="toolbar">','<div class="toolbar"><button class="soft" onclick="go(\'ai_tools\');tsAiOpen(\'stock_import\')">✦ Smart Stock Import</button>')};
 const tsAiOriginalInventory=inventory;inventory=function(){return tsAiOriginalInventory().replace('<div class="toolbar">','<div class="toolbar"><button class="soft" onclick="go(\'ai_tools\');tsAiOpen(\'catalogue_import\')">✦ AI Catalogue Import</button>')};
+
+/* Approved downstream workflows for catalogue and order imports. */
+const tsAiBaseGeneric=tsAiRenderGeneric;
+tsAiRenderGeneric=function(){if(tsAiTask==="catalogue_import"){tsAiRenderCatalogue();return}if(tsAiTask==="order_import"){tsAiRenderOrder();return}tsAiBaseGeneric()};
+function tsAiRenderCatalogue(){
+ const rows=Array.isArray(tsAiResult.records)?tsAiResult.records:[];
+ rows.forEach(x=>{const duplicate=products.some(p=>p.name.trim().toLowerCase()===String(x.name||"").trim().toLowerCase());x.include=!!x.name&&!duplicate});
+ let h='<div class="notice">'+esc(tsAiResult.summary||"Review proposed products. Existing catalogue matches are excluded by default.")+'</div><div class="row"><strong>'+rows.length+' proposed products</strong><span class="pill amber">'+rows.filter(x=>!x.name||!x.include).length+' excluded or duplicated</span></div><div class="table-wrap"><table style="min-width:650px"><thead><tr><th>Use</th><th>Product</th><th>Category</th><th>Unit / pack</th><th>Cost</th></tr></thead><tbody>';
+ rows.forEach((x,i)=>{h+='<tr><td><input type="checkbox" style="width:18px" '+(x.include?'checked':'')+' onchange="tsAiCatalogueSet('+i+',\'include\',this.checked)"></td><td><strong>'+esc(x.name||"Missing name")+'</strong>'+(products.some(p=>p.name.trim().toLowerCase()===String(x.name||"").trim().toLowerCase())?'<div class="pill amber">Already in catalogue</div>':"")+'</td><td>'+esc(x.category||"—")+'</td><td>'+esc(x.stock_unit||"unit")+' · '+esc(x.pack_size||"—")+'</td><td>'+esc(x.unit_cost===null||x.unit_cost===undefined?"Not supplied":String(x.unit_cost))+'</td></tr>'});
+ h+='</tbody></table></div><div class="notice">Products will be added to this workspace catalogue only after manager approval. Missing prices remain unset at the product default; review them afterwards.</div><button onclick="tsAiCopy()">Copy result</button> <button class="primary" onclick="tsAiSaveCatalogue()">Approve & add products</button>';$("tsAiOutput").innerHTML=h;
+}
+function tsAiCatalogueSet(i,k,v){tsAiResult.records[i][k]=v;tsAiRenderCatalogue()}
+async function tsAiSaveCatalogue(){
+ if(!manager())return toast("Manager access required");
+ const rows=(tsAiResult.records||[]).filter(x=>x.include);if(!rows.length)return toast("Select products to add");
+ const names=new Set(products.map(p=>p.name.trim().toLowerCase()));
+ if(rows.some(x=>!x.name||names.has(String(x.name).trim().toLowerCase())))return toast("Remove missing or duplicate product names before importing");
+ const payload=rows.map(x=>({workspace_id:workspace,name:String(x.name).trim(),category:x.category||null,stock_unit:x.stock_unit||"unit",pack_size:x.pack_size||null,unit_cost:x.unit_cost===null||x.unit_cost===undefined?0:Number(x.unit_cost)||0,sale_price:x.sale_price===null||x.sale_price===undefined?0:Number(x.sale_price)||0,reorder_level:Number(x.reorder_level)||0,par_level:0,active:true,supplier_id:(suppliers.find(s=>String(s.name).toLowerCase()===String(x.supplier||"").toLowerCase())||{}).id||null}));
+ const ins=await db.from("products").insert(payload);if(ins.error)return toast(ins.error.message);await refresh();toast(rows.length+" products added to catalogue");go("inventory");
+}
+function tsAiRenderOrder(){
+ const rows=Array.isArray(tsAiResult.items)?tsAiResult.items:[];rows.forEach(x=>{if(!products.some(p=>p.id===x.matched_product_id))x.matched_product_id="";x.include=x.quantity!==null&&x.quantity!==undefined});
+ let h='<div class="notice">'+esc(tsAiResult.summary||"Review products and quantities before creating a draft order.")+'</div><label>Supplier</label><select id="tsAiSupplier"><option value="">Choose supplier…</option>'+suppliers.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join("")+'</select><label>Expected delivery</label><input id="tsAiExpected" type="date"><div class="table-wrap" style="margin-top:12px"><table style="min-width:560px"><thead><tr><th>Use</th><th>Original note</th><th>Product</th><th>Quantity</th></tr></thead><tbody>';
+ rows.forEach((x,i)=>{h+='<tr><td><input type="checkbox" style="width:18px" '+(x.include?'checked':'')+' onchange="tsAiOrderSet('+i+',\'include\',this.checked)"></td><td>'+esc(x.raw_text||x.product_name||"Unrecognised")+'</td><td><select onchange="tsAiOrderSet('+i+',\'matched_product_id\',this.value)"><option value="">Choose product…</option>'+products.map(p=>'<option value="'+p.id+'" '+(x.matched_product_id===p.id?'selected':'')+'>'+esc(p.name)+'</option>').join("")+'</select></td><td><input type="number" min="0" step=".01" style="width:100px" value="'+(x.quantity===null?"":x.quantity)+'" onchange="tsAiOrderSet('+i+',\'quantity\',this.value)"><small class="muted">'+esc(x.unit||"unit")+'</small></td></tr>'});
+ h+='</tbody></table></div><label>Order notes</label><textarea id="tsAiOrderNotes" rows="3"></textarea><div class="notice">This creates a draft in Supplier Orders. It will not be sent to a supplier.</div><button onclick="tsAiCopy()">Copy list</button> <button class="primary" onclick="tsAiSaveOrder()">Approve & save draft order</button>';$("tsAiOutput").innerHTML=h;
+}
+function tsAiOrderSet(i,k,v){const x=tsAiResult.items[i];if(k==="quantity")x.quantity=v===""?null:Number(v);else x[k]=v;tsAiRenderOrder()}
+async function tsAiSaveOrder(){
+ if(!manager())return toast("Manager access required");const rows=(tsAiResult.items||[]).filter(x=>x.include!==false);if(!rows.length)return toast("Select order lines");
+ if(!rows.every(x=>x.matched_product_id&&products.some(p=>p.id===x.matched_product_id)&&x.quantity!==null&&Number.isFinite(Number(x.quantity))&&Number(x.quantity)>0))return toast("Match each included product and enter a quantity, or untick the row");
+ const supplierId=$("tsAiSupplier").value;if(!supplierId)return toast("Choose a supplier");
+ const head=await db.from("purchase_orders").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,supplier_id:supplierId,order_cycle:"ad_hoc",status:"draft",order_date:today(),expected_date:$("tsAiExpected").value||null,notes:$("tsAiOrderNotes").value||"Created with TavernStack Smart Order Builder",created_by:user.id}).select().single();
+ if(head.error)return toast(head.error.message);
+ const items=rows.map(x=>{const p=products.find(z=>z.id===x.matched_product_id);return {workspace_id:workspace,order_id:head.data.id,product_id:p.id,quantity_counted:null,quantity_ordered:Number(x.quantity),unit_cost:Number(p.unit_cost)||0}});
+ const ins=await db.from("purchase_order_items").insert(items);if(ins.error)return toast("Draft order created but its lines failed: "+ins.error.message);await refresh();toast("Draft supplier order saved");go("orders");
+}

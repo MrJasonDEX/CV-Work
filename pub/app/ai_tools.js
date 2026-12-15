@@ -90,7 +90,7 @@ function tsAiRenderIncident(){
 async function tsAiSaveIncident(){
  if(!venue||!venue.id)return toast("Select a venue first");const description=$("tsIncDesc").value.trim();if(!description)return toast("Incident description is required");
  const result=await db.from("incident_reports").insert({workspace_id:workspace,venue_id:venue.id,incident_type:$("tsIncType").value.trim()||"Other",severity:$("tsIncSeverity").value,occurred_at:$("tsIncTime").value?new Date($("tsIncTime").value).toISOString():new Date().toISOString(),description:description,immediate_action:$("tsIncAction").value.trim()||null,reported_by:user.id,status:"open"});
- if(result.error)return toast(result.error.message);toast("Incident report saved");go("operations");
+ if(result.error)return toast(result.error.message);toast("Incident report saved");go("hub");
 }
 function tsAiRenderMaintenance(){
  const r=tsAiResult||{};$("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Review the maintenance request before saving.")+'</div><label>Request title</label><input id="tsMaintTitle" value="'+esc(r.title||"Maintenance request")+'"><label>Category</label><input id="tsMaintCategory" value="'+esc(r.category||"General")+'"><label>Priority</label><select id="tsMaintPriority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select><label>Location / asset</label><input id="tsMaintLocation" value="'+esc(r.location||r.asset||"")+'"><label>Description</label><textarea id="tsMaintDesc" rows="5">'+esc(r.description||"")+'</textarea><label>Immediate action</label><textarea id="tsMaintAction" rows="2">'+esc(r.immediate_action||"")+'</textarea><button class="primary" onclick="tsAiSaveMaintenance()">Create maintenance request</button>';
@@ -115,7 +115,7 @@ function tsAiRenderEvent(){
 async function tsAiSaveEvent(){
  if(!manager())return toast("Manager access required");if(!venue||!venue.id)return toast("Select a venue first");const title=$("tsEventTitle").value.trim(),start=$("tsEventStart").value;if(!title||!start)return toast("Event title and start date/time are required");
  const end=$("tsEventEnd").value;const result=await db.from("pub_events").insert({workspace_id:workspace,venue_id:venue.id,title:title,event_type:"general",description:$("tsEventDesc").value.trim()||null,starts_at:new Date(start).toISOString(),ends_at:end?new Date(end).toISOString():null,status:"planned",created_by:user.id});
- if(result.error)return toast(result.error.message);toast("Event saved to pub diary");go("operations");
+ if(result.error)return toast(result.error.message);toast("Event saved to pub diary");go("hub");
 }
 function tsAiRenderChecklist(){
  const r=tsAiResult||{},items=Array.isArray(r.records)?r.records:[];$("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Review each task before adding it to your venue checklist templates.")+'</div><label>Checklist title / section</label><input id="tsChecklistTitle" value="'+esc(r.title||"AI generated checklist")+'">'+items.map((x,i)=>'<div class="check"><input type="checkbox" id="tsCheck'+i+'" checked><label for="tsCheck'+i+'"><strong>'+esc(x.task||"Unnamed task")+'</strong><small>'+esc(x.instructions||"")+'</small></label></div>').join("")+'<button class="primary" onclick="tsAiSaveChecklist()">Add selected tasks to checklist templates</button>';
@@ -124,7 +124,7 @@ async function tsAiSaveChecklist(){
  if(!manager())return toast("Manager access required");const items=tsAiResult.records||[],rows=items.filter((x,i)=>$("tsCheck"+i)&&$("tsCheck"+i).checked);if(!rows.length)return toast("Select at least one task");
  const title=$("tsChecklistTitle").value.trim()||"AI generated checklist";const existing=await db.from("task_templates").select("sort_order").eq("workspace_id",workspace).order("sort_order",{ascending:false}).limit(1);const start=existing.data&&existing.data[0]?Number(existing.data[0].sort_order)+1:0;
  const payload=rows.map((x,i)=>({workspace_id:workspace,title:String(x.task||"Task").trim(),instructions:x.instructions||null,section:title,stage:"throughout",required:x.required!==false,active:true,sort_order:start+i}));
- const result=await db.from("task_templates").insert(payload);if(result.error)return toast(result.error.message);toast(rows.length+" checklist tasks added");go("operations");
+ const result=await db.from("task_templates").insert(payload);if(result.error)return toast(result.error.message);toast(rows.length+" checklist tasks added");go("hub");
 }
 
 function tsAiDecimalSum(values){
@@ -163,7 +163,7 @@ function tsAiRenderDocument(){
 async function tsAiSaveDocument(){
  const title=$("tsDocTitle").value.trim();if(!title)return toast("Document title is required");
  const result=await db.from("venue_documents").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,title:title,category:$("tsDocCategory").value,storage_path:null,expires_on:$("tsDocExpiry").value||null,visibility:$("tsDocVisibility").value,notes:$("tsDocNotes").value,uploaded_by:user.id});
- if(result.error)return toast(result.error.message);toast("Document register entry saved");go("compliance");
+ if(result.error)return toast(result.error.message);toast("Document register entry saved");go("hub");
 }
 function tsAiRenderInvoice(){
  const r=tsAiResult||{};const title="Supplier invoice"+(r.supplier?" · "+r.supplier:"")+(r.invoice_number?" · "+r.invoice_number:"");
@@ -172,5 +172,5 @@ function tsAiRenderInvoice(){
 async function tsAiSaveInvoice(){
  const title=$("tsInvoiceTitle").value.trim();if(!title)return toast("Invoice title is required");
  const result=await db.from("venue_documents").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,title:title,category:"supplier_invoice",storage_path:null,expires_on:$("tsInvoiceDue").value||null,visibility:"management",notes:$("tsInvoiceNotes").value,uploaded_by:user.id});
- if(result.error)return toast(result.error.message);toast("Invoice record saved to document register");go("compliance");
+ if(result.error)return toast(result.error.message);toast("Invoice record saved to document register");go("hub");
 }

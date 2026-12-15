@@ -92,3 +92,31 @@ grant select,insert,update on public.shift_cashups to authenticated;
 
 drop policy if exists shift_cashups_update_own on public.shift_cashups;
 create policy shift_cashups_update_own on public.shift_cashups for update to authenticated using (private.is_member(workspace_id) and recorded_by=(select auth.uid()) and status='submitted') with check (private.is_member(workspace_id) and recorded_by=(select auth.uid()) and status='submitted');
+
+-- Consolidate overlapping update/select policies and index the new foreign keys.
+drop policy if exists staff_clockings_update_self on public.staff_clockings;
+drop policy if exists staff_clockings_manager_update on public.staff_clockings;
+create policy staff_clockings_update on public.staff_clockings for update to authenticated
+ using (private.is_member(workspace_id) and ((user_id=(select auth.uid()) and clock_out is null) or private.has_role(workspace_id,array['owner','admin','manager'])))
+ with check (private.is_member(workspace_id) and (user_id=(select auth.uid()) or private.has_role(workspace_id,array['owner','admin','manager'])));
+drop policy if exists staff_announcements_manage on public.staff_announcements;
+drop policy if exists staff_announcements_read on public.staff_announcements;
+create policy staff_announcements_read on public.staff_announcements for select to authenticated
+ using (private.is_member(workspace_id) and (published or private.has_role(workspace_id,array['owner','admin','manager'])) and (venue_id is null or venue_id in (select id from public.venues where workspace_id=staff_announcements.workspace_id)));
+create policy staff_announcements_insert_manager on public.staff_announcements for insert to authenticated with check (private.has_role(workspace_id,array['owner','admin','manager']));
+create policy staff_announcements_update_manager on public.staff_announcements for update to authenticated using (private.has_role(workspace_id,array['owner','admin','manager'])) with check (private.has_role(workspace_id,array['owner','admin','manager']));
+create policy staff_announcements_delete_manager on public.staff_announcements for delete to authenticated using (private.has_role(workspace_id,array['owner','admin','manager']));
+drop policy if exists shift_cashups_manager_update on public.shift_cashups;
+drop policy if exists shift_cashups_update_own on public.shift_cashups;
+create policy shift_cashups_update on public.shift_cashups for update to authenticated
+ using (private.is_member(workspace_id) and ((recorded_by=(select auth.uid()) and status='submitted') or private.has_role(workspace_id,array['owner','admin','manager'])))
+ with check (private.is_member(workspace_id) and ((recorded_by=(select auth.uid()) and status='submitted') or private.has_role(workspace_id,array['owner','admin','manager'])));
+create index if not exists staff_clockings_user_id_idx on public.staff_clockings(user_id);
+create index if not exists staff_clockings_venue_id_idx on public.staff_clockings(venue_id);
+create index if not exists staff_announcements_created_by_idx on public.staff_announcements(created_by);
+create index if not exists staff_announcements_venue_id_idx on public.staff_announcements(venue_id);
+create index if not exists staff_announcement_reads_user_id_idx on public.staff_announcement_reads(user_id);
+create index if not exists staff_announcement_reads_workspace_id_idx on public.staff_announcement_reads(workspace_id);
+create index if not exists shift_cashups_recorded_by_idx on public.shift_cashups(recorded_by);
+create index if not exists shift_cashups_reviewed_by_idx on public.shift_cashups(reviewed_by);
+create index if not exists shift_cashups_venue_id_idx on public.shift_cashups(venue_id);

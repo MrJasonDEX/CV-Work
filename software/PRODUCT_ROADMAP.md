@@ -167,3 +167,18 @@ Potential plans could be based on venue count, team size and feature tier. No pr
 - Join codes and invitations must be hashed, scoped, expiring, revocable, rate-limited, single-use where appropriate, and audited. No code can grant owner or organisation-admin privileges.
 - Detailed data model, approval rules and security tests: `pub/database/ORGANISATION_AND_JOIN_ACCESS_DESIGN.md`.
 - This is a design stage only. No production database changes or public join-code registration have been enabled.
+
+
+## Expanded product strategy
+
+The broader product vision and prioritised delivery plan are now documented in `software/PRODUCT_VISION.md`. The proposed product areas include company/venue management, staff access, stock and purchasing, venue operations, owner reporting, AI-assisted workflows and self-service commercial operations.
+
+Delivery priorities:
+1. Make current operations, permissions and data reliable.
+2. Implement the multi-company / multi-venue foundation.
+3. Deliver secure invitations, join codes and self-service onboarding.
+4. Build staff My Shift and manager Venue Command experiences.
+5. Add group reporting, automation and company-wide operations.
+6. Launch subscriptions only after security, backup, legal and support release gates pass.
+
+Advanced AI, payroll/POS integrations, predictive ordering and other future capabilities are strategic proposals, not current live features.

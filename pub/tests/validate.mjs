@@ -55,6 +55,12 @@ check(existsSync(resolve(root, "database/migrations/20261215130000_organisation_
 check(existsSync(resolve(root, "database/migrations/20261215131000_secure_invitation_and_join_code_flows.sql")), "Secure invitation and join-code migration is missing.");
 check(existsSync(resolve(root, "database/migrations/20261215132000_organisation_tenant_boundary_hardening.sql")), "Organisation tenant-boundary hardening migration is missing.");
 check(existsSync(resolve(root, "database/tests/role_security_regression.sql")), "Role security regression suite is missing.");
+check(existsSync(resolve(root, "database/migrations/20261215135000_private_stock_and_audit_rpcs.sql")), "Private stock and audit RPC migration is missing.");
+check(existsSync(resolve(root, "database/migrations/20261215135500_restore_staff_stocktake_submission.sql")), "Staff stocktake submission compatibility migration is missing.");
+check(existsSync(resolve(root, "database/migrations/20261215140000_consolidate_permissive_workspace_policies.sql")), "Consolidated workspace policy migration is missing.");
+const roleSecurityTest = readFileSync(resolve(root, "database/tests/role_security_regression.sql"), "utf8");
+check(roleSecurityTest.includes("organisation_access_test") && roleSecurityTest.includes("public.accept_invitation") && roleSecurityTest.includes("public.consume_join_code"), "Database regression suite must cover email-bound invitations and join-code approvals.");
+
 
 check(home.includes("BAR STOCK AI — Run your venue with clarity"), "Public product homepage title is missing.");
 check(home.includes("href=\"app.html\""), "Public homepage must link to the separate staff workspace.");

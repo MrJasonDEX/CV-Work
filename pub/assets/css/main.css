@@ -633,3 +633,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;paddin
 .nav-group[open]{padding-bottom:3px}
 .nav-group:focus-within>summary{color:#7651d5}
 @media(max-width:760px){.nav-group>summary{padding-top:15px;padding-bottom:8px}.nav{padding-bottom:16px}}
+
+
+/* Product polish — navigation hierarchy */
+#app{min-height:100dvh}

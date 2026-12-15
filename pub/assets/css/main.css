@@ -208,3 +208,22 @@ footer span:first-child{color:#7651d5}
 .dashboard-action-grid button small{font-size:9px;color:#8b829b}
 @media(max-width:1000px){.dashboard-welcome{grid-template-columns:1fr}.welcome-shift{max-width:none}.dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-actions-card{grid-template-columns:1fr}}
 @media(max-width:520px){.dashboard-welcome{padding:20px;border-radius:17px}.welcome-copy h2{font-size:30px}.welcome-actions button{flex:1;justify-content:center}.dashboard-metrics{gap:9px}.metric-card{padding:13px}.metric-card strong{font-size:25px}.dashboard-actions-card{padding:15px}.dashboard-action-grid{grid-template-columns:1fr}}
+
+/* Stocktake, pricing and sales workflows */
+.stocktake-area-row{border-top:1px solid var(--line);padding:14px 0}
+.stocktake-area-products{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.stocktake-area-products .pill button{border:0;background:transparent;padding:0 0 0 5px;min-height:24px}
+.stocktake-count-list,.stocktake-group{display:grid;gap:10px;margin-top:16px}
+.stocktake-group>h4{display:flex;justify-content:space-between;align-items:center;margin:16px 0 2px}
+.stocktake-counter{display:grid;grid-template-columns:54px minmax(100px,1fr) 54px;gap:10px;margin-top:12px}
+.stocktake-counter button{font-size:25px;font-weight:700;min-height:54px;border-radius:13px}
+.stocktake-counter input{min-width:0;text-align:center;font-size:23px;font-weight:700;min-height:54px}
+.stocktake-fractions{display:flex;gap:8px;margin-top:8px}
+.stocktake-fractions button{flex:1;min-height:42px}
+.area-product-picker{max-height:55vh;overflow:auto;display:grid;gap:6px;margin:14px 0}
+.area-product-picker label{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.area-product-picker input{width:20px;height:20px}
+.area-product-picker small{color:var(--muted)}
+.stocktake-product[hidden],.area-product-picker label[hidden]{display:none!important}
+.button-like{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+@media print{.sidebar,.topbar,.toolbar,button,.skip-link{display:none!important}.main{margin:0!important;width:100%!important}.card{break-inside:avoid;box-shadow:none!important}}

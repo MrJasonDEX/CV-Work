@@ -12,6 +12,7 @@
 <title>BAR STOCK AI | Workspace</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="assets/css/main.css?v=9">
+<link rel="stylesheet" href="modules/organisation/organisation.css?v=1">
 </head>
 <body>
 
@@ -79,6 +80,7 @@
   <div class="nav-label audit-access hidden">ACTIVITY</div>
   <button data-page="audit" class="audit-access hidden" onclick="go(&quot;audit&quot;)"><i class="bi bi-activity"></i> Activity history</button>
   <button data-page="team" class="admin-only hidden" onclick="go('team')"><i class="bi bi-people"></i> Staff & approvals</button>
+  <button data-page="organisation" class="organisation-admin hidden" onclick="go('organisation')"><i class="bi bi-buildings"></i> Organisation</button>
   <button data-page="settings" class="admin-only hidden" onclick="go('settings')"><i class="bi bi-gear"></i> Settings</button>
  </div>
  <div class="sidebar-bottom"><div class="user-mini" id="userMini"></div><button class="signout-btn" style="width:100%" onclick="signOut()"><i class="bi bi-box-arrow-right"></i> Sign out</button></div>
@@ -108,6 +110,7 @@
 <script src="modules/pricing/pricing.js?v=2"></script>
 <script src="modules/sales/sales-import.js?v=3"></script>
 <script src="modules/reports/stock-value.js?v=7"></script>
-<script src="assets/js/app.js?v=33"></script>
+<script src="modules/organisation/organisation.js?v=1"></script>
+<script src="assets/js/app.js?v=34"></script>
 </body>
 </html>

@@ -38,5 +38,6 @@ jobs:
           node --check pub/modules/reports/operations.js
           node --check pub/modules/orders/paste-import.js
           node --check pub/modules/suppliers/suppliers.js
+          node --check pub/modules/stocktake/stocktake.js
       - name: Validate application shell and critical handlers
         run: node pub/tests/validate.mjs

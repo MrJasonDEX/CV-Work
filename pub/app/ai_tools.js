@@ -153,3 +153,24 @@ async function tsAiSaveRota(){
  const payload=rows.map(x=>{const p=(profiles.data||[]).find(y=>y.full_name.trim().toLowerCase()===String(x.employee_name||"").trim().toLowerCase());return {workspace_id:workspace,venue_id:venue.id,member_user_id:p&&p.user_id||null,member_email:p?null:(x.employee_name||null),shift_date:x.date,starts_at:x.start_time,ends_at:x.end_time,role_title:x.role||"Bar staff",unpaid_break_minutes:Number(x.break_minutes)||0,status:"draft",created_by:user.id,notes:"Imported with TavernStack Smart Rota Import"+(p?"":" · employee match required")}});
  const ins=await db.from("rota_shifts").insert(payload);if(ins.error)return toast(ins.error.message);toast(payload.length+" draft shifts added to rota");go("rota");
 }
+
+const tsAiDocRender=tsAiRenderGeneric;
+tsAiRenderGeneric=function(){if(tsAiTask==="document_reader"){tsAiRenderDocument();return}if(tsAiTask==="invoice_reader"){tsAiRenderInvoice();return}tsAiDocRender()};
+function tsAiRenderDocument(){
+ const r=tsAiResult||{};
+ $("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Review the document details and expiry date.")+'</div><label>Document title</label><input id="tsDocTitle" value="'+esc((r.document_type||"Document")+(r.subject?" · "+r.subject:""))+'"><label>Category</label><select id="tsDocCategory"><option value="licence">Licence / certificate</option><option value="insurance">Insurance</option><option value="inspection">Inspection</option><option value="policy">Policy / procedure</option><option value="training">Training</option><option value="general">General</option></select><label>Expiry / renewal date</label><input id="tsDocExpiry" type="date" value="'+esc(r.expiry_date||"")+'"><label>Visibility</label><select id="tsDocVisibility"><option value="management">Management only</option><option value="staff">Visible to staff</option></select><label>Extracted details</label><textarea id="tsDocNotes" rows="8">'+esc(JSON.stringify(r,null,2))+'</textarea><div class="notice">This creates a document-register entry and reminder date. The uploaded file itself is not stored by this action.</div><button class="primary" onclick="tsAiSaveDocument()">Save to document register</button>';
+}
+async function tsAiSaveDocument(){
+ const title=$("tsDocTitle").value.trim();if(!title)return toast("Document title is required");
+ const result=await db.from("venue_documents").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,title:title,category:$("tsDocCategory").value,storage_path:null,expires_on:$("tsDocExpiry").value||null,visibility:$("tsDocVisibility").value,notes:$("tsDocNotes").value,uploaded_by:user.id});
+ if(result.error)return toast(result.error.message);toast("Document register entry saved");go("compliance");
+}
+function tsAiRenderInvoice(){
+ const r=tsAiResult||{};const title="Supplier invoice"+(r.supplier?" · "+r.supplier:"")+(r.invoice_number?" · "+r.invoice_number:"");
+ $("tsAiOutput").innerHTML='<div class="notice">'+esc(r.summary||"Review extracted invoice values before adding a document record.")+'</div><div class="card" style="background:#faf9fc;margin-bottom:12px"><strong>'+esc(r.supplier||"Supplier not identified")+'</strong><div class="small muted">Invoice '+esc(r.invoice_number||"—")+' · '+esc(r.invoice_date||"Date not identified")+'</div><div class="stat">'+(r.total===null||r.total===undefined?"Not identified":"£"+Number(r.total).toFixed(2))+'</div><div class="small muted">Due: '+esc(r.due_date||"Not identified")+'</div></div><label>Document title</label><input id="tsInvoiceTitle" value="'+esc(title)+'"><label>Due date</label><input id="tsInvoiceDue" type="date" value="'+esc(r.due_date||"")+'"><label>Extracted invoice details</label><textarea id="tsInvoiceNotes" rows="10">'+esc(JSON.stringify(r,null,2))+'</textarea><div class="notice">This stores extracted invoice details in the venue document register. It does not reconcile or pay the invoice.</div><button class="primary" onclick="tsAiSaveInvoice()">Save invoice record</button>';
+}
+async function tsAiSaveInvoice(){
+ const title=$("tsInvoiceTitle").value.trim();if(!title)return toast("Invoice title is required");
+ const result=await db.from("venue_documents").insert({workspace_id:workspace,venue_id:venue&&venue.id||null,title:title,category:"supplier_invoice",storage_path:null,expires_on:$("tsInvoiceDue").value||null,visibility:"management",notes:$("tsInvoiceNotes").value,uploaded_by:user.id});
+ if(result.error)return toast(result.error.message);toast("Invoice record saved to document register");go("compliance");
+}

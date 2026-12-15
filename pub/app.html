@@ -87,7 +87,7 @@
 </aside>
 <main class="main">
  <header class="topbar">
-  <div style="display:flex;gap:10px;align-items:center"><button class="mobile-menu" aria-label="Open navigation menu" onclick="toggleMenu()"><i class="bi bi-list"></i></button><div><div class="eyebrow"><span class="live-dot"></span> <span id="workspaceEyebrowName">YOUR WORKSPACE</span></div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="todayLabel"></div></div></div>
+  <div style="display:flex;gap:10px;align-items:center"><button class="mobile-menu" aria-label="Open navigation menu" aria-expanded="false" onclick="toggleMenu()"><i class="bi bi-list"></i></button><div><div class="eyebrow"><span class="live-dot"></span> <span id="workspaceEyebrowName">YOUR WORKSPACE</span></div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="todayLabel"></div></div></div>
   <div class="top-actions"><button class="icon-btn global-search-trigger" onclick="openGlobalSearch()" aria-label="Search workspace" title="Search workspace"><i class="bi bi-search"></i></button><select id="workspaceSwitcher" class="workspace-switcher hidden" aria-label="Switch venue" onchange="switchWorkspace(this.value)"></select><span class="pill role-pill" id="roleBadge">STAFF</span><button class="icon-btn" aria-label="Refresh data" title="Refresh" onclick="refreshData()"><i class="bi bi-arrow-clockwise"></i></button></div>
  </header>
  <div id="pageContent"></div>
@@ -111,6 +111,6 @@
 <script src="modules/sales/sales-import.js?v=3"></script>
 <script src="modules/reports/stock-value.js?v=7"></script>
 <script src="modules/organisation/organisation.js?v=2"></script>
-<script src="assets/js/app.js?v=36"></script>
+<script src="assets/js/app.js?v=37"></script>
 </body>
 </html>

@@ -24,6 +24,21 @@
  --accent-strong:#6240bd;
  --shadow-soft:0 5px 22px rgba(42,29,75,.055);
  --shadow-card:0 8px 28px rgba(42,29,75,.055);
+
+
+ --surface:#fff;
+ --surface-muted:#faf9fd;
+ --surface-raised:#f4f0fb;
+ --text-strong:#302347;
+ --text-body:#514761;
+ --text-muted:#827990;
+ --line-soft:#eeeaf4;
+ --accent-hover:#6240bc;
+ --success-soft:#eaf7f0;
+ --warning-soft:#fff7e9;
+ --danger-soft:#fff0f1;
+ --shadow-float:0 16px 42px rgba(48,35,71,.12);
+
 }
 
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-weight:800}h1,h2,h3,p{margin-top:0}h1{font-size:26px;margin-bottom:7px}h2{font-size:19px}h3{font-size:15px}a{color:var(--accent)}
@@ -1244,20 +1259,7 @@ footer span:first-child{color:#7651d5!important;font-weight:900;letter-spacing:1
 
 
 /* 2027 product polish — accessible controls, calm surfaces and predictable responsive behaviour */
-:root{
- --surface:#fff;
- --surface-muted:#faf9fd;
- --surface-raised:#f4f0fb;
- --text-strong:#302347;
- --text-body:#514761;
- --text-muted:#827990;
- --line-soft:#eeeaf4;
- --accent-hover:#6240bc;
- --success-soft:#eaf7f0;
- --warning-soft:#fff7e9;
- --danger-soft:#fff0f1;
- --shadow-float:0 16px 42px rgba(48,35,71,.12);
-}
+
 html{scroll-behavior:smooth}
 body{font-feature-settings:"ss01" on,"cv11" on}
 button,.btn,.form-control,.form-select,input,select,textarea{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease}

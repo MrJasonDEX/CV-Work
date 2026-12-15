@@ -12,7 +12,7 @@ create table if not exists public.staff_clockings (
  created_at timestamptz not null default now(),
  constraint staff_clockings_valid_time check (clock_out is null or clock_out > clock_in)
 );
-create unique index if not exists staff_clockings_one_open_shift on public.staff_clockings(workspace_id,venue_id,user_id) where clock_out is null;
+create unique index if not exists staff_clockings_one_open_shift on public.staff_clockings(workspace_id,user_id) where clock_out is null;
 create index if not exists staff_clockings_workspace_clock_in on public.staff_clockings(workspace_id,venue_id,clock_in desc);
 alter table public.staff_clockings enable row level security;
 drop policy if exists staff_clockings_read on public.staff_clockings;

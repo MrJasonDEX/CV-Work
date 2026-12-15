@@ -166,5 +166,5 @@ async function render(){const fn={dashboard:dashboard,inventory:inventory,stockt
 db.auth.getSession().then(({data})=>{if(data.session)start(data.session.user)});db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;$('app').classList.add('hidden');$('auth').classList.remove('hidden')}if(event==='PASSWORD_RECOVERY')showPasswordUpdate()});
 </script><script src="./staff.js?v=20261215-2"></script><script src="./expansion.js?v=20261215-8"></script><script src="./platform.js?v=20261215-1"></script><script src="./operations_hub.js?v=20261215-4"></script>
 <script src="./customer_centre.js?v=20261215-1"></script>
-<script src="./ai_tools.js?v=20261215-2"></script>
+<script src="./ai_tools.js?v=20261215-3"></script>
 </body></html>

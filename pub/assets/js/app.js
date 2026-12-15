@@ -121,6 +121,37 @@ async function loadData(){
  products=r[0].data||[];levels=r[1].data||[];movements=r[2].data||[];orders=r[3].data||[];
 }
 async function refreshData(){await loadData();await renderPage();toast("Data refreshed")}
+
+let globalSearchSequence=0;
+function openGlobalSearch(){
+ $("modalRoot").innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><section class="modal-card global-search-modal" role="dialog" aria-modal="true" aria-labelledby="globalSearchTitle"><div class="section-head"><div><div class="eyebrow">BAR STOCK AI</div><h2 id="globalSearchTitle">Search workspace</h2></div><button class="icon-btn" onclick="closeModal()" aria-label="Close search"><i class="bi bi-x-lg"></i></button></div><input id="globalSearchInput" type="search" autocomplete="off" placeholder="Search products, suppliers, handovers, maintenance..." onkeydown="if(event.key==='Enter')runGlobalSearch()"><div class="muted small" style="margin:9px 0 14px">Search only checks records you are authorised to access in this venue.</div><div id="globalSearchResults"><div class="empty">Enter at least two characters to search.</div></div></section></div>`;
+ setTimeout(()=>$("globalSearchInput")?.focus(),30);
+}
+async function runGlobalSearch(){
+ const input=$("globalSearchInput"),host=$("globalSearchResults");
+ const q=(input?.value||"").trim();
+ if(q.length<2){host.innerHTML='<div class="empty">Enter at least two characters to search.</div>';return}
+ const seq=++globalSearchSequence;
+ host.innerHTML='<div class="empty"><span class="spinner-border spinner-border-sm" role="status"></span> Searching this venue...</div>';
+ const pattern="%"+q.replace(/[\\%_]/g,"\\async function refreshData(){await loadData();await renderPage();toast("Data refreshed")}")+"%";
+ const jobs=[
+  ["Products","inventory","bi-box-seam",db.from("products").select("id,name,category").eq("workspace_id",workspaceId).eq("active",true).ilike("name",pattern).limit(6)],
+  ["Suppliers","suppliers","bi-truck",db.from("suppliers").select("id,name,contact_name").eq("workspace_id",workspaceId).ilike("name",pattern).limit(5)],
+  ["Handovers","handover","bi-journal-text",db.from("ops_handover_notes").select("id,title,note,status").eq("workspace_id",workspaceId).ilike("title",pattern).limit(5)],
+  ["Maintenance","maintenance","bi-tools",db.from("ops_maintenance").select("id,title,location,status").eq("workspace_id",workspaceId).ilike("title",pattern).limit(5)],
+  ["Events","events","bi-calendar-event",db.from("ops_events").select("id,title,event_type,starts_at").eq("workspace_id",workspaceId).ilike("title",pattern).limit(5)]
+ ];
+ const results=await Promise.all(jobs.map(async ([label,page,icon,query])=>({label,page,icon,...await query})));
+ if(seq!==globalSearchSequence||!$("globalSearchResults"))return;
+ const errors=results.filter(x=>x.error);
+ const found=results.flatMap(group=>(group.data||[]).map(item=>({group,...item})));
+ const rows=found.map(item=>{
+  const detail=item.group.label==="Products"?item.category||"Product":item.group.label==="Suppliers"?item.contact_name||"Supplier":item.group.label==="Handovers"?item.note||item.status||"Handover":item.group.label==="Maintenance"?item.location||item.status||"Maintenance":item.event_type||dateText(item.starts_at);
+  return `<button class="global-search-result" onclick="closeModal();go('${item.group.page}')"><span class="search-result-icon"><i class="bi ${item.group.icon}"></i></span><span class="search-result-copy"><strong>${esc(item.name||item.title)}</strong><small>${esc(item.group.label)} · ${esc(detail)}</small></span><i class="bi bi-arrow-up-right"></i></button>`;
+ }).join("");
+ host.innerHTML=(errors.length?'<div class="notice warning">Some record types could not be searched. Check your access and try again.</div>':"")+(rows||'<div class="empty">No matching records found in this venue.</div>');
+}
+
 function stockFor(id){return Number(levels.find(x=>x.product_id===id)?.quantity||0)}
 function productName(id){return products.find(p=>p.id===id)?.name||"Unknown product"}
 function levelStatus(p){return stockFor(p.id)<=Number(p.reorder_level??p.par_level??0)?"Low stock":"In stock"}

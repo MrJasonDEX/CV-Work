@@ -15,6 +15,9 @@ check((html.match(/assets\/css\/main\.css/g) || []).length === 1, "Application C
 check(html.includes("bootstrap@5.3.3/dist/css/bootstrap.min.css"), "Bootstrap 5.3 stylesheet must be loaded before the app theme.");
 check(html.includes("bootstrap-icons@1.11.3"), "Bootstrap Icons must be available to the interface.");
 check(html.includes("assets/css/main.css?v=4"), "UX theme cache version must be refreshed.");
+check(html.includes('id="sidebarBackdrop"') && js.includes('function closeMenu()') && js.includes('sidebarBackdrop'), "Mobile navigation must provide a dismissible backdrop.");
+check(html.includes('bi bi-grid-1x2-fill') && html.includes('YOUR DAY') && html.includes('STOCK & PURCHASING'), "Navigation must use consistent Bootstrap icons and task-based groups.");
+
 check(css.includes("--bg:#f3f5f8") && css.includes("--panel:#fff"), "The refreshed light workspace theme tokens are missing.");
 check(css.includes(".sidebar{background:#172333") && css.includes(".topbar{position:sticky"), "The redesigned navigation and sticky page header are missing.");
 check(css.includes("@media(max-width:760px)") && css.includes("prefers-reduced-motion:reduce"), "Responsive and reduced-motion UX rules are required.");
@@ -59,7 +62,7 @@ check(js.includes("supplierRecords.find(v=>v.id===p.supplier_id)") && js.include
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
 check(js.includes("function copyPreviousOrder") && js.includes("previous.stock_order_items") && js.includes("field.value=Number(item.quantity_to_order||0)"), "Order builder must safely reuse quantities from the latest matching saved order.");
 check(js.includes("↻ Load previous order quantities") && js.includes("does not save or receive anything"), "Previous-order reuse must be clearly labelled as a form-only copy.");
-check(html.includes("assets/js/app.js?v=26"), "Application bundle cache version must be refreshed after app.js changes.");
+check(html.includes("assets/js/app.js?v=27"), "Application bundle cache version must be refreshed after app.js changes.");
 check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");

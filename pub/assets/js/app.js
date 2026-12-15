@@ -541,7 +541,7 @@ function openInvite(){
  <p class="muted small">The new member receives an email invitation to set their password.</p>
  <label>Email address</label><input id="inviteEmail" type="email" placeholder="staff@example.com">
  <label>Username</label><input id="inviteUsername" placeholder="e.g. alex" maxlength="24">
- <label>Role</label><select id="inviteRole"><option value="staff">Staff</option><option value="manager">Manager</option>${isOwner()?'<option value="admin">Admin</option>':""}</select>
+ <label>Role</label><select id="inviteRole"><option value="staff">Staff</option><option value="manager">Manager</option>${isOwner()?'<option value="admin">Admin</option><option value="owner">Owner</option>':""}</select>
  <button class="primary" style="width:100%;margin-top:16px" onclick="sendInvite()">Send invitation</button>
  </div></div>`;
 }

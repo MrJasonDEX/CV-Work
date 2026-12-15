@@ -1,0 +1,21 @@
+{
+  "id": "./app.html",
+  "name": "BAR STOCK AI — Venue Workspace",
+  "short_name": "BAR STOCK AI",
+  "description": "Stock control, purchasing and daily venue operations.",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f6fb",
+  "theme_color": "#7651d5",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/brand/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

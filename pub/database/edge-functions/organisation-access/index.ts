@@ -165,8 +165,9 @@ Deno.serve(async (req: Request) => {
       if (!validUuid(invitationId)) return reply(400, { error: "Invalid customer invitation." });
       const { data, error } = await db.from("platform_invitations")
         .update({ revoked_at: new Date().toISOString() }).eq("id", invitationId)
-        .is("accepted_at", null).is("revoked_at", null).select("id").maybeSingle();
+        .is("accepted_at", null).is("revoked_at", null).select("id,email").maybeSingle();
       if (error || !data) return reply(404, { error: "Customer invitation not found or already completed." });
+      await db.from("auth_signup_allowlist").delete().eq("email", data.email);
       const { error: auditError } = await db.from("platform_audit_log").insert({
         actor_user_id: actor.id, action: "customer_owner_invitation_revoked",
         entity_type: "platform_invitation", entity_id: invitationId, details: {}
@@ -347,8 +348,9 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await db.from("invitations")
         .update({ revoked_at: new Date().toISOString() }).eq("id", invitationId)
         .eq("organisation_id", organisationId).is("accepted_at", null).is("revoked_at", null)
-        .select("id").maybeSingle();
+        .select("id,email").maybeSingle();
       if (error || !data) return reply(404, { error: "Invitation not found or already completed." });
+      await db.from("auth_signup_allowlist").delete().eq("email", data.email);
       await db.from("organisation_audit_log").insert({
         organisation_id: organisationId, actor_user_id: actor.id, action: "invitation_revoked",
         entity_type: "invitation", entity_id: invitationId, details: {}

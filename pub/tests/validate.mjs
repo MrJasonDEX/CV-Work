@@ -113,8 +113,8 @@ check(html.includes("modules/pricing/pricing.js?v=1") && js.includes("pricing:re
 check(pricingModule.includes("product_pricing") && pricingModule.includes("bulkFillPricing") && pricingModule.includes("importPricingCsv"), "Product pricing editor, bulk category fill or CSV import is missing.");
 check(html.includes("modules/sales/sales-import.js?v=2") && js.includes("sales:renderSalesImport"), "Sales import module is not connected.");
 check(salesModule.includes("sales_imports") && salesModule.includes("sales_lines") && salesModule.includes("sales_name_aliases") && salesModule.includes("previewSalesCsv"), "Sales CSV import, preview or alias matching is missing.");
-check(html.includes("modules/reports/stock-value.js?v=2") && js.includes('"stock-value":renderStockValueReport'), "Stock valuation and GP report module is not connected.");
-check(stockValueModule.includes("product_pricing") && stockValueModule.includes("sales_lines") && stockValueModule.includes("stocktakes"), "Stock value, variance and GP report data sources are missing.");
+check(html.includes("modules/reports/stock-value.js?v=3") && js.includes('"stock-value":renderStockValueReport'), "Stock valuation and GP report module is not connected.");
+check(stockValueModule.includes("product_pricing") && stockValueModule.includes("sales_lines") && stockValueModule.includes("stocktakes"), "Stock value, variance and GP report data sources are missing.");\ncheck(stockValueModule.includes("calculateStockVariance") && stockValueModule.includes("calculateGrossProfit"), "Shared stock variance and GP calculations are missing.");
 const reportsModule = readFileSync(resolve(root, "modules/reports/operations.js"), "utf8");
 check(html.includes("modules/reports/operations.js"), "Operations reports module is not loaded.");
 check(html.includes("data-page=" + String.fromCharCode(34) + "reports" + String.fromCharCode(34)), "Operations reports navigation item is missing.");

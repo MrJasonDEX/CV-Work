@@ -1,0 +1,10 @@
+DROP TRIGGER IF EXISTS guard_workspace_organisation ON public.workspaces;
+DROP TRIGGER IF EXISTS guard_organisation_update ON public.organisations;
+DROP FUNCTION IF EXISTS private.guard_workspace_organisation();
+DROP FUNCTION IF EXISTS private.guard_organisation_update();
+ALTER TABLE public.join_requests DROP CONSTRAINT IF EXISTS join_requests_code_org_workspace_fk, DROP CONSTRAINT IF EXISTS join_requests_workspace_organisation_fk;
+ALTER TABLE public.join_codes DROP CONSTRAINT IF EXISTS join_codes_workspace_organisation_fk, DROP CONSTRAINT IF EXISTS join_codes_id_org_workspace_unique;
+ALTER TABLE public.invitations DROP CONSTRAINT IF EXISTS invitations_workspace_organisation_fk;
+ALTER TABLE public.workspaces DROP CONSTRAINT IF EXISTS workspaces_id_organisation_unique;
+GRANT UPDATE ON public.organisations TO authenticated;
+GRANT SELECT ON public.invitations,public.join_codes,public.join_requests,public.organisation_audit_log TO authenticated;

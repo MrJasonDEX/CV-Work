@@ -16,6 +16,9 @@ check((html.match(/assets\/css\/main\.css/g) || []).length === 1, "Application C
 check(existsSync(resolve(root, "assets/js/app.js")), "Application JavaScript file is missing.");
 check(existsSync(resolve(root, "assets/css/main.css")), "Application stylesheet is missing.");
 check(js.includes("createClient(SUPABASE_URL,SUPABASE_KEY)"), "Existing Supabase client initialisation was not found.");
+check(js.includes('from("workspaces").select("name")') && js.includes('$("workspaceName").textContent=workspaceName'), "Workspace identity must be loaded from the selected venue record.");
+check(html.includes('id="workspaceName"') && html.includes('id="workspaceEyebrowName"') && html.includes('id="workspaceFooter"'), "Workspace identity placeholders are missing.");
+check(!html.includes("Chapmans Bar") && !html.includes("Rutherglen"), "Reusable workspace shell must not hard-code the initial venue.");
 const orderImporter = readFileSync(resolve(root, "modules/orders/paste-import.js"), "utf8");
 check(html.includes("modules/orders/paste-import.js"), "Notepad order importer is not loaded.");
 check(js.includes("importOrderCounts()"), "Order builder is not connected to the stock-count importer.");

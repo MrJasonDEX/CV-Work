@@ -41,7 +41,8 @@ jobs:
           node --check pub/modules/stocktake/stocktake.js
           node --check pub/modules/pricing/pricing.js
           node --check pub/modules/sales/sales-import.js
-          node --check pub/modules/reports/stock-value.js\n          node --check pub/tests/stock-value-math.mjs
+          node --check pub/modules/reports/stock-value.js
+          node --check pub/tests/stock-value-math.mjs
       - name: Validate application shell and critical handlers
         run: |
           node pub/tests/validate.mjs

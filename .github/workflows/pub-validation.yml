@@ -7,7 +7,7 @@ on:
       - "pub/**"
       - ".github/workflows/pub-validation.yml"
   push:
-    branches: [safe/pub-migration]
+    branches: [main, safe/pub-migration]
     paths:
       - "pub/**"
       - ".github/workflows/pub-validation.yml"

@@ -183,9 +183,10 @@ check(pricingModule.includes("product_pricing") && pricingModule.includes("bulkF
 check(html.includes("modules/sales/sales-import.js?v=5") && js.includes("sales:renderSalesImport"), "Sales import module is not connected.");
 check(salesModule.includes("sales_imports") && salesModule.includes("sales_lines") && salesModule.includes("sales_name_aliases") && salesModule.includes("previewSalesCsv"), "Sales CSV import, preview or alias matching is missing.");
 check(salesModule.includes("ambiguous") && salesModule.includes("Choose product — duplicate name"), "Duplicate catalogue product names must be flagged for explicit matching.");
-check(html.includes("modules/reports/stock-value.js?v=7") && js.includes('"stock-value":renderStockValueReport'), "Stock valuation and GP report module is not connected.");
+check(html.includes("modules/reports/stock-value.js?v=8") && js.includes('"stock-value":renderStockValueReport'), "Stock valuation and GP report module is not connected.");
 check(stockValueModule.includes("product_pricing") && stockValueModule.includes("sales_lines") && stockValueModule.includes("stocktakes"), "Stock value, variance and GP report data sources are missing.");
 check(stockValueModule.includes("calculateStockVariance") && stockValueModule.includes("calculateGrossProfit"), "Shared stock variance and GP calculations are missing.");
+check(stockValueModule.includes("reportImports=(ir.data||[]).filter(i=>i.period_start<=to&&i.period_end>=from)") && stockValueModule.includes("varianceSales=sales.filter"), "Sales value must be reported for the selected date range independently of stocktake availability.");
 const reportsModule = readFileSync(resolve(root, "modules/reports/operations.js"), "utf8");
 check(html.includes("modules/reports/operations.js"), "Operations reports module is not loaded.");
 check(html.includes("data-page=" + String.fromCharCode(34) + "reports" + String.fromCharCode(34)), "Operations reports navigation item is missing.");

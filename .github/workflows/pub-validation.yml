@@ -1,4 +1,4 @@
-name: BAR STOCK AI homepage validation
+name: TavernStack homepage validation
 
 on:
   pull_request:
@@ -25,14 +25,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate BAR STOCK AI homepage
+      - name: Validate TavernStack homepage
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const html = fs.readFileSync('pub/index.html', 'utf8');
           const checks = [
             ['HTML document', /^<!doctype html>/i.test(html)],
-            ['Page title', /<title>BAR STOCK AI/.test(html)],
+            ['Page title', /<title>TavernStack/.test(html)],
             ['Responsive viewport', /name="viewport"/.test(html)],
             ['Primary navigation', /id="primary-nav"/.test(html)],
             ['Mobile navigation control', /id="menu-toggle"/.test(html)],

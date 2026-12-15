@@ -374,3 +374,112 @@ table td button{white-space:nowrap}
  #inventoryRows tr{grid-template-columns:1fr}
  #inventoryRows td:first-child{grid-column:auto}
 }
+
+
+/* BAR STOCK AI — light purple workspace */
+:root{
+ --bg:#f6f4fb;--panel:#ffffff;--panel2:#f5f2fb;--line:#e7e1f0;--text:#28213a;
+ --muted:#777087;--accent:#6f4bc3;--green:#16865f;--red:#c74455;--blue:#456ac4;
+ --radius:16px;--bs-body-bg:#f6f4fb;--bs-body-color:#28213a;--bs-border-color:#e7e1f0;
+ --focus-ring:0 0 0 3px #7651d533;
+}
+body{background:linear-gradient(180deg,#fbfaff 0,#f5f3fa 420px,#f6f4fb 100%);color:#28213a}
+#app{color:#28213a}
+.sidebar{background:#fff;border-right:1px solid #e9e4f1;box-shadow:8px 0 30px #38245f0a}
+.sidebar .brand-name{color:#302347}
+.workspace-chip{background:#f7f4ff;border-color:#e8e0f7}
+.workspace-chip strong{color:#392b57}
+.workspace-chip small{color:#827993}
+.nav-label{color:#9389a4}
+.nav button{color:#625b70;background:transparent}
+.nav button i{color:#8b7ca8}
+.nav button.active{background:#f1ebff;border-color:#e2d7fa;color:#51369a;box-shadow:inset 3px 0 #7651d5}
+.nav button.active i{color:#7651d5}
+.nav button:hover{background:#f8f5ff;border-color:#ece5fa;color:#493477}
+.sidebar-bottom{border-top-color:#eee9f5}
+.user-mini{color:#756d84}
+.signout-btn{background:#faf8fd;color:#655c75;border-color:#e9e3f0}
+.main{color:#28213a}
+.topbar{background:rgba(250,249,253,.92);border-bottom-color:#e9e4f1;box-shadow:0 5px 18px #38245f05}
+.topbar h1{color:#2e2541}
+.eyebrow{color:#7651d5}
+.top-actions .icon-btn,.mobile-menu{background:#fff;color:#65518b;border-color:#e7e1f0}
+#pageContent .card,.card{background:#fff;border-color:#e8e3ef;color:#302741;box-shadow:0 5px 20px #38245f08}
+.card h2,.card h3{color:#302347}
+.stat{color:#2e2541}
+.stat-label{color:#827993}
+button,.btn{background:#fff;color:#55466e;border-color:#e5deed;box-shadow:0 1px 2px #38245f05}
+button:hover,.btn:hover{background:#f8f5ff;border-color:#d8c9f2;color:#4e3590}
+button.primary,.btn-primary{background:#6f4bc3!important;border-color:#6f4bc3!important;color:#fff!important;box-shadow:0 5px 13px #6f4bc326}
+button.primary:hover,.btn-primary:hover{background:#5e3caf!important;border-color:#5e3caf!important}
+button.danger{background:#fff5f5;color:#b83f50;border-color:#f1d3d8}
+button.success{background:#effaf4;color:#187b56;border-color:#cdebd9}
+input,select,textarea{background:#fff;color:#302741;border-color:#e3ddeb;box-shadow:0 1px 2px #38245f05}
+input::placeholder,textarea::placeholder{color:#a39bad}
+input:focus,select:focus,textarea:focus{border-color:#8a6bd2;box-shadow:0 0 0 3px #7651d51a;outline:0}
+label{color:#746b83}
+.table-wrap{border-color:#e8e2ef;background:#fff}
+table{color:#302741}
+th{background:#f5f1fc;color:#75698c;border-bottom-color:#e8e2ef}
+td{border-bottom-color:#eeeaf3;color:#40364f}
+tr:hover td{background:#faf8ff}
+table td strong{color:#302347}
+.pill{background:#f1edfa;color:#66538a}
+.pill.green{background:#e8f7ef;color:#197a56}
+.pill.red{background:#fff0f1;color:#b53d4d}
+.pill.gold{background:#fff5e6;color:#9a671c}
+.notice{background:#f0f5ff;border-color:#dce7fa;color:#3e5882}
+.notice.warning{background:#fff7e9;border-color:#f1dfbd;color:#805d23}
+.notice.error{background:#fff1f2;border-color:#f1d2d7;color:#9f3443}
+.empty{background:#fbfaff;border-color:#e8e1f1;color:#80768f}
+.progress{background:#eee9f5}
+.progress span{background:#7651d5}
+.modal-bg{background:#261b3b66;backdrop-filter:blur(5px)}
+.modal{background:#fff;border-color:#e8e1f1;color:#302741;box-shadow:0 24px 80px #29194b24}
+.modal h2,.modal h3{color:#302347}
+.toast{background:#302347;color:#fff;border-color:#554475}
+footer{color:#91889f}
+.workspace-switcher{background:#fff;color:#51446a;border-color:#e6dfed}
+#roleBadge{background:#f0ebff;color:#6244aa}
+.inventory-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:3px 0 17px}
+.inventory-heading h2{font-size:22px;font-weight:820;letter-spacing:-.55px;color:#302347;margin:5px 0}
+.inventory-heading p{font-size:12px;margin:0;color:#81778f}
+.inventory-summary{display:flex;gap:8px;flex-wrap:wrap}
+.inventory-summary span{display:inline-flex;align-items:center;gap:5px;padding:8px 11px;border:1px solid #e9e3f1;border-radius:10px;background:#fff;color:#81778f;font-size:11px}
+.inventory-summary strong{color:#3d3155;font-size:14px}
+.inventory-summary .inventory-low{background:#fff7ed;border-color:#f1dfc6;color:#9b6726}
+.inventory-summary .inventory-low strong{color:#a65f16}
+.inventory-toolbar{padding:12px;background:#fff;border:1px solid #e9e3f1;border-radius:14px;box-shadow:0 4px 16px #38245f06}
+.inventory-toolbar input{flex:2;min-width:220px}
+.inventory-toolbar select{flex:1}
+.inventory-toolbar button{flex:0 0 auto}
+.inventory-table{box-shadow:0 5px 18px #38245f06}
+.inventory-empty{margin-top:12px}
+.inventory-empty>i{font-size:26px;color:#7651d5}
+.stocktake-product{background:#fff;border-color:#e8e2ef;color:#302741}
+.stocktake-product .section-head h3,.stocktake-product strong{color:#302347}
+.stocktake-counter button{background:#f1ebff;color:#6544ae;border-color:#e2d7fa}
+.stocktake-counter input{background:#fff;color:#302741;border-color:#e2dbea}
+.stocktake-suggestions{background:#f7f4fd}
+.stocktake-suggestions button{background:#fff}
+.area-product-picker label{background:#fff;border-color:#e8e2ef;color:#43375c}
+.area-product-picker label:has(input:checked){background:#f4efff;border-color:#cfc0f3}
+#pricingRows .table-wrap,#stockValueResults .table-wrap{box-shadow:0 4px 16px #38245f06}
+#pricingRows input{min-width:105px}
+#salesPreview,.sales-preview{margin-top:15px}
+#salesMapping{padding:12px 0}
+#pageContent .section-head{color:#302347}
+#pageContent .muted{color:#827990}
+@media(max-width:760px){
+ .inventory-heading{align-items:flex-start;flex-direction:column;gap:10px}
+ .inventory-summary{width:100%}
+ .inventory-summary span{flex:1;justify-content:center}
+ .inventory-toolbar{padding:10px}
+ .inventory-toolbar input{min-width:0}
+ .sidebar{box-shadow:18px 0 55px #261b3b24}
+ .topbar{background:rgba(250,249,253,.96)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .card,.metric-card,.inventory-table{transition:box-shadow .18s ease,border-color .18s ease}
+ .card:hover{border-color:#ddd4ed}
+}

@@ -227,3 +227,6 @@ footer span:first-child{color:#7651d5}
 .stocktake-product[hidden],.area-product-picker label[hidden]{display:none!important}
 .button-like{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
 @media print{.sidebar,.topbar,.toolbar,button,.skip-link{display:none!important}.main{margin:0!important;width:100%!important}.card{break-inside:avoid;box-shadow:none!important}}
+
+.stocktake-product.variance-alert,.variance-alert{border-color:#e3a33b!important;background:#fff8e9!important}
+@media(max-width:600px){.stocktake-area-row .section-head{align-items:flex-start;flex-direction:column}.stocktake-area-row .toolbar{width:100%;flex-wrap:wrap}.modal-card{max-height:90vh;overflow:auto}}

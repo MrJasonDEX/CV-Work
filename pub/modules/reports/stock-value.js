@@ -80,6 +80,6 @@ async function loadDashboardStocktakeCard(){
    }
   }
  }
- const card=document.createElement("section");card.className="card dashboard-stocktake-card";card.innerHTML='<div class="section-head"><div><h3>Last stocktake</h3><p class="muted small">'+esc(dateText(session.completed_at))+'</p></div><strong>'+money(variance)+'</strong></div><p class="muted small">Valued count variance · GP% '+gpLabel+'</p><button onclick="go(\\'stock-value\\')">View stock & GP reports</button>';
+ const card=document.createElement("section");card.className="card dashboard-stocktake-card";card.innerHTML='<div class="section-head"><div><h3>Last stocktake</h3><p class="muted small">'+esc(dateText(session.completed_at))+'</p></div><strong>'+money(variance)+'</strong></div><p class="muted small">Valued count variance · GP% '+gpLabel+'</p><button data-page="stock-value" onclick="go(this.dataset.page)">View stock & GP reports</button>';
  host.appendChild(card);
 }

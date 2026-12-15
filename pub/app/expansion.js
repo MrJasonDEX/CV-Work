@@ -195,7 +195,7 @@ window.tsLoadWeather=async function(){
  catch(e){out.textContent='Could not load forecast: '+e.message}
 };
 window.tsLookupBarcode=async function(){
- const code=document.getElementById('tsBarcode')?.value.trim(),out=document.getElementById('tsBarcodeResult');if(!out)return;if(!/^\\d{8,14}$/.test(code||''))return toast('Enter an 8–14 digit barcode');out.textContent='Looking up barcode…';
+ const code=document.getElementById('tsBarcode')?.value.trim(),out=document.getElementById('tsBarcodeResult');if(!out)return;if(!/^\d{8,14}$/.test(code||''))return toast('Enter an 8–14 digit barcode');out.textContent='Looking up barcode…';
  try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,brands,quantity,categories,code,image_url',{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Product lookup failed ('+r.status+')');const j=await r.json();if(j.status!==1||!j.product)throw new Error('No matching product found');const p=j.product,name=p.product_name||'Unnamed product';out.innerHTML='<strong>'+escv(name)+'</strong><div>'+escv(p.brands||'Brand not listed')+'</div><div>'+escv(p.quantity||'Pack size not listed')+'</div><div class="small muted">'+escv(p.categories||'Category not listed')+'</div><button class="soft" style="margin-top:8px" onclick="tsCopyBarcodeProduct()">Copy product details</button>';window.tsBarcodeLast={name,brand:p.brands||'',quantity:p.quantity||'',barcode:code}}
  catch(e){out.textContent='Could not find product: '+e.message}
 };

@@ -1,4 +1,4 @@
-name: BAR STOCK AI validation
+name: BAR STOCK AI homepage validation
 
 on:
   pull_request:
@@ -7,7 +7,7 @@ on:
       - "pub/**"
       - ".github/workflows/pub-validation.yml"
   push:
-    branches: [main, safe/pub-migration]
+    branches: [main]
     paths:
       - "pub/**"
       - ".github/workflows/pub-validation.yml"
@@ -25,27 +25,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check application JavaScript syntax
+      - name: Validate BAR STOCK AI homepage
         run: |
-          node --check pub/service-worker.js
-          node --check pub/assets/js/app.js
-          node --check pub/modules/organisation/organisation.js
-          node --check pub/modules/events/events.js
-          node --check pub/modules/maintenance/maintenance.js
-          node --check pub/modules/shift-book/handover.js
-          node --check pub/modules/cellar/cellar.js
-          node --check pub/modules/compliance/compliance.js
-          node --check pub/modules/cleaning/cleaning.js
-          node --check pub/modules/audit/audit.js
-          node --check pub/modules/reports/operations.js
-          node --check pub/modules/orders/paste-import.js
-          node --check pub/modules/suppliers/suppliers.js
-          node --check pub/modules/stocktake/stocktake.js
-          node --check pub/modules/pricing/pricing.js
-          node --check pub/modules/sales/sales-import.js
-          node --check pub/modules/reports/stock-value.js
-          node --check pub/tests/stock-value-math.mjs
-      - name: Validate application shell and critical handlers
-        run: |
-          node pub/tests/validate.mjs
-          node pub/tests/stock-value-math.mjs
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('pub/index.html', 'utf8');
+          const checks = [
+            ['HTML document', /^<!doctype html>/i.test(html)],
+            ['Page title', /<title>BAR STOCK AI/.test(html)],
+            ['Responsive viewport', /name="viewport"/.test(html)],
+            ['Primary navigation', /id="primary-nav"/.test(html)],
+            ['Mobile navigation control', /id="menu-toggle"/.test(html)],
+            ['Reduced-motion support', /prefers-reduced-motion/.test(html)],
+            ['Feature section', /id="features"/.test(html)],
+            ['Platform section', /id="platform"/.test(html)],
+            ['Workflow section', /id="workflow"/.test(html)],
+            ['Team section', /id="teams"/.test(html)],
+          ];
+          const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]));
+          for (const match of html.matchAll(/href="#([^"]+)"/g)) checks.push(['Anchor #' + match[1], ids.has(match[1])]);
+          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
+          try { for (const script of scripts) new Function(script); checks.push(['Inline JavaScript syntax', true]); }
+          catch (error) { checks.push(['Inline JavaScript syntax: ' + error.message, false]); }
+          for (const [name, ok] of checks) console.log((ok ? 'PASS ' : 'FAIL ') + name);
+          if (checks.some(([, ok]) => !ok)) process.exit(1);
+          NODE

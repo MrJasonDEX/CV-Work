@@ -140,3 +140,14 @@ Potential plans could be based on venue count, team size and feature tier. No pr
 - Subscription billing: planned, not yet available.
 - Automated self-service sales: planned, not yet available.
 - Production database schema/RLS changes for SaaS tenancy: not applied.
+
+
+## 15 December 2026 — implementation and readiness update
+
+- The public product homepage is now `pub/index.html`; the staff workspace is `pub/app.html`.
+- The legacy `software/` page redirects to the public product homepage.
+- Homepage and staff workspace use the current `pub/assets/css/main.css` brand palette.
+- GitHub Actions validation and Pages deployment succeeded for the new structure.
+- A read-only Supabase commercial-readiness audit is recorded in `pub/database/COMMERCIAL_READINESS_AUDIT.md`.
+- The audit identified role enforcement, the incomplete self-registration request flow, single-workspace assumptions in the admin Edge Function, least-privilege grants and leaked-password protection as work to complete before external customer onboarding.
+- No production database schema, RLS policy, Auth setting or Edge Function was changed during the audit.

@@ -136,3 +136,20 @@ function tsAiDecimalSum(values){
  const negative=total<0n;const abs=negative?-total:total;const whole=abs/scale;let fraction=(abs%scale).toString().padStart(places,"0").replace(/0+$/,"");
  return (negative?"-":"")+whole.toString()+(fraction?"."+fraction:"");
 }
+
+const tsAiOperationalRender=tsAiRenderGeneric;
+tsAiRenderGeneric=function(){if(tsAiTask==="rota_import"){tsAiRenderRota();return}tsAiOperationalRender()};
+function tsAiRenderRota(){
+ const rows=Array.isArray(tsAiResult.records)?tsAiResult.records:[];let h='<div class="notice">'+esc(tsAiResult.summary||"Review dates, times and staff names before creating draft rota shifts.")+'</div><div class="table-wrap"><table style="min-width:650px"><thead><tr><th>Staff name</th><th>Date</th><th>Start</th><th>Finish</th><th>Role</th><th>Break</th></tr></thead><tbody>';
+ rows.forEach((x,i)=>{h+='<tr><td><input style="min-width:130px" value="'+esc(x.employee_name||"")+'" onchange="tsAiRotaSet('+i+',\'employee_name\',this.value)"></td><td><input type="date" value="'+esc(x.date||"")+'" onchange="tsAiRotaSet('+i+',\'date\',this.value)"></td><td><input type="time" value="'+esc(x.start_time||"")+'" onchange="tsAiRotaSet('+i+',\'start_time\',this.value)"></td><td><input type="time" value="'+esc(x.end_time||"")+'" onchange="tsAiRotaSet('+i+',\'end_time\',this.value)"></td><td><input style="min-width:100px" value="'+esc(x.role||"Bar staff")+'" onchange="tsAiRotaSet('+i+',\'role\',this.value)"></td><td><input type="number" min="0" step="1" style="width:65px" value="'+(x.break_minutes||0)+'" onchange="tsAiRotaSet('+i+',\'break_minutes\',this.value)"></td></tr>'});
+ h+='</tbody></table></div><div class="notice">Shifts are saved as drafts. Existing employee profiles are matched by name where possible; unmatched names remain visible as unassigned draft names for a manager to resolve.</div><button class="primary" onclick="tsAiSaveRota()">Approve & add draft shifts</button>';$("tsAiOutput").innerHTML=h;
+}
+function tsAiRotaSet(i,k,v){const x=tsAiResult.records[i];x[k]=k==="break_minutes"?Number(v):v}
+async function tsAiSaveRota(){
+ if(!manager())return toast("Manager access required");if(!venue||!venue.id)return toast("Select a venue first");
+ const rows=(tsAiResult.records||[]).filter(x=>x.employee_name||x.date||x.start_time||x.end_time);if(!rows.length)return toast("No rota shifts to save");
+ const invalid=rows.find(x=>!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date||""))||!/^\\d{2}:\\d{2}$/.test(String(x.start_time||""))||!/^\\d{2}:\\d{2}$/.test(String(x.end_time||""))||x.end_time<=x.start_time);if(invalid)return toast("Complete valid dates and times for every included shift");
+ const profiles=await db.from("employee_profiles").select("user_id,full_name").eq("workspace_id",workspace).eq("active",true);if(profiles.error)return toast(profiles.error.message);
+ const payload=rows.map(x=>{const p=(profiles.data||[]).find(y=>y.full_name.trim().toLowerCase()===String(x.employee_name||"").trim().toLowerCase());return {workspace_id:workspace,venue_id:venue.id,member_user_id:p&&p.user_id||null,member_email:p?null:(x.employee_name||null),shift_date:x.date,starts_at:x.start_time,ends_at:x.end_time,role_title:x.role||"Bar staff",unpaid_break_minutes:Number(x.break_minutes)||0,status:"draft",created_by:user.id,notes:"Imported with TavernStack Smart Rota Import"+(p?"":" · employee match required")}});
+ const ins=await db.from("rota_shifts").insert(payload);if(ins.error)return toast(ins.error.message);toast(payload.length+" draft shifts added to rota");go("rota");
+}

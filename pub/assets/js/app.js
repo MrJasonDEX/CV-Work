@@ -17,7 +17,7 @@ const dateText=d=>d?new Date(d).toLocaleString("en-GB"):"—";
 function toast(t){$("toastRoot").innerHTML=`<div class="toast">${esc(t)}</div>`;setTimeout(()=>$("toastRoot").innerHTML="",3500)}
 function message(t,type=""){$("authMessage").innerHTML=`<div class="notice ${type}">${esc(t)}</div>`}
 function showLogin(){$("loginFields").classList.remove("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");$("authMessage").innerHTML=""}
-function showSignup(){$("loginFields").classList.add("hidden");$("signupFields").classList.remove("hidden");$("recoveryFields").classList.add("hidden");$("authMessage").innerHTML=""}
+function showSignup(){$("loginFields").classList.add("hidden");$("signupFields").classList.remove("hidden");$("recoveryFields").classList.add("hidden");message("Public self-registration is disabled. Ask your manager for an invitation.");}
 function showRecovery(){$("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.remove("hidden");$("authMessage").innerHTML=""}
 function toggleMenu(){$("sidebar").classList.toggle("open")}
 function closeMenu(){$("sidebar").classList.remove("open")}
@@ -38,11 +38,7 @@ async function signIn(){
  await startApp(sessionData.user);
 }
 async function signUp(){
- const email=$("signupEmail").value.trim(),password=$("signupPassword").value;
- if(!email||password.length<8)return message("Enter a valid email and a password of at least 8 characters.","error");
- const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
- if(error)return message(error.message,"error");
- message(data.session?"Account created. Confirm your email. Your access request will remain pending until approved.":"Account created. Check your email to confirm your address. An administrator must approve your access.");
+ message("Public self-registration is disabled. Ask your manager for an invitation.","error");
 }
 async function resetPassword(){
  const email=$("recoveryEmail").value.trim();
@@ -61,10 +57,8 @@ async function startApp(u){
  if(error){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not verify workspace access: "+error.message,"error")}
  if(!membershipRows?.length){
   workspaceId=null;workspaceMemberships=[];$("app").classList.add("hidden");$("auth").classList.remove("hidden");
-  const {data:req}=await db.from("access_requests").select("status").eq("user_id",u.id).order("requested_at",{ascending:false}).limit(1);
-  const status=req?.[0]?.status;
   $("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");
-  $("authMessage").innerHTML=`<div class="notice warning"><strong>${status==="rejected"?"Access request not approved":"Account awaiting approval"}</strong><br>${status==="rejected"?"Your access request was not approved. Please contact your workspace administrator.":"Your account is not yet linked to a workspace. If you were invited, use the invitation email; otherwise ask a workspace administrator for access."}</div><button style="width:100%;margin-top:12px" onclick="checkAccess()">Check access again</button><button style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>`;
+  $("authMessage").innerHTML=`<div class="notice warning"><strong>Venue access required</strong><br>Your account is not linked to a venue. Ask your manager for an invitation, then use the invitation email to finish setting up your account.</div><button style="width:100%;margin-top:12px" onclick="checkAccess()">Check access again</button><button style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>`;
   return;
  }
  const ids=[...new Set(membershipRows.map(m=>m.workspace_id))];
@@ -93,6 +87,7 @@ async function activateWorkspace(id){
  $("userMini").textContent=(user.email||"")+"\n"+userRole.toUpperCase();
  $("roleBadge").textContent=userRole.toUpperCase();
  document.querySelectorAll(".admin-only").forEach(e=>e.classList.toggle("hidden",!isAdmin()));
+ document.querySelectorAll(".audit-access").forEach(e=>e.classList.toggle("hidden",!(isAdmin()||userRole==="manager")));
  await loadData();await ensureShift();await go("dashboard");
 }
 async function switchWorkspace(id){
@@ -177,15 +172,13 @@ async function renderDashboard(){
  const pending=orders.filter(o=>["draft","submitted"].includes(o.status));
  const recent=movements.slice(0,7);
  const now=new Date().toISOString();
- const [accessResult,eventResult,handoverResult,maintenanceResult,shiftTaskResult,shiftCheckResult]=await Promise.all([
-  isAdmin()?db.from("access_requests").select("id",{count:"exact",head:true}).eq("workspace_id",workspaceId).eq("status","pending"):Promise.resolve({count:0}),
+ const [eventResult,handoverResult,maintenanceResult,shiftTaskResult,shiftCheckResult]=await Promise.all([
   db.from("ops_events").select("id,title,starts_at,event_type,expected_busy_level",{count:"exact"}).eq("workspace_id",workspaceId).gte("starts_at",now).order("starts_at",{ascending:true}).limit(5),
   db.from("ops_handover_notes").select("id,title,priority,status",{count:"exact"}).eq("workspace_id",workspaceId).neq("status","resolved").order("created_at",{ascending:false}).limit(5),
   db.from("ops_maintenance").select("id,title,location,priority,status",{count:"exact"}).eq("workspace_id",workspaceId).neq("status","completed").order("created_at",{ascending:false}).limit(5),
   currentShift?db.from("ops_tasks").select("id,shift_type,required").eq("workspace_id",workspaceId).eq("active",true):Promise.resolve({data:[]}),
   currentShift?db.from("ops_task_checks").select("task_id,completed").eq("shift_id",currentShift.id):Promise.resolve({data:[]})
  ]);
- const pendingAccess=accessResult.count||0;
  const events=eventResult.data||[],handovers=handoverResult.data||[],maintenance=maintenanceResult.data||[];
  const shiftTasks=(shiftTaskResult.data||[]).filter(t=>currentShift&&t.required&&(t.shift_type==="all"||t.shift_type===currentShift.shift_type));
  const shiftDone=shiftTasks.filter(t=>(shiftCheckResult.data||[]).some(c=>c.task_id===t.id&&c.completed)).length;
@@ -204,7 +197,7 @@ async function renderDashboard(){
   <button class="metric-card" onclick="go('inventory')"><span class="metric-icon purple"><i class="bi bi-box-seam"></i></span><span class="metric-label">ACTIVE PRODUCTS</span><strong>${products.length}</strong><small>In your catalogue <i class="bi bi-arrow-up-right"></i></small></button>
   <button class="metric-card ${low.length?"metric-alert":""}" onclick="go('inventory')"><span class="metric-icon orange"><i class="bi bi-exclamation-triangle"></i></span><span class="metric-label">LOW STOCK</span><strong>${low.length}</strong><small>${low.length?"Needs a top-up":"All levels looking good"} <i class="bi bi-arrow-up-right"></i></small></button>
   <button class="metric-card" onclick="go('history')"><span class="metric-icon blue"><i class="bi bi-cart-check"></i></span><span class="metric-label">OPEN ORDERS</span><strong>${pending.length}</strong><small>Draft or submitted <i class="bi bi-arrow-up-right"></i></small></button>
-  <button class="metric-card" onclick="${isAdmin()?"go('team')":"go('settings')"}"><span class="metric-icon green"><i class="bi bi-shield-check"></i></span><span class="metric-label">${isAdmin()?"ACCESS REQUESTS":"YOUR ROLE"}</span><strong>${isAdmin()?pendingAccess:esc(userRole.toUpperCase())}</strong><small>${isAdmin()?"Awaiting review":"Workspace permissions"} <i class="bi bi-arrow-up-right"></i></small></button>
+  <button class="metric-card" onclick="go('settings')"><span class="metric-icon green"><i class="bi bi-shield-check"></i></span><span class="metric-label">YOUR ROLE</span><strong>${esc(userRole.toUpperCase())}</strong><small>Workspace permissions <i class="bi bi-arrow-up-right"></i></small></button>
  </div>
  <div class="section-head"><h2>Operations at a glance</h2><span class="muted small">Live workspace activity</span></div>
  <div class="grid">
@@ -466,6 +459,7 @@ async function openShift(){
  currentShift=data;await recordAudit("shift_started","shift",data.id,{shift_date:data.shift_date,shift_type:data.shift_type});await seedTasks();await loadOperationsUI();
 }
 async function seedTasks(){
+ if(!isManager())return;
  const {data:existing,error}=await db.from("ops_tasks").select("task_key").eq("workspace_id",workspaceId);
  if(error)return toast(error.message);
  const keys=new Set((existing||[]).map(x=>x.task_key));
@@ -534,7 +528,7 @@ async function completeShift(){
 /* ADMIN: SECURE EDGE FUNCTION CALLS */
 async function adminAction(body){
  if(!isAdmin())throw new Error("Administrator access required.");
- const {data,error}=await db.functions.invoke("admin-users",{body});
+ const {data,error}=await db.functions.invoke("admin-users",{body:{...body,workspace_id:workspaceId}});
  if(error)throw new Error(error.message||"Admin request failed.");
  if(data?.error)throw new Error(data.error);
  if(!data?.success)throw new Error("The request could not be completed.");
@@ -574,39 +568,29 @@ async function changeRole(userId,role){
  catch(e){toast(e.message)}
 }
 async function renderTeam(){
- const [req,m,u]=await Promise.all([
-  db.from("access_requests").select("*").eq("workspace_id",workspaceId).eq("status","pending").order("requested_at"),
-  db.from("workspace_members").select("*").eq("workspace_id",workspaceId),
-  db.from("usernames").select("user_id,username")
- ]);
- if(req.error||m.error||u.error)return `<div class="notice error">${esc(req.error?.message||m.error?.message||u.error?.message)}</div>`;
- members=m.data||[];
- const usernames=new Map((u.data||[]).map(x=>[x.user_id,x.username]));
+ let result;
+ try{result=await adminAction({action:"list"});}
+ catch(error){return `<div class="notice error">${esc(error.message||"Could not load the team.")}</div>`;}
+ members=result.members||[];
+ const usernames=new Map((result.usernames||[]).map(x=>[x.user_id,x.username]));
  return `<div class="section-head"><h2>Team management</h2><button class="primary" onclick="openInvite()">+ Invite user</button></div>
- <div class="notice">Invite staff directly with a username and role. They receive an email to set their password, then sign in here using their username.</div>
- <div class="section-head"><h2>Pending access requests</h2><span class="pill gold">${req.data?.length||0} awaiting review</span></div>
- <div class="card">${(req.data||[]).map(r=>`<div class="check-row"><div style="flex:1"><strong>${esc(r.email)}</strong><small>Requested ${dateText(r.requested_at)}</small></div><select id="role-${r.id}" style="width:120px"><option value="staff">Staff</option><option value="manager">Manager</option></select><button class="success" onclick="reviewSignup('${r.id}','approve')">Approve</button><button class="danger" onclick="reviewSignup('${r.id}','reject')">Reject</button></div>`).join("")||'<div class="empty">No pending requests.</div>'}</div>
+ <div class="notice">Invite team members directly. They receive an email invitation to set their password and sign in with their username.</div>
  <div class="section-head"><h2>Current team</h2><span class="pill">${members.length} members</span></div>
  <div class="card">${members.map(m=>{
   const name=usernames.get(m.user_id)||"Not assigned";
   const canChange=m.role!=="owner"&&m.user_id!==user.id&&(isOwner()||m.role!=="admin");
   return `<div class="check-row"><div style="flex:1;min-width:130px"><strong>${esc(m.email||m.user_id)}</strong><small>Username: ${esc(name)} · Member since ${dateText(m.created_at)}</small></div><span class="pill ${m.role==="owner"?"gold":""}">${esc(m.role)}</span>
   <div class="actions">${m.role!=="owner"?`<button onclick="changeUsername('${m.user_id}','${esc(name==="Not assigned"?"":name)}')">Username</button>`:""}
-  ${canChange?`<select style="width:110px" onchange="changeRole('${m.user_id}',this.value)"><option value="">Change role</option><option value="staff">Staff</option><option value="manager">Manager</option>${isOwner()?'<option value="admin">Admin</option>':""}</select>`:""}</div></div>`;
+  ${canChange?`<select style="width:110px" onchange="changeRole('${m.user_id}',this.value)"><option value="">Change role</option><option value="staff">Staff</option><option value="manager">Manager</option>${isOwner()?'<option value="admin">Admin</option><option value="owner">Owner</option>':""}</select>`:""}</div></div>`;
  }).join("")}</div>
- <div class="notice warning" style="margin-top:15px">Only the Owner can appoint or change an Admin. Never share passwords between staff accounts.</div>`;
+ <div class="notice warning" style="margin-top:15px">Only the Owner can appoint or change an Admin or Owner. Never share passwords between staff accounts.</div>`;
 }
 async function reviewSignup(requestId,action){
- if(!isAdmin())return toast("Administrator access required");
- let role="staff";
- if(action==="approve"){role=$("role-"+requestId)?.value||"staff";if(!confirm(`Approve this account as ${role}?`))return}
- else if(!confirm("Reject this access request?"))return;
- const {error}=await db.rpc("admin_review_signup",{p_request_id:requestId,p_action:action,p_role:role});
- if(error)return toast(error.message);toast(action==="approve"?"Account approved":"Request rejected");go("team");
+ toast("Public access requests are disabled. Ask your manager for an invitation.");
 }
 async function renderSettings(){
  return `<div class="grid two"><div class="card"><div class="eyebrow">WORKSPACE</div><h2>${esc(workspaceName)}</h2><p class="muted small">BAR STOCK AI venue workspace</p><p class="small">Workspace ID: ${esc(workspaceId)}</p></div>
  <div class="card"><div class="eyebrow">ACCOUNT</div><h2>${esc(user.email)}</h2><p class="muted small">Role: ${esc(userRole)}</p><button onclick="showRecovery()">Password recovery</button></div></div>
  <div class="section-head"><h2>Security reminders</h2></div><div class="notice warning">Never store alarm codes, safe combinations, till access codes or payment terminal security codes in this website. Never expose a Supabase service-role key in this file.</div>
- <div class="section-head"><h2>Authentication</h2></div><div class="card"><p class="muted small">Username login is provided by the username-login Edge Function. New self-registrations require email confirmation and administrator approval.</p><button onclick="signOut()">Sign out</button></div>`;
+ <div class="section-head"><h2>Authentication</h2></div><div class="card"><p class="muted small">Username login is provided by the username-login Edge Function. Self-registration is disabled. Staff must be invited by a workspace owner or admin.</p><button onclick="signOut()">Sign out</button></div>`;
 }

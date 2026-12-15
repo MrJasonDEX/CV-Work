@@ -46,7 +46,7 @@ const organisationModule = readFileSync(resolve(root, "modules/organisation/orga
 check(organisationModule.includes('api("create_venue"') && organisationModule.includes('api("invite"') && organisationModule.includes('api("create_join_code"'), "Organisation management actions are missing.");
 check(organisationModule.includes("function requestJoin") && organisationModule.includes("function review"), "Join-code request and approval actions are missing.");
 check(js.includes('organisation:()=>organisationModule.render()') && js.includes('page==="organisation"'), "Organisation route or permission guard is missing.");
-check(js.includes('action:"accept_invitation"') && js.includes('action:"request_join"'), "Invitation acceptance and join-code entry are not connected to login.");
+check(js.includes('action:"accept_invitation"') && organisationModule.includes('action: "request_join"'), "Invitation acceptance and join-code entry are not connected to login.");
 const organisationEdge = readFileSync(resolve(root, "database/edge-functions/organisation-access/index.ts"), "utf8");
 check(organisationEdge.includes('action === "accept_invitation"') && organisationEdge.includes('action === "request_join"'), "Organisation access Edge Function must support secure acceptance and join requests.");
 check(organisationEdge.includes('action === "create_join_code"') && organisationEdge.includes('action === "review_join_request"'), "Organisation access Edge Function must support code management and approvals.");
@@ -81,7 +81,7 @@ check(js.includes("supplierRecords.find(v=>v.id===p.supplier_id)") && js.include
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
 check(js.includes("function copyPreviousOrder") && js.includes("previous.stock_order_items") && js.includes("field.value=Number(item.quantity_to_order||0)"), "Order builder must safely reuse quantities from the latest matching saved order.");
 check(js.includes("↻ Load previous order quantities") && js.includes("does not save or receive anything"), "Previous-order reuse must be clearly labelled as a form-only copy.");
-check(html.includes("assets/js/app.js?v=33"), "Application bundle cache version must be refreshed after app.js changes.");
+check(html.includes("assets/js/app.js?v=35"), "Application bundle cache version must be refreshed after app.js changes.");
 check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");

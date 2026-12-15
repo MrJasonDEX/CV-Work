@@ -255,6 +255,7 @@ check(!publicHome.includes("PRODUCT_ROADMAP.md") && !publicHome.includes("BRAND_
 check(css.includes("Product polish — navigation hierarchy") && css.includes("min-height:100dvh") && css.includes("position:sticky"), "Workspace product polish and mobile navigation improvements are missing.");
 
 check(js.includes('class="metric-card" aria-label="Your workspace role"') && !js.includes('class="metric-card" onclick="go(\'settings\')'), "Dashboard role summary must not send non-admin staff into restricted settings.");
+check(html.includes('for="authUsername"') && html.includes('for="authPassword"') && html.includes("event.key==='Enter'") && html.includes('aria-live="polite"'), "Sign-in must support accessible labels, keyboard submission and announced feedback.");
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");
   for (const failure of failures) console.error(`- ${failure}`);

@@ -151,3 +151,7 @@ Potential plans could be based on venue count, team size and feature tier. No pr
 - A read-only Supabase commercial-readiness audit is recorded in `pub/database/COMMERCIAL_READINESS_AUDIT.md`.
 - The audit identified role enforcement, the incomplete self-registration request flow, single-workspace assumptions in the admin Edge Function, least-privilege grants and leaked-password protection as work to complete before external customer onboarding.
 - No production database schema, RLS policy, Auth setting or Edge Function was changed during the audit.
+
+
+- Proposed owner/admin/manager/staff permissions are documented in `pub/database/ROLE_PERMISSION_MATRIX.md`; database enforcement and direct-API negative tests remain outstanding.
+- The existing workspace shell now loads its venue name from the workspace record rather than hard-coding Chapmans, preparing the interface for additional venues.

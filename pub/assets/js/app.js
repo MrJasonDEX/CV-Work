@@ -19,8 +19,18 @@ function message(t,type=""){$("authMessage").innerHTML=`<div class="notice ${typ
 function showLogin(){$("loginFields").classList.remove("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");$("authMessage").innerHTML=""}
 function showSignup(){$("loginFields").classList.add("hidden");$("signupFields").classList.remove("hidden");$("recoveryFields").classList.add("hidden");$("authMessage").innerHTML=""}
 function showRecovery(){$("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.remove("hidden");$("authMessage").innerHTML=""}
-function toggleMenu(){$("sidebar").classList.toggle("open")}
-function closeMenu(){$("sidebar").classList.remove("open")}
+function toggleMenu(){
+ const sidebar=$("sidebar"),backdrop=$("sidebarBackdrop");
+ const opening=!sidebar.classList.contains("open");
+ sidebar.classList.toggle("open",opening);
+ backdrop?.classList.toggle("hidden",!opening);
+ document.body.classList.toggle("menu-open",opening);
+}
+function closeMenu(){
+ $("sidebar").classList.remove("open");
+ $("sidebarBackdrop")?.classList.add("hidden");
+ document.body.classList.remove("menu-open");
+}
 function closeModal(){$("modalRoot").innerHTML=""}
 
 async function signIn(){

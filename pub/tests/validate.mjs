@@ -226,7 +226,7 @@ check(js.includes("dashboard-welcome") && js.includes("Good morning") && js.incl
 check(js.includes("function go") && js.includes("Record stock") && js.includes("Build an order") && js.includes("Write handover") && js.includes("Log an issue"), "Dashboard quick actions must route to real workspace modules.");
 check(css.includes(".dashboard-welcome") && css.includes(".dashboard-metrics") && css.includes("@media(max-width:520px)"), "Dashboard responsive design system is missing.");
 
-check(html.includes("assets/css/main.css?v=14"), "Workspace stylesheet cache version must be refreshed after UX edits.");
+check(html.includes("assets/css/main.css?v=15"), "Workspace stylesheet cache version must be refreshed after UX edits.");
 check(css.includes(".modal-backdrop") && css.includes(".modal-card"), "Stocktake modal layout styles are missing.");
 check(css.includes(":focus-visible") && css.includes("env(safe-area-inset-bottom)"), "Accessible focus and mobile safe-area refinements are missing.");
 check(css.includes("@media(max-width:390px)") && css.includes(".stocktake-product"), "Small-screen stocktake layout refinements are missing.");
@@ -265,3 +265,6 @@ if (failures.length) {
 }
 console.log("BAR STOCK AI static validation passed.");
 
+
+check(css.includes(".mobile-menu{") && css.includes("box-shadow:0 1px 3px rgba(48,32,82,.05)"), "Mobile menu must use a quiet light control style without a heavy dark shadow.");
+check(css.includes("#pageContent .stocktake-area-manager") && css.includes("#pageContent .stocktake-product{"), "Stocktake manager and count cards must use consistent light surfaces.");

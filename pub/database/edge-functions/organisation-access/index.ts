@@ -12,6 +12,7 @@ const reply = (status: number, body: unknown) =>
 const validUuid = (v: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const validUsername = (v: string) => /^[a-z0-9._-]{3,24}$/.test(v);
 const normaliseCode = (v: string) => v.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
 async function hash(value: string) {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
@@ -86,11 +87,20 @@ Deno.serve(async (req: Request) => {
     if (action === "invite_new_organisation_owner") {
       if (!await isPlatformAdmin()) return reply(403, { error: "Platform administrator access required." });
       const email = String(body.email ?? "").trim().toLowerCase();
+      const username = String(body.username ?? "").trim().toLowerCase();
       const organisationName = String(body.organisation_name ?? "").trim();
       const workspaceName = String(body.first_workspace_name ?? "").trim();
-      if (!validEmail(email) || organisationName.length < 2 || organisationName.length > 120 ||
+      if (!validEmail(email) || !validUsername(username) || organisationName.length < 2 || organisationName.length > 120 ||
           workspaceName.length < 2 || workspaceName.length > 100)
-        return reply(400, { error: "Enter a valid email, organisation name and first venue name." });
+        return reply(400, { error: "Enter a valid email, username, organisation name and first venue name." });
+      const { data: usernameOwner, error: usernameLookupError } = await db.from("usernames")
+        .select("user_id").eq("username", username).maybeSingle();
+      if (usernameLookupError) return reply(500, { error: "Could not check username availability." });
+      if (usernameOwner) {
+        const { data: existingUser, error: existingUserError } = await db.auth.admin.getUserById(usernameOwner.user_id);
+        if (existingUserError || existingUser.user?.email?.toLowerCase() !== email)
+          return reply(409, { error: "That username is already in use. Choose another." });
+      }
       const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
       const token = [...tokenBytes].map(v => v.toString(16).padStart(2, "0")).join("");
       const { data: row, error: insertError } = await db.from("platform_invitations").insert({
@@ -101,11 +111,24 @@ Deno.serve(async (req: Request) => {
       if (insertError || !row) return reply(500, { error: "Customer invitation could not be created." });
       const redirectTo = "https://mrjasondex.github.io/CV-Work/pub/app.html?owner_invite=" + encodeURIComponent(token);
       const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email, {
-        redirectTo, data: { bar_stock_invite: true, bar_stock_owner_invite: true }
+        redirectTo, data: { bar_stock_invite: true, bar_stock_owner_invite: true, username }
       });
       if (inviteError || !invited.user) {
         await db.from("platform_invitations").delete().eq("id", row.id);
         return reply(400, { error: inviteError?.message ?? "Owner invitation email could not be sent." });
+      }
+      const { data: currentUsername, error: currentUsernameError } = await db.from("usernames")
+        .select("username").eq("user_id", invited.user.id).maybeSingle();
+      if (currentUsernameError || (currentUsername && currentUsername.username !== username)) {
+        await db.from("platform_invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+        return reply(409, { error: "This account already has a different username. Use its existing username or invite a new account." });
+      }
+      if (!currentUsername) {
+        const { error: usernameInsertError } = await db.from("usernames").insert({ user_id: invited.user.id, username });
+        if (usernameInsertError) {
+          await db.from("platform_invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+          return reply(409, { error: "Username could not be reserved. Choose another and retry." });
+        }
       }
       const { error: auditError } = await db.from("platform_audit_log").insert({
         actor_user_id: actor.id, action: "customer_owner_invited", entity_type: "platform_invitation",
@@ -161,9 +184,18 @@ Deno.serve(async (req: Request) => {
       const organisationId = String(body.organisation_id ?? "");
       const workspaceId = String(body.workspace_id ?? "");
       const email = String(body.email ?? "").trim().toLowerCase();
+      const username = String(body.username ?? "").trim().toLowerCase();
       const role = String(body.role ?? "staff");
-      if (!validUuid(organisationId) || !validEmail(email) || !["admin", "manager", "staff"].includes(role))
-        return reply(400, { error: "Check the organisation, email and role." });
+      if (!validUuid(organisationId) || !validEmail(email) || !validUsername(username) || !["admin", "manager", "staff"].includes(role))
+        return reply(400, { error: "Check the organisation, email, username and role." });
+      const { data: usernameOwner, error: usernameLookupError } = await db.from("usernames")
+        .select("user_id").eq("username", username).maybeSingle();
+      if (usernameLookupError) return reply(500, { error: "Could not check username availability." });
+      if (usernameOwner) {
+        const { data: existingUser, error: existingUserError } = await db.auth.admin.getUserById(usernameOwner.user_id);
+        if (existingUserError || existingUser.user?.email?.toLowerCase() !== email)
+          return reply(409, { error: "That username is already in use. Choose another." });
+      }
       const orgRoleValue = await orgRole(organisationId);
       const permitted = orgRoleValue === "owner" || orgRoleValue === "admin" ||
         (validUuid(workspaceId) && await workspaceAllowed(workspaceId, organisationId));
@@ -183,11 +215,24 @@ Deno.serve(async (req: Request) => {
       }).select("id").single();
       if (insertError || !row) return reply(500, { error: "Secure invitation record could not be created." });
       const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email, {
-        redirectTo, data: { bar_stock_invite: true, organisation_id: organisationId }
+        redirectTo, data: { bar_stock_invite: true, organisation_id: organisationId, username }
       });
       if (inviteError || !invited.user) {
         await db.from("invitations").delete().eq("id", row.id);
         return reply(400, { error: inviteError?.message ?? "Invitation email could not be sent." });
+      }
+      const { data: currentUsername, error: currentUsernameError } = await db.from("usernames")
+        .select("username").eq("user_id", invited.user.id).maybeSingle();
+      if (currentUsernameError || (currentUsername && currentUsername.username !== username)) {
+        await db.from("invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+        return reply(409, { error: "This account already has a different username. Use its existing username or invite a new account." });
+      }
+      if (!currentUsername) {
+        const { error: usernameInsertError } = await db.from("usernames").insert({ user_id: invited.user.id, username });
+        if (usernameInsertError) {
+          await db.from("invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+          return reply(409, { error: "Username could not be reserved. Choose another and retry." });
+        }
       }
       const { error: auditError } = await db.from("organisation_audit_log").insert({
         organisation_id: organisationId, actor_user_id: actor.id, action: "invitation_created",

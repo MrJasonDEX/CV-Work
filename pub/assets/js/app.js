@@ -287,7 +287,7 @@ async function renderDashboard(){
   <button class="metric-card" onclick="go('inventory')"><span class="metric-icon purple"><i class="bi bi-box-seam"></i></span><span class="metric-label">ACTIVE PRODUCTS</span><strong>${products.length}</strong><small>In your catalogue <i class="bi bi-arrow-up-right"></i></small></button>
   <button class="metric-card ${low.length?"metric-alert":""}" onclick="go('inventory')"><span class="metric-icon orange"><i class="bi bi-exclamation-triangle"></i></span><span class="metric-label">LOW STOCK</span><strong>${low.length}</strong><small>${low.length?"Needs a top-up":"All levels looking good"} <i class="bi bi-arrow-up-right"></i></small></button>
   <button class="metric-card" onclick="go('history')"><span class="metric-icon blue"><i class="bi bi-cart-check"></i></span><span class="metric-label">OPEN ORDERS</span><strong>${pending.length}</strong><small>Draft or submitted <i class="bi bi-arrow-up-right"></i></small></button>
-  <button class="metric-card" onclick="go('settings')"><span class="metric-icon green"><i class="bi bi-shield-check"></i></span><span class="metric-label">YOUR ROLE</span><strong>${esc(userRole.toUpperCase())}</strong><small>Workspace permissions <i class="bi bi-arrow-up-right"></i></small></button>
+  <div class="metric-card" aria-label="Your workspace role"><span class="metric-icon green"><i class="bi bi-shield-check"></i></span><span class="metric-label">YOUR ROLE</span><strong>${esc(userRole.toUpperCase())}</strong><small>Workspace permissions</small></div>
  </div>
  <div class="section-head"><h2>Operations at a glance</h2><span class="muted small">Live workspace activity</span></div>
  <div class="grid">

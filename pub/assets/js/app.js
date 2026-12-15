@@ -330,7 +330,7 @@ async function receiveOrder(id){
 const DEFAULT_TASKS=[
  ["Till readings","3PM X reading","Use the till key to select X, press 1, take a photo and send it as “Venue / Drinks - £_____”.","day","3pm"],
  ["Till readings","6PM X reading","Use the till key to select X, press 1, take a photo and send it as “Venue / Drinks - £_____”.","day","6pm"],
- ["Till readings","9PM X reading","Use the till key to select X, press 1, take a photo and send it as “Chapmans / Drinks - £_____”.","day","9pm"],
+ ["Till readings","9PM X reading","Use the till key to select X, press 1, take a photo and send it as “Venue / Drinks - £_____”.","day","9pm"],
  ["Bar & stock","Top up cans and replace empty bottles","Top up cans and replace empty bottles.","all",""],
  ["Bar & stock","Stock fridges","Make sure fridges are fully stocked.","all",""],
  ["Bar & stock","Move empty kegs","Move empty kegs to the keg area. Do not leave them lined up around full kegs.","closing",""],

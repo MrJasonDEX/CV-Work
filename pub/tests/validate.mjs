@@ -16,7 +16,9 @@ check((html.match(/assets\/css\/main\.css/g) || []).length === 1, "Application C
 check(existsSync(resolve(root, "assets/js/app.js")), "Application JavaScript file is missing.");
 check(existsSync(resolve(root, "assets/css/main.css")), "Application stylesheet is missing.");
 check(js.includes("createClient(SUPABASE_URL,SUPABASE_KEY)"), "Existing Supabase client initialisation was not found.");
-check(js.includes('from("workspaces").select("name")') && js.includes('$("workspaceName").textContent=workspaceName'), "Workspace identity must be loaded from the selected venue record.");
+check(js.includes('from("workspaces").select("id,name")') && js.includes('$("workspaceName").textContent=workspaceName'), "Workspace identity must be loaded from the selected venue record.");
+check(js.includes('from("workspace_members").select("workspace_id,role,email").eq("user_id",u.id)') && js.includes("workspaceMemberships"), "Users must be able to load and switch between every authorised venue membership.");
+check(html.includes('id="workspaceSwitcher"') && js.includes("function switchWorkspace(id)"), "Multi-venue workspace switcher is missing.");
 check(html.includes('id="workspaceName"') && html.includes('id="workspaceEyebrowName"') && html.includes('id="workspaceFooter"'), "Workspace identity placeholders are missing.");
 check(!html.includes("Chapmans Bar") && !html.includes("Rutherglen") && !js.includes("Chapmans"), "Reusable workspace shell and defaults must not hard-code the initial venue.");
 const orderImporter = readFileSync(resolve(root, "modules/orders/paste-import.js"), "utf8");
@@ -63,7 +65,7 @@ check(js.includes("supplierRecords.find(v=>v.id===p.supplier_id)") && js.include
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
 check(js.includes("function copyPreviousOrder") && js.includes("previous.stock_order_items") && js.includes("field.value=Number(item.quantity_to_order||0)"), "Order builder must safely reuse quantities from the latest matching saved order.");
 check(js.includes("↻ Load previous order quantities") && js.includes("does not save or receive anything"), "Previous-order reuse must be clearly labelled as a form-only copy.");
-check(html.includes("assets/js/app.js?v=27"), "Application bundle cache version must be refreshed after app.js changes.");
+check(html.includes("assets/js/app.js?v=28"), "Application bundle cache version must be refreshed after app.js changes.");
 check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");

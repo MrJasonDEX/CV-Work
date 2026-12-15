@@ -82,7 +82,7 @@
 <main class="main">
  <header class="topbar">
   <div style="display:flex;gap:10px;align-items:center"><button class="mobile-menu" aria-label="Open navigation menu" onclick="toggleMenu()"><i class="bi bi-list"></i></button><div><div class="eyebrow"><span class="live-dot"></span> <span id="workspaceEyebrowName">YOUR WORKSPACE</span></div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="todayLabel"></div></div></div>
-  <div class="top-actions"><select id="workspaceSwitcher" class="workspace-switcher hidden" aria-label="Switch venue" onchange="switchWorkspace(this.value)"></select><span class="pill role-pill" id="roleBadge">STAFF</span><button class="icon-btn" aria-label="Refresh data" title="Refresh" onclick="refreshData()"><i class="bi bi-arrow-clockwise"></i></button></div>
+  <div class="top-actions"><button class="icon-btn global-search-trigger" onclick="openGlobalSearch()" aria-label="Search workspace" title="Search workspace"><i class="bi bi-search"></i></button><select id="workspaceSwitcher" class="workspace-switcher hidden" aria-label="Switch venue" onchange="switchWorkspace(this.value)"></select><span class="pill role-pill" id="roleBadge">STAFF</span><button class="icon-btn" aria-label="Refresh data" title="Refresh" onclick="refreshData()"><i class="bi bi-arrow-clockwise"></i></button></div>
  </header>
  <div id="pageContent"></div>
  <footer><span>BAR STOCK AI</span><span id="workspaceFooter">Your workspace</span><span><i class="bi bi-shield-lock"></i> Secure workspace</span></footer>
@@ -100,6 +100,6 @@
 <script src="modules/reports/operations.js?v=2"></script>
 <script src="modules/orders/paste-import.js?v=1"></script>
 <script src="modules/suppliers/suppliers.js?v=2"></script>
-<script src="assets/js/app.js?v=28"></script>
+<script src="assets/js/app.js?v=29"></script>
 </body>
 </html>

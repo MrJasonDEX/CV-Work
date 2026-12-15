@@ -3,6 +3,7 @@ const SUPABASE_KEY="sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let user=null,workspaceId=null,workspaceName="Your workspace",userRole="staff",currentPage="dashboard",workspaceMemberships=[];
+let pageRenderToken=0;
 let organisationId=null,organisationRole=null,organisationOnlyMode=false,passwordSetupRequired=false;
 let products=[],levels=[],movements=[],orders=[],members=[];
 let currentShift=null,tasks=[],taskChecks=[];
@@ -263,15 +264,35 @@ async function go(page){
  await renderPage();
 }
 async function renderPage(){
+ const renderId=++pageRenderToken;
+ const page=currentPage;
+ const host=$("pageContent");
  const pages={dashboard:renderDashboard,inventory:renderInventory,stocktake:renderStocktake,movements:renderMovements,suppliers:renderSuppliers,orders:renderOrders,history:renderHistory,operations:renderOperations,reports:renderReports,handover:renderHandover,maintenance:renderMaintenance,events:renderEvents,cellar:renderCellar,compliance:renderCompliance,cleaning:renderCleaning,audit:renderAuditLog,team:renderTeam,settings:renderSettings,organisation:()=>organisationModule.render(),pricing:renderPricing,sales:renderSalesImport,"stock-value":renderStockValueReport};
- $("pageContent").innerHTML=await (pages[currentPage]||renderDashboard)();
- if(currentPage==="operations")await loadOperationsUI();
- if(currentPage==="reports")await loadOperationsReports();
- if(currentPage==="pricing")await drawPricingRows();
- if(currentPage==="stock-value")await loadStockValueReport();
- 
+ host.setAttribute("aria-busy","true");
+ host.classList.add("page-render-loading");
+ try{
+  const view=await (pages[page]||renderDashboard)();
+  if(renderId!==pageRenderToken)return;
+  host.innerHTML=typeof view==="string"?view:"";
+  if(page==="operations")await loadOperationsUI();
+  if(renderId!==pageRenderToken)return;
+  if(page==="reports")await loadOperationsReports();
+  if(renderId!==pageRenderToken)return;
+  if(page==="pricing")await drawPricingRows();
+  if(renderId!==pageRenderToken)return;
+  if(page==="stock-value")await loadStockValueReport();
+ }catch(error){
+  console.error("Page render failed:",page,error);
+  if(renderId===pageRenderToken){
+   host.innerHTML='<section class="card page-error-state"><div class="eyebrow">WORKSPACE ERROR</div><h2>This page could not be loaded</h2><p class="muted">Your saved venue data has not been changed. Check your connection and try again.</p><button class="primary" onclick="go(\''+page+'\')">Try again</button></section>';
+  }
+ }finally{
+  if(renderId===pageRenderToken){
+   host.setAttribute("aria-busy","false");
+   host.classList.remove("page-render-loading");
+  }
+ }
 }
-
 async function renderDashboard(){
  const low=products.filter(p=>stockFor(p.id)<=Number(p.reorder_level??p.par_level??0));
  const pending=orders.filter(o=>["draft","submitted"].includes(o.status));

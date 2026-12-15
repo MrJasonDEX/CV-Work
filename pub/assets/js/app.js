@@ -2,7 +2,7 @@ const SUPABASE_URL="https://nrueqeftisjayvfdnqgo.supabase.co";
 const SUPABASE_KEY="sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let user=null,workspaceId=null,userRole="staff",currentPage="dashboard";
+let user=null,workspaceId=null,workspaceName="Your workspace",userRole="staff",currentPage="dashboard";
 let products=[],levels=[],movements=[],orders=[],members=[];
 let currentShift=null,tasks=[],taskChecks=[];
 const $=id=>document.getElementById(id);
@@ -64,10 +64,16 @@ async function startApp(u){
   const {data:req}=await db.from("access_requests").select("status").eq("user_id",u.id).order("requested_at",{ascending:false}).limit(1);
   const status=req?.[0]?.status;
   $("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");
-  $("authMessage").innerHTML=`<div class="notice warning"><strong>${status==="rejected"?"Access request not approved":"Account awaiting approval"}</strong><br>${status==="rejected"?"Your access request was not approved. Please contact Chapmans management.":"Your account exists, but it has not yet been assigned to Chapmans."}</div><button style="width:100%;margin-top:12px" onclick="checkAccess()">Check access again</button><button style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>`;
+  $("authMessage").innerHTML=`<div class="notice warning"><strong>${status==="rejected"?"Access request not approved":"Account awaiting approval"}</strong><br>${status==="rejected"?"Your access request was not approved. Please contact your workspace administrator.":"Your account is not yet linked to a workspace. If you were invited, use the invitation email; otherwise ask a workspace administrator for access."}</div><button style="width:100%;margin-top:12px" onclick="checkAccess()">Check access again</button><button style="width:100%;margin-top:8px" onclick="signOut()">Sign out</button>`;
   return;
  }
  workspaceId=membership.workspace_id;userRole=membership.role;
+ const {data:workspace,error:workspaceError}=await db.from("workspaces").select("name").eq("id",workspaceId).maybeSingle();
+ if(workspaceError||!workspace){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not load your workspace details. Please try again.","error")}
+ workspaceName=workspace.name||"Your workspace";
+ $("workspaceName").textContent=workspaceName;
+ $("workspaceEyebrowName").textContent=workspaceName.toUpperCase();
+ $("workspaceFooter").textContent=workspaceName;
  $("auth").classList.add("hidden");$("app").classList.remove("hidden");
  $("userMini").textContent=(u.email||"")+"\n"+userRole.toUpperCase();
  $("roleBadge").textContent=userRole.toUpperCase();
@@ -140,7 +146,7 @@ async function renderDashboard(){
  <div class="card"><div class="stat-label">PRODUCTS</div><div class="stat">${products.length}</div><div class="muted small">Active catalogue</div></div>
  <div class="card"><div class="stat-label">LOW STOCK</div><div class="stat">${low.length}</div><div class="muted small">At or below reorder level</div></div>
  <div class="card"><div class="stat-label">OPEN ORDERS</div><div class="stat">${pending.length}</div><div class="muted small">Draft or submitted</div></div>
- <div class="card"><div class="stat-label">${isAdmin()?"ACCESS REQUESTS":"YOUR ACCESS"}</div><div class="stat" style="font-size:20px">${isAdmin()?pendingAccess:userRole.toUpperCase()}</div><div class="muted small">${isAdmin()?"Awaiting review":"Chapmans workspace"}</div></div></div>
+ <div class="card"><div class="stat-label">${isAdmin()?"ACCESS REQUESTS":"YOUR ACCESS"}</div><div class="stat" style="font-size:20px">${isAdmin()?pendingAccess:userRole.toUpperCase()}</div><div class="muted small">${isAdmin()?"Awaiting review":`${esc(workspaceName)} workspace`}</div></div></div>
  <div class="section-head"><h2>Operations at a glance</h2><span class="muted small">Live workspace activity</span></div>
  <div class="grid">
  <div class="card"><div class="stat-label">UPCOMING EVENTS</div><div class="stat">${eventResult.count||0}</div><button onclick="go('events')">Venue diary →</button></div>
@@ -322,8 +328,8 @@ async function receiveOrder(id){
 }
 
 const DEFAULT_TASKS=[
- ["Till readings","3PM X reading","Use the till key to select X, press 1, take a photo and send it as “Chapmans / Drinks - £_____”.","day","3pm"],
- ["Till readings","6PM X reading","Use the till key to select X, press 1, take a photo and send it as “Chapmans / Drinks - £_____”.","day","6pm"],
+ ["Till readings","3PM X reading","Use the till key to select X, press 1, take a photo and send it as “Venue / Drinks - £_____”.","day","3pm"],
+ ["Till readings","6PM X reading","Use the till key to select X, press 1, take a photo and send it as “Venue / Drinks - £_____”.","day","6pm"],
  ["Till readings","9PM X reading","Use the till key to select X, press 1, take a photo and send it as “Chapmans / Drinks - £_____”.","day","9pm"],
  ["Bar & stock","Top up cans and replace empty bottles","Top up cans and replace empty bottles.","all",""],
  ["Bar & stock","Stock fridges","Make sure fridges are fully stocked.","all",""],
@@ -535,7 +541,7 @@ async function reviewSignup(requestId,action){
  if(error)return toast(error.message);toast(action==="approve"?"Account approved":"Request rejected");go("team");
 }
 async function renderSettings(){
- return `<div class="grid two"><div class="card"><div class="eyebrow">WORKSPACE</div><h2>Chapmans Bar</h2><p class="muted small">Rutherglen · Bar Stock AI</p><p class="small">Workspace ID: ${esc(workspaceId)}</p></div>
+ return `<div class="grid two"><div class="card"><div class="eyebrow">WORKSPACE</div><h2>${esc(workspaceName)}</h2><p class="muted small">BAR STOCK AI venue workspace</p><p class="small">Workspace ID: ${esc(workspaceId)}</p></div>
  <div class="card"><div class="eyebrow">ACCOUNT</div><h2>${esc(user.email)}</h2><p class="muted small">Role: ${esc(userRole)}</p><button onclick="showRecovery()">Password recovery</button></div></div>
  <div class="section-head"><h2>Security reminders</h2></div><div class="notice warning">Never store alarm codes, safe combinations, till access codes or payment terminal security codes in this website. Never expose a Supabase service-role key in this file.</div>
  <div class="section-head"><h2>Authentication</h2></div><div class="card"><p class="muted small">Username login is provided by the username-login Edge Function. New self-registrations require email confirmation and administrator approval.</p><button onclick="signOut()">Sign out</button></div>`;

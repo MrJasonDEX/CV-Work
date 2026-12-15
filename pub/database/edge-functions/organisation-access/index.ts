@@ -102,20 +102,27 @@ Deno.serve(async (req: Request) => {
       const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
       const token = [...tokenBytes].map(v => v.toString(16).padStart(2, "0")).join("");
       const redirectTo = "https://mrjasondex.github.io/CV-Work/pub/app.html?invite=" + encodeURIComponent(token);
-      const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email, {
-        redirectTo, data: { bar_stock_invite: true, organisation_id: organisationId }
-      });
-      if (inviteError || !invited.user) return reply(400, { error: inviteError?.message ?? "Invitation email could not be sent." });
       const { data: row, error: insertError } = await db.from("invitations").insert({
         organisation_id: organisationId, workspace_id: workspaceId || null, email, role,
         token_hash: await hash(token), invited_by: actor.id,
         expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
       }).select("id").single();
-      if (insertError) return reply(500, { error: "Invitation was emailed but its secure record could not be saved. Revoke the Auth invite and retry." });
-      await db.from("organisation_audit_log").insert({
+      if (insertError || !row) return reply(500, { error: "Secure invitation record could not be created." });
+      const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email, {
+        redirectTo, data: { bar_stock_invite: true, organisation_id: organisationId }
+      });
+      if (inviteError || !invited.user) {
+        await db.from("invitations").delete().eq("id", row.id);
+        return reply(400, { error: inviteError?.message ?? "Invitation email could not be sent." });
+      }
+      const { error: auditError } = await db.from("organisation_audit_log").insert({
         organisation_id: organisationId, actor_user_id: actor.id, action: "invitation_created",
         entity_type: "invitation", entity_id: row.id, details: { role, workspace_id: workspaceId || null }
       });
+      if (auditError) {
+        await db.from("invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+        return reply(500, { error: "Invitation was revoked because its audit record could not be written." });
+      }
       return reply(200, { success: true, invitation_id: row.id, message: "Invitation sent. It expires in seven days." });
     }
 
@@ -135,10 +142,14 @@ Deno.serve(async (req: Request) => {
         expires_at: new Date(Date.now() + days * 86400000).toISOString(), created_by: actor.id
       }).select("id,label,approval_required,max_uses,expires_at").single();
       if (error) return reply(500, { error: "Join code could not be created." });
-      await db.from("organisation_audit_log").insert({
+      const { error: auditError } = await db.from("organisation_audit_log").insert({
         organisation_id: organisationId, actor_user_id: actor.id, action: "join_code_created",
         entity_type: "join_code", entity_id: row.id, details: { workspace_id: workspaceId, approval_required: approvalRequired }
       });
+      if (auditError) {
+        await db.from("join_codes").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+        return reply(500, { error: "Join code was revoked because its audit record failed." });
+      }
       return reply(200, { success: true, code, join_code: row, warning: "Copy this code now. It cannot be retrieved later." });
     }
 
@@ -166,10 +177,15 @@ Deno.serve(async (req: Request) => {
         await db.from("workspaces").delete().eq("id", venue.id);
         return reply(500, { error: "Venue membership could not be created." });
       }
-      await db.from("organisation_audit_log").insert({
+      const { error: auditError } = await db.from("organisation_audit_log").insert({
         organisation_id: organisationId, actor_user_id: actor.id, action: "venue_created",
         entity_type: "workspace", entity_id: venue.id, details: { name }
       });
+      if (auditError) {
+        await db.from("workspace_members").delete().eq("workspace_id", venue.id).eq("user_id", actor.id);
+        await db.from("workspaces").delete().eq("id", venue.id);
+        return reply(500, { error: "Venue creation was rolled back because its audit record failed." });
+      }
       return reply(200, { success: true, venue });
     }
 

@@ -54,7 +54,7 @@ jobs:
             ['Audit activity', /audit_log/.test(app)],
             ['Reports navigation', /data-page="reports"/.test(app)],
             ['Password recovery', /resetPasswordForEmail/.test(app)],
-            ['Secure team invite function', /withSupabase\\(\\{ auth: \'user\' \\}\\)/.test(invite) && /inviteUserByEmail/.test(invite)],
+            ['Secure team invite function', invite.includes('withSupabase({ auth: "user" })') && invite.includes('inviteUserByEmail')],
             ['Publishable key only', /sb_publishable_/.test(app) && !/service_role|secret_key/.test(app)],
           ];
           const appScripts = [...app.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].map(m => m[2]).filter(x => x.trim());

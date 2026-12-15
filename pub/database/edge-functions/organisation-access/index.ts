@@ -109,7 +109,7 @@ Deno.serve(async (req: Request) => {
         expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
       }).select("id").single();
       if (insertError || !row) return reply(500, { error: "Customer invitation could not be created." });
-      const redirectTo = "https://mrjasondex.github.io/CV-Work/pub/app.html?owner_invite=" + encodeURIComponent(token) + "&username=" + encodeURIComponent(username);
+      const redirectTo = "https://mrjasondex.github.io/CV-Work/pub/app.html?owner_invite=" + encodeURIComponent(token) + "&username=" + encodeURIComponent(username) + "&setup_password=1";
       const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email, {
         redirectTo, data: { bar_stock_invite: true, bar_stock_owner_invite: true, username }
       });

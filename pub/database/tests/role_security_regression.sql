@@ -40,8 +40,14 @@ VALUES
  ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','rls-bonly@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now())
 ON CONFLICT(id) DO NOTHING;
 
-INSERT INTO public.workspaces(id,name)
-VALUES('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','RLS Test Venue B')
+INSERT INTO public.organisations(id,name,owner_user_id)
+VALUES('dddddddd-dddd-dddd-dddd-dddddddddddd','RLS Test Organisation B','10000000-0000-0000-0000-000000000003')
+ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.organisation_members(organisation_id,user_id,role)
+VALUES('dddddddd-dddd-dddd-dddd-dddddddddddd','10000000-0000-0000-0000-000000000003','owner')
+ON CONFLICT(organisation_id,user_id) DO NOTHING;
+INSERT INTO public.workspaces(id,name,organisation_id)
+VALUES('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','RLS Test Venue B','dddddddd-dddd-dddd-dddd-dddddddddddd')
 ON CONFLICT(id) DO NOTHING;
 
 INSERT INTO public.workspace_members(workspace_id,user_id,role,email) VALUES

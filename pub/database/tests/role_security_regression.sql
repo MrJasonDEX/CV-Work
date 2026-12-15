@@ -15,7 +15,7 @@ BEGIN
   BEGIN
     EXECUTE p_sql;
     GET DIAGNOSTICS n = ROW_COUNT;
-  EXCEPTION WHEN insufficient_privilege OR check_violation OR raise_exception THEN
+  EXCEPTION WHEN insufficient_privilege OR check_violation OR foreign_key_violation OR raise_exception THEN
     RETURN;
   END;
   IF n > 0 THEN RAISE EXCEPTION 'FAIL: % unexpectedly succeeded (% rows)',p_label,n; END IF;
@@ -64,6 +64,9 @@ ON CONFLICT(product_id) DO NOTHING;
 INSERT INTO public.ops_tasks(id,workspace_id,task_key,section,title,shift_type,sort_order,required,active)
 VALUES('30000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','rls_test_task','Testing','RLS test task','day',999,false,true)
 ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.sales_imports(id,workspace_id,period_start,period_end,imported_by,source_filename,file_fingerprint)
+VALUES('f0000000-0000-0000-0000-000000000002','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',current_date-7,current_date,'10000000-0000-0000-0000-000000000004','venue-b.csv','fixture-b')
+ON CONFLICT(id) DO NOTHING;
 
 -- Anonymous must have no Data API access, even where an RLS policy would otherwise hide rows.
 SET LOCAL ROLE anon;
@@ -91,6 +94,9 @@ SELECT pg_temp.assert_denied('SELECT public.start_stocktake(''c2fc097b-3ef7-4080
 SELECT pg_temp.assert_denied('INSERT INTO public.stocktakes(workspace_id,type,started_by) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''full'',auth.uid())','staff cannot insert stocktake rows directly');
 SELECT pg_temp.assert_denied('INSERT INTO public.stocktake_counts(stocktake_id,workspace_id,product_id,counted_qty,counted_by,client_id) VALUES(gen_random_uuid(),''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''20000000-0000-0000-0000-000000000001'',1,auth.uid(),gen_random_uuid())','staff cannot insert stocktake count rows directly');
 SELECT pg_temp.assert_denied('INSERT INTO public.storage_areas(workspace_id,name) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''staff forbidden'')','staff cannot manage storage areas');
+SELECT pg_temp.assert_denied('INSERT INTO public.product_pricing(workspace_id,product_id,cost_price,sell_price,sale_units_per_stock_unit,updated_by) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''20000000-0000-0000-0000-000000000001'',1,2,1,auth.uid())','staff cannot edit product pricing');
+SELECT pg_temp.assert_denied('INSERT INTO public.sales_imports(workspace_id,period_start,period_end,imported_by,source_filename,file_fingerprint) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',current_date,current_date,auth.uid(),''staff.csv'',''staff-hash'')','staff cannot import sales');
+SELECT pg_temp.assert_true((SELECT count(*)=0 FROM public.sales_imports WHERE workspace_id='c2fc097b-3ef7-4080-9746-e3a525ed7ee5'),'staff cannot read sales imports');
 SELECT pg_temp.assert_true((SELECT count(*)>=0 FROM public.stocktakes WHERE workspace_id='c2fc097b-3ef7-4080-9746-e3a525ed7ee5'),'staff can read stocktake sessions');
 SELECT pg_temp.assert_true((SELECT count(*)>=0 FROM public.stocktake_counts WHERE workspace_id='c2fc097b-3ef7-4080-9746-e3a525ed7ee5'),'staff can read stocktake counts');
 SELECT pg_temp.assert_true((SELECT count(*)>=0 FROM public.storage_areas WHERE workspace_id='c2fc097b-3ef7-4080-9746-e3a525ed7ee5'),'staff can read storage areas');
@@ -139,6 +145,12 @@ INSERT INTO public.ops_events(id,workspace_id,title,created_by)
 VALUES('b0000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS test event',auth.uid());
 UPDATE public.ops_handover_notes SET status='resolved',resolved_by=auth.uid(),resolved_at=now() WHERE id='60000000-0000-0000-0000-000000000001';
 UPDATE public.ops_maintenance SET assigned_to='10000000-0000-0000-0000-000000000001',status='assigned' WHERE id='70000000-0000-0000-0000-000000000001';
+INSERT INTO public.product_pricing(workspace_id,product_id,cost_price,sell_price,sale_units_per_stock_unit,updated_by) VALUES('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','20000000-0000-0000-0000-000000000001',1,2,1,auth.uid());
+INSERT INTO public.sales_imports(id,workspace_id,period_start,period_end,imported_by,source_filename,file_fingerprint) VALUES('f0000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5',current_date-7,current_date,auth.uid(),'venue-a.csv','fixture-a');
+INSERT INTO public.sales_lines(id,workspace_id,import_id,product_id,qty_sold,net_value,source_product_name) VALUES('f1000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','f0000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',2,10,'RLS Test Product A');
+INSERT INTO public.sales_name_aliases(workspace_id,source_name,product_id,created_by) VALUES('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS Test Till Name','20000000-0000-0000-0000-000000000001',auth.uid());
+SELECT pg_temp.assert_denied('INSERT INTO public.sales_lines(workspace_id,import_id,product_id,qty_sold,net_value,source_product_name) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''f0000000-0000-0000-0000-000000000002'',''20000000-0000-0000-0000-000000000001'',1,1,''cross-venue import'')','manager cannot attach a different venue import to sales lines');
+SELECT pg_temp.assert_denied('INSERT INTO public.sales_imports(workspace_id,period_start,period_end,imported_by,source_filename,file_fingerprint) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',current_date,current_date,''10000000-0000-0000-0000-000000000004'',''wrong-user.csv'',''wrong-user-hash'')','manager cannot attribute import to a user outside the workspace');
 INSERT INTO public.storage_areas(id,workspace_id,name,sort_order) VALUES('d0000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS Test Area',999);
 INSERT INTO public.product_areas(workspace_id,area_id,product_id,sort_order) VALUES('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','d0000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',0);
 SELECT set_config('test.stocktake_id',public.start_stocktake('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','partial','d0000000-0000-0000-0000-000000000001','RLS stocktake test')::text,true);

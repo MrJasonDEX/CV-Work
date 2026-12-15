@@ -46,6 +46,14 @@
   <button class="primary" onclick="resetPassword()">Send reset email</button>
   <div class="auth-switch"><a onclick="showLogin()">Back to sign in</a></div>
  </div>
+ <div id="passwordSetupFields" class="hidden">
+  <h2>Set your password</h2>
+  <p class="sub">Choose a password to finish setting up your BAR STOCK AI account.</p>
+  <label for="newAccountPassword">New password</label><input id="newAccountPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+  <label for="confirmAccountPassword">Confirm password</label><input id="confirmAccountPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again" required>
+  <button class="primary" onclick="savePassword()">Save password and continue</button>
+  <div class="auth-switch"><a onclick="signOut()">Sign out</a></div>
+ </div>
  <div id="authMessage"></div>
 </div>
 </section>

@@ -57,6 +57,8 @@ check(js.includes("function updateOrganisationNav()") && js.includes('document.q
 
 check(html.includes('id="passwordSetupFields"') && html.includes('onclick="savePassword()"'), "Invitation and recovery password setup form is missing.");
 check(js.includes('db.auth.updateUser({password})') && js.includes('setup_password=1'), "Password recovery and invitation password setup must complete in-app.");
+check(js.includes('event==="PASSWORD_RECOVERY"') && js.includes('authHashParams.get("type")==="recovery"'), "Password recovery must be detected from the Supabase auth event and callback URL.");
+
 check((organisationEdge.match(/&setup_password=1/g) || []).length >= 2, "Staff and customer owner invitation links must route through password setup.");
 
 
@@ -118,7 +120,7 @@ check(js.includes("supplierRecords.find(v=>v.id===p.supplier_id)") && js.include
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
 check(js.includes("function copyPreviousOrder") && js.includes("previous.stock_order_items") && js.includes("field.value=Number(item.quantity_to_order||0)"), "Order builder must safely reuse quantities from the latest matching saved order.");
 check(js.includes("↻ Load previous order quantities") && js.includes("does not save or receive anything"), "Previous-order reuse must be clearly labelled as a form-only copy.");
-check(html.includes("assets/js/app.js?v=40"), "Application bundle cache version must be refreshed after app.js changes.");
+check(html.includes("assets/js/app.js?v=41"), "Application bundle cache version must be refreshed after app.js changes.");
 check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");

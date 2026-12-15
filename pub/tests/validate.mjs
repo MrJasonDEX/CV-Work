@@ -23,6 +23,7 @@ check(html.includes('rel="manifest" href="manifest.webmanifest"') && home.includ
 check(html.includes('register("./service-worker.js"') && home.includes('register("./service-worker.js"'), "Workspace and public site must register the offline app shell.");
 check(manifestData.start_url === "./app.html" && manifestData.display === "standalone" && manifestData.icons?.some(icon => icon.src === "./assets/brand/icon.svg" && icon.purpose.includes("maskable")), "Installable manifest must launch the venue workspace in standalone mode with a maskable icon.");
 check(serviceWorker.includes('request.method !== "GET"') && serviceWorker.includes('url.hostname === "cdn.jsdelivr.net"') && serviceWorker.includes('caches.match("./app.html")'), "Offline service worker must cache static assets only and provide an app-shell fallback.");
+check(html.includes('id="connectionStatus"') && js.includes("function updateConnectionStatus") && js.includes('addEventListener("offline",updateConnectionStatus)'), "Workspace must clearly show when the device loses or regains connectivity.");
 check(js.includes("createClient(SUPABASE_URL,SUPABASE_KEY)"), "Existing Supabase client initialisation was not found.");
 check(js.includes('from("workspaces").select("id,name,organisation_id")') && js.includes('$("workspaceName").textContent=workspaceName'), "Workspace identity and organisation link must be loaded from the selected venue record.");
 check(js.includes('from("workspace_members").select("workspace_id,role,email").eq("user_id",u.id)') && js.includes("workspaceMemberships"), "Users must be able to load and switch between every authorised venue membership.");
@@ -139,7 +140,7 @@ check(js.includes("supplierRecords.find(v=>v.id===p.supplier_id)") && js.include
 check(js.includes("filterOrderSupplier") && js.includes("supplier_id:supplierId"), "Orders must be filterable and saved against a selected supplier.");
 check(js.includes("function copyPreviousOrder") && js.includes("previous.stock_order_items") && js.includes("field.value=Number(item.quantity_to_order||0)"), "Order builder must safely reuse quantities from the latest matching saved order.");
 check(js.includes("↻ Load previous order quantities") && js.includes("does not save or receive anything"), "Previous-order reuse must be clearly labelled as a form-only copy.");
-check(html.includes("assets/js/app.js?v=49"), "Application bundle cache version must be refreshed after app.js changes.");
+check(html.includes("assets/js/app.js?v=50"), "Application bundle cache version must be refreshed after app.js changes.");
 check(js.includes("supplier:suppliers(name)") && js.includes("o.supplier?.name"), "Order history must display the linked supplier.");
 check(supplierModule.includes('from("suppliers")') && supplierModule.includes("function saveSupplier") && supplierModule.includes("function deleteSupplier"), "Supplier directory CRUD handlers are missing.");
 check(supplierModule.includes('from("products")') && supplierModule.includes('from("stock_orders")'), "Supplier deletion must check linked products and orders.");
@@ -237,7 +238,7 @@ check(js.includes("pageRenderToken") && js.includes("Page render failed") && js.
 check(js.includes("function go") && js.includes("Record stock") && js.includes("Build an order") && js.includes("Write handover") && js.includes("Log an issue"), "Dashboard quick actions must route to real workspace modules.");
 check(css.includes(".dashboard-welcome") && css.includes(".dashboard-metrics") && css.includes(".dashboard-main-grid") && css.includes("@media(max-width:560px)"), "Rebuilt dashboard responsive design system is missing.");
 
-check(html.includes("assets/css/main.css?v=25"), "Workspace stylesheet cache version must be refreshed after UX edits.");
+check(html.includes("assets/css/main.css?v=26"), "Workspace stylesheet cache version must be refreshed after UX edits.");
 check(css.includes(".modal-backdrop") && css.includes(".modal-card"), "Stocktake modal layout styles are missing.");
 check(css.includes(":focus-visible") && css.includes("env(safe-area-inset-bottom)"), "Accessible focus and mobile safe-area refinements are missing.");
 check(css.includes("@media(max-width:390px)") && css.includes(".stocktake-product"), "Small-screen stocktake layout refinements are missing.");

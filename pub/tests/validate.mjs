@@ -157,7 +157,7 @@ const salesModule = readFileSync(resolve(root, "modules/sales/sales-import.js"),
 const stockValueModule = readFileSync(resolve(root, "modules/reports/stock-value.js"), "utf8");
 check(html.includes("modules/pricing/pricing.js?v=3") && js.includes("pricing:renderPricing"), "Manager pricing module is not connected.");
 check(pricingModule.includes("product_pricing") && pricingModule.includes("bulkFillPricing") && pricingModule.includes("importPricingCsv"), "Product pricing editor, bulk category fill or CSV import is missing.");
-check(html.includes("modules/sales/sales-import.js?v=4") && js.includes("sales:renderSalesImport"), "Sales import module is not connected.");
+check(html.includes("modules/sales/sales-import.js?v=5") && js.includes("sales:renderSalesImport"), "Sales import module is not connected.");
 check(salesModule.includes("sales_imports") && salesModule.includes("sales_lines") && salesModule.includes("sales_name_aliases") && salesModule.includes("previewSalesCsv"), "Sales CSV import, preview or alias matching is missing.");
 check(salesModule.includes("ambiguous") && salesModule.includes("Choose product — duplicate name"), "Duplicate catalogue product names must be flagged for explicit matching.");
 check(html.includes("modules/reports/stock-value.js?v=7") && js.includes('"stock-value":renderStockValueReport'), "Stock valuation and GP report module is not connected.");

@@ -58,6 +58,12 @@ revoke all on public.storage_areas,public.product_areas,public.stocktakes,public
 grant select,insert,update,delete on public.storage_areas,public.product_areas to authenticated;
 grant select on public.stocktakes,public.stocktake_counts to authenticated;
 
+insert into public.storage_areas(workspace_id,name,sort_order)
+select w.id,v.name,v.sort_order from public.workspaces w
+cross join (values('Back bar',10),('Cellar',20),('Store room',30)) v(name,sort_order)
+where not exists(select 1 from public.storage_areas a where a.workspace_id=w.id)
+on conflict(workspace_id,name) do nothing;
+
 create or replace function public.start_stocktake(p_workspace_id uuid,p_type text,p_area_id uuid default null,p_note text default null)
 returns uuid language plpgsql security definer set search_path='' as $$
 declare v_id uuid;v_actor uuid:=auth.uid();

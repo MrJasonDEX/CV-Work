@@ -581,3 +581,42 @@ footer{color:#91889f}
  .sales-preview-table td:last-child{grid-column:1/-1;border:0}
  .sales-preview-table td select{width:100%;min-width:0}
 }
+
+
+/* Product polish — navigation hierarchy, workspace framing and touch targets */
+.sidebar{display:flex;flex-direction:column;min-height:100dvh}
+.sidebar .nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 14px 0}
+.sidebar .nav-label{padding:17px 11px 6px;color:#9389a4;font-size:9px;letter-spacing:1.35px;font-weight:850}
+.sidebar .nav-label:first-child{padding-top:9px}
+.sidebar .nav button{min-height:41px;margin:2px 0;padding:9px 11px;border:1px solid transparent;border-radius:11px;font-size:12px;font-weight:680;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+.sidebar .nav button i{width:18px;flex:0 0 18px;text-align:center;font-size:15px}
+.sidebar .nav button.active{background:#f0eaff;border-color:#e3d8fa;color:#4f3295;box-shadow:inset 3px 0 #7651d5}
+.sidebar .nav button.active i{color:#7651d5}
+.sidebar .nav button:focus-visible,.sidebar-bottom button:focus-visible{outline:3px solid #8c6cdb66;outline-offset:2px}
+.workspace-chip{min-width:0}
+.workspace-chip>span:last-child{min-width:0}
+.workspace-chip strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:175px}
+.main{min-width:0}
+.topbar{position:sticky;top:0;z-index:15;padding:13px 0 15px;margin: -7px 0 22px;background:rgba(250,249,253,.94);backdrop-filter:blur(14px);border-bottom:1px solid #e9e4f1}
+.topbar h1{letter-spacing:-.65px;font-weight:820}
+.top-actions{flex-shrink:0}
+.top-actions button,.top-actions select{min-height:40px}
+#pageContent{min-height:55vh}
+#pageContent .card{border-radius:16px}
+#pageContent button,#pageContent .btn{min-height:38px}
+#pageContent input,#pageContent select{min-height:42px}
+#pageContent :focus-visible{outline:3px solid #8c6cdb55;outline-offset:2px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0 6px;border-top:1px solid #ebe6f2}
+@media(max-width:760px){
+ .sidebar{height:100dvh;min-height:100dvh;padding-top:max(18px,env(safe-area-inset-top))}
+ .sidebar .nav{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ .main{padding-top:12px}
+ .topbar{top:0;margin:0 0 18px;padding:9px 0 13px}
+ .topbar h1{font-size:21px}
+ .top-actions{gap:5px}
+ .top-actions .role-pill{display:none}
+ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+ .sidebar .nav button{transition:none}
+}

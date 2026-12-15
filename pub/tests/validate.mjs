@@ -155,9 +155,9 @@ check(stocktakeModule.includes("refreshStocktakeProgress") && stocktakeModule.in
 const pricingModule = readFileSync(resolve(root, "modules/pricing/pricing.js"), "utf8");
 const salesModule = readFileSync(resolve(root, "modules/sales/sales-import.js"), "utf8");
 const stockValueModule = readFileSync(resolve(root, "modules/reports/stock-value.js"), "utf8");
-check(html.includes("modules/pricing/pricing.js?v=2") && js.includes("pricing:renderPricing"), "Manager pricing module is not connected.");
+check(html.includes("modules/pricing/pricing.js?v=3") && js.includes("pricing:renderPricing"), "Manager pricing module is not connected.");
 check(pricingModule.includes("product_pricing") && pricingModule.includes("bulkFillPricing") && pricingModule.includes("importPricingCsv"), "Product pricing editor, bulk category fill or CSV import is missing.");
-check(html.includes("modules/sales/sales-import.js?v=3") && js.includes("sales:renderSalesImport"), "Sales import module is not connected.");
+check(html.includes("modules/sales/sales-import.js?v=4") && js.includes("sales:renderSalesImport"), "Sales import module is not connected.");
 check(salesModule.includes("sales_imports") && salesModule.includes("sales_lines") && salesModule.includes("sales_name_aliases") && salesModule.includes("previewSalesCsv"), "Sales CSV import, preview or alias matching is missing.");
 check(salesModule.includes("ambiguous") && salesModule.includes("Choose product — duplicate name"), "Duplicate catalogue product names must be flagged for explicit matching.");
 check(html.includes("modules/reports/stock-value.js?v=7") && js.includes('"stock-value":renderStockValueReport'), "Stock valuation and GP report module is not connected.");
@@ -211,7 +211,7 @@ check(js.includes("dashboard-welcome") && js.includes("Good morning") && js.incl
 check(js.includes("function go") && js.includes("Record stock") && js.includes("Build an order") && js.includes("Write handover") && js.includes("Log an issue"), "Dashboard quick actions must route to real workspace modules.");
 check(css.includes(".dashboard-welcome") && css.includes(".dashboard-metrics") && css.includes("@media(max-width:520px)"), "Dashboard responsive design system is missing.");
 
-check(html.includes("assets/css/main.css?v=11"), "Workspace stylesheet cache version must be refreshed after UX edits.");
+check(html.includes("assets/css/main.css?v=12"), "Workspace stylesheet cache version must be refreshed after UX edits.");
 check(css.includes(".modal-backdrop") && css.includes(".modal-card"), "Stocktake modal layout styles are missing.");
 check(css.includes(":focus-visible") && css.includes("env(safe-area-inset-bottom)"), "Accessible focus and mobile safe-area refinements are missing.");
 check(css.includes("@media(max-width:390px)") && css.includes(".stocktake-product"), "Small-screen stocktake layout refinements are missing.");
@@ -226,3 +226,10 @@ check(js.includes("inventory-heading") && js.includes("active products") && js.i
 check(js.includes("if(supplierError)return") && js.includes("No products yet"), "Inventory must handle supplier loading errors and empty catalogues clearly.");
 check(css.includes(".inventory-heading") && css.includes(".inventory-summary") && css.includes(".inventory-table"), "Inventory page layout styles are missing.");
 check(css.includes("--accent:#6f4bc3") && css.includes("BAR STOCK AI — light purple workspace"), "Workspace must use the white and purple brand palette.");
+
+check(html.includes("modules/pricing/pricing.js?v=3") && html.includes("modules/sales/sales-import.js?v=4"), "Pricing and sales module cache versions must be refreshed.");
+check(pricing.includes("pricingSearch") && pricing.includes("pricingCategoryFilter") && pricing.includes("pricing-summary"), "Pricing needs catalogue search, category filtering and completeness summary.");
+check(pricing.includes('data-label="Cost / stock unit"') && pricing.includes("Save price"), "Pricing rows must be accessible and mobile labelled.");
+check(sales.includes("sales-steps") && sales.includes("sales-preview-summary") && sales.includes("Choose your till export"), "Sales import needs guided steps, preview summary and clear upload control.");
+check(sales.includes('data-label="Till product"') && sales.includes('aria-label="Match '), "Sales preview must have accessible match controls and mobile labels.");
+check(css.includes(".pricing-summary") && css.includes(".sales-steps") && css.includes(".sales-preview-table"), "Pricing and sales responsive screen styles are missing.");

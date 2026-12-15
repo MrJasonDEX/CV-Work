@@ -9,7 +9,7 @@ const memberName=async id=>{const {data}=await db.from('workspace_members').sele
 function addNav(){
  const nav=document.querySelector('.nav');if(!nav||document.getElementById('expansion-nav'))return;
  const wrap=document.createElement('div');wrap.id='expansion-nav';wrap.innerHTML='<div class="nav-label">TAVERNSTACK EXPANSION</div>'+[
- ['payroll','Payroll & wages','£'],['profiles','Employee profiles','♙'],['swaps','Availability & swaps','⇄'],['finance','Finance & expenses','▤'],['forecast','Stock forecasting','⌁'],['inspections','Inspection centre','✓'],['assets','Equipment & QR maintenance','⚒'],['headoffice','Head office','⌂'],['billing','Plans & onboarding','◇']
+ ['payroll','Payroll & wages','£'],['profiles','Employee profiles','♙'],['swaps','Availability & swaps','⇄'],['finance','Finance & expenses','▤'],['forecast','Stock forecasting','⌁'],['inspections','Inspection centre','✓'],['assets','Equipment & QR maintenance','⚒'],['headoffice','Head office','⌂'],['billing','Plans & onboarding','◇'],['hub','Operations hub','✦']
  ].map(([p,t,i])=>'<button data-page="'+p+'" onclick="go(\''+p+'\')"><span class="nav-icon">'+i+'</span>'+t+'</button>').join('');
  nav.appendChild(wrap);
 }

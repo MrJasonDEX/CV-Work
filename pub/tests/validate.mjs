@@ -60,6 +60,9 @@ check(existsSync(resolve(root, "database/migrations/20261215135500_restore_staff
 check(existsSync(resolve(root, "database/migrations/20261215140000_consolidate_permissive_workspace_policies.sql")), "Consolidated workspace policy migration is missing.");
 const roleSecurityTest = readFileSync(resolve(root, "database/tests/role_security_regression.sql"), "utf8");
 check(roleSecurityTest.includes("organisation_access_test") && roleSecurityTest.includes("public.accept_invitation") && roleSecurityTest.includes("public.consume_join_code"), "Database regression suite must cover email-bound invitations and join-code approvals.");
+check(existsSync(resolve(root, "database/migrations/20261215111820_enforce_invitation_only_auth_signup.sql")), "Invitation-only signup migration is missing.");
+check(roleSecurityTest.includes("signup_gate_test") && roleSecurityTest.includes("uninvited public signup unexpectedly succeeded"), "Database regression suite must reject uninvited Auth account creation.");
+
 
 
 check(home.includes("BAR STOCK AI — Run your venue with clarity"), "Public product homepage title is missing.");

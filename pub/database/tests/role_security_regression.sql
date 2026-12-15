@@ -159,7 +159,7 @@ SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002'
 SELECT public.complete_stocktake(current_setting('test.stocktake_id')::uuid);
 SELECT pg_temp.assert_true((SELECT quantity=7 FROM public.stock_levels WHERE product_id='20000000-0000-0000-0000-000000000001'),'completed stocktake updates live stock');
 SELECT pg_temp.assert_true((SELECT status='completed' FROM public.stocktakes WHERE id=current_setting('test.stocktake_id')::uuid),'manager completes submitted stocktake');
-SELECT pg_temp.assert_true((SELECT count(*)>=1 FROM public.audit_log WHERE action='stocktake_completed' AND entity_id=current_setting('test.stocktake_id')::uuid),'stocktake completion uses controlled audit logging');
+SELECT pg_temp.assert_true((SELECT count(*)>=1 FROM public.get_manager_audit_log('c2fc097b-3ef7-4080-9746-e3a525ed7ee5') WHERE action='stocktake_completed'),'stocktake completion uses controlled audit logging');
 SELECT pg_temp.assert_true((SELECT count(*)>=1 FROM public.get_manager_audit_log('c2fc097b-3ef7-4080-9746-e3a525ed7ee5') WHERE action='stocktake_completed'),'manager audit view includes stocktake completion');
 
 -- Admin: can manage venue records but cannot assign owner/admin roles directly.

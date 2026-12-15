@@ -42,7 +42,7 @@ jobs:
             ['Platform section', /id="platform"/.test(html)],
             ['Workflow section', /id="workflow"/.test(html)],
             ['Team section', /id="teams"/.test(html)],
-            ['Live management app exists', /<title>TavernStack \\| Pub Operations<\\/title>/.test(app)],
+            ['Live management app exists', app.includes('<title>TavernStack | Pub Operations</title>')],
             ['App sign-in', /signInWithPassword/.test(app)],
             ['Workspace bootstrap', /bootstrap_workspace/.test(app)],
             ['Stocktake workflow', /complete_stocktake/.test(app)],

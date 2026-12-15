@@ -1,105 +1,99 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101722">
-<meta name="description" content="Chapmans Bar stock, ordering and daily operations workspace.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b10">
+<meta name="description" content="BAR STOCK AI brings stock control, purchasing and daily pub operations into one clear workspace.">
+<meta property="og:title" content="BAR STOCK AI — Run your venue with clarity">
+<meta property="og:description" content="Stock, suppliers, orders, shifts and venue operations in one practical platform.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://mrjasondex.github.io/CV-Work/pub/">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<title>Bar Stock AI | Chapmans</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="assets/css/main.css?v=3">
+<link rel="stylesheet" href="assets/css/home.css?v=1">
+<title>BAR STOCK AI — Run your venue with clarity</title>
 </head>
 <body>
-
-<a class="skip-link" href="#pageContent">Skip to main content</a>
-<section id="auth" class="auth-wrap">
-<div class="auth-card">
- <div class="brand">BAR STOCK <span>AI</span></div>
- <p class="sub">Chapmans Bar · Stock and operations management</p>
- <div id="loginFields">
-  <label>Username</label>
-  <input id="authUsername" autocomplete="username" placeholder="Your username">
-  <label>Password</label>
-  <input id="authPassword" type="password" autocomplete="current-password" placeholder="Your password">
-  <button class="primary" onclick="signIn()">Sign in</button>
-  <div class="auth-switch"><a onclick="showSignup()">Request an account</a></div>
-  <div class="auth-switch"><a onclick="showRecovery()">Forgot password?</a></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<nav class="navbar navbar-expand-lg fixed-top">
+ <div class="container">
+  <a class="navbar-brand" href="./"><span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span>BAR STOCK <b>AI</b></a>
+  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation"><i class="bi bi-list"></i></button>
+  <div class="collapse navbar-collapse" id="navMain">
+   <div class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+    <a class="nav-link" href="#platform">Platform</a><a class="nav-link" href="#workflow">How it works</a><a class="nav-link" href="#roadmap">What's coming</a>
+    <a class="btn btn-outline-gold ms-lg-2" href="app.html">Staff sign in <i class="bi bi-arrow-up-right ms-1"></i></a>
+   </div>
+  </div>
  </div>
- <div id="signupFields" class="hidden">
-  <h2>Request access</h2>
-  <p class="sub">Create your account. A Chapmans administrator must approve your access.</p>
-  <label>Email address</label><input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com">
-  <label>Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
-  <button class="primary" onclick="signUp()">Create account</button>
-  <div class="auth-switch"><a onclick="showLogin()">Back to sign in</a></div>
+</nav>
+<main id="main">
+<section class="hero">
+ <div class="hero-glow"></div><div class="container position-relative">
+  <div class="row align-items-center g-5">
+   <div class="col-lg-7">
+    <div class="eyebrow"><span class="pulse"></span> THE OPERATING WORKSPACE FOR HOSPITALITY</div>
+    <h1>Run your venue.<br><span>Not your spreadsheets.</span></h1>
+    <p class="hero-copy">Bring stock, suppliers, orders and the everyday running of your pub into one clear workspace. Less chasing information. More control over the shift.</p>
+    <div class="d-flex flex-wrap gap-3 mt-4"><a class="btn btn-gold btn-lg" href="#platform">Explore the platform <i class="bi bi-arrow-down-right ms-2"></i></a><a class="btn btn-quiet btn-lg" href="app.html">Staff sign in <i class="bi bi-arrow-up-right ms-2"></i></a></div>
+    <div class="hero-proof mt-4"><span><i class="bi bi-phone"></i> Mobile-ready</span><span><i class="bi bi-shield-check"></i> Role-based access</span><span><i class="bi bi-lightning-charge"></i> Built around real shifts</span></div>
+   </div>
+   <div class="col-lg-5">
+    <div class="product-window">
+     <div class="window-head"><div class="window-dots"><i></i><i></i><i></i></div><span>BAR STOCK AI / OVERVIEW</span><span class="window-live"><i></i> WORKSPACE</span></div>
+     <div class="window-body">
+      <div class="window-greeting"><small>YOUR VENUE AT A GLANCE</small><strong>Keep the shift moving.</strong><span>One place for the details that matter.</span></div>
+      <div class="mini-stats"><div><small>STOCK</small><b><i class="bi bi-box-seam"></i> Control</b><span>Counts & movements</span></div><div><small>ORDERS</small><b><i class="bi bi-cart-check"></i> Purchasing</b><span>Supplier-ready orders</span></div><div><small>OPERATIONS</small><b><i class="bi bi-clipboard2-check"></i> Daily checks</b><span>Shift-led routines</span></div></div>
+      <div class="window-list"><div class="list-heading">A connected working day <span>CORE MODULES</span></div><div><i class="bi bi-boxes"></i><span>Stocktake & inventory</span><em>01</em></div><div><i class="bi bi-truck"></i><span>Suppliers & purchasing</span><em>02</em></div><div><i class="bi bi-journal-text"></i><span>Handover & maintenance</span><em>03</em></div><div><i class="bi bi-calendar-event"></i><span>Events & operations</span><em>04</em></div></div>
+     </div>
+    </div>
+    <div class="floating-note"><i class="bi bi-stars"></i><span><b>Designed for the shift</b><small>Clear priorities. Practical workflows.</small></span></div>
+   </div>
+  </div>
  </div>
- <div id="recoveryFields" class="hidden">
-  <h2>Password recovery</h2>
-  <p class="sub">Enter the email address linked to your account. A reset link will be sent to you.</p>
-  <label>Email address</label><input id="recoveryEmail" type="email" placeholder="Account email">
-  <button class="primary" onclick="resetPassword()">Send reset email</button>
-  <div class="auth-switch"><a onclick="showLogin()">Back to sign in</a></div>
- </div>
- <div id="authMessage"></div>
-</div>
 </section>
-
-<section id="app" class="hidden">
-<aside class="sidebar" id="sidebar">
- <div class="brand"><span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span><span class="brand-name">BAR STOCK <b>AI</b></span></div>
- <div class="workspace-chip"><span class="workspace-dot"></span><span><strong>Chapmans Bar</strong><small>Rutherglen workspace</small></span></div>
- <div class="nav">
-  <div class="nav-label">WORKSPACE</div>
-  <button data-page="dashboard" onclick="go('dashboard')"><i class="bi bi-grid-1x2-fill"></i> Dashboard</button>
-  <button data-page="inventory" onclick="go('inventory')"><i class="bi bi-box-seam"></i> Inventory</button>
-  <button data-page="stocktake" onclick="go('stocktake')"><i class="bi bi-clipboard2-check"></i> Stocktake</button>
-  <button data-page="movements" onclick="go('movements')"><i class="bi bi-arrow-left-right"></i> Stock movements</button>
-  <div class="nav-label">PURCHASING</div>
-  <button data-page="suppliers" onclick="go(&quot;suppliers&quot;)"><i class="bi bi-truck"></i> Suppliers</button>
-  <div class="nav-label">ORDERS</div>
-  <button data-page="orders" onclick="go('orders')"><i class="bi bi-cart-plus"></i> Create order</button>
-  <button data-page="history" onclick="go('history')"><i class="bi bi-clock-history"></i> Order history</button>
-  <div class="nav-label">OPERATIONS</div>
-  <button data-page="operations" onclick="go('operations')"><i class="bi bi-list-check"></i> Shift checklist</button>
-  <button data-page="reports" onclick="go(&quot;reports&quot;)"><i class="bi bi-graph-up"></i> Operations reports</button>
-  <button data-page="handover" onclick="go('handover')"><i class="bi bi-journal-text"></i> Handover notes</button>
-  <button data-page="maintenance" onclick="go('maintenance')"><i class="bi bi-tools"></i> Maintenance</button>
-  <button data-page="events" onclick="go('events')"><i class="bi bi-calendar-event"></i> Events & functions</button>
-  <button data-page="cellar" onclick="go('cellar')"><i class="bi bi-thermometer-half"></i> Cellar & equipment</button>
-  <button data-page="compliance" onclick="go('compliance')"><i class="bi bi-shield-check"></i> Safety & compliance</button>
-  <button data-page="cleaning" onclick="go(&quot;cleaning&quot;)"><i class="bi bi-stars"></i> Cleaning & hygiene</button>
-  <div class="nav-label admin-only hidden">ADMINISTRATION</div>
-  <button data-page="audit" class="admin-only hidden" onclick="go(&quot;audit&quot;)"><i class="bi bi-activity"></i> Activity history</button>
-  <button data-page="team" class="admin-only hidden" onclick="go('team')"><i class="bi bi-people"></i> Staff & approvals</button>
-  <button data-page="settings" class="admin-only hidden" onclick="go('settings')"><i class="bi bi-gear"></i> Settings</button>
+<section class="trustbar"><div class="container d-flex flex-wrap justify-content-between gap-3"><span>BUILT FOR INDEPENDENT PUBS & BARS</span><span>STOCK CONTROL</span><span>SUPPLIER WORKFLOWS</span><span>VENUE OPERATIONS</span><span>ONE CONNECTED WORKSPACE</span></div></section>
+<section id="platform" class="section-pad">
+ <div class="container">
+  <div class="section-intro"><div class="eyebrow">THE PLATFORM</div><h2>Everything behind a better-run shift.</h2><p>Bring recurring jobs and operational information together instead of scattering them across notebooks, messages and spreadsheets.</p></div>
+  <div class="row g-3 feature-grid">
+   <div class="col-md-6 col-xl-4"><article class="feature-card"><div class="feature-icon"><i class="bi bi-box-seam"></i></div><h3>Stock & inventory</h3><p>Maintain your product catalogue, record counts, track movements and see what needs attention.</p><span class="feature-tag live">AVAILABLE IN CURRENT WORKSPACE</span></article></div>
+   <div class="col-md-6 col-xl-4"><article class="feature-card"><div class="feature-icon"><i class="bi bi-truck"></i></div><h3>Suppliers & ordering</h3><p>Keep supplier details together, build orders and reuse previous order quantities where useful.</p><span class="feature-tag live">AVAILABLE IN CURRENT WORKSPACE</span></article></div>
+   <div class="col-md-6 col-xl-4"><article class="feature-card"><div class="feature-icon"><i class="bi bi-clipboard2-check"></i></div><h3>Shift operations</h3><p>Organise opening, day and closing routines with checklists and shift progress.</p><span class="feature-tag live">AVAILABLE IN CURRENT WORKSPACE</span></article></div>
+   <div class="col-md-6 col-xl-4"><article class="feature-card"><div class="feature-icon"><i class="bi bi-journal-text"></i></div><h3>Handover & maintenance</h3><p>Record issues, assign follow-up and keep important shift information visible.</p><span class="feature-tag live">AVAILABLE IN CURRENT WORKSPACE</span></article></div>
+   <div class="col-md-6 col-xl-4"><article class="feature-card"><div class="feature-icon"><i class="bi bi-calendar-event"></i></div><h3>Events & venue diary</h3><p>Keep upcoming events and functions connected to the operational workspace.</p><span class="feature-tag live">AVAILABLE IN CURRENT WORKSPACE</span></article></div>
+   <div class="col-md-6 col-xl-4"><article class="feature-card"><div class="feature-icon"><i class="bi bi-shield-check"></i></div><h3>Safety & hygiene routines</h3><p>Organise venue checks and records alongside daily tasks, with clear responsibility.</p><span class="feature-tag live">AVAILABLE IN CURRENT WORKSPACE</span></article></div>
+  </div>
  </div>
- <div class="sidebar-bottom"><div class="user-mini" id="userMini"></div><button class="signout-btn" style="width:100%" onclick="signOut()"><i class="bi bi-box-arrow-right"></i> Sign out</button></div>
-</aside>
-<main class="main">
- <header class="topbar">
-  <div style="display:flex;gap:10px;align-items:center"><button class="mobile-menu" aria-label="Open navigation menu" onclick="toggleMenu()"><i class="bi bi-list"></i></button><div><div class="eyebrow"><span class="live-dot"></span> CHAPMANS BAR · RUTHERGLEN</div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="todayLabel"></div></div></div>
-  <div class="top-actions"><span class="pill role-pill" id="roleBadge">STAFF</span><button class="icon-btn" aria-label="Refresh data" title="Refresh" onclick="refreshData()"><i class="bi bi-arrow-clockwise"></i></button></div>
- </header>
- <div id="pageContent"></div>
- <footer><span>BAR STOCK AI</span><span>Chapmans Bar · Rutherglen</span><span><i class="bi bi-shield-lock"></i> Secure workspace</span></footer>
+</section>
+<section id="workflow" class="section-pad section-alt">
+ <div class="container"><div class="row align-items-center g-5">
+  <div class="col-lg-5"><div class="eyebrow">A CLEARER WAY TO WORK</div><h2>From the first check to the last handover.</h2><p class="section-copy">BAR STOCK AI is designed around the rhythm of a venue. Managers can see the operational picture, staff can follow the right routines, and important details have a consistent home.</p><a class="text-link" href="app.html">Open the staff workspace <i class="bi bi-arrow-up-right"></i></a></div>
+  <div class="col-lg-7"><div class="workflow">
+   <div class="workflow-step"><div class="step-number">01</div><div><b>Start with the shift</b><p>See the day's tasks, handovers and outstanding issues.</p></div><i class="bi bi-sunrise"></i></div>
+   <div class="workflow-step"><div class="step-number">02</div><div><b>Keep stock and orders organised</b><p>Record counts, manage products and prepare supplier orders.</p></div><i class="bi bi-boxes"></i></div>
+   <div class="workflow-step"><div class="step-number">03</div><div><b>Record what happens</b><p>Log maintenance, events, checks and important updates.</p></div><i class="bi bi-journal-check"></i></div>
+   <div class="workflow-step"><div class="step-number">04</div><div><b>Hand over with confidence</b><p>Leave a clear record for the next person taking responsibility.</p></div><i class="bi bi-arrow-left-right"></i></div>
+  </div></div>
+ </div></div>
+</section>
+<section id="roadmap" class="section-pad">
+ <div class="container"><div class="section-intro"><div class="eyebrow">WHERE IT'S HEADING</div><h2>A platform that grows with your venue.</h2><p>The longer-term plan is broader than stocktaking. Planned modules are clearly separated from what is available today.</p></div>
+  <div class="row g-3 roadmap-grid">
+   <div class="col-md-6 col-xl-3"><div class="roadmap-card"><i class="bi bi-people"></i><h3>People & rota</h3><p>Availability, leave, rotas, shift swaps and staff records.</p><span>PLANNED</span></div></div>
+   <div class="col-md-6 col-xl-3"><div class="roadmap-card"><i class="bi bi-chat-square-dots"></i><h3>Team Hub</h3><p>Announcements, messages, read receipts and sign-offs.</p><span>PLANNED</span></div></div>
+   <div class="col-md-6 col-xl-3"><div class="roadmap-card"><i class="bi bi-graph-up-arrow"></i><h3>Business insights</h3><p>Useful performance reporting when reliable data sources are connected.</p><span>PLANNED</span></div></div>
+   <div class="col-md-6 col-xl-3"><div class="roadmap-card"><i class="bi bi-magic"></i><h3>Smart automation</h3><p>Reminders, briefings and routine alerts that save managers time.</p><span>PLANNED</span></div></div>
+  </div>
+ </div>
+</section>
+<section class="closing">
+ <div class="container"><div class="closing-panel"><div class="row align-items-center g-4"><div class="col-lg-8"><div class="eyebrow">BUILT FOR THE REAL WORK</div><h2>Make the busy work feel lighter.</h2><p>Explore the current BAR STOCK AI workspace and see the foundations being built for a more connected way to run a pub.</p></div><div class="col-lg-4 text-lg-end"><a class="btn btn-gold btn-lg" href="app.html">Staff sign in <i class="bi bi-arrow-up-right ms-2"></i></a><div class="closing-note">Commercial subscriptions and self-service venue registration are not yet available.</div></div></div></div></div>
+</section>
 </main>
-</section>
-<div id="modalRoot"></div><div id="toastRoot"></div>
-
-<script src="modules/events/events.js?v=3"></script>
-<script src="modules/maintenance/maintenance.js?v=2"></script>
-<script src="modules/shift-book/handover.js?v=4"></script>
-<script src="modules/cellar/cellar.js?v=2"></script>
-<script src="modules/compliance/compliance.js?v=2"></script>
-<script src="modules/cleaning/cleaning.js?v=2"></script>
-<script src="modules/audit/audit.js?v=2"></script>
-<script src="modules/reports/operations.js?v=2"></script>
-<script src="modules/orders/paste-import.js?v=1"></script>
-<script src="modules/suppliers/suppliers.js?v=2"></script>
-<script src="assets/js/app.js?v=26"></script>
-</body>
-</html>
+<footer><div class="container d-flex flex-column flex-md-row justify-content-between gap-3"><div><a class="footer-brand" href="./">BAR STOCK <b>AI</b></a><div class="footer-copy">A practical operations workspace for hospitality.</div></div><div class="footer-links"><a href="#platform">Platform</a><a href="#workflow">How it works</a><a href="https://github.com/MrJasonDEX/CV-Work/blob/main/software/PRODUCT_ROADMAP.md">Product roadmap</a><a href="https://github.com/MrJasonDEX/CV-Work/blob/main/software/BRAND_GUIDELINES.md">Brand guidelines</a></div><div class="footer-copy">© <span id="year"></span> BAR STOCK AI</div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+</body></html>

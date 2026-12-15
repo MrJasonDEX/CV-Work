@@ -44,12 +44,17 @@ check(html.includes('data-page="organisation"') && html.includes('modules/organi
 check(html.includes("modules/organisation/organisation.css"), "Organisation management stylesheet is missing.");
 const organisationModule = readFileSync(resolve(root, "modules/organisation/organisation.js"), "utf8");
 check(organisationModule.includes('api("create_venue"') && organisationModule.includes('api("invite"') && organisationModule.includes('api("create_join_code"'), "Organisation management actions are missing.");
+check(organisationModule.includes('api("invite_new_organisation_owner"') && organisationModule.includes("Onboard a new customer"), "Platform-admin customer onboarding UI is missing.");
+check(js.includes('action:"accept_platform_invitation"') && js.includes("owner_invite"), "New customer owner invitation acceptance is not connected to login.");
+
 check(organisationModule.includes("function requestJoin") && organisationModule.includes("function review"), "Join-code request and approval actions are missing.");
 check(js.includes('organisation:()=>organisationModule.render()') && js.includes('page==="organisation"'), "Organisation route or permission guard is missing.");
 check(js.includes('action:"accept_invitation"') && organisationModule.includes('action: "request_join"'), "Invitation acceptance and join-code entry are not connected to login.");
 const organisationEdge = readFileSync(resolve(root, "database/edge-functions/organisation-access/index.ts"), "utf8");
 check(organisationEdge.includes('action === "accept_invitation"') && organisationEdge.includes('action === "request_join"'), "Organisation access Edge Function must support secure acceptance and join requests.");
 check(organisationEdge.includes('action === "create_join_code"') && organisationEdge.includes('action === "review_join_request"'), "Organisation access Edge Function must support code management and approvals.");
+check(organisationEdge.includes('action === "invite_new_organisation_owner"') && organisationEdge.includes('action === "accept_platform_invitation"'), "Platform customer owner provisioning actions are missing.");
+
 check(organisationEdge.includes('token_hash: await hash(token)') && organisationEdge.includes('code_hash: await hash(normaliseCode(code))'), "Invitation and join-code secrets must be stored as hashes.");
 check(existsSync(resolve(root, "database/migrations/20261215130000_organisation_access_foundation.sql")), "Organisation foundation migration is missing.");
 check(existsSync(resolve(root, "database/migrations/20261215131000_secure_invitation_and_join_code_flows.sql")), "Secure invitation and join-code migration is missing.");
@@ -60,6 +65,9 @@ check(existsSync(resolve(root, "database/migrations/20261215135500_restore_staff
 check(existsSync(resolve(root, "database/migrations/20261215140000_consolidate_permissive_workspace_policies.sql")), "Consolidated workspace policy migration is missing.");
 const roleSecurityTest = readFileSync(resolve(root, "database/tests/role_security_regression.sql"), "utf8");
 check(roleSecurityTest.includes("organisation_access_test") && roleSecurityTest.includes("public.accept_invitation") && roleSecurityTest.includes("public.consume_join_code"), "Database regression suite must cover email-bound invitations and join-code approvals.");
+check(roleSecurityTest.includes("platform_onboarding_test") && roleSecurityTest.includes("public.accept_platform_invitation"), "Database regression suite must cover isolated customer organisation onboarding.");
+check(existsSync(resolve(root, "database/migrations/20261215111925_platform_customer_onboarding.sql")), "Platform customer onboarding migration is missing.");
+
 check(existsSync(resolve(root, "database/migrations/20261215111820_enforce_invitation_only_auth_signup.sql")), "Invitation-only signup migration is missing.");
 check(roleSecurityTest.includes("signup_gate_test") && roleSecurityTest.includes("uninvited public signup unexpectedly succeeded"), "Database regression suite must reject uninvited Auth account creation.");
 

@@ -84,3 +84,42 @@ The dashboard should become an attention-led control centre:
 - Validate each existing route and role after shared UI changes.
 - Test at 360px mobile width, tablet and desktop.
 - Do not deploy this development branch to the live Pages site without the agreed release process.
+
+## Pub-specific product reference: Pubs Management
+
+- [Pubs Management homepage](https://pubsmanagement.com/) — a UK-pub operations platform. Its strongest product lesson is that the workspace should be organised around the jobs that happen behind the bar, not generic admin categories.
+- [Product overview](https://pubsmanagement.com/product) — groups the operation into scheduling, time tracking, team communication, checklists/daily operations, training/onboarding, HR/documents, forms/reporting, compliance/records and multi-site management.
+- [Scheduling and rotas](https://pubsmanagement.com/product/scheduling) — highlights split shifts, doubles, reusable templates, open-shift claims, swaps, publishing/acknowledgement and conflict detection.
+
+### Product lessons to apply to BAR STOCK AI
+
+1. **Make the shift the centre of the experience.** The dashboard should answer: who is on, what needs doing, what has been handed over, and what must be ready before service.
+2. **Treat communication as an operational tool.** Announcements, shift-specific conversations, read receipts and document sign-off are more useful than an unstructured generic chat room. Team Hub should distinguish venue-wide notices from shift channels and direct conversations.
+3. **Build rota workflows for hospitality reality.** Availability, leave requests, split shifts, doubles, shift swaps, cover requests, publication and staff acknowledgement belong together. Conflict checks must happen before a rota is published.
+4. **Make compliance records evidence-based.** Timestamped checks, staff identity, review/sign-off, correction history and exportable records are more valuable than a simple tick-box. Temperature and line-cleaning records need their own structured workflows.
+5. **Keep training and documents attached to people and tasks.** Track induction, training completion, licence/certificate expiry and acknowledgement without exposing private staff documents to everyone.
+6. **Use mobile-first task design.** Staff should be able to complete a cellar check, report a fault, read a handover or acknowledge a shift quickly on a phone.
+
+These are product capabilities to plan and validate, not claims that BAR STOCK AI already implements them. Avoid copying marketing claims such as geofenced clock-in or payroll integrations until there is a real, tested implementation.
+
+## Restaurant-management repository discovery
+
+- [GitHub restaurant-management-website topic](https://github.com/topics/restaurant-management-website) — a small mixed collection (HTML, JavaScript and Python) with examples spanning admin dashboards, order management, bookings and role-based applications.
+- [GitHub restaurant-management topic filtered to HTML](https://github.com/topics/restaurant-management?l=html) — a broader but still mixed set of projects. Many are student/demo projects or customer ordering systems rather than mature venue operations platforms.
+
+### How to use these repositories
+
+Use them to discover useful screen ideas (order queues, reservations, menu/catalogue management, staff roles and responsive layouts), but assess maintenance, accessibility, security, licence and data model before borrowing anything. BAR STOCK AI is an internal pub-management workspace; customer ordering, payment processing and restaurant table booking should not displace its core operational priorities.
+
+## Updated product direction
+
+The intended information architecture should grow towards:
+- **Home / My shift:** personal shift context, today's tasks, alerts and next action.
+- **Team Hub:** announcements, shift chat, handovers, staff documents and acknowledgement.
+- **People:** staff profiles, availability, leave, rota, time records, training and permissions.
+- **Stock & suppliers:** catalogue, stocktake, ordering, receiving, supplier records and variance.
+- **Venue operations:** opening/closing, cellar, line cleaning, hygiene, maintenance and events.
+- **Safety & compliance:** structured temperature records, incidents, refusals, accidents and auditable evidence.
+- **Management:** reports, approvals, audit history and venue settings.
+
+The next UI priority is to redesign the dashboard from a collection of equal-weight metric cards into a shift-led attention queue. Team Hub and rota work should follow as properly designed modules with secure workspace-scoped database policies; do not present placeholders as working features.

@@ -95,7 +95,8 @@ async function startApp(u){
  const ownerInviteToken=inviteParams.get("owner_invite");
  const inviteToken=inviteParams.get("invite");
  const inviteUsername=inviteParams.get("username");
- if(inviteParams.get("setup_password")==="1")passwordSetupRequired=true;
+ const authHashParams=new URLSearchParams(location.hash.replace(/^#/,""));
+ if(inviteParams.get("setup_password")==="1"||authHashParams.get("type")==="recovery")passwordSetupRequired=true;
  if(ownerInviteToken||inviteToken||passwordSetupRequired)history.replaceState({},document.title,location.pathname);
  let invitationFailed=false;
  if(ownerInviteToken){
@@ -182,6 +183,7 @@ async function switchWorkspace(id){
 async function checkAccess(){const {data}=await db.auth.getSession();if(data.session)await startApp(data.session.user)}
 let authStarting=false;
 db.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"&&session?.user){user=session.user;passwordSetupRequired=true;showPasswordSetup();}
  if(event==="SIGNED_IN"&&session?.user&&!workspaceId&&!authStarting){
   authStarting=true;setTimeout(()=>startApp(session.user).finally(()=>authStarting=false),0);
  }

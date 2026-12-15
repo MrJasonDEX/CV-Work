@@ -24,7 +24,7 @@ Deno.serve(async (req: Request) => {
   const apiKey = req.headers.get("apikey");
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const geminiKey = Deno.env.get("GEMINI_API_KEY");
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
+  const model = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest";
   if (!authorization || !apiKey || !supabaseUrl) return json({ error: "Your TavernStack session could not be verified." }, 401);
   if (!geminiKey) return json({ error: "The AI provider key has not been configured. Add GEMINI_API_KEY to Supabase Edge Function secrets to activate TavernStack Insights." }, 503);
 

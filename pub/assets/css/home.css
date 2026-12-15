@@ -75,3 +75,28 @@ body{background:#fff;color:#241b39}
 .footer-links a{color:#777087}.footer-links a:hover{color:#7651d5}
 footer{background:#faf9fd;border-color:#eeeaf5;color:#777087}
 @media(max-width:991px){.hero{background:radial-gradient(ellipse at 80% 15%,#eee8ff 0,transparent 40%),linear-gradient(135deg,#fff,#f6f3fc)}}
+
+
+/* BAR STOCK AI brand alignment — premium plum and violet */
+:root{--accent:#9b7bea;--brand-purple:#7651d5;--brand-purple-deep:#5839ae}
+.skip-link{background:var(--brand-purple);color:#fff}
+.navbar-brand b,.footer-brand b,.nav-link:hover,.eyebrow,.hero h1 span,.window-greeting small,.mini-stats b i,.window-list>div i,.floating-note>i{color:var(--accent)}
+.brand-mark{background:linear-gradient(145deg,#b9a4f0,#7651d5);color:#fff;box-shadow:0 5px 18px #7651d533}
+.navbar-toggler:focus{box-shadow:0 0 0 .2rem #9b7bea40}
+.btn-gold{background:linear-gradient(135deg,#a98fe9,#7651d5);border-color:#8b6cdd;color:#fff;box-shadow:0 5px 18px #7651d533}
+.btn-gold:hover{background:#6948c1;border-color:#6948c1;color:#fff}
+.btn-quiet,.btn-outline-gold{border-color:#76639c;color:#f0ebfb}
+.btn-quiet:hover,.btn-outline-gold:hover{border-color:#a98fe9;color:#c7b7f4;background:#7651d51a}
+.hero{background:radial-gradient(ellipse at 83% 28%,#9b7bea24,transparent 34%),linear-gradient(135deg,#090b10,#17152a 62%,#211b35)}
+.hero-glow{background:#9b7bea12}
+.pulse{box-shadow:0 0 0 5px #54c69a18}
+.window-live{color:#93d9bb}
+.feature-icon{background:#9b7bea18;border-color:#9b7bea38;color:#b8a2f0}
+.feature-card:hover{border-color:#8065c5}
+.feature-tag.live{background:#54c69a16;color:#83d8b4;border-color:#54c69a30}
+.floating-note{border-color:#5a4a7b;background:#211b35}
+.workflow-step .step-number{background:#7651d51c;color:#b9a5ee}
+.text-link{color:#b9a5ee}
+.closing-panel{border-color:#6b5797;background:radial-gradient(ellipse at 85% 10%,#9b7bea24,transparent 40%),linear-gradient(135deg,#1a1729,#11151e)}
+.footer-links a:hover{color:#b9a5ee}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.feature-card{transition:none}}

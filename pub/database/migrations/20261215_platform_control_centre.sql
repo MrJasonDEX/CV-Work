@@ -28,7 +28,9 @@ drop policy if exists workspaces_platform_admin_read on public.workspaces;
 create policy workspaces_platform_admin_read on public.workspaces for select to authenticated using(private.is_platform_admin());
 drop policy if exists venues_platform_admin_read on public.venues;
 create policy venues_platform_admin_read on public.venues for select to authenticated using(private.is_platform_admin());
-create or replace function public.platform_create_customer_workspace(p_company_name text,p_venue_name text,p_owner_email text,p_plan_code text default 'starter',p_trial_days integer default 14,p_venue_limit integer default 1,p_admin_notes text default null) returns jsonb language plpgsql security definer set search_path='' as $$
+create or replace function private.platform_create_customer_workspace(p_company_name text,p_venue_name text,p_owner_email text,p_plan_code text default 'starter',p_trial_days integer default 14,p_venue_limit integer default 1,p_admin_notes text default null)
+returns jsonb language plpgsql security definer set search_path=''
+as $$
 declare v_user_id uuid;v_workspace_id uuid;v_venue_id uuid;v_plan public.subscription_plans%rowtype;v_days integer:=greatest(0,least(coalesce(p_trial_days,14),90));
 begin
 if not private.is_platform_admin() then raise exception 'Platform administrator access required';end if;
@@ -41,8 +43,14 @@ if exists(select 1 from public.workspace_members where user_id=v_user_id) then r
 insert into public.workspaces(name,created_by) values(trim(p_company_name),v_user_id) returning id into v_workspace_id;
 insert into public.venues(workspace_id,name) values(v_workspace_id,trim(p_venue_name)) returning id into v_venue_id;
 insert into public.workspace_members(workspace_id,user_id,role,email) values(v_workspace_id,v_user_id,'owner',lower(trim(p_owner_email)));
-insert into public.subscription_accounts(workspace_id,plan_code,status,trial_started_at,trial_ends_at,billing_email,venue_limit,admin_notes,billing_provider) values(v_workspace_id,p_plan_code,case when v_days>0 then 'trial' else 'active' end,case when v_days>0 then now() else null end,case when v_days>0 then now()+make_interval(days=>v_days) else null end,lower(trim(p_owner_email)),greatest(1,coalesce(p_venue_limit,v_plan.venue_limit)),p_admin_notes,'manual');
+insert into public.subscription_accounts(workspace_id,plan_code,status,trial_started_at,trial_ends_at,billing_email,venue_limit,admin_notes,billing_provider)
+values(v_workspace_id,p_plan_code,case when v_days>0 then 'trial' else 'active' end,case when v_days>0 then now() else null end,case when v_days>0 then now()+make_interval(days=>v_days) else null end,lower(trim(p_owner_email)),greatest(1,coalesce(p_venue_limit,v_plan.venue_limit)),p_admin_notes,'manual');
 return jsonb_build_object('workspace_id',v_workspace_id,'venue_id',v_venue_id,'owner_user_id',v_user_id,'trial_days',v_days);
 end;$$;
+revoke all on function private.platform_create_customer_workspace(text,text,text,text,integer,integer,text) from public,anon;
+grant execute on function private.platform_create_customer_workspace(text,text,text,text,integer,integer,text) to authenticated;
+create or replace function public.platform_create_customer_workspace(p_company_name text,p_venue_name text,p_owner_email text,p_plan_code text default 'starter',p_trial_days integer default 14,p_venue_limit integer default 1,p_admin_notes text default null)
+returns jsonb language sql security invoker set search_path=''
+as $$ select private.platform_create_customer_workspace(p_company_name,p_venue_name,p_owner_email,p_plan_code,p_trial_days,p_venue_limit,p_admin_notes) $$;
 revoke all on function public.platform_create_customer_workspace(text,text,text,text,integer,integer,text) from public,anon;
 grant execute on function public.platform_create_customer_workspace(text,text,text,text,integer,integer,text) to authenticated;

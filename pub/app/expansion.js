@@ -136,7 +136,7 @@ async function supplierPricesPage(){
   db.from('products').select('id,name,sku,supplier_id,unit_cost,sale_price,stock_unit').eq('workspace_id',workspace).eq('active',true).order('name'),
   db.from('suppliers').select('id,name').eq('workspace_id',workspace).eq('active',true).order('name')
  ]);
- const err=[items,orders,lines,products,suppliers].find(x=>x.error);if(err)return '<div class="notice error">'+escv(err.error.message)+'</div>';
+ const err=[orders,lines,products,suppliers].find(x=>x.error);if(err)return '<div class="notice error">'+escv(err.error.message)+'</div>';
  const orderMap=new Map((orders.data||[]).map(x=>[x.id,x])),productMap=new Map((products.data||[]).map(x=>[x.id,x])),supplierMap=new Map((suppliers.data||[]).map(x=>[x.id,x.name]));
  const history=(lines.data||[]).map(x=>{const o=orderMap.get(x.order_id),p=productMap.get(x.product_id);if(!o||!p)return null;return {...x,order:o,product:p,supplier:supplierMap.get(o.supplier_id)||'Unassigned supplier'}}).filter(Boolean);
  const latest=new Map();history.forEach(x=>{const key=x.product_id+'|'+x.order.supplier_id,old=latest.get(key);if(!old||String(x.order.order_date)>String(old.order.order_date))latest.set(key,x)});

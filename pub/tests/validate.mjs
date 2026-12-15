@@ -101,6 +101,11 @@ check(html.includes('data-page="cellar"'), "Cellar navigation item is missing.")
 check(js.includes("cellar:renderCellar"), "Cellar route is not registered.");
 check(cellarModule.includes('from("ops_tasks")') && cellarModule.includes('from("ops_task_checks")'), "Cellar checks are not using existing shift task tables.");
 check(cellarModule.includes("function toggleCellarTask"), "Cellar task completion handler is missing.");
+const stocktakeModule = readFileSync(resolve(root, "modules/stocktake/stocktake.js"), "utf8");
+check(html.includes("modules/stocktake/stocktake.js?v=1"), "Stocktake module is not loaded.");
+check(js.includes("renderStocktakeWorkspace") && js.includes("renderStocktake(){return renderStocktakeWorkspace();}"), "Stocktake route must use the area-based session module.");
+check(stocktakeModule.includes("start_stocktake") && stocktakeModule.includes("save_stocktake_count") && stocktakeModule.includes("complete_stocktake"), "Stocktake session RPC workflows are missing.");
+check(stocktakeModule.includes("indexedDB") && stocktakeModule.includes("syncStocktakeQueue"), "Offline stocktake queue and reconnect sync are missing.");
 const reportsModule = readFileSync(resolve(root, "modules/reports/operations.js"), "utf8");
 check(html.includes("modules/reports/operations.js"), "Operations reports module is not loaded.");
 check(html.includes("data-page=" + String.fromCharCode(34) + "reports" + String.fromCharCode(34)), "Operations reports navigation item is missing.");

@@ -62,11 +62,11 @@ async function resetPassword(){
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?setup_password=1"});
  message(error?error.message:"Password reset email sent. Open the link to choose a new password.");
 }
-function showPasswordSetup(){
+function showPasswordSetup(inviteUsername=""){
  $("app").classList.add("hidden");$("auth").classList.remove("hidden");
  $("loginFields").classList.add("hidden");$("signupFields").classList.add("hidden");$("recoveryFields").classList.add("hidden");
  $("passwordSetupFields").classList.remove("hidden");
- message("Choose a password to finish activating your account.");
+ message((inviteUsername ? "Your username is "+inviteUsername+". " : "")+"Choose a password to finish activating your account.");
 }
 async function savePassword(){
  const password=$("newAccountPassword").value;
@@ -107,7 +107,7 @@ async function startApp(u){
   passwordSetupRequired=false;$("app").classList.add("hidden");$("auth").classList.remove("hidden");
   $("loginFields").classList.remove("hidden");$("passwordSetupFields").classList.add("hidden");return;
  }
- if(passwordSetupRequired){showPasswordSetup();return;}
+ if(passwordSetupRequired){showPasswordSetup(inviteUsername||"");return;}
  const {data:membershipRows,error}=await db.from("workspace_members").select("workspace_id,role,email").eq("user_id",u.id);
  if(error){$("app").classList.add("hidden");$("auth").classList.remove("hidden");return message("Could not verify workspace access: "+error.message,"error")}
  if(!membershipRows?.length){

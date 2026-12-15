@@ -8,6 +8,7 @@ const js = readFileSync(resolve(root, "assets/js/app.js"), "utf8");
 const css = readFileSync(resolve(root, "assets/css/main.css"), "utf8");
 const manifest = readFileSync(resolve(root, "manifest.webmanifest"), "utf8");
 const serviceWorker = readFileSync(resolve(root, "service-worker.js"), "utf8");
+const manifestData = JSON.parse(manifest);
 
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
@@ -20,7 +21,7 @@ check(existsSync(resolve(root, "assets/css/main.css")), "Application stylesheet 
 check(existsSync(resolve(root, "assets/brand/icon.svg")), "Installable workspace icon is missing.");
 check(html.includes('rel="manifest" href="manifest.webmanifest"') && home.includes('rel="manifest" href="manifest.webmanifest"'), "Workspace and public site must expose the installable app manifest.");
 check(html.includes('register("./service-worker.js"') && home.includes('register("./service-worker.js"'), "Workspace and public site must register the offline app shell.");
-check(manifest.includes('"start_url": "./app.html"') && manifest.includes('"display": "standalone"') && manifest.includes('"purpose": "any maskable"'), "Installable manifest must launch the venue workspace in standalone mode.");
+check(manifestData.start_url === "./app.html" && manifestData.display === "standalone" && manifestData.icons?.some(icon => icon.src === "./assets/brand/icon.svg" && icon.purpose.includes("maskable")), "Installable manifest must launch the venue workspace in standalone mode with a maskable icon.");
 check(serviceWorker.includes('request.method !== "GET"') && serviceWorker.includes('url.hostname === "cdn.jsdelivr.net"') && serviceWorker.includes('caches.match("./app.html")'), "Offline service worker must cache static assets only and provide an app-shell fallback.");
 check(js.includes("createClient(SUPABASE_URL,SUPABASE_KEY)"), "Existing Supabase client initialisation was not found.");
 check(js.includes('from("workspaces").select("id,name,organisation_id")') && js.includes('$("workspaceName").textContent=workspaceName'), "Workspace identity and organisation link must be loaded from the selected venue record.");

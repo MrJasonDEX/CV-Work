@@ -30,6 +30,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const html = fs.readFileSync('pub/index.html', 'utf8');
+          const app = fs.readFileSync('pub/app/index.html', 'utf8');
           const checks = [
             ['HTML document', /^<!doctype html>/i.test(html)],
             ['Page title', /<title>TavernStack/.test(html)],
@@ -41,7 +42,17 @@ jobs:
             ['Platform section', /id="platform"/.test(html)],
             ['Workflow section', /id="workflow"/.test(html)],
             ['Team section', /id="teams"/.test(html)],
+            ['Live management app exists', /<title>TavernStack \\| Pub Operations<\\/title>/.test(app)],
+            ['App sign-in', /signInWithPassword/.test(app)],
+            ['Workspace bootstrap', /bootstrap_workspace/.test(app)],
+            ['Stocktake workflow', /complete_stocktake/.test(app)],
+            ['Supplier order workflow', /purchase_orders/.test(app)],
+            ['Shift operations', /shift_tasks/.test(app)],
+            ['Publishable key only', /sb_publishable_/.test(app) && !/service_role|secret_key/.test(app)],
           ];
+          const appScripts = [...app.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)].map(m => m[2]).filter(x => x.trim());
+          try { if (!appScripts.length) throw new Error('App inline script missing'); for (const script of appScripts) new Function(script); checks.push(['App JavaScript syntax', true]); }
+          catch (error) { checks.push(['App JavaScript syntax: ' + error.message, false]); }
           const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]));
           for (const match of html.matchAll(/href="#([^"]+)"/g)) checks.push(['Anchor #' + match[1], ids.has(match[1])]);
           const start = html.indexOf('<script>') + 8;

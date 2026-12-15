@@ -54,6 +54,13 @@ Deno.serve(async (req: Request) => {
     if (error) throw new Error("Could not verify organisation permissions.");
     return data?.status === "active" ? data.role : null;
   };
+  const isPlatformAdmin = async () => {
+    const { data, error } = await db.from("platform_admins").select("user_id")
+      .eq("user_id", actor.id).maybeSingle();
+    if (error) throw new Error("Could not verify platform permissions.");
+    return !!data;
+  };
+
   const workspaceAllowed = async (workspaceId: string, organisationId: string) => {
     const { data: ws, error: wsError } = await db.from("workspaces")
       .select("id,organisation_id").eq("id", workspaceId).maybeSingle();
@@ -67,6 +74,72 @@ Deno.serve(async (req: Request) => {
   };
 
   try {
+
+    if (action === "accept_platform_invitation") {
+      const token = String(body.token ?? "");
+      if (token.length < 40 || token.length > 256) return reply(400, { error: "Invalid owner invitation link." });
+      const { data, error } = await auth.rpc("accept_platform_invitation", { p_token_hash: await hash(token) });
+      if (error) return reply(400, { error: error.message });
+      return reply(200, { success: true, ...data });
+    }
+
+    if (action === "invite_new_organisation_owner") {
+      if (!await isPlatformAdmin()) return reply(403, { error: "Platform administrator access required." });
+      const email = String(body.email ?? "").trim().toLowerCase();
+      const organisationName = String(body.organisation_name ?? "").trim();
+      const workspaceName = String(body.first_workspace_name ?? "").trim();
+      if (!validEmail(email) || organisationName.length < 2 || organisationName.length > 120 ||
+          workspaceName.length < 2 || workspaceName.length > 100)
+        return reply(400, { error: "Enter a valid email, organisation name and first venue name." });
+      const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+      const token = [...tokenBytes].map(v => v.toString(16).padStart(2, "0")).join("");
+      const { data: row, error: insertError } = await db.from("platform_invitations").insert({
+        email, organisation_name: organisationName, first_workspace_name: workspaceName,
+        token_hash: await hash(token), invited_by: actor.id,
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+      }).select("id").single();
+      if (insertError || !row) return reply(500, { error: "Customer invitation could not be created." });
+      const redirectTo = "https://mrjasondex.github.io/CV-Work/pub/app.html?owner_invite=" + encodeURIComponent(token);
+      const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(email, {
+        redirectTo, data: { bar_stock_invite: true, bar_stock_owner_invite: true }
+      });
+      if (inviteError || !invited.user) {
+        await db.from("platform_invitations").delete().eq("id", row.id);
+        return reply(400, { error: inviteError?.message ?? "Owner invitation email could not be sent." });
+      }
+      const { error: auditError } = await db.from("platform_audit_log").insert({
+        actor_user_id: actor.id, action: "customer_owner_invited", entity_type: "platform_invitation",
+        entity_id: row.id, details: { email, organisation_name: organisationName, first_workspace_name: workspaceName }
+      });
+      if (auditError) {
+        await db.from("platform_invitations").update({ revoked_at: new Date().toISOString() }).eq("id", row.id);
+        return reply(500, { error: "Owner invitation was revoked because its audit record could not be written." });
+      }
+      return reply(200, { success: true, invitation_id: row.id, message: "New customer owner invitation sent. It expires in seven days." });
+    }
+
+    if (action === "list_platform_invitations" || action === "revoke_platform_invitation") {
+      if (!await isPlatformAdmin()) return reply(403, { error: "Platform administrator access required." });
+      if (action === "list_platform_invitations") {
+        const { data, error } = await db.from("platform_invitations")
+          .select("id,email,organisation_name,first_workspace_name,expires_at,accepted_at,accepted_by,organisation_id,workspace_id,revoked_at,created_at")
+          .order("created_at", { ascending: false });
+        if (error) return reply(500, { error: "Could not load customer invitations." });
+        return reply(200, { success: true, platform_invitations: data ?? [] });
+      }
+      const invitationId = String(body.invitation_id ?? "");
+      if (!validUuid(invitationId)) return reply(400, { error: "Invalid customer invitation." });
+      const { data, error } = await db.from("platform_invitations")
+        .update({ revoked_at: new Date().toISOString() }).eq("id", invitationId)
+        .is("accepted_at", null).is("revoked_at", null).select("id").maybeSingle();
+      if (error || !data) return reply(404, { error: "Customer invitation not found or already completed." });
+      await db.from("platform_audit_log").insert({
+        actor_user_id: actor.id, action: "customer_owner_invitation_revoked",
+        entity_type: "platform_invitation", entity_id: invitationId, details: {}
+      });
+      return reply(200, { success: true });
+    }
+
     if (action === "accept_invitation") {
       const token = String(body.token ?? "");
       if (token.length < 40 || token.length > 256) return reply(400, { error: "Invalid invitation link." });

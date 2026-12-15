@@ -256,6 +256,8 @@ check(css.includes("Product polish — navigation hierarchy") && css.includes("m
 
 check(js.includes('class="metric-card" aria-label="Your workspace role"') && !js.includes('class="metric-card" onclick="go(\'settings\')'), "Dashboard role summary must not send non-admin staff into restricted settings.");
 check(html.includes('for="authUsername"') && html.includes('for="authPassword"') && html.includes("event.key==='Enter'") && html.includes('aria-live="polite"'), "Sign-in must support accessible labels, keyboard submission and announced feedback.");
+const homeCss = readFileSync(resolve(root, "assets/css/home.css"), "utf8");
+check(home.includes("assets/css/home.css?v=3") && homeCss.includes("premium plum and violet") && homeCss.includes("--brand-purple:#7651d5"), "Public product site must use the current aligned violet brand.");
 if (failures.length) {
   console.error("BAR STOCK AI validation failed:");
   for (const failure of failures) console.error(`- ${failure}`);

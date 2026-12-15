@@ -167,6 +167,7 @@ async function tsAiSaveDocument(){
 }
 
 function tsAiInvoiceRows(){return Array.isArray(tsAiResult?.lines)?tsAiResult.lines:[]}
+function tsAiInvoiceDateInput(value){const s=String(value||"").trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const m=s.match(/^(\d{1,2})[\/. -](\d{1,2})[\/. -](\d{4})$/);return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):""}
 function tsAiInvoiceMoney(v){return v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"—":"£"+Number(v).toFixed(2)}
 function tsAiInvoiceMatch(line){
  const key=String(line.description||"").trim().toLowerCase(),sku=String(line.sku||"").trim().toLowerCase();
@@ -203,6 +204,7 @@ async function tsAiSaveInvoice(){
  if(!supplierName||!invoiceNumber||!invoiceDate)return toast("Supplier, invoice number and invoice date are required");
  if(!Number.isFinite(net)||!Number.isFinite(vat)||!Number.isFinite(gross)||net<0||vat<0||gross<=0)return toast("Enter valid net, VAT and gross amounts");
  if(Math.abs(net+vat-gross)>.02)return toast("Gross total must equal net plus VAT");
+ const duplicate=await db.from("expense_records").select("id").eq("workspace_id",workspace).eq("supplier_name",supplierName).eq("invoice_number",invoiceNumber).neq("status","void").limit(1);if(duplicate.error)return toast("Could not check duplicate invoices: "+duplicate.error.message);if(duplicate.data?.length)return toast("This supplier invoice number is already recorded in Finance");
  const lines=tsAiInvoiceRows().filter(x=>x.include).map(x=>({...x,product_name:products.find(p=>p.id===x.product_id)?.name||null}));
  if(!lines.length)return toast("Include at least one invoice line");
  const reviewed={...tsAiResult,supplier:supplierName,invoice_number:invoiceNumber,invoice_date:invoiceDate,due_date:dueDate,subtotal:net,vat:vat,total:gross,lines};

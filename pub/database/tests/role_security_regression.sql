@@ -1,0 +1,164 @@
+-- BAR STOCK AI role-security regression suite.
+-- Run as the Supabase SQL Editor's postgres role. All fixtures are inside a transaction and rolled back.
+BEGIN;
+
+CREATE OR REPLACE FUNCTION pg_temp.assert_true(p_ok boolean,p_label text)
+RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  IF p_ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL: %',p_label; END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION pg_temp.assert_denied(p_sql text,p_label text)
+RETURNS void LANGUAGE plpgsql AS $$
+DECLARE n bigint := 0;
+BEGIN
+  BEGIN
+    EXECUTE p_sql;
+    GET DIAGNOSTICS n = ROW_COUNT;
+  EXCEPTION WHEN insufficient_privilege OR check_violation OR raise_exception THEN
+    RETURN;
+  END;
+  IF n > 0 THEN RAISE EXCEPTION 'FAIL: % unexpectedly succeeded (% rows)',p_label,n; END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION pg_temp.assert_allowed(p_sql text,p_label text)
+RETURNS void LANGUAGE plpgsql AS $$
+DECLARE n bigint := 0;
+BEGIN
+  EXECUTE p_sql;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n < 1 THEN RAISE EXCEPTION 'FAIL: % affected no rows',p_label; END IF;
+END $$;
+
+-- Synthetic users. bar_stock_invite prevents the legacy auth trigger from making signup requests.
+INSERT INTO auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+VALUES
+ ('10000000-0000-0000-0000-000000000001','authenticated','authenticated','rls-staff@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000002','authenticated','authenticated','rls-manager@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000003','authenticated','authenticated','rls-admin@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now()),
+ ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','rls-dual@barstock.invalid','!',now(),'{"bar_stock_invite":true}'::jsonb,'{}'::jsonb,now(),now())
+ON CONFLICT(id) DO NOTHING;
+
+INSERT INTO public.workspaces(id,name)
+VALUES('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','RLS Test Venue B')
+ON CONFLICT(id) DO NOTHING;
+
+INSERT INTO public.workspace_members(workspace_id,user_id,role,email) VALUES
+ ('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','10000000-0000-0000-0000-000000000001','staff','rls-staff@barstock.invalid'),
+ ('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','10000000-0000-0000-0000-000000000002','manager','rls-manager@barstock.invalid'),
+ ('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','10000000-0000-0000-0000-000000000003','admin','rls-admin@barstock.invalid'),
+ ('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','10000000-0000-0000-0000-000000000004','manager','rls-dual@barstock.invalid'),
+ ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','10000000-0000-0000-0000-000000000004','staff','rls-dual@barstock.invalid');
+
+INSERT INTO public.products(id,workspace_id,name,category,stock_unit,active)
+VALUES
+ ('20000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS Test Product A','test','unit',true),
+ ('20000000-0000-0000-0000-000000000002','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','RLS Test Product B','test','unit',true)
+ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.stock_levels(product_id,workspace_id,quantity)
+VALUES
+ ('20000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5',10),
+ ('20000000-0000-0000-0000-000000000002','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',10)
+ON CONFLICT(product_id) DO NOTHING;
+
+INSERT INTO public.ops_tasks(id,workspace_id,task_key,section,title,shift_type,sort_order,required,active)
+VALUES('30000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','rls_test_task','Testing','RLS test task','day',999,false,true)
+ON CONFLICT(id) DO NOTHING;
+
+-- Anonymous must have no Data API access, even where an RLS policy would otherwise hide rows.
+SET LOCAL ROLE anon;
+SELECT pg_temp.assert_denied('SELECT * FROM public.products LIMIT 1','anon cannot read products');
+SELECT pg_temp.assert_denied('INSERT INTO public.products(workspace_id,name,category) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''anon test'',''test'')','anon cannot insert products');
+RESET ROLE;
+
+-- Staff: read venue data and use only controlled stock operations.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',true);
+SELECT pg_temp.assert_true((SELECT count(*)=1 FROM public.products WHERE id='20000000-0000-0000-0000-000000000001'),'staff reads own workspace product');
+SELECT pg_temp.assert_true((SELECT count(*)=0 FROM public.products WHERE id='20000000-0000-0000-0000-000000000002'),'staff cannot read another workspace product');
+SELECT pg_temp.assert_denied('UPDATE public.products SET name=name WHERE id=''20000000-0000-0000-0000-000000000001''','staff cannot edit products');
+SELECT pg_temp.assert_denied('UPDATE public.stock_levels SET quantity=quantity+1 WHERE product_id=''20000000-0000-0000-0000-000000000001''','staff cannot write stock_levels directly');
+SELECT pg_temp.assert_denied('INSERT INTO public.stock_movements(workspace_id,product_id,movement_type,quantity_delta,created_by) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''20000000-0000-0000-0000-000000000001'',''adjustment'',1,auth.uid())','staff cannot write stock_movements directly');
+SELECT pg_temp.assert_denied('INSERT INTO public.audit_log(workspace_id,actor_user_id,action) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',auth.uid(),''forged'')','staff cannot insert audit rows directly');
+SELECT pg_temp.assert_denied('UPDATE public.audit_log SET action=action WHERE id=(SELECT id FROM public.audit_log LIMIT 1)','staff cannot update audit rows');
+SELECT pg_temp.assert_denied('DELETE FROM public.audit_log WHERE id=(SELECT id FROM public.audit_log LIMIT 1)','staff cannot delete audit rows');
+SELECT pg_temp.assert_denied('TRUNCATE TABLE public.audit_log','staff cannot truncate audit log');
+SELECT pg_temp.assert_denied('UPDATE public.workspace_members SET role=''owner'' WHERE workspace_id=''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'' AND user_id=auth.uid()','staff cannot promote themselves');
+SELECT pg_temp.assert_denied('UPDATE public.ops_tasks SET title=title WHERE id=''30000000-0000-0000-0000-000000000001''','staff cannot edit task templates');
+SELECT pg_temp.assert_denied('INSERT INTO public.ops_events(workspace_id,title,created_by) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''forbidden' ',auth.uid())','staff cannot create events');
+SELECT pg_temp.assert_denied('INSERT INTO public.stock_orders(workspace_id,order_cycle,created_by) VALUES(''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'',''Wednesday'',auth.uid())','staff cannot build orders');
+SELECT pg_temp.assert_denied('INSERT INTO public.ops_handover_notes(workspace_id,title,note,created_by) VALUES(''bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'',''cross venue'',''no' ',auth.uid())','staff cannot write handover into another workspace');
+SELECT pg_temp.assert_denied('SELECT public.record_stock_count(''20000000-0000-0000-0000-000000000002'',10,''cross venue'')','stock RPC rejects product from another workspace');
+SELECT public.record_stock_count('20000000-0000-0000-0000-000000000001',10,'RLS test count');
+SELECT public.record_stock_movement('20000000-0000-0000-0000-000000000001','adjustment',1,'RLS test plus');
+SELECT public.record_stock_movement('20000000-0000-0000-0000-000000000001','adjustment',-1,'RLS test restore');
+SELECT public.record_audit_event('c2fc097b-3ef7-4080-9746-e3a525ed7ee5','rls_test_staff','test',NULL,'{"source":"sql_test"}'::jsonb);
+
+-- Staff can create a handover, report maintenance and complete/reopen their own checklist.
+INSERT INTO public.ops_shifts(id,workspace_id,shift_date,shift_type,status,opened_by)
+VALUES('40000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5',current_date,'day','open',auth.uid());
+INSERT INTO public.ops_task_checks(id,workspace_id,shift_id,task_id,completed,completed_by,completed_at)
+VALUES('50000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001',true,auth.uid(),now());
+UPDATE public.ops_task_checks SET completed=false,completed_by=NULL,completed_at=NULL WHERE id='50000000-0000-0000-0000-000000000001';
+UPDATE public.ops_shifts SET notes='Staff test note' WHERE id='40000000-0000-0000-0000-000000000001';
+UPDATE public.ops_shifts SET status='completed',closed_by=auth.uid(),closed_at=now() WHERE id='40000000-0000-0000-0000-000000000001';
+INSERT INTO public.ops_handover_notes(id,workspace_id,title,note,created_by)
+VALUES('60000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS handover','Staff can create this note',auth.uid());
+INSERT INTO public.ops_maintenance(id,workspace_id,title,description,priority,status,reported_by)
+VALUES('70000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS maintenance','Staff can report this', 'normal','reported',auth.uid());
+SELECT pg_temp.assert_true((SELECT count(*)=0 FROM public.audit_log WHERE workspace_id='c2fc097b-3ef7-4080-9746-e3a525ed7ee5'),'staff cannot read full audit table');
+
+-- Manager: management writes succeed; workspace and team administration remain owner/admin only.
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',true);
+SELECT pg_temp.assert_allowed('UPDATE public.products SET name=name WHERE id=''20000000-0000-0000-0000-000000000001''','manager edits products');
+INSERT INTO public.suppliers(id,workspace_id,name) VALUES('80000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS Test Supplier');
+INSERT INTO public.stock_orders(id,workspace_id,order_cycle,status,order_date,supplier_id,created_by)
+VALUES('90000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','Wednesday','draft',current_date,'80000000-0000-0000-0000-000000000001',auth.uid());
+INSERT INTO public.stock_order_items(id,order_id,product_id,quantity_to_order)
+VALUES('a0000000-0000-0000-0000-000000000001','90000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',2);
+SELECT public.record_stock_movement('20000000-0000-0000-0000-000000000001','delivery',2,'RLS test order receipt');
+UPDATE public.stock_orders SET status='received' WHERE id='90000000-0000-0000-0000-000000000001';
+SELECT pg_temp.assert_allowed('UPDATE public.ops_tasks SET title=title WHERE id=''30000000-0000-0000-0000-000000000001''','manager edits checklist templates');
+INSERT INTO public.ops_events(id,workspace_id,title,created_by)
+VALUES('b0000000-0000-0000-0000-000000000001','c2fc097b-3ef7-4080-9746-e3a525ed7ee5','RLS test event',auth.uid());
+UPDATE public.ops_handover_notes SET status='resolved',resolved_by=auth.uid(),resolved_at=now() WHERE id='60000000-0000-0000-0000-000000000001';
+UPDATE public.ops_maintenance SET assigned_to='10000000-0000-0000-0000-000000000001',status='assigned' WHERE id='70000000-0000-0000-0000-000000000001';
+SELECT pg_temp.assert_denied('UPDATE public.workspaces SET name=name WHERE id=''c2fc097b-3ef7-4080-9746-e3a525ed7ee5''','manager cannot change workspace settings');
+SELECT pg_temp.assert_denied('UPDATE public.workspace_members SET role=''admin'' WHERE workspace_id=''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'' AND user_id=auth.uid()','manager cannot promote themselves');
+SELECT pg_temp.assert_true((SELECT count(*)=0 FROM public.audit_log WHERE workspace_id='c2fc097b-3ef7-4080-9746-e3a525ed7ee5'),'manager cannot read unrestricted audit table');
+SELECT pg_temp.assert_true((SELECT count(*)>=1 FROM public.get_manager_audit_log('c2fc097b-3ef7-4080-9746-e3a525ed7ee5')),'manager receives redacted audit view');
+
+-- Admin: can manage venue records but cannot assign owner/admin roles directly.
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',true);
+SELECT pg_temp.assert_allowed('UPDATE public.products SET name=name WHERE id=''20000000-0000-0000-0000-000000000001''','admin edits products');
+SELECT pg_temp.assert_allowed('UPDATE public.workspaces SET name=name WHERE id=''c2fc097b-3ef7-4080-9746-e3a525ed7ee5''','admin can update workspace settings');
+SELECT pg_temp.assert_denied('UPDATE public.workspace_members SET role=''owner'' WHERE workspace_id=''c2fc097b-3ef7-4080-9746-e3a525ed7ee5'' AND user_id=auth.uid()','admin cannot promote themselves or assign owner');
+
+-- Owner: full venue administration and audit access.
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','8320f05c-3883-4172-889d-469521bd0250',true);
+SELECT pg_temp.assert_true(private.has_workspace_role('c2fc097b-3ef7-4080-9746-e3a525ed7ee5',ARRAY['owner']),'owner role resolves from current membership');
+SELECT pg_temp.assert_allowed('UPDATE public.workspaces SET name=name WHERE id=''c2fc097b-3ef7-4080-9746-e3a525ed7ee5''','owner can update workspace settings');
+SELECT pg_temp.assert_true((SELECT count(*)>=1 FROM public.audit_log WHERE workspace_id='c2fc097b-3ef7-4080-9746-e3a525ed7ee5'),'owner can read audit log');
+SELECT pg_temp.assert_denied('TRUNCATE TABLE public.audit_log','owner cannot truncate audit log');
+SELECT pg_temp.assert_denied('DELETE FROM public.audit_log WHERE id=(SELECT id FROM public.audit_log LIMIT 1)','owner cannot delete audit log');
+SELECT pg_temp.assert_true(NOT has_function_privilege('authenticated','public.admin_review_signup(uuid,text,text)','EXECUTE'),'admin_review_signup is not exposed to authenticated');
+
+-- One user in two workspaces: manager in A, staff in B. Role is resolved per requested workspace.
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000004',true);
+SELECT pg_temp.assert_true(private.has_workspace_role('c2fc097b-3ef7-4080-9746-e3a525ed7ee5',ARRAY['manager']),'dual user is manager in venue A');
+SELECT pg_temp.assert_true(private.has_workspace_role('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',ARRAY['staff']),'dual user is staff in venue B');
+SELECT pg_temp.assert_allowed('UPDATE public.products SET name=name WHERE id=''20000000-0000-0000-0000-000000000001''','dual user manager action succeeds in venue A');
+SELECT pg_temp.assert_denied('UPDATE public.products SET name=name WHERE id=''20000000-0000-0000-0000-000000000002''','dual user cannot use venue A manager role in venue B');
+SELECT pg_temp.assert_denied('INSERT INTO public.ops_events(workspace_id,title,created_by) VALUES(''bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'',''wrong venue event'',auth.uid())','dual user staff role cannot create event in venue B');
+
+RESET ROLE;
+ROLLBACK;
+SELECT 'PASS: all role-security tests completed; fixture rows were rolled back.' AS result;

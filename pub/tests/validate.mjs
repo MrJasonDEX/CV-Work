@@ -97,6 +97,8 @@ check(existsSync(resolve(root, "database/migrations/20261215111820_enforce_invit
 check(roleSecurityTest.includes("signup_gate_test") && roleSecurityTest.includes("uninvited public signup unexpectedly succeeded"), "Database regression suite must reject uninvited Auth account creation.");
 check(roleSecurityTest.includes("auth_signup_allowlist") && roleSecurityTest.includes("trusted signup allowlist"), "Database regression suite must prove user metadata cannot bypass invitation-only signup.");
 check(existsSync(resolve(root, "database/migrations/20261215113108_trusted_auth_signup_allowlist.sql")), "Trusted Auth signup allowlist migration is missing.");
+check(existsSync(resolve(root, "database/migrations/20261215113415_index_auth_signup_allowlist_inviter.sql")), "Trusted signup allowlist foreign-key index migration is missing.");
+
 
 
 

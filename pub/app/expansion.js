@@ -9,7 +9,7 @@ const memberName=async id=>{const {data}=await db.from('workspace_members').sele
 function addNav(){
  const nav=document.querySelector('.nav');if(!nav||document.getElementById('expansion-nav'))return;
  const wrap=document.createElement('div');wrap.id='expansion-nav';wrap.innerHTML='<div class="nav-label">TAVERNSTACK EXPANSION</div>'+[
- ['payroll','Payroll & wages','£'],['profiles','Employee profiles','♙'],['swaps','Availability & swaps','⇄'],['finance','Finance & expenses','▤'],['forecast','Stock forecasting','⌁'],['inspections','Inspection centre','✓'],['assets','Equipment & maintenance','⚒'],['insights','Performance centre','▥'],['supplierprices','Supplier price book','£'],['connections','External integrations','↔'],['headoffice','Head office','⌂'],['billing','Plans & onboarding','◇'],['hub','Operations hub','✦']
+ ['payroll','Payroll & wages','£'],['profiles','Employee profiles','♙'],['swaps','Availability & swaps','⇄'],['finance','Finance & expenses','▤'],['forecast','Stock forecasting','⌁'],['inspections','Inspection centre','✓'],['assets','Equipment & maintenance','⚒'],['insights','Performance centre','▥'],['supplierprices','Supplier price book','£'],['connections','External integrations','↔'],['headoffice','Head office','⌂'],['billing','Plans & onboarding','◇'],['briefing','Manager briefing','☀'],['hub','Operations hub','✦']
  ].map(([p,t,i])=>'<button data-page="'+p+'" onclick="go(\''+p+'\')"><span class="nav-icon">'+i+'</span>'+t+'</button>').join('');
  nav.appendChild(wrap);
 }
@@ -200,9 +200,40 @@ window.tsLookupBarcode=async function(){
 };
 window.tsCopyBarcodeProduct=function(){const p=window.tsBarcodeLast;if(!p)return;const s=[p.name,p.brand,p.quantity,p.barcode].filter(Boolean).join(' | ');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>toast('Product details copied')).catch(()=>toast('Clipboard unavailable'));else toast('Clipboard unavailable')};
 
-const expansionRoutes={payroll:payrollPage,profiles:profilesPage,swaps:swapsPage,finance:financePage,forecast:forecastPage,inspections:inspectionsPage,assets:assetsPage,insights:insightsPage,supplierprices:supplierPricesPage,connections:connectionsPage,headoffice:headOfficePage,billing:billingPage};
+
+async function managerBriefingPage(){
+ if(!manager())return '<div class="notice error">Manager access required.</div>';
+ const now=new Date(),todayKey=dayISO(now),weekAgo=new Date(Date.now()-7*86400000).toISOString();
+ const [p,l,j,checks,shifts,requests]=await Promise.all([
+  db.from('products').select('id,name,reorder_level,par_level,active').eq('workspace_id',workspace).eq('active',true).order('name'),
+  db.from('stock_levels').select('product_id,quantity').eq('workspace_id',workspace).eq('venue_id',venue.id),
+  db.from('maintenance_jobs').select('id,title,asset_name,location,priority,status,reported_at').eq('workspace_id',workspace).eq('venue_id',venue.id).not('status','in','("completed","cancelled")').order('reported_at',{ascending:false}).limit(30),
+  db.from('compliance_logs').select('id,check_name,check_type,result,created_at,notes').eq('workspace_id',workspace).eq('venue_id',venue.id).gte('created_at',weekAgo).order('created_at',{ascending:false}).limit(100),
+  db.from('rota_shifts').select('id,member_email,role_title,starts_at,ends_at,status').eq('workspace_id',workspace).eq('venue_id',venue.id).eq('shift_date',todayKey).neq('status','cancelled').order('starts_at'),
+  db.from('rota_requests').select('id,member_user_id,request_type,starts_at,ends_at,reason,status').eq('workspace_id',workspace).eq('venue_id',venue.id).eq('status','pending').order('created_at',{ascending:false}).limit(30)
+ ]);
+ const errors=[p,l,j,checks,shifts,requests].filter(x=>x.error).map(x=>x.error.message);
+ const levels=new Map((l.data||[]).map(x=>[x.product_id,Number(x.quantity||0)]));
+ const low=(p.data||[]).map(x=>({...x,onHand:levels.get(x.id)||0,threshold:Number(x.reorder_level||x.par_level||0)})).filter(x=>x.threshold>0&&x.onHand<=x.threshold).sort((a,b)=>a.onHand-b.onHand);
+ const openJobs=j.data||[],attention=(checks.data||[]).filter(x=>['fail','attention'].includes(String(x.result||'').toLowerCase()));
+ const todayShifts=shifts.data||[],pending=requests.data||[];
+ const item=(label,value,detail)=>'<div class="card"><div class="stat-label">'+label+'</div><div class="stat">'+value+'</div><div class="small muted">'+detail+'</div></div>';
+ const section=(title,rows,empty)=>'<div class="section"><h2>'+title+'</h2></div><div class="card">'+(rows.length?rows: '<div class="empty">'+empty+'</div>')+'</div>';
+ let h='<div class="welcome-panel"><div><div class="eyebrow">START OF SHIFT · '+escv(todayKey)+'</div><h2>Manager briefing</h2><p>Your venue at a glance: items needing attention today, without changing any records.</p></div><div class="welcome-mark">☀</div></div>';
+ h+='<div class="grid">'+item('LOW STOCK ALERTS',low.length,'Products at or below their reorder threshold')+item('OPEN MAINTENANCE',openJobs.length,'Unresolved equipment and premises jobs')+item('CHECKS NEEDING ATTENTION',attention.length,'Failed or attention-marked checks in the last 7 days')+item("TODAY'S SHIFTS",todayShifts.length,'Published or draft shifts scheduled today')+item('PENDING STAFF REQUESTS',pending.length,'Availability and time-off requests awaiting review')+'</div>';
+ if(errors.length)h+='<div class="notice error">Some briefing data could not be loaded: '+escv([...new Set(errors)].join(' · '))+'</div>';
+ h+=section('Stock to review',low.slice(0,12).map(x=>'<div class="row"><div><strong>'+escv(x.name)+'</strong><div class="small muted">Reorder threshold '+x.threshold+'</div></div><span class="pill amber">'+x.onHand+' on hand</span></div>').join(''),'No products are currently below their configured reorder thresholds.');
+ h+=section('Maintenance requiring follow-up',openJobs.slice(0,10).map(x=>'<div class="row"><div><strong>'+escv(x.title||x.asset_name||'Maintenance request')+'</strong><div class="small muted">'+escv([x.location,x.priority,x.status].filter(Boolean).join(' · '))+'</div></div><span class="small muted">'+(x.reported_at?new Date(x.reported_at).toLocaleDateString('en-GB'):'')+'</span></div>').join(''),'No open maintenance jobs.');
+ h+=section('Compliance checks to review',attention.slice(0,10).map(x=>'<div class="row"><div><strong>'+escv(x.check_name||x.check_type||'Inspection')+'</strong><div class="small muted">'+escv(x.notes||'No corrective-action note recorded')+'</div></div><span class="pill red">'+escv(x.result)+'</span></div>').join(''),'No failed or attention-marked checks recorded in the last seven days.');
+ h+=section("Today's rota",todayShifts.map(x=>'<div class="row"><div><strong>'+escv(x.member_email||'Unassigned')+'</strong><div class="small muted">'+escv(x.role_title||'Shift')+' · '+escv(x.status)+'</div></div><strong>'+escv(String(x.starts_at||'').slice(0,5))+'–'+escv(String(x.ends_at||'').slice(0,5))+'</strong></div>').join(''),'No shifts scheduled today.');
+ h+=section('Requests awaiting a decision',pending.map(x=>'<div class="row"><div><strong>'+escv(x.request_type==='time_off'?'Time off request':'Availability change')+'</strong><div class="small muted">'+escv(x.reason||'No reason supplied')+'</div></div><span class="small muted">'+new Date(x.starts_at).toLocaleDateString('en-GB')+'</span></div>').join(''),'No pending staff requests.');
+ h+='<div class="notice">This briefing is generated from records already entered into TavernStack. It does not include live EPOS sales, unrecorded deliveries or checks that have not been logged.</div>';
+ return h;
+}
+
+const expansionRoutes={briefing:managerBriefingPage,payroll:payrollPage,profiles:profilesPage,swaps:swapsPage,finance:financePage,forecast:forecastPage,inspections:inspectionsPage,assets:assetsPage,insights:insightsPage,supplierprices:supplierPricesPage,connections:connectionsPage,headoffice:headOfficePage,billing:billingPage};
 const originalGo=window.go;
-window.go=function(p){if(expansionRoutes[p]){page=p;closeSide();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({payroll:'Payroll & wages',profiles:'Employee profiles',swaps:'Availability & swaps',finance:'Finance & expenses',forecast:'Stock forecasting',inspections:'Inspection centre',assets:'Equipment & maintenance',insights:'Performance centre',supplierprices:'Supplier price book',connections:'External integrations',headoffice:'Head office',billing:'Plans & onboarding'})[p];$('dateLabel').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});render();return}return originalGo(p)};
+window.go=function(p){if(expansionRoutes[p]){page=p;closeSide();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({payroll:'Payroll & wages',profiles:'Employee profiles',swaps:'Availability & swaps',finance:'Finance & expenses',forecast:'Stock forecasting',inspections:'Inspection centre',assets:'Equipment & maintenance',insights:'Performance centre',supplierprices:'Supplier price book',connections:'External integrations',headoffice:'Head office',billing:'Plans & onboarding',briefing:'Manager briefing'})[p];$('dateLabel').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});render();return}return originalGo(p)};
 const previousRender=window.render;
 window.render=async function(){if(expansionRoutes[page]){expansionNav();try{$('content').innerHTML=await expansionRoutes[page]()}catch(e){$('content').innerHTML='<div class="notice error">Unable to load this section: '+escv(e.message)+'</div>'}return}return previousRender()};
 const oldApply=window.applyRoleNavigation;

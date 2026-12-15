@@ -90,5 +90,6 @@ async function exportTimesheets(){
 }
 function render(){
  const f={dashboard:dashboard,mywork:myWorkPage,cashup:cashupPage,people:peoplePage,inventory:inventory,stocktake:stocktake,movements:movementPage,orders:ordersPage,suppliers:supplierPage,rota:rotaPage,operations:operationsPage,handovers:handoverPage,maintenance:maintenancePage,compliance:compliancePage,venues:venuesPage,reports:reportsPage,team:teamPage};
- Promise.resolve((manager()?f[page]:page==="dashboard"?staffDashboard():f[page])||dashboard()).then(out=>{if(typeof out==="string")$("content").innerHTML=out;if(page==="operations")renderShiftArea();if(page==="cashup")for(const id of ["cuExpected","cuCounted"])$(id)?.addEventListener("input",updateCashVariance)}).catch(e=>{$("content").innerHTML="<div class='notice error'>Unable to load this section: "+esc(e.message)+"</div>"});
+ const selected=manager()?(f[page]||dashboard):(page==="dashboard"?staffDashboard() : f[page]);
+ Promise.resolve(selected).then(out=>{if(typeof out==="function")return out();return out}).then(out=>{if(typeof out==="string")$("content").innerHTML=out;if(page==="operations")renderShiftArea();if(page==="cashup")for(const id of ["cuExpected","cuCounted"])$(id)?.addEventListener("input",updateCashVariance)}).catch(e=>{$("content").innerHTML="<div class='notice error'>Unable to load this section: "+esc(e.message)+"</div>"});
 }

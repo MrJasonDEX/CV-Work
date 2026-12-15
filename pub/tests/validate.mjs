@@ -266,8 +266,13 @@ if (failures.length) {
 }
 console.log("BAR STOCK AI static validation passed.");
 
-
 check(css.includes(".mobile-menu{") && css.includes("box-shadow:0 1px 3px rgba(48,32,82,.05)"), "Mobile menu must use a quiet light control style without a heavy dark shadow.");
 check(css.includes("#pageContent .stocktake-area-manager") && css.includes("#pageContent .stocktake-product{"), "Stocktake manager and count cards must use consistent light surfaces.");
-
-assert.match(appJs, /Make the collapsible sidebar groups reliable/);
+check(css.includes("#sidebar .nav-group:not([open])> :not(summary)") && css.includes("#sidebar .nav-group[open]>button"), "Sidebar disclosure must hide closed group links and show open group links.");
+check(js.includes("document.addEventListener(\"toggle\"") && js.includes("aria-expanded"), "Sidebar disclosure state must be keyboard and screen-reader accessible.");
+if (failures.length) {
+  console.error("BAR STOCK AI validation failed:");
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exit(1);
+}
+console.log("BAR STOCK AI static validation passed.");

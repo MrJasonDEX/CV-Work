@@ -89,3 +89,6 @@ create policy shift_cashups_insert on public.shift_cashups for insert to authent
 drop policy if exists shift_cashups_manager_update on public.shift_cashups;
 create policy shift_cashups_manager_update on public.shift_cashups for update to authenticated using (private.has_role(workspace_id,array['owner','admin','manager'])) with check (private.has_role(workspace_id,array['owner','admin','manager']));
 grant select,insert,update on public.shift_cashups to authenticated;
+
+drop policy if exists shift_cashups_update_own on public.shift_cashups;
+create policy shift_cashups_update_own on public.shift_cashups for update to authenticated using (private.is_member(workspace_id) and recorded_by=(select auth.uid()) and status='submitted') with check (private.is_member(workspace_id) and recorded_by=(select auth.uid()) and status='submitted');

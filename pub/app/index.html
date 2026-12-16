@@ -239,7 +239,7 @@ window.tsApplyWorkspaceAccessState=function(){
  banner.hidden=true;banner.textContent='';
 };
 window.tsCanOpenFeature=function(p){
- const map={rota:'rota',swaps:'rota',payroll:'finance',finance:'finance',insights:'performance',supplierprices:'supplierprices',forecast:'performance',compliance:'compliance',inspections:'compliance',assets:'compliance',connections:'integrations',headoffice:'head_office'};
+ const map={rota:'rota',swaps:'rota',payroll:'finance',finance:'finance',insights:'performance',supplierprices:'supplierprices',forecast:'performance',compliance:'compliance',inspections:'compliance',assets:'compliance',connections:'integrations',headoffice:'head_office',costing:'menu_costing'};
  const feature=map[p],features=window.tsWorkspaceFeatures;if(!feature||!features||features[feature]!==false)return true;
  toast('This feature is not included in your current plan. Contact us to upgrade.');return false;
 };

@@ -1,6 +1,7 @@
 import { renderPageHeading } from "../../shared/page-heading.js";
 import { UK_PUB_CATALOGUE } from "../../modules/catalog/uk-pub-catalogue.js";
 import { parseCsv, suggestMapping, validateMappedRows, CSV_FIELDS, CSV_TEMPLATES } from "../../modules/imports/csv-import.js";
+import { cacheStocktake, getCachedStocktake, queueOfflineCount, getPendingCounts, clearPendingCount } from "../../modules/offline/stocktake-offline.js";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const gbp = value => new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(Number(value||0));
@@ -34,7 +35,7 @@ export async function renderStockPage(root, client, companyId, venue, role) {
 
   const feedback=root.querySelector("#stock-feedback"), rows=root.querySelector("#stock-rows"), mobile=root.querySelector("#stock-mobile-list");
   const panel=root.querySelector("#stock-add-panel"), search=root.querySelector("#stock-search"), category=root.querySelector("#stock-category"), status=root.querySelector("#stock-status");
-  let products=[], levels=new Map(), activeStocktake=null, csvImportState=null, barcodeScanner=null, barcodeTarget="product";
+  let products=[], levels=new Map(), activeStocktake=null, csvImportState=null, barcodeScanner=null, barcodeTarget="product", offlineSyncHandler=null;
   const say=(message,ok=false)=>{feedback.textContent=message;feedback.classList.toggle("is-success",ok);};
   root.querySelector("#stock-refresh").addEventListener("click",load);
   root.querySelector("#stocktake-start")?.addEventListener("click",startStocktake);
@@ -187,11 +188,22 @@ export async function renderStockPage(root, client, companyId, venue, role) {
   }
   async function openStocktake(id){
     const editor=root.querySelector("#stocktake-editor");editor.hidden=false;editor.innerHTML='<p class="stock-empty">Loading count sheet…</p>';
-    const [{data:head,error:headError},{data:lines,error:linesError}]=await Promise.all([
-      client.from("stocktakes").select("id,reference,status,notes").eq("id",id).maybeSingle(),
-      client.from("stocktake_lines").select("id,product_id,expected_quantity,counted_quantity,stock_products(name,unit,category,sku)").eq("stocktake_id",id).order("product_id")
-    ]);
-    if(headError||linesError||!head){editor.innerHTML='<p class="stock-empty">Could not open this stocktake.</p>';stocktakeSay((headError||linesError)?.message||"Stocktake not found.");return;}
+    let head=null,lines=[],headError=null,linesError=null;
+    try{
+      const [h,l]=await Promise.all([
+        client.from("stocktakes").select("id,reference,status,notes").eq("id",id).maybeSingle(),
+        client.from("stocktake_lines").select("id,product_id,expected_quantity,counted_quantity,stock_products(name,unit,category,sku)").eq("stocktake_id",id).order("product_id")
+      ]);
+      head=h.data;lines=l.data||[];headError=h.error;linesError=l.error;
+    }catch(error){headError=error;}
+    if(headError||linesError||!head){
+      if(!navigator.onLine){try{const cached=await getCachedStocktake(id);if(cached){head=cached.head;lines=cached.lines;headError=null;linesError=null;}}catch(error){stocktakeSay(error.message);}}
+    }
+    if(headError||linesError||!head){editor.innerHTML='<p class="stock-empty">Could not open this stocktake. Reconnect to download the count sheet once before taking it offline.</p>';stocktakeSay((headError||linesError)?.message||"No offline copy is available.");return;}
+    if(navigator.onLine){cacheStocktake(head,lines).catch(error=>stocktakeSay("Offline copy could not be saved: "+error.message));}
+    const pendingCounts=await getPendingCounts(id).catch(()=>[]);
+    const pendingMap=new Map(pendingCounts.map(x=>[x.product_id,x]));
+    lines=lines.map(line=>pendingMap.has(line.product_id)?{...line,counted_quantity:pendingMap.get(line.product_id).quantity}:line);
     activeStocktake=head;
     const draft=head.status==="draft";
     const categories=[...new Set(lines.map(line=>line.stock_products?.category||"General"))].sort();
@@ -205,14 +217,36 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     async function saveCount(productId,button){
       const row=editor.querySelector('[data-count-line="'+productId+'"]'),field=row?.querySelector(".stocktake-count"),status=row?.querySelector(".stocktake-save-status");
       if(!field||field.value===""||!Number.isFinite(Number(field.value))||Number(field.value)<0){if(status)status.textContent="Enter a count";return false;}
-      if(button)button.disabled=true;if(status)status.textContent="Saving…";
+      if(button)button.disabled=true;if(status)status.textContent=navigator.onLine?"Saving…":"Saving on this device…";
+      if(!navigator.onLine){
+        try{await queueOfflineCount(id,productId,Number(field.value));}
+        catch(error){if(button)button.disabled=false;if(status)status.textContent="Not saved";stocktakeSay(error.message);return false;}
+        if(button)button.disabled=false;field.dataset.saved="true";if(status)status.textContent="Saved offline · waiting to sync";if(button)button.textContent="Saved offline";
+        const cells=row.querySelectorAll("td");if(cells[3])cells[3].textContent=qty(Number(field.value)-Number(cells[1].textContent.replace(/,/g,"")));
+        updateCountProgress();stocktakeSay("Count saved on this device. It will sync when you reconnect.",true);return true;
+      }
       const {error}=await client.rpc("save_stocktake_count",{p_stocktake_id:id,p_product_id:productId,p_counted_quantity:Number(field.value)});
       if(button)button.disabled=false;
       if(error){if(status)status.textContent="Not saved";stocktakeSay(error.message);field.dataset.saved="false";updateCountProgress();return false;}
+      await clearPendingCount(id,productId).catch(()=>{});
       field.dataset.saved="true";if(status)status.textContent="Saved";if(button)button.textContent="Saved";
       const cells=row.querySelectorAll("td");if(cells[3])cells[3].textContent=qty(Number(field.value)-Number(cells[1].textContent.replace(/,/g,"")));
       updateCountProgress();return true;
     }
+    if(offlineSyncHandler)window.removeEventListener("online",offlineSyncHandler);
+    offlineSyncHandler=async()=>{
+      const pending=await getPendingCounts(id).catch(()=>[]);
+      if(!pending.length)return;
+      stocktakeSay("Connection restored. Syncing "+pending.length+" saved count(s)…");
+      for(const item of pending){
+        const result=await client.rpc("save_stocktake_count",{p_stocktake_id:id,p_product_id:item.product_id,p_counted_quantity:item.quantity});
+        if(result.error){stocktakeSay("Some offline counts are still waiting to sync: "+result.error.message);return;}
+        await clearPendingCount(id,item.product_id);
+      }
+      stocktakeSay("All offline counts have synced successfully.",true);
+      await openStocktake(id);
+    };
+    window.addEventListener("online",offlineSyncHandler);
     editor.querySelectorAll(".stocktake-count").forEach(field=>{
       field.dataset.saved=field.value!==""?"true":"false";
       field.addEventListener("input",()=>{

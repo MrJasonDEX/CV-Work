@@ -1,2 +1,0 @@
--- Phase 7: remember each supplier's preferred order hand-off method.
-alter table public.suppliers add column if not exists preferred_order_method text not null default 'copy' check(preferred_order_method in ('email','whatsapp','copy'));

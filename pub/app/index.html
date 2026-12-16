@@ -63,7 +63,7 @@
         if (!window.__TAVERNSTACK_STARTED__ && event.target && event.target !== window) {
           showFailure("A TavernStack file failed to load", "The browser could not load " + (event.target.src || event.target.href || "one of the app files") + ". This usually indicates a missing file or a cached page.");
         } else if (!window.__TAVERNSTACK_STARTED__ && event.message) {
-          showFailure("TavernStack hit a JavaScript error", event.message);
+          showFailure("TavernStack hit a JavaScript error", event.message + (event.filename ? " — " + event.filename : "") + (event.lineno ? ":" + event.lineno + ":" + (event.colno || 0) : ""));
         }
       }, true);
       window.setTimeout(() => {

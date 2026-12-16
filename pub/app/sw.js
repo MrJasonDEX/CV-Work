@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p4-invoices-waste-4";
+const CACHE_NAME = "tavernstack-shell-p5-transfers-1";
 const APP_ROOT = new URL("./", self.location.href);
 const CORE_FILES = [
   "./",
@@ -15,12 +15,14 @@ const CORE_FILES = [
   "../assets/css/stock.css",
   "../assets/css/recipes.css",
   "../assets/css/invoices-waste.css",
+  "../assets/css/transfers.css",
   "./src/main.js",
   "./src/shell/app-shell.js",
   "./src/pages/dashboard/dashboard.js",
   "./src/pages/stock/stock-page.js",
   "./src/pages/recipes/recipes-page.js",
   "./src/pages/intelligence/invoices-waste-page.js",
+  "./src/pages/transfers/transfers-page.js",
   "./src/modules/imports/csv-import.js",
   "./src/modules/catalog/uk-pub-catalogue.js"
 ];

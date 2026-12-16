@@ -9,11 +9,11 @@ const memberName=async id=>{const {data}=await db.from('workspace_members').sele
 function addNav(){
  const nav=document.querySelector('.nav');if(!nav||document.getElementById('expansion-nav'))return;
  const wrap=document.createElement('div');wrap.id='expansion-nav';wrap.innerHTML='<div class="nav-label">TAVERNSTACK EXPANSION</div>'+[
- ['payroll','Payroll & wages','£'],['profiles','Employee profiles','♙'],['swaps','Availability & swaps','⇄'],['finance','Finance & expenses','▤'],['forecast','Stock forecasting','⌁'],['inspections','Inspection centre','✓'],['assets','Equipment & maintenance','⚒'],['insights','Performance centre','▥'],['supplierprices','Supplier price book','£'],['connections','External integrations','↔'],['headoffice','Head office','⌂'],['billing','Plans & onboarding','◇'],['briefing','Manager briefing','☀'],['hub','Operations hub','✦']
+ ['payroll','Payroll & wages','£'],['profiles','Employee profiles','♙'],['swaps','Availability & swaps','⇄'],['finance','Finance & expenses','▤'],['forecast','Stock forecasting','⌁'],['inspections','Inspection centre','✓'],['assets','Equipment & maintenance','⚒'],['insights','Performance centre','▥'],['supplierprices','Supplier price book','£'],['connections','External integrations','↔'],['headoffice','Head office','⌂'],['billing','Plans & onboarding','◇'],['briefing','Manager briefing','☀'],['cellar','Cellar & keg tracking','♧'],['hub','Operations hub','✦']
  ].map(([p,t,i])=>'<button data-page="'+p+'" onclick="go(\''+p+'\')"><span class="nav-icon">'+i+'</span>'+t+'</button>').join('');
  nav.appendChild(wrap);
 }
-function expansionNav(){document.querySelectorAll('#expansion-nav [data-page]').forEach(b=>{b.hidden=!manager()&&b.dataset.page!=='swaps'});}
+function expansionNav(){document.querySelectorAll('#expansion-nav [data-page]').forEach(b=>{b.hidden=!manager()&&b.dataset.page!=='swaps'&&b.dataset.page!=='cellar'});}
 async function payrollPage(){
  if(!manager())return '<div class="notice error">Manager access required.</div>';
  const from=new Date();from.setDate(from.getDate()-30);const {data:cl,error}=await db.from('staff_clockings').select('*').eq('workspace_id',workspace).eq('venue_id',venue.id).gte('clock_in',from.toISOString()).order('clock_in',{ascending:false}).limit(1000);
@@ -260,7 +260,7 @@ async function managerBriefingPage(){
  return h;
 }
 
-const expansionRoutes={briefing:managerBriefingPage,payroll:payrollPage,profiles:profilesPage,swaps:swapsPage,finance:financePage,forecast:forecastPage,inspections:inspectionsPage,assets:assetsPage,insights:insightsPage,supplierprices:supplierPricesPage,connections:connectionsPage,headoffice:headOfficePage,billing:billingPage};
+const expansionRoutes={briefing:managerBriefingPage,cellar:()=>window.cellarPage(),payroll:payrollPage,profiles:profilesPage,swaps:swapsPage,finance:financePage,forecast:forecastPage,inspections:inspectionsPage,assets:assetsPage,insights:insightsPage,supplierprices:supplierPricesPage,connections:connectionsPage,headoffice:headOfficePage,billing:billingPage};
 const originalGo=window.go;
 window.go=function(p){if(window.tsCanOpenFeature&&!window.tsCanOpenFeature(p))return;if(typeof tsBarcodeScanning!=="undefined"&&tsBarcodeScanning)tsStopBarcodeScan();if(expansionRoutes[p]){page=p;closeSide();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({payroll:'Payroll & wages',profiles:'Employee profiles',swaps:'Availability & swaps',finance:'Finance & expenses',forecast:'Stock forecasting',inspections:'Inspection centre',assets:'Equipment & maintenance',insights:'Performance centre',supplierprices:'Supplier price book',connections:'External integrations',headoffice:'Head office',billing:'Plans & onboarding',briefing:'Manager briefing'})[p];$('dateLabel').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});render();return}return originalGo(p)};
 const previousRender=window.render;

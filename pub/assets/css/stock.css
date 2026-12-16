@@ -152,3 +152,18 @@
  .stocktake-filters>*{width:100%}
  .stocktake-editor__actions .stock-button{width:100%;min-height:48px}
 }
+
+/* Mobile stock workflow refinements */
+@media(max-width:390px){
+ .stock-summary{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .stock-summary>div{min-width:0;}
+ .stock-summary strong{font-size:15px;overflow-wrap:anywhere;}
+ .stock-mobile-card{padding:13px;min-width:0;}
+ .stock-mobile-card__numbers{flex-wrap:wrap;}
+ .stock-panel__heading{padding:14px 13px;}
+ .stock-panel__heading>div{min-width:0;}
+ .stock-button,.stock-button--light{min-height:44px;}
+}
+.stock-form input,.stock-form select,.stock-movement-form input,.stock-movement-form select{min-height:44px;}
+.stock-filters select,.stock-search{min-height:44px;}
+.stock-icon-button{width:40px;height:40px;}

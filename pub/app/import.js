@@ -83,6 +83,7 @@ async function tsImportHandleFile(file){
   if(status)status.textContent=rows.length+' rows loaded from '+file.name+'. Check the column mapping and preview before importing.';
  }catch(e){if(status)status.textContent=e.message;toast(e.message)}
 }
+function tsImportDateValue(value){const raw=String(value??'').trim();if(!raw)return '';const uk=raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(uk){const day=Number(uk[1]),month=Number(uk[2]),year=Number(uk[3]),date=new Date(Date.UTC(year,month-1,day));return date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day?date.toISOString().slice(0,10):null}const date=new Date(raw);return Number.isNaN(date.getTime())?null:date.toISOString().slice(0,10)}
 function tsImportMapRow(row){
  const out={};(tsImportFields[window._tsImportDataset]||[]).forEach(f=>{const h=window._tsImportMapping[f.key];out[f.key]=h?String(row[h]??'').trim():''});return out;
 }
@@ -94,7 +95,7 @@ function tsImportValidateRows(){
   const numeric=window._tsImportDataset==='products'?['unit_cost','sale_price','reorder_level','par_level']:window._tsImportDataset==='prices'?['unit_cost']:[];
   numeric.forEach(k=>{if(row[k]!==''&&(!Number.isFinite(Number(row[k]))||Number(row[k])<0))issues.push(k.replaceAll('_',' ')+' must be a non-negative number')});
   if(window._tsImportDataset==='suppliers'&&row.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email))issues.push('Email address is not valid');
-  if(window._tsImportDataset==='prices'&&row.effective_date&&Number.isNaN(Date.parse(row.effective_date)))issues.push('Effective date is not valid');
+  if(window._tsImportDataset==='prices'&&row.effective_date&&!tsImportDateValue(row.effective_date))issues.push('Effective date must be a valid UK date or YYYY-MM-DD');
   const key=window._tsImportDataset==='products'?(row.sku?'sku:'+row.sku.toLowerCase():'name:'+row.name.toLowerCase()+'|'+row.category.toLowerCase()):window._tsImportDataset==='suppliers'?'name:'+row.name.toLowerCase():'price:'+row.supplier.toLowerCase()+'|'+row.product_sku.toLowerCase()+'|'+row.effective_date;
   if(key&&!issues.length&&seen.has(key))issues.push('Duplicate row in this file');if(key&&!issues.length)seen.add(key);
   const item={rowNumber:i+2,raw,mapped:row,issues};
@@ -154,7 +155,7 @@ async function tsImportCommit(){
     const r=item.mapped,supplier=supplierRows.find(x=>x.name.toLowerCase()===r.supplier.toLowerCase()),product=productRows.find(x=>(x.sku||'').toLowerCase()===r.product_sku.toLowerCase());
     if(!supplier)item.issues=['Supplier not found: '+r.supplier];else if(!product)item.issues=['Product SKU not found: '+r.product_sku];
     if(item.issues.length){errors.push(item);return}
-    priceRows.push({workspace_id:workspace,supplier_id:supplier.id,product_id:product.id,supplier_sku:r.product_sku,pack_size:r.pack_size||null,unit_cost:Number(r.unit_cost),effective_date:r.effective_date?new Date(r.effective_date).toISOString().slice(0,10):today(),source:'import',created_by:user.id,updated_at:new Date().toISOString()});
+    priceRows.push({workspace_id:workspace,supplier_id:supplier.id,product_id:product.id,supplier_sku:r.product_sku,pack_size:r.pack_size||null,unit_cost:Number(r.unit_cost),effective_date:tsImportDateValue(r.effective_date)||today(),source:'import',created_by:user.id,updated_at:new Date().toISOString()});
    });
    if(priceRows.length){const {error}=await db.from('supplier_price_book').upsert(priceRows,{onConflict:'workspace_id,supplier_id,product_id,effective_date'});if(error)throw error;imported=priceRows.length}
   }

@@ -1,0 +1,1 @@
+create index if not exists access_requests_email_created_idx on public.access_requests(lower(email),created_at desc);

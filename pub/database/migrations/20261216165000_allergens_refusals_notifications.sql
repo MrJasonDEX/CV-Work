@@ -18,8 +18,11 @@ alter table public.challenge25_refusals enable row level security;
 revoke all on public.challenge25_refusals from anon,authenticated;
 grant select,insert on public.challenge25_refusals to authenticated;
 grant update on public.challenge25_refusals to authenticated;
+drop policy if exists challenge25_refusals_read on public.challenge25_refusals;
 create policy challenge25_refusals_read on public.challenge25_refusals for select to authenticated using(private.is_member(workspace_id));
+drop policy if exists challenge25_refusals_insert on public.challenge25_refusals;
 create policy challenge25_refusals_insert on public.challenge25_refusals for insert to authenticated with check(private.is_member(workspace_id) and recorded_by=(select auth.uid()));
+drop policy if exists challenge25_refusals_manager_update on public.challenge25_refusals;
 create policy challenge25_refusals_manager_update on public.challenge25_refusals for update to authenticated using(private.has_role(workspace_id,array['owner','manager']::text[])) with check(private.has_role(workspace_id,array['owner','manager']::text[]));
 
 create table if not exists public.notification_reads (
@@ -34,4 +37,5 @@ create index if not exists notification_reads_user_idx on public.notification_re
 alter table public.notification_reads enable row level security;
 revoke all on public.notification_reads from anon,authenticated;
 grant select,insert,update,delete on public.notification_reads to authenticated;
+drop policy if exists notification_reads_own on public.notification_reads;
 create policy notification_reads_own on public.notification_reads for all to authenticated using(private.is_member(workspace_id) and user_id=(select auth.uid())) with check(private.is_member(workspace_id) and user_id=(select auth.uid()));

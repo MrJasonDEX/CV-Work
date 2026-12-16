@@ -189,3 +189,27 @@ body[data-site="app"] .side-backdrop{background:rgba(40,22,75,.35)}
  body[data-site="marketing"] .section{padding-block:68px}
 }
 @media(prefers-reduced-motion:reduce){body[data-site] *,body[data-site] *:before,body[data-site] *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* TavernStack library surfaces: Tabulator and Driver.js inherit the shared purple system. */
+.ts-tabulator{width:100%;min-width:0}
+.tabulator{border:1px solid var(--ts-border)!important;border-radius:12px;background:var(--ts-white)!important;color:var(--ts-ink)!important;font-size:13px}
+.tabulator .tabulator-header{background:var(--ts-lilac)!important;color:var(--ts-ink)!important;border-bottom:1px solid var(--ts-border)!important}
+.tabulator .tabulator-header .tabulator-col{background:transparent!important;border-right:1px solid var(--ts-border)!important}
+.tabulator .tabulator-header .tabulator-col-title{font-weight:800}
+.tabulator .tabulator-header-filter input{border:1px solid var(--ts-border)!important;border-radius:7px!important;background:var(--ts-white)!important;color:var(--ts-ink)!important;min-height:34px}
+.tabulator .tabulator-row{background:var(--ts-white)!important;color:var(--ts-ink)!important;border-bottom:1px solid var(--ts-border)!important}
+.tabulator .tabulator-row.tabulator-row-even{background:var(--ts-canvas)!important}
+.tabulator .tabulator-row:hover{background:var(--ts-purple-50)!important}
+.tabulator .tabulator-cell{border-right:1px solid var(--ts-border)!important}
+.tabulator .tabulator-footer{background:var(--ts-lilac)!important;border-top:1px solid var(--ts-border)!important;color:var(--ts-ink)!important}
+.tabulator .tabulator-footer .tabulator-page{border:1px solid var(--ts-border)!important;border-radius:7px!important;background:var(--ts-white)!important;color:var(--ts-purple-700)!important;min-width:36px;min-height:36px}
+.tabulator .tabulator-footer .tabulator-page.active{background:var(--ts-purple-700)!important;color:var(--ts-white)!important}
+.driver-popover{background:var(--ts-white)!important;color:var(--ts-ink)!important;border:1px solid var(--ts-purple-300)!important;border-radius:14px!important;box-shadow:var(--ts-shadow-md)!important}
+.driver-popover-title{color:var(--ts-purple-800)!important;font-family:Manrope,'DM Sans',sans-serif}
+.driver-popover-description{color:var(--ts-muted)!important}
+.driver-popover-prev-btn,.driver-popover-next-btn{background:var(--ts-purple-700)!important;color:var(--ts-white)!important;border:1px solid var(--ts-purple-700)!important;border-radius:8px!important;text-shadow:none!important}
+.driver-popover-close-btn{color:var(--ts-purple-700)!important}
+#tsBarcodeOverlay{z-index:10020}
+#tsBarcodeOverlay .modal{max-width:520px;width:min(520px,94vw)}
+#tsHtml5Scanner video{border-radius:12px}
+@media(max-width:760px){.tabulator{font-size:12px}.tabulator .tabulator-cell{padding:8px 7px}}

@@ -214,7 +214,7 @@ const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g
 const today=()=>new Date().toLocaleDateString('en-CA');
 const money=n=>'£'+Number(n||0).toFixed(2);
 let user=null,workspace=null,venue=null,venues=[],role='staff',page='dashboard',products=[],levels=[],categories=[],suppliers=[],orders=[],movements=[],shifts=[],members=[],rotaShifts=[],rotaMembers=[],rotaRequests=[],rotaWeekOffset=0;
-const admin=()=>['owner','admin'].includes(role),manager=()=>['owner','admin','manager'].includes(role);
+const admin=()=>role==='owner',manager=()=>['owner','manager'].includes(role);
 function toast(s){$('toast').textContent=s;$('toast').classList.add('toast');setTimeout(()=>$('toast').classList.remove('toast'),3000)}
 function showLogin(){$('login').classList.remove('hidden');$('register').classList.add('hidden');$('joinPanel').classList.add('hidden')}
 function showRegister(){$('login').classList.add('hidden');$('register').classList.remove('hidden');$('joinPanel').classList.add('hidden')}

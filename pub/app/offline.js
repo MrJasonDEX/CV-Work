@@ -71,7 +71,7 @@ window.tsSyncOfflineStocktakes=async function(){
  if(syncing||!navigator.onLine)return;
  syncing=true;await renderOfflineStatus();
  try{
-  const rows=(await queueCounts()).filter(x=>['pending','error'].includes(x.status));
+  const rows=(await queueCounts()).filter(x=>['pending','error','syncing'].includes(x.status));
   for(const row of rows){
    if(row.workspace_id!==workspace||row.venue_id!==venue?.id)continue;
    await dbLocal().stocktakes.update(row.id,{status:'syncing',error:null});

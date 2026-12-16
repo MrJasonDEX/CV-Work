@@ -60,6 +60,43 @@ function updatePageContext(){
 }
 const nav=$('.nav');if(nav){nav.addEventListener('click',e=>{if(e.target.closest('button[data-page]'))requestAnimationFrame(updatePageContext)});new MutationObserver(updatePageContext).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});}
 updatePageContext();
+/* Five clear destinations: keep every underlying page and permission intact. */
+function organiseNavigation(){
+ if(!nav||nav.dataset.organised==='true')return;
+ const groups=[
+  {id:'home',label:'Home',hint:'Your venue at a glance',icon:'house',pages:['dashboard','hub']},
+  {id:'stock',label:'Stock',hint:'Products, counts and buying',icon:'package',pages:['ai_tools','inventory','stocktake','movements','orders','order_history','suppliers','import']},
+  {id:'team',label:'Team',hint:'People, shifts and access',icon:'users',pages:['mywork','rota','people','team']},
+  {id:'operations',label:'Operations',hint:'Run today’s service',icon:'clipboard-check',pages:['cashup','operations','handovers','maintenance','compliance']},
+  {id:'business',label:'Business',hint:'Performance and workspace',icon:'chart-no-axes-combined',pages:['reports','venues','customer_centre','finance','settings','platform-enquiries']}
+ ];
+ const buttons=[...nav.querySelectorAll('button[data-page]')];
+ const labels=new Map(groups.map(g=>[g.id,[]]));
+ const assigned=new Set();
+ groups.forEach(g=>buttons.forEach(b=>{if(g.pages.includes(b.dataset.page)){labels.get(g.id).push(b);assigned.add(b)}}));
+ buttons.filter(b=>!assigned.has(b)).forEach(b=>labels.get('business').push(b));
+ nav.replaceChildren();
+ groups.forEach((g,index)=>{
+  const items=labels.get(g.id);if(!items.length)return;
+  const section=document.createElement('section');section.className='ts-nav-group';section.dataset.group=g.id;
+  const head=document.createElement('button');head.type='button';head.className='ts-nav-group-toggle';head.setAttribute('aria-expanded',index===0?'true':'false');
+  head.innerHTML='<span class="ts-nav-bubble">'+icon(g.icon)+'</span><span class="ts-nav-group-copy"><strong>'+g.label+'</strong><small>'+g.hint+'</small></span><span class="ts-nav-chevron" aria-hidden="true">'+icon('chevron-down')+'</span>';
+  const list=document.createElement('div');list.className='ts-nav-group-items';list.id='ts-nav-'+g.id;head.setAttribute('aria-controls',list.id);
+  items.forEach(b=>{const oldLabel=b.innerText.trim();b.classList.add('ts-nav-link');b.setAttribute('data-nav-label',oldLabel);list.append(b)});
+  const hasActive=items.some(b=>b.classList.contains('active'));
+  if(index===0||hasActive){section.classList.add('is-open');head.setAttribute('aria-expanded','true')}
+  head.addEventListener('click',()=>{
+   const willOpen=!section.classList.contains('is-open');
+   nav.querySelectorAll('.ts-nav-group').forEach(s=>{s.classList.remove('is-open');s.querySelector('.ts-nav-group-toggle')?.setAttribute('aria-expanded','false')});
+   if(willOpen){section.classList.add('is-open');head.setAttribute('aria-expanded','true')}
+  });
+  section.append(head,list);nav.append(section);
+ });
+ nav.dataset.organised='true';
+ nav.querySelectorAll('.ts-nav-group-toggle').forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();b.closest('.ts-nav-group')?.querySelector('.ts-nav-link')?.focus()}}));
+}
+organiseNavigation();
+
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){
   e.preventDefault();openPalette();

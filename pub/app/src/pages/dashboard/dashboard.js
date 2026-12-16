@@ -34,7 +34,7 @@ export function renderDashboard(container,client,companyId,venue,company) {
   const demoActions=container.querySelector("#demo-data-actions");
   container.querySelector("#demo-data-load")?.addEventListener("click",async()=>{
     const button=container.querySelector("#demo-data-load");button.disabled=true;button.textContent="Loading sample data…";
-    const {data:existing,error:existingError}=await client.from("stock_products").select("id").eq("company_id",companyId).like("sku","TS-DEMO-%").limit(1);
+    const {data:existing,error:existingError}=await client.from("stock_products").select("id").eq("company_id",companyId).like("sku","TS-DEMO-%").eq("is_active",true).limit(1);
     if(existingError){button.disabled=false;button.textContent="Load demo data";button.title=existingError.message;return;}
     if(existing?.length){demoActions.innerHTML='<button type="button" class="stock-button stock-button--light" id="demo-data-remove">Remove demo data</button>';wireRemoveDemo();return;}
     const {data:supplier,error:supplierError}=await client.from("suppliers").insert({company_id:companyId,name:"TavernStack Sample Supplier",account_number:"TS-DEMO",ordering_method:"email",delivery_days:["Monday","Thursday"],minimum_order_value:100}).select("id").single();
@@ -56,7 +56,7 @@ export function renderDashboard(container,client,companyId,venue,company) {
       const ids=(demoProducts||[]).map(p=>p.id);
       if(ids.length){const levels=await client.from("venue_stock").delete().eq("company_id",companyId).eq("venue_id",venue.id).in("product_id",ids);if(levels.error){button.disabled=false;button.textContent="Remove demo data";button.title=levels.error.message;return;}
         const archived=await client.from("stock_products").update({is_active:false}).eq("company_id",companyId).in("id",ids);if(archived.error){button.disabled=false;button.textContent="Remove demo data";button.title=archived.error.message;return;}}
-      const supplier=await client.from("suppliers").delete().eq("company_id",companyId).eq("account_number","TS-DEMO");if(supplier.error){button.disabled=false;button.textContent="Remove demo data";button.title=supplier.error.message;return;}
+      const supplier=await client.from("suppliers").update({is_active:false}).eq("company_id",companyId).eq("account_number","TS-DEMO");if(supplier.error){button.disabled=false;button.textContent="Remove demo data";button.title=supplier.error.message;return;}
       demoActions.innerHTML='<button type="button" class="stock-button stock-button--light" id="demo-data-load">Load demo data</button>';
       container.querySelector("#demo-data-load")?.addEventListener("click",()=>location.reload());
       await loadChecklist();

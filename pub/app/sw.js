@@ -1,10 +1,12 @@
-const CACHE_NAME = "tavernstack-shell-p22-phase16-offline-stocktakes";
+const CACHE_NAME = "tavernstack-shell-p23-phase14-qr-print";
 const APP_ROOT = new URL("./", self.location.href);
 const DEXIE_URL = "https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/dexie.min.js";
 const SUPABASE_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js";
+const QR_URL = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
 const CORE_FILES = [
   DEXIE_URL,
   SUPABASE_URL,
+  QR_URL,
   "./",
   "./index.html",
   "./manifest.webmanifest",
@@ -88,7 +90,7 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.href === DEXIE_URL || url.href === SUPABASE_URL) {
+  if (url.href === DEXIE_URL || url.href === SUPABASE_URL || url.href === QR_URL) {
     event.respondWith(caches.match(DEXIE_URL).then(cached => cached || fetch(request).then(response => { if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put(DEXIE_URL,response.clone())); return response; })));
     return;
   }

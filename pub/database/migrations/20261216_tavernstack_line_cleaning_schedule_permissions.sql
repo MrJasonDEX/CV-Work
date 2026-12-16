@@ -1,0 +1,1 @@
+grant insert,update,delete on public.line_cleaning_schedules to authenticated;

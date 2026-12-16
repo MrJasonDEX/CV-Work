@@ -307,6 +307,8 @@ function receiveOrder(id){
 }
 async function savePartialReceipt(id){
  const o=orders.find(x=>x.id===id);if(!o)return;
+ if(!manager())return toast('Manager access required to confirm a delivery.');
+ const payload=[],uploaded=[];
  for(const i of o.purchase_order_items||[]){
   const input=document.getElementById('receive-'+i.id);if(!input)continue;
   const received=Number(input.value),previous=Number(i.quantity_received||0),ordered=Number(i.quantity_ordered||0);
@@ -317,19 +319,14 @@ async function savePartialReceipt(id){
    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10485760)return toast('Delivery photos must be JPG, PNG or WebP up to 10 MB.');
    photoPath=workspace+'/'+(o.venue_id||venue.id)+'/delivery-issues/'+crypto.randomUUID()+'-'+file.name.replace(/[^A-Za-z0-9._-]/g,'_').slice(-80);
    const upload=await db.storage.from('tavernstack-documents').upload(photoPath,file,{cacheControl:'3600',upsert:false,contentType:file.type});
-   if(upload.error)return toast(upload.error.message);
+   if(upload.error){if(uploaded.length)await db.storage.from('tavernstack-documents').remove(uploaded);return toast(upload.error.message)}
+   uploaded.push(photoPath);
   }
-  const delta=received-previous;
-  if(delta>0){const movement=await db.rpc('record_stock_movement',{p_product_id:i.product_id,p_venue_id:o.venue_id||venue?.id||null,p_movement_type:'delivery',p_quantity_delta:delta,p_note:'Received purchase order '+o.id});if(movement.error)return toast(movement.error.message);}
-  const upd=await db.from('purchase_order_items').update({quantity_received:received,delivery_issue:issue,delivery_issue_notes:notes,credit_note_required:credit,issue_photo_path:photoPath}).eq('id',i.id).eq('workspace_id',workspace);
-  if(upd.error)return toast(upd.error.message);
+  payload.push({item_id:i.id,quantity_received:received,delivery_issue:issue,delivery_issue_notes:notes,credit_note_required:credit,issue_photo_path:photoPath});
  }
- const allReceived=(o.purchase_order_items||[]).every(i=>Number(document.getElementById('receive-'+i.id)?.value||i.quantity_received||0)>=Number(i.quantity_ordered||0));
- const anyReceived=(o.purchase_order_items||[]).some(i=>Number(document.getElementById('receive-'+i.id)?.value||i.quantity_received||0)>0);
- const status=allReceived?'received':anyReceived?'part_received':o.status;
- const done=await db.from('purchase_orders').update({status,received_at:allReceived?new Date().toISOString():null}).eq('id',id).eq('workspace_id',workspace);
- if(done.error)return toast(done.error.message);
- closeModal();await refresh();toast(allReceived?'Delivery fully received and stock updated':anyReceived?'Partial delivery recorded and stock updated':'Delivery issues saved.');
+ const {data,error}=await db.rpc('record_purchase_order_receipt',{p_order_id:id,p_items:payload});
+ if(error){if(uploaded.length)await db.storage.from('tavernstack-documents').remove(uploaded);return toast(error.message)}
+ closeModal();await refresh();toast(data?.received?'Delivery fully received and stock updated':data?.part_received?'Partial delivery recorded and stock updated':'Delivery receipt saved.');
 }
 function supplierPage(){return `<div class="toolbar"><input id="supplierSearch" placeholder="Search suppliers…" oninput="filterSuppliers()"><button class="primary" onclick="supplierModal()">+ Add supplier</button></div><div class="grid two">${suppliers.map(s=>`<div class="card" data-supplier="${esc(s.name.toLowerCase())}"><h2>${esc(s.name)}</h2><p class="small muted">${esc(s.contact_name||'')} ${s.account_number?'· Account '+esc(s.account_number):''}</p><div class="small">${esc(s.email||s.order_email||'No email')}<br>${esc(s.phone||'')}</div><button style="margin-top:14px" onclick="supplierModal('${s.id}')">Edit supplier</button></div>`).join('')||'<div class="card empty">Add your supplier contacts to get started.</div>'}</div>`}
 function filterSuppliers(){const q=$('supplierSearch').value.toLowerCase();document.querySelectorAll('[data-supplier]').forEach(x=>x.style.display=x.dataset.supplier.includes(q)?'':'none')}

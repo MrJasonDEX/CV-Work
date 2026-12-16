@@ -2,39 +2,40 @@
    The only brand palette lives here. Keep all product styling on these tokens. */
 :root{
   color-scheme:light;
-  --ts-purple-950:#28164b;
-  --ts-purple-900:#382064;
-  --ts-purple-800:#4e2d89;
-  --ts-purple-700:#6039ad;
-  --ts-purple-600:#7047d7;
-  --ts-purple-500:#8060e5;
-  --ts-purple-400:#9b82ed;
-  --ts-purple-300:#c0aff5;
-  --ts-purple-200:#ddd3fa;
-  --ts-purple-100:#eee9fd;
-  --ts-purple-50:#f8f6ff;
+  /* TavernStack brand: confident teal, ink and clear neutral surfaces. */
+  --ts-purple-950:#102a32;
+  --ts-purple-900:#143c43;
+  --ts-purple-800:#15565a;
+  --ts-purple-700:#126b67;
+  --ts-purple-600:#147d78;
+  --ts-purple-500:#29948c;
+  --ts-purple-400:#58ada5;
+  --ts-purple-300:#a4d1cb;
+  --ts-purple-200:#cde5e1;
+  --ts-purple-100:#e6f2f0;
+  --ts-purple-50:#f3f8f7;
   --ts-white:#ffffff;
-  --ts-canvas:#fcfbff;
-  --ts-lilac:#f6f3fd;
-  --ts-lilac-strong:#f0ebfb;
-  --ts-border:#e8e2f3;
-  --ts-ink:#29243a;
-  --ts-muted:#777286;
-  --ts-subtle:#aaa5b8;
-  --ts-success:#16845b;
-  --ts-success-bg:#e8f7ef;
-  --ts-danger:#c34a5c;
-  --ts-danger-bg:#fff0f1;
-  --ts-warning:#a66a16;
-  --ts-warning-bg:#fff5e6;
-  --ts-shadow-sm:0 4px 14px rgba(62,39,110,.06);
-  --ts-shadow:0 12px 34px rgba(62,39,110,.09);
-  --ts-shadow-lg:0 24px 64px rgba(62,39,110,.13);
-  --ts-font:'DM Sans',system-ui,sans-serif;
-  --ts-display:'Manrope','DM Sans',sans-serif;
-  --ts-radius:18px;
-  --ts-radius-lg:24px;
-  --ts-purple:var(--ts-purple-600);
+  --ts-canvas:#f4f6f7;
+  --ts-lilac:#edf2f3;
+  --ts-lilac-strong:#e5ecee;
+  --ts-border:#d9e1e5;
+  --ts-ink:#172630;
+  --ts-muted:#52616b;
+  --ts-subtle:#687983;
+  --ts-success:#18794e;
+  --ts-success-bg:#e8f5ed;
+  --ts-danger:#b42318;
+  --ts-danger-bg:#fef0ee;
+  --ts-warning:#946200;
+  --ts-warning-bg:#fff5df;
+  --ts-shadow-sm:0 1px 3px rgba(16,42,50,.07),0 3px 10px rgba(16,42,50,.035);
+  --ts-shadow:0 8px 24px rgba(16,42,50,.08);
+  --ts-shadow-lg:0 18px 48px rgba(16,42,50,.12);
+  --ts-font:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --ts-display:'Inter',system-ui,sans-serif;
+  --ts-radius:12px;
+  --ts-radius-lg:16px;
+  --ts-purple:var(--ts-purple-700);
   --ts-purple-deep:var(--ts-purple-800);
   --ts-purple-soft:var(--ts-purple-100);
   --ts-paper:var(--ts-canvas);
@@ -326,3 +327,96 @@ body[data-site="app"] .modal{max-height:calc(100dvh - 32px);overflow:auto}
  body[data-site="app"] .dashboard-stats>.card{padding:13px}
  body[data-site="app"] .ts-top-tools .ts-icon-btn{width:38px;min-width:38px}
 }
+
+/* TavernStack business identity refresh — high-contrast, restrained, operational */
+body[data-site]{font-family:var(--ts-font);font-size:15px;line-height:1.55;color:var(--ts-ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body[data-site] .muted,body[data-site] .small.muted{color:var(--ts-muted)}
+body[data-site] .small{font-size:13px;line-height:1.5}
+body[data-site] .eyebrow{font-size:11px;letter-spacing:.08em;color:var(--ts-purple-700)}
+body[data-site] h1,body[data-site] h2,body[data-site] h3,body[data-site] h4{color:var(--ts-ink);letter-spacing:-.025em;line-height:1.25}
+body[data-site] button,body[data-site] input,body[data-site] select,body[data-site] textarea{font-family:var(--ts-font);font-size:14px}
+body[data-site] button{min-height:42px}
+body[data-site] input,body[data-site] select,body[data-site] textarea{color:var(--ts-ink);background:var(--ts-white);border-color:#cbd5da;border-radius:8px;min-height:44px}
+body[data-site] input::placeholder,body[data-site] textarea::placeholder{color:#687983;opacity:1}
+body[data-site] label{color:#40515c;font-size:13px;font-weight:650}
+body[data-site] a{color:var(--ts-purple-700)}
+body[data-site] a:hover{color:var(--ts-purple-900)}
+body[data-site] :focus-visible{outline:3px solid #58ada5!important;outline-offset:2px}
+body[data-site] .card,body[data-site] .table-wrap,body[data-site] .price-card,body[data-site] .feature-card,body[data-site] .role-card{background:var(--ts-white);border-color:var(--ts-border);box-shadow:var(--ts-shadow-sm);border-radius:var(--ts-radius)}
+body[data-site] .card h2,body[data-site] .section h2{font-size:18px;font-weight:720;letter-spacing:-.02em}
+body[data-site] th{background:#edf2f3;color:#40515c;font-size:11px;font-weight:750;letter-spacing:.04em}
+body[data-site] td{color:#273943;font-size:13px;line-height:1.45}
+body[data-site] .pill{background:var(--ts-purple-100);color:var(--ts-purple-900);font-size:11px;font-weight:750}
+body[data-site] .pill.green{background:var(--ts-success-bg);color:var(--ts-success)}
+body[data-site] .pill.red{background:var(--ts-danger-bg);color:var(--ts-danger)}
+body[data-site] .pill.amber{background:var(--ts-warning-bg);color:var(--ts-warning)}
+body[data-site] .notice{background:var(--ts-purple-50);border:1px solid var(--ts-purple-200);color:var(--ts-purple-900)}
+body[data-site] .notice.error{background:var(--ts-danger-bg);border-color:#f4c7c2;color:var(--ts-danger)}
+body[data-site] button.primary,body[data-site] .btn-primary{background:var(--ts-purple-700);border-color:var(--ts-purple-700);color:#fff;box-shadow:none}
+body[data-site] button.primary:hover,body[data-site] .btn-primary:hover{background:var(--ts-purple-800);border-color:var(--ts-purple-800);color:#fff}
+body[data-site] button.soft{background:var(--ts-purple-100);border-color:var(--ts-purple-200);color:var(--ts-purple-900)}
+body[data-site] .text-action{color:var(--ts-purple-700);font-weight:700}
+body[data-site="app"]{background:var(--ts-canvas);color:var(--ts-ink)}
+body[data-site="app"] .side{background:#172a34;border-color:#172a34;box-shadow:none}
+body[data-site="app"] .side .brand{color:#fff}
+body[data-site="app"] .side .brand span{color:#a9d4ce}
+body[data-site="app"] .side-tag{color:#aab9c1}
+body[data-site="app"] .side-workspace{background:#223943;border:1px solid #38515a;color:#e2eeef}
+body[data-site="app"] .workspace-dot{background:#58ada5;box-shadow:none}
+body[data-site="app"] .nav-label{color:#aab9c1;font-size:10px;letter-spacing:.09em}
+body[data-site="app"] .nav button{color:#d1dce1;font-size:13px;font-weight:550}
+body[data-site="app"] .nav button:hover{background:#263f49;color:#fff}
+body[data-site="app"] .nav button.active{background:#28534f;color:#fff;box-shadow:inset 3px 0 #58ada5}
+body[data-site="app"] .nav-icon{color:inherit}
+body[data-site="app"] .nav-search{background:#203640;border-color:#405760;color:#dce7e9}
+body[data-site="app"] .nav-search input{background:transparent;color:#fff}
+body[data-site="app"] .nav-search input::placeholder{color:#b8c6cb}
+body[data-site="app"] .nav-search kbd{color:#d1dce1;border-color:#50646c}
+body[data-site="app"] .side-foot{border-color:#40515b}
+body[data-site="app"] .side-foot .muted{color:#c2cfd4!important}
+body[data-site="app"] .side-foot button{background:#223943;border-color:#50646c;color:#fff}
+body[data-site="app"] .main{background:var(--ts-canvas);padding:30px 34px}
+body[data-site="app"] .top{border-bottom:1px solid var(--ts-border);padding-bottom:18px}
+body[data-site="app"] .top h1{font-size:clamp(24px,2vw,30px);font-weight:760;color:var(--ts-ink);letter-spacing:-.035em}
+body[data-site="app"] .top .small{color:var(--ts-muted)}
+body[data-site="app"] .welcome-panel{background:#fff;border:1px solid var(--ts-border);border-left:4px solid var(--ts-purple-700);color:var(--ts-ink);box-shadow:var(--ts-shadow-sm);padding:26px 28px}
+body[data-site="app"] .welcome-panel .eyebrow{color:var(--ts-purple-800)}
+body[data-site="app"] .welcome-panel h2{color:var(--ts-ink);font-size:clamp(23px,2.3vw,29px);font-weight:760}
+body[data-site="app"] .welcome-panel p{color:var(--ts-muted);font-size:15px;line-height:1.55}
+body[data-site="app"] .welcome-mark{background:var(--ts-purple-700);color:#fff;border-radius:12px;box-shadow:none}
+body[data-site="app"] .dashboard-stats .stat-label{color:#52616b;font-size:11px;letter-spacing:.04em}
+body[data-site="app"] .dash-action{background:#fff;border:1px solid var(--ts-border);box-shadow:var(--ts-shadow-sm)}
+body[data-site="app"] .dash-action>span{background:var(--ts-purple-100);color:var(--ts-purple-800)}
+body[data-site="app"] .dash-action strong{color:var(--ts-ink);font-size:14px}
+body[data-site="app"] .dash-action small{color:var(--ts-muted);font-size:12px;line-height:1.45}
+body[data-site="app"] .ts-page-context{color:var(--ts-muted);font-size:14px}
+body[data-site="app"] .ts-icon-btn{background:#fff;color:#344852;border:1px solid var(--ts-border)}
+body[data-site="app"] .ts-icon-btn:hover{background:var(--ts-purple-50);color:var(--ts-purple-800)}
+body[data-site="app"] .ts-command{background:#fff;border:1px solid var(--ts-border);box-shadow:var(--ts-shadow-lg)}
+body[data-site="app"] .ts-command-item{color:var(--ts-ink);font-size:14px}
+body[data-site="app"] .ts-command-item:hover,body[data-site="app"] .ts-command-item:focus{background:var(--ts-purple-50)}
+body[data-site="app"] .ts-bottom-nav{background:#fff;border-top:1px solid var(--ts-border)}
+body[data-site="app"] .ts-bottom-nav button{color:#52616b}
+body[data-site="app"] .ts-bottom-nav button.active{color:var(--ts-purple-800)}
+body[data-site="app"] .toast{background:#172a34;color:#fff;border:1px solid #172a34}
+body[data-site="marketing"]{background:var(--ts-canvas);color:var(--ts-ink)}
+body[data-site="marketing"] .site-header{background:rgba(255,255,255,.96);border-color:var(--ts-border)}
+body[data-site="marketing"] .announcement{background:#172a34;color:#e6f2f0}
+body[data-site="marketing"] .hero{background:#fff;color:var(--ts-ink)}
+body[data-site="marketing"] .hero h1,body[data-site="marketing"] .section-head h2,body[data-site="marketing"] .closing-panel h2{color:var(--ts-ink)}
+body[data-site="marketing"] .hero h1 em{color:var(--ts-purple-700)}
+body[data-site="marketing"] .brand-mark{background:var(--ts-purple-700);color:#fff}
+body[data-site="marketing"] .brand-mark svg{color:#fff}
+body[data-site="marketing"] .nav-links{color:#40515c}
+body[data-site="marketing"] .nav-links a:hover{color:var(--ts-purple-700)}
+body[data-site="marketing"] .feature-card,body[data-site="marketing"] .expansion-card,body[data-site="marketing"] .role-card,body[data-site="marketing"] .price-card{background:#fff;border-color:var(--ts-border);box-shadow:var(--ts-shadow-sm)}
+body[data-site="marketing"] .request-form label{color:#40515c}
+body[data-site="marketing"] .request-form input,body[data-site="marketing"] .request-form select,body[data-site="marketing"] .request-form textarea{background:#fff;color:var(--ts-ink);border-color:#bdcbd1}
+@media(max-width:760px){
+ body[data-site="app"] .main{padding:calc(12px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom))}
+ body[data-site="app"] .top{background:var(--ts-canvas)}
+ body[data-site="app"] .welcome-panel{padding:19px}
+ body[data-site="app"] .welcome-panel h2{font-size:22px}
+ body[data-site="app"] .ts-bottom-nav{box-shadow:0 -3px 16px rgba(16,42,50,.08)}
+}
+@media(prefers-reduced-motion:reduce){body[data-site] *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

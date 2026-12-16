@@ -255,3 +255,74 @@ body[data-site="app"] .side-backdrop{background:rgba(40,22,75,.35)}
 
 .rota-day-dragover{border-color:var(--ts-purple-500);background:var(--ts-purple-50);box-shadow:inset 0 0 0 2px var(--ts-purple-200)}.rota-shift[draggable=true]{cursor:grab}.rota-shift[draggable=true]:active{cursor:grabbing}
 @media print{body{background:#fff!important;color:#111!important}.sidebar,.topbar,.mobile-nav,.bottom-nav,#toast,.toolbar button,button{display:none!important}.main{margin:0!important;width:100%!important;max-width:none!important}#content{padding:0!important}.card{box-shadow:none!important;border:1px solid #ddd!important;break-inside:avoid}.table-wrap{overflow:visible!important}table{font-size:9pt!important}}
+
+/* Product UX refinement — consistent hierarchy, responsive layouts and accessible controls */
+body[data-site="app"] .ts-page-context{margin-top:5px;max-width:760px;color:var(--ts-muted);font-size:13px;line-height:1.45}
+body[data-site="app"] .top .actions{gap:8px;flex-wrap:wrap}
+body[data-site="app"] .top .actions>button:not(.ts-icon-btn){background:var(--ts-white);border:1px solid var(--ts-border);color:var(--ts-purple-800)}
+body[data-site="app"] .top .actions>button:not(.ts-icon-btn):hover{background:var(--ts-purple-50);border-color:var(--ts-purple-300)}
+body[data-site="app"] .main>#content{min-width:0}
+body[data-site="app"] #content>.section{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:25px 0 12px}
+body[data-site="app"] #content>.section h2{margin:0;font-size:clamp(17px,1.7vw,21px)}
+body[data-site="app"] #content .grid{min-width:0}
+body[data-site="app"] #content .card{min-width:0}
+body[data-site="app"] #content .row{gap:12px}
+body[data-site="app"] #content .empty{padding:22px 16px;text-align:center;color:var(--ts-muted);background:var(--ts-lilac);border:1px dashed var(--ts-purple-200);border-radius:12px;line-height:1.55}
+body[data-site="app"] #content label{display:block;margin:13px 0 6px;font-size:12px;font-weight:750;color:var(--ts-muted)}
+body[data-site="app"] #content input:not([type=checkbox]):not([type=radio]),body[data-site="app"] #content select,body[data-site="app"] #content textarea{width:100%;max-width:100%}
+body[data-site="app"] #content button:focus-visible,body[data-site="app"] .ts-bottom-nav button:focus-visible{outline:3px solid var(--ts-purple-400);outline-offset:2px}
+body[data-site="app"] .ts-command-item{gap:12px}
+body[data-site="app"] .ts-command-item>span{display:flex;align-items:center;gap:10px}
+body[data-site="app"] .ts-command-item>span i{width:18px;color:var(--ts-purple-700)}
+body[data-site="app"] .ts-command-item small{white-space:nowrap}
+body[data-site="app"] .welcome-panel{display:flex;align-items:center;justify-content:space-between;gap:24px;box-shadow:var(--ts-shadow-sm)}
+body[data-site="app"] .welcome-panel>div{min-width:0}
+body[data-site="app"] .welcome-panel p{max-width:620px;line-height:1.6}
+body[data-site="app"] .welcome-mark{display:grid;place-items:center;flex:none;width:68px;height:68px;color:white}
+body[data-site="app"] .welcome-mark svg{width:42px;height:42px}
+body[data-site="app"] .dashboard-stats{gap:14px}
+body[data-site="app"] .dashboard-stats>.card{position:relative;overflow:hidden}
+body[data-site="app"] .dashboard-stats>.card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--ts-purple-300)}
+body[data-site="app"] .dashboard-stats .stat{font-family:var(--ts-display);font-size:clamp(25px,3vw,34px);font-weight:850;letter-spacing:-1px;color:var(--ts-ink);line-height:1.2;margin:9px 0 4px}
+body[data-site="app"] .dashboard-stats .stat-label{font-size:10px;letter-spacing:1px;font-weight:850;color:var(--ts-muted)}
+body[data-site="app"] .dashboard-stats .text-action{margin-top:12px;padding:0;border:0;background:none;box-shadow:none;min-height:32px;font-weight:800}
+body[data-site="app"] .dashboard-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body[data-site="app"] .dash-action{min-width:0;min-height:112px;padding:15px;text-align:left;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-content:center}
+body[data-site="app"] .dash-action>span{grid-row:1/3;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;font-size:18px}
+body[data-site="app"] .dash-action strong{align-self:end;font-size:13px;color:var(--ts-ink)}
+body[data-site="app"] .dash-action small{align-self:start;margin-top:4px;font-size:11px;color:var(--ts-muted);line-height:1.4}
+body[data-site="app"] .dashboard-bottom{gap:18px}
+body[data-site="app"] .dashboard-bottom>.card .row{padding:11px 0;border-bottom:1px solid var(--ts-border)}
+body[data-site="app"] .dashboard-bottom>.card .row:last-child{border-bottom:0}
+body[data-site="app"] .table-wrap{max-width:100%;overflow:auto}
+body[data-site="app"] #content table{min-width:620px}
+body[data-site="app"] .modal-bg{padding:16px;overflow:auto}
+body[data-site="app"] .modal{max-height:calc(100dvh - 32px);overflow:auto}
+@media(max-width:900px){
+ body[data-site="app"] .dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-site="app"] .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ body[data-site="app"] .top{align-items:flex-start;gap:10px}
+ body[data-site="app"] .top .actions{justify-content:flex-end}
+ body[data-site="app"] .ts-page-context{font-size:12px;max-width:44ch}
+ body[data-site="app"] .welcome-panel{align-items:flex-start;padding:19px;gap:12px}
+ body[data-site="app"] .welcome-mark{width:48px;height:48px;border-radius:13px}
+ body[data-site="app"] .welcome-mark svg{width:30px;height:30px}
+ body[data-site="app"] .dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body[data-site="app"] .dash-action{min-height:104px;padding:12px;grid-template-columns:32px minmax(0,1fr);column-gap:9px}
+ body[data-site="app"] .dash-action>span{width:32px;height:32px;font-size:15px}
+ body[data-site="app"] .dash-action strong{font-size:12px}
+ body[data-site="app"] .dash-action small{font-size:10px}
+ body[data-site="app"] .dashboard-bottom{grid-template-columns:1fr}
+ body[data-site="app"] .top .actions select{max-width:125px!important;min-width:100px!important}
+ body[data-site="app"] .top .actions>button:not(.ts-icon-btn){padding-inline:10px}
+ body[data-site="app"] .ts-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ body[data-site="app"] .ts-bottom-nav button{font-size:10px}
+}
+@media(max-width:390px){
+ body[data-site="app"] .dashboard-actions{grid-template-columns:1fr}
+ body[data-site="app"] .dashboard-stats{gap:8px}
+ body[data-site="app"] .dashboard-stats>.card{padding:13px}
+ body[data-site="app"] .ts-top-tools .ts-icon-btn{width:38px;min-width:38px}
+}

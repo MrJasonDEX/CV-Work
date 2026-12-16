@@ -1,4 +1,6 @@
 import { renderPageHeading } from "../../shared/page-heading.js";
+import { UK_PUB_CATALOGUE } from "../../modules/catalog/uk-pub-catalogue.js";
+import { parseCsv, suggestMapping, validateMappedRows, CSV_FIELDS, CSV_TEMPLATES } from "../../modules/imports/csv-import.js";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const gbp = value => new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(Number(value||0));
@@ -15,8 +17,10 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     '<p class="stock-feedback" id="stock-feedback" role="status" aria-live="polite"></p>'+
     '<div class="stock-summary" id="stock-summary"><div><span>Active items</span><strong>—</strong></div><div><span>Items to reorder</span><strong>—</strong></div><div><span>Stock value (ex VAT)</span><strong>—</strong></div></div>'+
     (canManage?'<section class="stock-panel" id="stock-add-panel" hidden><div class="stock-panel__heading"><div><h2>Add a stock item</h2><p>One shared catalogue across your company.</p></div><button class="stock-icon-button" id="stock-close" type="button" aria-label="Close"><i class="bi bi-x-lg"></i></button></div><form id="stock-product-form" class="stock-form">'+
-    '<label>Item name<input name="name" required maxlength="140" placeholder="e.g. Tennents Lager 50L"></label><label>Category<input name="category" maxlength="60" value="General"></label><label>SKU / product code<input name="sku" maxlength="80" placeholder="Optional"></label><label>Stock unit<input name="unit" required maxlength="24" value="unit" placeholder="bottle, keg, case"></label><label>Supplier<input name="supplier_name" maxlength="140" placeholder="Supplier name"></label><label>Cost price (ex VAT)<input name="cost_price_ex_vat" type="number" min="0" step="0.0001" value="0"></label><label>Selling price (inc VAT)<input name="selling_price_inc_vat" type="number" min="0" step="0.0001" value="0"></label><label>VAT rate<select name="vat_rate"><option value="20">20%</option><option value="5">5%</option><option value="0">0%</option></select></label><div class="stock-form__actions"><button class="stock-button" type="submit">Save stock item</button></div></form></section>':'')+
+    '<label>Item name<input name="name" required maxlength="140" placeholder="e.g. Tennents Lager 50L"></label><label>Category<input name="category" maxlength="60" value="General"></label><label>SKU / barcode<input name="sku" id="stock-sku" maxlength="80" placeholder="Scan or enter barcode"></label><div class="stock-form__actions"><button class="stock-button stock-button--light" type="button" id="stock-barcode-open"><i class="bi bi-upc-scan"></i> Scan barcode</button></div><label>Stock unit<input name="unit" required maxlength="24" value="unit" placeholder="bottle, keg, case"></label><label>Supplier<input name="supplier_name" maxlength="140" placeholder="Supplier name"></label><label>Cost price (ex VAT)<input name="cost_price_ex_vat" type="number" min="0" step="0.0001" value="0"></label><label>Selling price (inc VAT)<input name="selling_price_inc_vat" type="number" min="0" step="0.0001" value="0"></label><label>VAT rate<select name="vat_rate"><option value="20">20%</option><option value="5">5%</option><option value="0">0%</option></select></label><div class="stock-form__actions"><button class="stock-button" type="submit">Save stock item</button></div></form></section>':'')+
     '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Inventory</h2><p>Stock on hand is tracked separately at each venue.</p></div><span class="stock-count" id="stock-count">— items</span></div><div class="stock-filters"><label class="stock-search"><i class="bi bi-search"></i><input id="stock-search" type="search" placeholder="Search stock items…" aria-label="Search stock items"></label><select id="stock-category" aria-label="Filter category"><option value="">All categories</option></select><select id="stock-status" aria-label="Filter stock"><option value="all">All stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div><div class="stock-table-wrap"><table class="stock-table"><thead><tr><th>Item</th><th>Supplier</th><th>On hand</th><th>Reorder at</th><th>Cost ex VAT</th><th>Sell inc VAT</th><th>Status</th></tr></thead><tbody id="stock-rows"><tr><td colspan="7" class="stock-empty">Loading inventory…</td></tr></tbody></table></div><div class="stock-mobile-list" id="stock-mobile-list"></div></section>'+
+    '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Import existing data</h2><p>Bring stock, suppliers and supplier prices into TavernStack from a CSV file.</p></div><span class="stock-count">CSV import</span></div><div class="csv-import-toolbar"><label>Import type<select id="csv-target"><option value="stock">Stock products</option><option value="suppliers">Suppliers</option><option value="prices">Supplier prices</option></select></label><label>Choose CSV file<input id="csv-file" type="file" accept=".csv,text/csv"></label><div class="csv-template-actions"><button class="stock-button stock-button--light" type="button" data-csv-template="stock">Stock template</button><button class="stock-button stock-button--light" type="button" data-csv-template="suppliers">Supplier template</button><button class="stock-button stock-button--light" type="button" data-csv-template="prices">Price template</button></div></div><div id="csv-import-workspace"><p class="stock-empty">Choose a CSV file to map its columns, preview the rows and check errors before importing.</p></div></section>'+
+    '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>UK pub starter catalogue</h2><p>Quickly add common UK bar, cellar, snack and food lines to your company catalogue.</p></div><span class="stock-count">'+UK_PUB_CATALOGUE.length+' products</span></div><div class="catalogue-toolbar"><label class="stock-search"><i class="bi bi-search"></i><input id="catalogue-search" type="search" placeholder="Find a product…" aria-label="Search starter catalogue"></label><button class="stock-button stock-button--light" type="button" id="catalogue-select-all">Select visible</button><button class="stock-button" type="button" id="catalogue-add-selected">Add selected</button></div><div id="catalogue-list" class="catalogue-list"></div><p class="stock-feedback" id="catalogue-feedback" role="status" aria-live="polite"></p></section>'+
     '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Record a stock movement</h2><p>Log deliveries, wastage and adjustments.</p></div></div><form id="stock-movement-form" class="stock-movement-form"><label>Stock item<select name="product_id" id="movement-product" required><option value="">Choose an item</option></select></label><label>Movement<select name="movement_type"><option value="delivery">Delivery received (+)</option><option value="wastage">Wastage / breakage (−)</option><option value="adjustment">Stock correction (+)</option></select></label><label>Quantity<input name="quantity" type="number" min="0.001" step="0.001" required placeholder="0.000"></label><label>Note<input name="note" maxlength="500" placeholder="Optional reference"></label><button class="stock-button" type="submit">Record movement</button></form></section>'+
     '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Recent movements</h2><p>Latest stock activity at this venue.</p></div></div><div id="stock-movements"><p class="stock-empty">Loading movements…</p></div></section>'+
 
@@ -26,16 +30,121 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Purchase orders</h2><p>Build an order, review the totals, then send it using your supplier’s preferred method.</p></div><span class="stock-count" id="purchase-order-count">— orders</span></div><div id="purchase-feedback" class="stock-feedback" role="status" aria-live="polite"></div>' +
     (canManage?'<form id="purchase-order-form" class="stock-form purchase-order-form"><label>Supplier<select name="supplier_id" id="po-supplier" required><option value="">Choose supplier</option></select></label><label>Expected delivery<input name="expected_delivery_date" type="date"></label><div id="po-line-items" class="po-line-items"><div class="po-line-row"><label>Product<select name="product_id" class="po-product" required><option value="">Choose product</option></select></label><label>Quantity<input name="ordered_quantity" class="po-quantity" type="number" min="0.001" step="0.001" required></label><label>Unit cost (ex VAT)<input name="unit_cost_ex_vat" class="po-cost" type="number" min="0" step="0.0001" required></label><label>VAT rate<select name="vat_rate" class="po-vat"><option value="20">20%</option><option value="5">5%</option><option value="0">0%</option></select></label></div></div><button class="stock-button stock-button--light" id="po-add-line" type="button"><i class="bi bi-plus-lg"></i> Add another product</button><label class="purchase-order-notes">Order notes<input name="notes" maxlength="1000" placeholder="Delivery instructions"></label><div class="purchase-order-suggestion" id="purchase-suggestions"></div><div class="stock-form__actions"><button class="stock-button" type="submit">Create draft order</button></div></form>':'')+
     '<div id="purchase-order-list"><p class="stock-empty">Loading purchase orders…</p></div></section>' +
-    '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Stocktakes</h2><p>Count what is physically on the shelves and reconcile the difference.</p></div>'+(canManage?'<button class="stock-button" id="stocktake-start" type="button"><i class="bi bi-clipboard2-check"></i> Start stocktake</button>':'')+'</div><div id="stocktake-feedback" class="stock-feedback" role="status" aria-live="polite"></div><div id="stocktake-list"><p class="stock-empty">Loading stocktakes…</p></div><div id="stocktake-editor" hidden></div></section>';
+    '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Stocktakes</h2><p>Count what is physically on the shelves and reconcile the difference.</p></div>'+(canManage?'<button class="stock-button" id="stocktake-start" type="button"><i class="bi bi-clipboard2-check"></i> Start stocktake</button>':'')+'</div><div id="stocktake-feedback" class="stock-feedback" role="status" aria-live="polite"></div><div id="stocktake-list"><p class="stock-empty">Loading stocktakes…</p></div><div id="stocktake-editor" hidden></div></section>'+'<div class="barcode-dialog" id="barcode-dialog" hidden><div class="barcode-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="barcode-title"><div class="stock-panel__heading"><div><h2 id="barcode-title">Scan a product barcode</h2><p>Point the rear camera at the barcode. Product details are looked up from Open Food Facts.</p></div><button type="button" class="stock-icon-button" id="barcode-close" aria-label="Close scanner"><i class="bi bi-x-lg"></i></button></div><div id="barcode-reader"></div><p id="barcode-feedback" class="stock-feedback" role="status" aria-live="polite"></p></div></div>';
 
   const feedback=root.querySelector("#stock-feedback"), rows=root.querySelector("#stock-rows"), mobile=root.querySelector("#stock-mobile-list");
   const panel=root.querySelector("#stock-add-panel"), search=root.querySelector("#stock-search"), category=root.querySelector("#stock-category"), status=root.querySelector("#stock-status");
-  let products=[], levels=new Map(), activeStocktake=null;
+  let products=[], levels=new Map(), activeStocktake=null, csvImportState=null, barcodeScanner=null;
   const say=(message,ok=false)=>{feedback.textContent=message;feedback.classList.toggle("is-success",ok);};
   root.querySelector("#stock-refresh").addEventListener("click",load);
   root.querySelector("#stocktake-start")?.addEventListener("click",startStocktake);
   root.querySelector("#stock-add")?.addEventListener("click",()=>{panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"});});
   root.querySelector("#stock-close")?.addEventListener("click",()=>panel.hidden=true);
+  const csvWorkspace=root.querySelector("#csv-import-workspace");
+  const csvTarget=root.querySelector("#csv-target"),csvFile=root.querySelector("#csv-file");
+  root.querySelectorAll("[data-csv-template]").forEach(button=>button.addEventListener("click",()=>{
+    const kind=button.dataset.csvTemplate,blob=new Blob([CSV_TEMPLATES[kind]],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="tavernstack-"+kind+"-template.csv";a.click();URL.revokeObjectURL(url);
+  }));
+  csvFile?.addEventListener("change",async()=>{
+    const file=csvFile.files?.[0];if(!file)return;
+    try{const parsed=parseCsv(await file.text());csvImportState={...parsed,type:csvTarget.value,mapping:suggestMapping(parsed.headers,CSV_FIELDS[csvTarget.value])};renderCsvMapping();}
+    catch(error){csvWorkspace.innerHTML='<p class="stock-error" role="alert">'+esc(error.message)+'</p>';}
+  });
+  csvTarget?.addEventListener("change",()=>{if(csvImportState){csvImportState.type=csvTarget.value;csvImportState.mapping=suggestMapping(csvImportState.headers,CSV_FIELDS[csvTarget.value]);renderCsvMapping();}});
+  function renderCsvMapping(){
+    if(!csvImportState)return;
+    const fields=CSV_FIELDS[csvImportState.type],mapping=csvImportState.mapping;
+    csvWorkspace.innerHTML='<div class="csv-map-grid">'+fields.map(field=>'<label>'+esc(field.label)+(field.required?' <span aria-label="required">*</span>':'')+'<select data-csv-map="'+field.key+'"><option value="">Do not import</option>'+csvImportState.headers.map(h=>'<option value="'+esc(h)+'" '+(mapping[field.key]===h?'selected':'')+'>'+esc(h)+'</option>').join("")+'</select></label>').join("")+'</div><div class="csv-preview-head"><strong>Preview · '+csvImportState.rows.length+' rows</strong><span id="csv-valid-count"></span></div><div id="csv-preview"></div><div id="csv-errors"></div><button type="button" class="stock-button" id="csv-import-button">Import valid rows</button>';
+    csvWorkspace.querySelectorAll("[data-csv-map]").forEach(select=>select.addEventListener("change",()=>{mapping[select.dataset.csvMap]=select.value;renderCsvPreview();}));
+    csvWorkspace.querySelector("#csv-import-button").addEventListener("click",importCsvRows);
+    renderCsvPreview();
+  }
+  function renderCsvPreview(){
+    if(!csvImportState)return;
+    const fields=CSV_FIELDS[csvImportState.type],checked=validateMappedRows(csvImportState.rows,fields,csvImportState.mapping,csvImportState.type);
+    const requiredMissing=fields.filter(f=>f.required&&!csvImportState.mapping[f.key]);
+    const invalid=checked.filter(row=>row.errors.length);
+    csvWorkspace.querySelector("#csv-valid-count").textContent=(checked.length-invalid.length)+" valid · "+invalid.length+" with errors";
+    csvWorkspace.querySelector("#csv-preview").innerHTML='<div class="stock-table-wrap"><table class="stock-table csv-preview-table"><thead><tr>'+fields.map(f=>'<th>'+esc(f.label)+'</th>').join("")+'<th>Check</th></tr></thead><tbody>'+checked.slice(0,8).map(row=>'<tr>'+fields.map(f=>'<td>'+esc(row.values[f.key])+'</td>').join("")+'<td>'+(row.errors.length?'<span class="stock-state stock-state--out">Error</span>':'<span class="stock-state stock-state--ok">Ready</span>')+'</td></tr>').join("")+'</tbody></table></div>';
+    csvWorkspace.querySelector("#csv-errors").innerHTML=(requiredMissing.length?'<p class="stock-error">Map the required column(s): '+requiredMissing.map(f=>esc(f.label)).join(", ")+'.</p>':'')+(invalid.length?'<div class="csv-error-list"><strong>Rows to correct</strong>'+invalid.slice(0,20).map(row=>'<p>Row '+row.index+': '+esc(row.errors.join("; "))+'</p>').join("")+'</div>':'');
+    csvWorkspace.querySelector("#csv-import-button").disabled=!!requiredMissing.length||checked.length===invalid.length;
+  }
+  async function importCsvRows(){
+    const button=csvWorkspace.querySelector("#csv-import-button"),fields=CSV_FIELDS[csvImportState.type],checked=validateMappedRows(csvImportState.rows,fields,csvImportState.mapping,csvImportState.type);
+    const valid=checked.filter(row=>!row.errors.length);if(!valid.length)return;
+    button.disabled=true;button.textContent="Importing…";let imported=0,skipped=0;
+    const get=(r,k)=>r.values[k]||"";
+    if(csvImportState.type==="stock"){
+      const existing=new Set(products.map(p=>p.name.trim().toLowerCase()));
+      const rows=valid.filter(r=>{const name=get(r,"name").toLowerCase();if(existing.has(name)){skipped++;return false;}existing.add(name);return true;});
+      const payload=rows.map(r=>({company_id:companyId,name:get(r,"name"),category:get(r,"category")||"General",sku:get(r,"sku")||null,unit:get(r,"unit")||"unit",supplier_name:get(r,"supplier_name")||null,cost_price_ex_vat:Number(get(r,"cost_price_ex_vat")||0),selling_price_inc_vat:Number(get(r,"selling_price_inc_vat")||0),vat_rate:Number(get(r,"vat_rate")||20)}));
+      if(payload.length){const {data,error}=await client.from("stock_products").insert(payload).select("id");if(error){button.disabled=false;button.textContent="Import valid rows";csvWorkspace.querySelector("#csv-errors").innerHTML+='<p class="stock-error">'+esc(error.message)+'</p>';return;}const byName=new Map(payload.map((p,i)=>[p.name.toLowerCase(),data[i]?.id]));const stockRows=rows.map(r=>({company_id:companyId,venue_id:venue.id,product_id:byName.get(get(r,"name").toLowerCase()),quantity:Number(get(r,"quantity")||0),reorder_level:Number(get(r,"reorder_level")||0)})).filter(x=>x.product_id);if(stockRows.length){const result=await client.from("venue_stock").upsert(stockRows,{onConflict:"company_id,venue_id,product_id"});if(result.error){say("Products imported, but opening stock levels need attention: "+result.error.message);}}imported=payload.length;}
+    }else if(csvImportState.type==="suppliers"){
+      const existing=new Set(suppliers.map(p=>p.name.trim().toLowerCase()));
+      const payload=valid.filter(r=>{const name=get(r,"name").toLowerCase();if(existing.has(name)){skipped++;return false;}existing.add(name);return true;}).map(r=>({company_id:companyId,name:get(r,"name"),contact_name:get(r,"contact_name")||null,contact_email:get(r,"contact_email")||null,contact_phone:get(r,"contact_phone")||null,account_number:get(r,"account_number")||null,ordering_method:["email","phone","whatsapp","portal"].includes(get(r,"ordering_method").toLowerCase())?get(r,"ordering_method").toLowerCase():"email",ordering_email:get(r,"ordering_email")||null,ordering_phone:get(r,"ordering_phone")||null,ordering_url:get(r,"ordering_url")||null,delivery_days:get(r,"delivery_days").split(/[;,|]/).map(x=>x.trim()).filter(Boolean),minimum_order_value:Number(get(r,"minimum_order_value")||0)}));
+      if(payload.length){const {error}=await client.from("suppliers").insert(payload);if(error){button.disabled=false;button.textContent="Import valid rows";csvWorkspace.querySelector("#csv-errors").innerHTML+='<p class="stock-error">'+esc(error.message)+'</p>';return;}imported=payload.length;}
+    }else{
+      const [prodRes,suppRes]=await Promise.all([client.from("stock_products").select("id,name").eq("company_id",companyId),client.from("suppliers").select("id,name").eq("company_id",companyId)]);
+      if(prodRes.error||suppRes.error){say((prodRes.error||suppRes.error).message);button.disabled=false;return;}
+      const pmap=new Map(prodRes.data.map(p=>[p.name.trim().toLowerCase(),p.id])),smap=new Map(suppRes.data.map(p=>[p.name.trim().toLowerCase(),p.id]));
+      const payload=[];
+      for(const r of valid){const productId=pmap.get(get(r,"product_name").toLowerCase()),supplierId=smap.get(get(r,"supplier_name").toLowerCase());if(!productId||!supplierId){r.errors.push(!supplierId?"Supplier not found: "+get(r,"supplier_name"):"Product not found: "+get(r,"product_name"));skipped++;continue;}payload.push({company_id:companyId,supplier_id:supplierId,product_id:productId,supplier_product_code:get(r,"supplier_product_code")||null,pack_description:get(r,"pack_description")||null,unit_cost_ex_vat:Number(get(r,"unit_cost_ex_vat")),vat_rate:Number(get(r,"vat_rate")||20),minimum_quantity:Number(get(r,"minimum_quantity")||1),lead_days:Number(get(r,"lead_days")||0),is_active:true});}
+      if(payload.length){const {error}=await client.from("supplier_product_prices").upsert(payload,{onConflict:"company_id,supplier_id,product_id"});if(error){button.disabled=false;button.textContent="Import valid rows";csvWorkspace.querySelector("#csv-errors").innerHTML+='<p class="stock-error">'+esc(error.message)+'</p>';return;}imported=payload.length;}
+    }
+    csvWorkspace.innerHTML='<p class="stock-success" role="status">Imported '+imported+' row(s). '+skipped+' duplicate or unmatched row(s) skipped.</p><button type="button" class="stock-button stock-button--light" id="csv-import-another">Import another file</button>';
+    csvWorkspace.querySelector("#csv-import-another").addEventListener("click",()=>{csvImportState=null;csvFile.value="";csvWorkspace.innerHTML='<p class="stock-empty">Choose a CSV file to map its columns, preview the rows and check errors before importing.</p>';});
+    await load();await loadSuppliers();
+  }
+  const catalogueHost=root.querySelector("#catalogue-list"),catalogueSearch=root.querySelector("#catalogue-search"),catalogueFeedback=root.querySelector("#catalogue-feedback");
+  function renderCatalogue(){
+    const term=catalogueSearch.value.trim().toLowerCase();
+    const list=window.Fuse?new window.Fuse(UK_PUB_CATALOGUE,{keys:["name","category"],threshold:.35}).search(term).map(x=>x.item):(term?UK_PUB_CATALOGUE.filter(p=>(p.name+" "+p.category).toLowerCase().includes(term)):UK_PUB_CATALOGUE);
+    catalogueHost.innerHTML=list.map(p=>'<label class="catalogue-item"><input type="checkbox" data-catalogue-sku="'+esc(p.sku)+'"><span><strong>'+esc(p.name)+'</strong><small>'+esc(p.category)+' · '+esc(p.unit)+'</small></span></label>').join("")||'<p class="stock-empty">No matching products.</p>';
+  }
+  catalogueSearch.addEventListener("input",renderCatalogue);renderCatalogue();
+  root.querySelector("#catalogue-select-all").addEventListener("click",()=>catalogueHost.querySelectorAll("input[type=checkbox]").forEach(x=>x.checked=true));
+  root.querySelector("#catalogue-add-selected").addEventListener("click",async()=>{
+    const selected=[...catalogueHost.querySelectorAll("input:checked")].map(input=>UK_PUB_CATALOGUE.find(p=>p.sku===input.dataset.catalogueSku)).filter(Boolean);if(!selected.length){catalogueFeedback.textContent="Select at least one product.";return;}
+    const button=root.querySelector("#catalogue-add-selected");button.disabled=true;
+    const existing=new Set(products.map(p=>p.name.toLowerCase()));
+    const fresh=selected.filter(p=>!existing.has(p.name.toLowerCase()));
+    if(!fresh.length){catalogueFeedback.textContent="Those products are already in your catalogue.";button.disabled=false;return;}
+    const {data,error}=await client.from("stock_products").insert(fresh.map(p=>({company_id:companyId,name:p.name,category:p.category,sku:p.sku,unit:p.unit}))).select("id");
+    if(error){catalogueFeedback.textContent=error.message;button.disabled=false;return;}
+    const stockRows=data.map(item=>({company_id:companyId,venue_id:venue.id,product_id:item.id,quantity:0,reorder_level:0}));
+    const stockResult=await client.from("venue_stock").upsert(stockRows,{onConflict:"company_id,venue_id,product_id"});
+    if(stockResult.error){catalogueFeedback.textContent="Products added; opening stock rows need attention: "+stockResult.error.message;}
+    else catalogueFeedback.textContent="Added "+fresh.length+" products. Opening quantities are zero until you receive or count stock.";
+    button.disabled=false;await load();
+  });
+  async function stopBarcodeScanner(){
+    if(barcodeScanner){try{await barcodeScanner.stop();}catch{}try{await barcodeScanner.clear();}catch{}barcodeScanner=null;}
+    root.querySelector("#barcode-dialog").hidden=true;
+  }
+  async function openBarcodeScanner(){
+    const dialog=root.querySelector("#barcode-dialog"),feedback=root.querySelector("#barcode-feedback");dialog.hidden=false;feedback.textContent="Starting camera…";
+    if(!window.Html5Qrcode){feedback.textContent="The barcode scanner library could not load. Refresh the page and try again.";return;}
+    try{
+      barcodeScanner=new window.Html5Qrcode("barcode-reader");
+      await barcodeScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:140},formatsToSupport:[window.Html5QrcodeSupportedFormats.EAN_13,window.Html5QrcodeSupportedFormats.EAN_8,window.Html5QrcodeSupportedFormats.UPC_A,window.Html5QrcodeSupportedFormats.UPC_E,window.Html5QrcodeSupportedFormats.CODE_128]},async code=>{
+        feedback.textContent="Found barcode "+code+". Looking up product…";await stopBarcodeScanner();
+        const form=root.querySelector("#stock-product-form");
+        if(form){
+          const sku=form.querySelector('[name="sku"]'),name=form.querySelector('[name="name"]');if(sku)sku.value=code;
+          try{const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,quantity,categories");const result=await response.json();if(result.status===1&&result.product){const p=result.product;name.value=[p.brands,p.product_name].filter(Boolean).join(" ").trim();if(!name.value)name.value=p.product_name||"";const categoryField=form.querySelector('[name="category"]');if(categoryField&&p.categories)categoryField.value=p.categories.split(",")[0].trim();feedback.textContent="Product details found. Check the name and category before saving.";}else feedback.textContent="Barcode saved. No Open Food Facts match; enter the product name manually.";}catch{feedback.textContent="Barcode saved. Product lookup is temporarily unavailable.";}
+          form.scrollIntoView({behavior:"smooth",block:"center"});
+        }else{
+          const product=products.find(p=>p.sku===code),line=product&&root.querySelector('[data-count-line="'+product.id+'"]');
+          if(line){line.querySelector(".stocktake-count")?.focus();feedback.textContent="Found "+product.name+". Enter the count.";}
+          else stocktakeSay("Barcode "+code+" is not in this venue's stock catalogue. Add it as a product first.");
+        }
+      });
+      feedback.textContent="Camera ready. Hold the barcode inside the frame.";
+    }catch(error){feedback.textContent="Camera unavailable: "+error.message+". Allow camera access and use HTTPS.";}
+  }
+  root.querySelector("#stock-barcode-open")?.addEventListener("click",openBarcodeScanner);
+  root.querySelector("#barcode-close")?.addEventListener("click",stopBarcodeScanner);
+
 
   root.querySelector("#stock-product-form")?.addEventListener("submit",async event=>{
     event.preventDefault();const form=event.currentTarget,button=form.querySelector("button[type=submit]");button.disabled=true;

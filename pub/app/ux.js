@@ -3,7 +3,7 @@
 const body=document.body;if(!body||body.dataset.site!=='app')return;
 const params=new URLSearchParams(location.search);if(params.get('signup')==='1')window.addEventListener('load',()=>{if(typeof window.showRegister==='function')window.showRegister()},{once:true});
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const navItems=()=>$$('.nav button[data-page]');
+const navItems=()=>$('.nav button[data-page]').filter(b=>!b.hidden);
 const icon=(name)=>'<i data-lucide="'+name+'" aria-hidden="true"></i>';
 const applyTheme=theme=>{body.dataset.theme=theme;try{localStorage.setItem('ts-theme',theme)}catch{}const b=$('#ts-theme-toggle');if(b){b.innerHTML=icon(theme==='dark'?'sun':'moon');b.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');b.title=b.getAttribute('aria-label')}window.lucide?.createIcons?.()};
 let saved;try{saved=localStorage.getItem('ts-theme')}catch{}applyTheme(saved|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));

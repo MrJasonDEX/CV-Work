@@ -91,6 +91,42 @@ export async function renderApp(root, context) {
   let currentPath = location.hash.slice(1) || "/dashboard";
   if (!getRoute(currentPath)) currentPath = "/dashboard";
 
+  function mobileTabbar() {
+    return '<nav class="mobile-tabbar" aria-label="Mobile navigation">' + visibleNav.map(item =>
+      '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + item.label + '</span></a>'
+    ).join("") + '</nav>';
+  }
+
+  function openCommandPalette() {
+    let dialog = root.querySelector("#command-palette");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.id = "command-palette";
+      dialog.className = "command-palette";
+      dialog.innerHTML = '<form method="dialog" class="command-palette__panel"><div class="command-palette__search"><i class="bi bi-search"></i><input id="command-search" type="search" placeholder="Search pages and actions…" autocomplete="off"><kbd>ESC</kbd></div><div id="command-results" class="command-palette__results"></div><p class="command-palette__hint">Navigate TavernStack · Ctrl K</p></form>';
+      root.append(dialog);
+      dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    }
+    const input = dialog.querySelector("#command-search");
+    const results = dialog.querySelector("#command-results");
+    const draw = () => {
+      const term = input.value.trim().toLowerCase();
+      const matches = visibleNav.filter(item => item.label.toLowerCase().includes(term));
+      results.innerHTML = matches.map(item => '<button type="button" data-command-route="' + item.path + '"><i class="bi ' + item.icon + '"></i><span>' + item.label + '</span><kbd>↵</kbd></button>').join("") || '<p class="command-palette__empty">No matching pages.</p>';
+      results.querySelectorAll("[data-command-route]").forEach(button => button.addEventListener("click", () => {
+        currentPath = button.dataset.commandRoute;
+        location.hash = currentPath;
+        dialog.close();
+        paint();
+      }));
+    };
+    input.value = "";
+    draw();
+    input.oninput = draw;
+    dialog.showModal();
+    requestAnimationFrame(() => input.focus());
+  }
+
   function paint() {
     const route = getRoute(currentPath);
     root.innerHTML = `
@@ -115,7 +151,7 @@ export async function renderApp(root, context) {
       localStorage.setItem(venueStorageKey, event.target.value);
       location.reload();
     });
-    root.querySelector("#company-switcher")?.addEventListener("change", event => {
+    root.querySelector("#command-open")?.addEventListener("click", openCommandPalette);\n    root.querySelector("#company-switcher")?.addEventListener("change", event => {
       localStorage.setItem(companyStorageKey, event.target.value);
       location.hash = "/dashboard";
       location.reload();
@@ -134,6 +170,12 @@ export async function renderApp(root, context) {
     });
   }
 
+  window.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      openCommandPalette();
+    }
+  });
   window.addEventListener("hashchange", () => {
     const nextHash = location.hash.slice(1) || "/dashboard";
     if (nextHash.startsWith("/invite/")) {

@@ -20,6 +20,13 @@
   <link href="../assets/css/team.css" rel="stylesheet">
   <link href="../assets/css/workspace.css" rel="stylesheet">
   <link href="../assets/css/stock.css" rel="stylesheet">
+  <style>
+    .boot-diagnostic{min-height:100vh;display:grid;place-items:center;padding:28px;background:#f4f5f6;color:#17232d;font-family:Arial,sans-serif}
+    .boot-diagnostic__card{width:min(100%,520px);padding:30px;background:#fff;border:1px solid #e1e5e8;border-radius:16px;box-shadow:0 12px 40px #17232d12}
+    .boot-diagnostic__mark{display:grid;place-items:center;width:44px;height:44px;margin-bottom:22px;border-radius:12px;background:#17232d;color:#e5bd72;font-weight:800;font-size:22px}
+    .boot-diagnostic h1{font-size:24px;margin:0 0 10px}.boot-diagnostic p{line-height:1.6;color:#56616b}
+    .boot-diagnostic a{color:#805c20;font-weight:700}.boot-diagnostic code{overflow-wrap:anywhere}
+  </style>
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -29,6 +36,43 @@
     </div>
   </div>
   <noscript><p class="noscript-message">TavernStack requires JavaScript to run.</p></noscript>
-  <script type="module" src="./src/main.js"></script>
+  <script>
+    (() => {
+      const root = document.getElementById("app");
+      const showFailure = (heading, detail) => {
+        if (window.__TAVERNSTACK_STARTED__) return;
+        const main = document.createElement("main");
+        main.className = "boot-diagnostic";
+        const card = document.createElement("section");
+        card.className = "boot-diagnostic__card";
+        const mark = document.createElement("div");
+        mark.className = "boot-diagnostic__mark";
+        mark.textContent = "T";
+        const title = document.createElement("h1");
+        title.textContent = heading;
+        const message = document.createElement("p");
+        message.textContent = detail;
+        const direct = document.createElement("p");
+        direct.innerHTML = 'Try the GitHub Pages address directly: <a href="https://mrjasondex.github.io/CV-Work/pub/app/?v=20261216-bootfix">Open direct app address</a>.';
+        card.append(mark, title, message, direct);
+        main.append(card);
+        root.replaceChildren(main);
+      };
+      window.__TAVERNSTACK_SHOW_BOOT_FAILURE__ = detail => showFailure("TavernStack could not start", detail);
+      window.addEventListener("error", event => {
+        if (!window.__TAVERNSTACK_STARTED__ && event.target && event.target !== window) {
+          showFailure("A TavernStack file failed to load", "The browser could not load " + (event.target.src || event.target.href || "one of the app files") + ". This usually indicates a missing file or a cached page.");
+        } else if (!window.__TAVERNSTACK_STARTED__ && event.message) {
+          showFailure("TavernStack hit a JavaScript error", event.message);
+        }
+      }, true);
+      window.setTimeout(() => {
+        if (!window.__TAVERNSTACK_STARTED__) {
+          showFailure("TavernStack's app script did not start", "The page arrived, but its JavaScript entry point did not run. This is a file delivery or browser cache problem, not a sign-in problem. Use the direct app address below to compare.");
+        }
+      }, 10000);
+    })();
+  </script>
+  <script type="module" src="./src/main.js?v=20261216-bootfix"></script>
 </body>
 </html>

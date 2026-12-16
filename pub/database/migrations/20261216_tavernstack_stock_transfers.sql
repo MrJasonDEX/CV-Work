@@ -45,7 +45,7 @@ grant select on public.stock_transfers,public.stock_transfer_lines to authentica
 create policy "Members read transfers for accessible venues" on public.stock_transfers
  for select to authenticated using(private.can_access_venue(company_id,from_venue_id) or private.can_access_venue(company_id,to_venue_id));
 create policy "Members read transfer lines for accessible venues" on public.stock_transfer_lines
- for select to authenticated using(exists(select 1 from public.stock_transfers t where t.id=transfer_id and t.company_id=company_id
+ for select to authenticated using(exists(select 1 from public.stock_transfers t where t.id=stock_transfer_lines.transfer_id and t.company_id=stock_transfer_lines.company_id
   and (private.can_access_venue(t.company_id,t.from_venue_id) or private.can_access_venue(t.company_id,t.to_venue_id))));
 
 create or replace function private.create_stock_transfer(p_company_id uuid,p_from_venue_id uuid,p_to_venue_id uuid,p_lines jsonb,p_notes text default null)
@@ -109,7 +109,7 @@ end; $function$;
 create or replace function private.receive_stock_transfer(p_transfer_id uuid,p_lines jsonb)
 returns void language plpgsql security definer set search_path='' as $function$
 declare v_transfer public.stock_transfers%rowtype;v_role text;v_line public.stock_transfer_lines%rowtype;v_item jsonb;
- v_received numeric;v_damaged numeric;v_short numeric;v_source numeric;v_destination numeric;v_notes text;v_count integer:=0;v_expected integer;
+ v_received numeric;v_damaged numeric;v_short numeric;v_source numeric;v_destination numeric;v_notes text;v_count integer:=0;v_expected integer;v_seen uuid[]:=array[]::uuid[];
 begin
  if auth.uid() is null then raise exception 'Sign in to receive a transfer.'; end if;
  if p_lines is null or jsonb_typeof(p_lines)<>'array' then raise exception 'Enter the quantities received.'; end if;
@@ -123,6 +123,8 @@ begin
  for v_item in select value from jsonb_array_elements(p_lines) loop
   select * into v_line from public.stock_transfer_lines where id=(v_item->>'line_id')::uuid and transfer_id=p_transfer_id for update;
   if not found then raise exception 'A receiving line does not belong to this transfer.'; end if;
+  if v_line.id=any(v_seen) then raise exception 'A transfer line can only be confirmed once.'; end if;
+  v_seen:=array_append(v_seen,v_line.id);
   v_received:=greatest(coalesce((v_item->>'received_quantity')::numeric,0),0);
   v_damaged:=greatest(coalesce((v_item->>'damaged_quantity')::numeric,0),0);
   v_short:=v_line.sent_quantity-v_received-v_damaged;

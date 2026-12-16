@@ -1,3 +1,5 @@
+const APP_URL = "https://alljason.co.uk/pub/app/";
+
 export function renderAuthPage(container, client) {
   container.innerHTML = `
     <main class="auth-layout">

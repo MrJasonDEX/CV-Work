@@ -2,3 +2,67 @@
 /* Stocktake workflow */
 .stocktake-list{display:grid;gap:0}.stocktake-list__row{display:flex;align-items:center;gap:12px;padding:12px 15px;border-top:1px solid var(--ts-border)}.stocktake-list__row>span:first-child{flex:1;min-width:0}.stocktake-list__row strong,.stocktake-list__row small{display:block}.stocktake-list__row strong{font-size:11px;color:var(--ts-ink)}.stocktake-list__row small{margin-top:4px;font-size:9px;color:var(--ts-muted)}.stocktake-editor__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 15px 8px}.stocktake-editor__head h3{margin:0;font:800 14px var(--ts-font-heading);color:var(--ts-ink)}.stocktake-editor__head p{margin:5px 0 0;font-size:10px;color:var(--ts-muted)}.stocktake-editor__actions{display:flex;justify-content:flex-end;padding:14px 15px;border-top:1px solid var(--ts-border)}.stocktake-count{width:90px;min-height:34px;padding:6px 8px;border:1px solid var(--ts-border);border-radius:6px;background:#fff;color:var(--ts-ink);font:inherit;font-size:11px}.stocktake-editor__head+.stock-table-wrap{border-top:1px solid var(--ts-border)}.stock-panel [hidden]{display:none!important}
 @media(max-width:680px){.stocktake-list__row{gap:7px;padding:11px 9px}.stocktake-list__row .stock-button{padding:7px 9px;font-size:9px}.stocktake-count{width:72px}.stocktake-editor__actions{justify-content:stretch}.stocktake-editor__actions .stock-button{width:100%}}
+
+/* Supplier and purchasing workspace */
+.stock-button{background:var(--ts-accent);border-color:var(--ts-accent);min-height:44px}
+.stock-button--light{background:#fff;color:var(--ts-accent);border-color:var(--ts-border)}
+.stock-button:hover{filter:brightness(.96)}
+.supplier-form,.purchase-order-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+.supplier-list,.supplier-pricebook,.purchase-order-list{padding:0 16px 16px}
+.supplier-list__items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.supplier-card{display:grid;gap:6px;padding:13px;border:1px solid var(--ts-border);border-radius:9px;background:#fff}
+.supplier-card>div{display:grid;gap:3px}
+.supplier-card strong,.supplier-price-row strong{font-size:12px;color:var(--ts-ink)}
+.supplier-card small,.supplier-price-row small{display:block;color:var(--ts-muted);font-size:10px}
+.supplier-card p{margin:0;color:var(--ts-text);font-size:11px;overflow-wrap:anywhere}
+.supplier-card>span{color:var(--ts-muted);font-size:10px}
+.supplier-pricebook{padding-top:14px;border-top:1px solid var(--ts-border)}
+.supplier-pricebook h3,.purchase-receive h3{margin:0 0 12px;color:var(--ts-ink);font:800 13px var(--ts-font-heading)}
+.supplier-price-list{display:grid;gap:0;margin-top:12px}
+.supplier-price-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ts-border)}
+.supplier-price-row b{white-space:nowrap;color:var(--ts-ink);font-size:12px}
+.supplier-price-row b small{display:inline;color:var(--ts-muted);font-weight:500}
+.purchase-order-suggestion{grid-column:1/-1;min-height:18px;color:var(--ts-muted);font-size:10px}
+.purchase-order-notes{grid-column:1/-1}
+.purchase-order-list{display:grid;gap:12px}
+.purchase-order-card{padding:15px;border:1px solid var(--ts-border);border-radius:10px;background:#fff}
+.purchase-order-card header,.purchase-order-card footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.purchase-order-card header>div{display:grid;gap:4px}
+.purchase-order-card header strong{font-size:12px;color:var(--ts-ink)}
+.purchase-order-card header small{font-size:10px;color:var(--ts-muted)}
+.purchase-order-card__totals{display:flex;flex-wrap:wrap;gap:14px;margin:13px 0;padding:10px 0;border-block:1px solid var(--ts-border);color:var(--ts-muted);font-size:10px}
+.purchase-order-card__totals b{color:var(--ts-ink)}
+.purchase-order-card__lines{display:grid;gap:8px;margin-bottom:13px}
+.purchase-order-card__lines>div{display:flex;justify-content:space-between;gap:10px;color:var(--ts-text);font-size:11px}
+.purchase-order-card__lines b{white-space:nowrap;color:var(--ts-ink)}
+.purchase-order-card footer{justify-content:flex-start;flex-wrap:wrap}
+.purchase-order-card footer .stock-button{min-height:40px}
+.purchase-receive{margin-top:14px;padding:14px;border-radius:9px;background:#faf8ff}
+.purchase-receive>p{color:var(--ts-muted);font-size:11px;line-height:1.5}
+.receipt-line{display:grid;grid-template-columns:1.5fr repeat(3,minmax(70px,.65fr));gap:9px;align-items:end;padding:12px 0;border-bottom:1px solid var(--ts-border)}
+.receipt-line>strong{grid-column:1/-1;color:var(--ts-ink);font-size:11px}
+.receipt-line>strong small{display:block;margin-top:3px;color:var(--ts-muted);font-weight:500}
+.receipt-line label,.receipt-notes{display:grid;gap:5px;color:var(--ts-muted);font-size:9px;font-weight:700}
+.receipt-line input:not([type=checkbox]),.receipt-notes input{width:100%;min-width:0;min-height:40px;padding:0 8px;border:1px solid var(--ts-border);border-radius:7px;background:#fff;color:var(--ts-text);font-size:11px}
+.receipt-line .receipt-credit,.receipt-line .receipt-photo{grid-column:span 2}
+.receipt-line .receipt-credit{display:flex;align-items:center;gap:7px;min-height:40px}
+.receipt-line .receipt-photo input{font-size:9px}
+.receipt-notes{margin:12px 0}
+.receipt-notes input{min-height:44px}
+@media(max-width:760px){
+ .supplier-form,.purchase-order-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .supplier-list__items{grid-template-columns:1fr}
+ .stock-form,.stock-movement-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stock-form__actions{grid-column:1/-1}
+ .receipt-line{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .receipt-line>strong{grid-column:1/-1}
+ .receipt-line>label:first-of-type{grid-column:1/-1}
+ .receipt-line .receipt-credit,.receipt-line .receipt-photo{grid-column:span 3}
+}
+@media(max-width:420px){
+ .supplier-form,.purchase-order-form{grid-template-columns:1fr}
+ .purchase-order-notes,.purchase-order-suggestion,.purchase-order-form .stock-form__actions{grid-column:1}
+ .stock-toolbar{align-items:flex-start;flex-direction:column}
+ .stock-toolbar>div:last-child{display:flex;width:100%;gap:8px}
+ .stock-toolbar button{flex:1}
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p14-phase11-reports";
+const CACHE_NAME = "tavernstack-shell-p15-phase11-calendar";
 const APP_ROOT = new URL("./", self.location.href);
 const CORE_FILES = [
   "./",
@@ -17,6 +17,7 @@ const CORE_FILES = [
   "../assets/css/operations.css",
   "../assets/css/compliance.css",
   "../assets/css/reports.css",
+  "../assets/css/calendar.css",
   "../assets/css/stock.css",
   "../assets/css/team.css",
   "../assets/css/tokens.css",
@@ -48,6 +49,7 @@ const CORE_FILES = [
   "./src/pages/operations/operations-page.js",
   "./src/pages/compliance/compliance-page.js",
   "./src/pages/reports/reports-page.js",
+  "./src/pages/reports/calendar-page.js",
   "./src/pages/dashboard/dashboard.js",
   "./src/pages/intelligence/invoices-waste-page.js",
   "./src/pages/onboarding/onboarding-page.js",

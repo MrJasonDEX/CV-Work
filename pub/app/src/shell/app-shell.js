@@ -67,31 +67,39 @@ export async function renderApp(root, context) {
     else sessionStorage.removeItem("tavernstack.pendingVenueCodeError");
   }
 
-  const { data: memberships, error: membershipError } = await client
-    .from("company_memberships")
-    .select("company_id, role, joined_at")
-    .eq("user_id", session.user.id)
-    .eq("status", "active")
-    .order("joined_at", { ascending: true });
-  if (membershipError) throw membershipError;
+  const offlineKey = "tavernstack.offlineWorkspace";
+  let memberships=null, companies=null, venues=null, offlineWorkspace=null;
+  try { offlineWorkspace=JSON.parse(localStorage.getItem(offlineKey)||"null"); } catch {}
+  const membershipResult = await client.from("company_memberships")
+    .select("company_id, role, joined_at").eq("user_id", session.user.id).eq("status", "active").order("joined_at", { ascending: true });
+  if (membershipResult.error) {
+    if (!navigator.onLine && offlineWorkspace?.user_id===session.user.id) {
+      memberships=offlineWorkspace.memberships||[];companies=offlineWorkspace.companies||[];venues=offlineWorkspace.venues||[];
+    } else throw membershipResult.error;
+  } else memberships=membershipResult.data||[];
   if (!memberships?.length) {
     renderOnboardingPage(root, client, session.user);
     return;
   }
 
-  const companyIds = [...new Set(memberships.map(item => item.company_id))];
-  const { data: companies, error: companiesError } = await client
-    .from("companies").select("id,name,lifecycle_status").in("id", companyIds).order("name");
-  if (companiesError) throw companiesError;
+  if (navigator.onLine) {
+    const companyIds = [...new Set(memberships.map(item => item.company_id))];
+    const companyResult = await client.from("companies").select("id,name,lifecycle_status").in("id", companyIds).order("name");
+    if (companyResult.error) throw companyResult.error;
+    companies=companyResult.data||[];
+  }
   const companyStorageKey = "tavernstack.company";
   const storedCompanyId = localStorage.getItem(companyStorageKey);
   const membership = memberships.find(item => item.company_id === storedCompanyId) || memberships[0];
   const company = (companies || []).find(item => item.id === membership.company_id) || null;
   if (membership.company_id !== storedCompanyId) localStorage.setItem(companyStorageKey, membership.company_id);
 
-  const { data: venues, error: venuesError } = await client
-    .from("venues").select("id,name,status").eq("company_id", membership.company_id).eq("status","active").order("name");
-  if (venuesError) throw venuesError;
+  if (navigator.onLine) {
+    const venueResult = await client.from("venues").select("id,name,status").eq("company_id", membership.company_id).eq("status","active").order("name");
+    if (venueResult.error) throw venueResult.error;
+    venues=venueResult.data||[];
+    localStorage.setItem(offlineKey,JSON.stringify({user_id:session.user.id,memberships,companies,venues,cached_at:new Date().toISOString()}));
+  }
   const availableVenues = venues || [];
   const venueStorageKey = "tavernstack.venue." + membership.company_id;
   const storedVenueId = localStorage.getItem(venueStorageKey);

@@ -71,6 +71,7 @@ function organiseNavigation(){
   {id:'business',label:'Business',hint:'Performance and workspace',icon:'chart-no-axes-combined',pages:['reports','venues','customer_centre','finance','settings','platform-enquiries']}
  ];
  const buttons=[...nav.querySelectorAll('button[data-page]')];
+ buttons.filter(b=>b.dataset.page==='suppliers').forEach(b=>b.hidden=true);
  const labels=new Map(groups.map(g=>[g.id,[]]));
  const assigned=new Set();
  groups.forEach(g=>buttons.forEach(b=>{if(g.pages.includes(b.dataset.page)){labels.get(g.id).push(b);assigned.add(b)}}));

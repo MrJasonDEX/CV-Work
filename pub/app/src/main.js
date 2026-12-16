@@ -2,6 +2,9 @@ import { renderApp } from "./shell/app-shell.js";
 import { getRuntimeConfig } from "./core/config.js";
 
 window.__TAVERNSTACK_STARTED__ = true;
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=ts-p0-1").catch(error => console.warn("TavernStack offline shell registration failed:", error)));
+}
 const root = document.querySelector("#app");
 
 function showStartupError(message) {

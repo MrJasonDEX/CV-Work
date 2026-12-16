@@ -1,6 +1,7 @@
 /* TavernStack workspace interaction layer — presentation only */
 (()=>{'use strict';
 const body=document.body;if(!body||body.dataset.site!=='app')return;
+const params=new URLSearchParams(location.search);if(params.get('signup')==='1')window.addEventListener('load',()=>{if(typeof window.showRegister==='function')window.showRegister()},{once:true});
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const navItems=()=>$$('.nav button[data-page]');
 const icon=(name)=>'<i data-lucide="'+name+'" aria-hidden="true"></i>';

@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p8-cellar-route";
+const CACHE_NAME = "tavernstack-shell-p9-people";
 const APP_ROOT = new URL("./", self.location.href);
 const CORE_FILES = [
   "./",
@@ -13,6 +13,7 @@ const CORE_FILES = [
   "../assets/css/recipes.css",
   "../assets/css/sales.css",
   "../assets/css/cellar.css",
+  "../assets/css/people.css",
   "../assets/css/stock.css",
   "../assets/css/team.css",
   "../assets/css/tokens.css",
@@ -40,6 +41,7 @@ const CORE_FILES = [
   "./src/modules/team/index.js",
   "./src/pages/auth/auth-page.js",
   "./src/pages/cellar/cellar-page.js",
+  "./src/pages/team/people-planning-page.js",
   "./src/pages/dashboard/dashboard.js",
   "./src/pages/intelligence/invoices-waste-page.js",
   "./src/pages/onboarding/onboarding-page.js",

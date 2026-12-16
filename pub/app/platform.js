@@ -28,7 +28,7 @@
    if(!await checkPlatformAdmin())return '<div class="notice error">Platform owner access required.</div>';
    const [plansRes,subsRes,workspacesRes,venuesRes,membersRes,activityRes,requestsRes]=await Promise.all([
      db.from('subscription_plans').select('*').order('sort_order'),
-     db.from('platform_subscription_accounts').select('*').order('created_at',{ascending:false}),
+     db.rpc('platform_list_subscriptions'),
      db.from('workspaces').select('id,name,created_at,created_by').order('created_at',{ascending:false}),
      db.from('venues').select('id,workspace_id,name,active'),
      db.from('workspace_members').select('workspace_id,user_id,role'),
@@ -73,7 +73,7 @@
  };
  window.platformEditSubscription=async function(workspaceId){
    if(!await checkPlatformAdmin())return msgP('Platform owner access required.');
-   const {data:sub,error}=await db.from('platform_subscription_accounts').select('*').eq('workspace_id',workspaceId).maybeSingle();
+   const {data:sub,error}=await db.rpc('platform_get_subscription',{p_workspace_id:workspaceId});
    const {data:w}=await db.from('workspaces').select('name').eq('id',workspaceId).maybeSingle();const {data:privateNotes}=await db.from('platform_company_notes').select('notes').eq('workspace_id',workspaceId).maybeSingle();
    if(error)return msgP(error.message);
    const plans=await db.from('subscription_plans').select('code,name').order('sort_order');

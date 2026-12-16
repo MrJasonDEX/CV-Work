@@ -59,7 +59,7 @@ export async function renderTeamPage(container, client, companyId, currentUser, 
     .eq("company_id", companyId)
     .order("joined_at", { ascending: true });
   if (memberError) {
-    membersEl.innerHTML = `<tr><td colspan="4" class="team-empty">We couldn't load your team. ${escapeHtml(memberError.message)}</td></tr>`;
+    membersEl.innerHTML = `<tr><td colspan="5" class="team-empty">We couldn't load your team. ${escapeHtml(memberError.message)}</td></tr>`;
   } else {
     const ids = [...new Set((members || []).map(member => member.user_id))];
     const { data: profiles, error: profileError } = ids.length

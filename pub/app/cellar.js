@@ -20,7 +20,7 @@ window.cellarPage=async function(){
  ]);
  const failed=[tapsR,cleanR,tempR,changesR,productsR].find(x=>x.error);
  if(failed)return '<div class="notice error">'+escC(failed.error.message)+'</div>';
- cellarProducts=productsR.data||[];
+ cellarProducts=productsR.data||[];window._cellarTapCache=tapsR.data||[];
  const taps=tapsR.data||[],clean=cleanR.data||[],temps=tempR.data||[],changes=changesR.data||[];
  const overdue=clean.filter(x=>x.next_due_at&&new Date(x.next_due_at)<new Date()).length;
  const alerts=temps.filter(x=>!x.in_range).length;

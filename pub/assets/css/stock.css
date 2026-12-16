@@ -66,3 +66,25 @@
  .stock-toolbar>div:last-child{display:flex;width:100%;gap:8px}
  .stock-toolbar button{flex:1}
 }
+
+.supplier-deals{margin-top:18px;padding-top:15px;border-top:1px solid var(--ts-border)}
+.supplier-deals h3{margin:0 0 12px;color:var(--ts-ink);font:800 13px var(--ts-font-heading)}
+.supplier-deal-form{grid-template-columns:repeat(3,minmax(0,1fr));padding-inline:0}
+.supplier-deal-list{display:grid;gap:8px}
+.supplier-deal-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid var(--ts-border);border-radius:8px;background:#fff}
+.supplier-deal-row>div{display:grid;gap:3px}
+.supplier-deal-row strong{color:var(--ts-ink);font-size:11px}
+.supplier-deal-row small{color:var(--ts-muted);font-size:9px}
+.supplier-deal-row>b{max-width:48%;color:var(--ts-accent);font-size:10px;text-align:right}
+.supplier-price-group{padding:10px 0;border-bottom:1px solid var(--ts-border)}
+.supplier-price-group>strong{display:block;margin-bottom:4px;color:var(--ts-ink);font-size:11px}
+.supplier-cheapest{display:inline-flex;align-items:center;gap:4px;margin-left:7px;color:#28734d;font-size:9px;font-style:normal;font-weight:700}
+.po-line-items{grid-column:1/-1;display:grid;gap:10px}
+.po-line-row{display:grid;grid-template-columns:1.5fr .7fr .9fr .7fr;gap:10px;padding:12px;border:1px solid var(--ts-border);border-radius:9px;background:#fcfbff}
+.po-line-row .stock-button{grid-column:1/-1;justify-self:start}
+.purchase-order-form>#po-add-line{justify-self:start}
+.purchase-delivery-history{display:grid;gap:4px;margin:10px 0;padding:9px 11px;border-radius:7px;background:#faf8ff}
+.purchase-delivery-history strong{color:var(--ts-ink);font-size:10px}
+.purchase-delivery-history small{color:var(--ts-muted);font-size:9px}
+@media(max-width:760px){.supplier-deal-form{grid-template-columns:repeat(2,minmax(0,1fr))}.po-line-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.supplier-deal-form{grid-template-columns:1fr}.po-line-row{grid-template-columns:1fr}.supplier-deal-row{align-items:flex-start;flex-direction:column}.supplier-deal-row>b{max-width:none;text-align:left}}

@@ -22,3 +22,10 @@ create policy platform_admins_read_venues on public.venues for select to authent
 -- Bootstrap the sole active workspace owner as the initial platform founder account.
 insert into public.platform_admins(user_id) select (array_agg(user_id))[1] from public.company_memberships where role='owner' and status='active' having count(*)=1 on conflict(user_id) do nothing;
 insert into public.platform_company_controls(company_id,plan_key,trial_ends_at,max_venues,max_members) select id,'trial',now()+interval '30 days',1,5 from public.companies on conflict(company_id) do nothing;
+-- Anonymous website requests are inserted only by the rate-limited Edge Function.
+create table if not exists public.platform_access_request_limits (
+ id uuid primary key default gen_random_uuid(), ip_hash text not null, window_started_at timestamptz not null,
+ request_count integer not null default 1, unique(ip_hash,window_started_at)
+);
+alter table public.platform_access_request_limits enable row level security;
+revoke all on public.platform_access_request_limits from anon,authenticated;

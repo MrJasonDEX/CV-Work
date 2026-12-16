@@ -115,7 +115,8 @@ export async function renderApp(root, context) {
     ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: container => renderCompliancePage(container, client, membership.company_id, venue, membership.role, session.user) }],
     ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderReportsPage(container, client, membership.company_id, venue, membership.role) }],
     ["/calendar", { title: "Events & briefings", description: "Plan events, supplier deliveries and public holidays.", render: container => renderCalendarPage(container, client, membership.company_id, venue, session.user) }],
-    ["/notifications", { title: "Notifications", description: "Your venue alerts and personal preferences.", render: container => renderNotificationsPage(container, client, membership.company_id, venue, session.user) }],\n    ["/platform", { title: "Platform admin", description: "Manage TavernStack companies and access requests.", render: container => renderPlatformAdminPage(container, client, session.user) }]
+    ["/notifications", { title: "Notifications", description: "Your venue alerts and personal preferences.", render: container => renderNotificationsPage(container, client, membership.company_id, venue, session.user) }],
+    ["/platform", { title: "Platform admin", description: "Manage TavernStack companies and access requests.", render: container => renderPlatformAdminPage(container, client, session.user) }]
   ];
   pages.forEach(([path, definition]) => registerRoute(path, definition));
   let currentPath = location.hash.slice(1) || "/dashboard";

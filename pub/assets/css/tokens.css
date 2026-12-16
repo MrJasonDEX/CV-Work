@@ -1,0 +1,22 @@
+:root {
+  color-scheme: light;
+  --ts-ink: #17232d;
+  --ts-ink-soft: #263744;
+  --ts-text: #1e2933;
+  --ts-muted: #64717c;
+  --ts-canvas: #f3f5f6;
+  --ts-surface: #ffffff;
+  --ts-border: #dfe5e8;
+  --ts-accent: #b9823f;
+  --ts-accent-soft: #f5ecdf;
+  --ts-success: #28734d;
+  --ts-warning: #966516;
+  --ts-danger: #b3443c;
+  --ts-radius-sm: 8px;
+  --ts-radius-md: 12px;
+  --ts-radius-lg: 18px;
+  --ts-shadow: 0 8px 28px rgba(23, 35, 45, .06);
+  --ts-sidebar-width: 264px;
+  --ts-font-body: "DM Sans", sans-serif;
+  --ts-font-heading: "Manrope", sans-serif;
+}

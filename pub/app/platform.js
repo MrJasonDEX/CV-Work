@@ -78,10 +78,10 @@
        '<div style="margin-top:14px"><div class="stat-label">MESSAGE / WHAT THEY NEED</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">'+(r.message?escp(r.message):'<span class="muted">No additional message supplied.</span>')+'</div></div>'+
        '<div style="margin-top:16px"><label for="requestNotes-'+r.id+'">Private follow-up notes</label><textarea id="requestNotes-'+r.id+'" rows="3" maxlength="5000" placeholder="Record when you contacted them, what was discussed and the next step…">'+escp(r.admin_notes||'')+'</textarea><div class="small muted">Only platform owners can see these notes.</div></div>'+
        '<div class="quick-actions" style="margin-top:12px">'+
-       '<a class="btn btn-primary" href="'+emailUrl+'">Email contact</a>'+
-       (r.phone?'<a class="btn btn-quiet" href="'+phoneUrl+'">Call contact</a>':'')+
+       '<a href="'+emailUrl+'" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:9px;background:var(--ts-subtle);color:var(--ts-ink);text-decoration:none;font-weight:750">Email contact</a>'+
+       (r.phone?'<a href="'+phoneUrl+'" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:9px;background:var(--ts-ink);color:var(--ts-border);text-decoration:none;font-weight:700">Call contact</a>':'')+
        '<button class="soft" onclick="platformSaveRequestNotes(\''+r.id+'\')">Save private notes</button>'+
-       '<select aria-label="Update enquiry status" onchange="platformUpdateAccessRequest(\''+r.id+'\',this.value)">'+['new','contacted','converted','closed'].map(s=>'<option value="'+s+'" '+(s===status?'selected':'')+'>'+s.replace('_',' ').replace(/^\\w/,x=>x.toUpperCase())+'</option>').join('')+'</select>'+
+       '<select aria-label="Update enquiry status" onchange="platformUpdateAccessRequest(\''+r.id+'\',this.value)">'+['new','contacted','converted','closed'].map(s=>'<option value="'+s+'" '+(s===status?'selected':'')+'>'+s.replace('_',' ').replace(/^\w/,x=>x.toUpperCase())+'</option>').join('')+'</select>'+
        '</div></article>';
    }).join('')||'<div class="card empty">No enquiries have been submitted yet. New homepage requests will appear here automatically.</div>';
    return '<div class="welcome-panel"><div><div class="eyebrow">TAVERNSTACK · OWNER INBOX</div><h2>Enquiries & feedback</h2><p>Every homepage access request, with contact details and private follow-up notes. You decide who to contact and when.</p></div><div class="welcome-mark">✉</div></div>'+

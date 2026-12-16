@@ -1,4 +1,9 @@
 /* TavernStack Expansion Suite · modular workforce, finance, operations and SaaS foundations */
+window.csvDownload=window.csvDownload||function(filename,rows){
+ const csv=(rows||[]).map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+};
 (()=>{
 const escv=v=>esc(v), val=id=>$(id)?.value||'', nval=id=>Number(val(id)||0), dayISO=d=>new Date(d).toLocaleDateString('en-CA');
 const card=(title,body)=>'<div class="card"><h2>'+title+'</h2>'+body+'</div>';

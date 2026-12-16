@@ -32,3 +32,12 @@
 .auth-join label{font-size:11px;font-weight:700;color:var(--ts-ink)}
 .auth-join input{width:100%;min-height:44px;padding:0 11px;border:1px solid var(--ts-border);border-radius:8px;background:#fff;color:var(--ts-text);font-size:13px;text-transform:uppercase}
 .auth-join p{margin:0;color:var(--ts-muted);font-size:10px;line-height:1.5}
+
+.auth-brand{background:linear-gradient(145deg,#fbfaff 0%,#f0ebff 100%);color:var(--ts-ink);border-right:1px solid var(--ts-border)}
+.auth-brand .brand-lockup{color:var(--ts-ink)}
+.auth-brand .brand-symbol{background:#fff;border-color:#e3daf8;color:var(--ts-accent)}
+.auth-brand__message h1{color:var(--ts-ink)}
+.auth-brand__message p,.auth-brand__foot{color:var(--ts-muted)}
+.welcome-tag,.section-kicker{color:var(--ts-accent)}
+.auth-submit{background:var(--ts-accent)}
+.auth-field input:focus{border-color:var(--ts-accent);box-shadow:0 0 0 3px rgba(121,86,216,.13)}

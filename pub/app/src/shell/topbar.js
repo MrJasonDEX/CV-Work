@@ -11,6 +11,7 @@ export function renderTopbar(config, user, role, companies = [], selectedCompany
     <header class="topbar">
       <div class="topbar-context"><span class="eyebrow">MANAGEMENT PANEL</span><strong>Your workspace</strong></div>
       <div class="topbar-actions">
+        <button class="icon-button command-open" id="command-open" type="button" aria-label="Open command palette" title="Search TavernStack (Ctrl+K)"><i class="bi bi-search"></i></button>
         ${companyControl}
         <span class="topbar-role">${roleLabel}</span>
         <div class="profile-menu">

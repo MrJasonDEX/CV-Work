@@ -1,40 +1,65 @@
 import { renderPageHeading } from "../../shared/page-heading.js";
 
-const setupSteps = [
-  { icon: "bi-buildings", title: "Set up your company", body: "Create your company profile and add the venues you manage.", action: "Company setup" },
-  { icon: "bi-people", title: "Invite your team", body: "Give owners, managers and staff the right level of access.", action: "Team setup" },
-  { icon: "bi-box-seam", title: "Build your stock list", body: "Add products, units, categories and supplier details.", action: "Stock setup" },
-  { icon: "bi-clipboard-check", title: "Prepare daily operations", body: "Create opening, closing and handover routines.", action: "Operations setup" }
+const steps = [
+  {key:"venue",icon:"bi-buildings",title:"Add your venue",body:"Complete your venue details and opening setup.",href:"#/workspace",tour:"Add and manage your venue details."},
+  {key:"stock",icon:"bi-box-seam",title:"Add your stock",body:"Import a list or choose from the UK pub catalogue.",href:"#/stock",tour:"Import products, use the starter catalogue or scan barcodes."},
+  {key:"team",icon:"bi-people",title:"Invite your team",body:"Give each person the correct access for their role.",href:"#/team",tour:"Invite managers and staff to the right venues."},
+  {key:"stocktake",icon:"bi-clipboard-check",title:"Complete your first stocktake",body:"Count what is physically in the venue.",href:"#/stock",tour:"Start a stocktake and record your physical quantities."}
 ];
 
-export function renderDashboard(container) {
-  container.innerHTML = `
-    ${renderPageHeading("Your venue at a glance", "A calm, practical workspace for running the pub.")}
-    <section class="welcome-panel">
-      <span class="welcome-tag">WELCOME TO TAVERNSTACK</span>
-      <h2>Your pub. One organised place.</h2>
-      <p>Bring stock, people and daily operations together. Start with the essentials and build your workspace around the way your venue actually runs.</p>
-    </section>
-    <section class="content-section" aria-labelledby="setup-title">
-      <div class="content-section__heading"><h2 id="setup-title">Build your workspace</h2><span>Getting started</span></div>
-      <div class="row g-3">
-        ${setupSteps.map((step, index) => `
-          <div class="col-12 col-sm-6 col-xl-3">
-            <article class="setup-card">
-              <div class="setup-card__icon"><i class="bi ${step.icon}"></i></div>
-              <h3><span class="text-secondary me-1">0${index + 1}</span> ${step.title}</h3>
-              <p>${step.body}</p>
-              <a href="#/settings" aria-label="${step.action}">Set up <i class="bi bi-arrow-right"></i></a>
-            </article>
-          </div>`).join("")}
-      </div>
-    </section>
-    <section class="content-section">
-      <div class="content-section__heading"><h2>Designed around the shift</h2><span>Core areas</span></div>
-      <div class="row g-3">
-        <div class="col-12 col-md-4"><article class="module-card"><h3><i class="bi bi-box-seam me-2 text-secondary"></i>Stock & purchasing</h3><p>Know what you have, what is moving and what needs ordered.</p></article></div>
-        <div class="col-12 col-md-4"><article class="module-card"><h3><i class="bi bi-people me-2 text-secondary"></i>People & shifts</h3><p>Keep your team, availability, rotas and approvals connected.</p></article></div>
-        <div class="col-12 col-md-4"><article class="module-card"><h3><i class="bi bi-clipboard-check me-2 text-secondary"></i>Operations & standards</h3><p>Make handovers, checks and maintenance part of the daily rhythm.</p></article></div>
-      </div>
-    </section>`;
+export function renderDashboard(container,client,companyId,venue,company) {
+  container.innerHTML=renderPageHeading("Your venue at a glance","A calm, practical workspace for running the pub.")+
+    '<section class="welcome-panel"><span class="welcome-tag">WELCOME TO TAVERNSTACK</span><h2>Your pub. One organised place.</h2><p>Bring stock, people and daily operations together. Start with the essentials and build your workspace around the way your venue actually runs.</p><button class="welcome-tour-button" type="button" id="start-guided-tour"><i class="bi bi-compass"></i> Take the quick tour</button></section>'+
+    '<section class="content-section" aria-labelledby="setup-title"><div class="content-section__heading"><h2 id="setup-title">Your getting-started checklist</h2><span id="setup-progress-label">Checking your setup…</span></div><div class="setup-progress"><div><span id="setup-progress-text">0 of 4 complete</span><strong id="setup-progress-percent">0%</strong></div><progress id="setup-progress-bar" max="4" value="0"></progress></div><div class="row g-3" id="setup-checklist">'+steps.map((step,index)=>'<div class="col-12 col-sm-6 col-xl-3"><article class="setup-card" data-tour="setup-'+step.key+'"><div class="setup-card__icon"><i class="bi '+step.icon+'"></i></div><h3><span class="text-secondary me-1">0'+(index+1)+'</span> '+step.title+'</h3><p>'+step.body+'</p><a href="'+step.href+'">Get started <i class="bi bi-arrow-right"></i></a><span class="setup-step-status" data-setup-status="'+step.key+'">Checking…</span></article></div>').join("")+'</div></section>'+
+    (company?.lifecycle_status==="trial"?'<section class="content-section"><div class="demo-data-panel"><div><strong>Explore with sample pub data</strong><p>Load clearly marked sample products and stock levels, then remove them in one click when you are ready.</p></div><div id="demo-data-actions"><button type="button" class="stock-button stock-button--light" id="demo-data-load">Load demo data</button></div></div></section>':'')+
+    '<section class="content-section"><div class="content-section__heading"><h2>Designed around the shift</h2><span>Core areas</span></div><div class="row g-3"><div class="col-12 col-md-4"><article class="module-card"><h3><i class="bi bi-box-seam me-2"></i>Stock & purchasing</h3><p>Know what you have, what is moving and what needs ordered.</p></article></div><div class="col-12 col-md-4"><article class="module-card"><h3><i class="bi bi-people me-2"></i>People & shifts</h3><p>Keep your team, availability, rotas and approvals connected.</p></article></div><div class="col-12 col-md-4"><article class="module-card"><h3><i class="bi bi-clipboard-check me-2"></i>Operations & standards</h3><p>Make handovers, checks and maintenance part of the daily rhythm.</p></article></div></div></section>';
+  async function loadChecklist(){
+    const [products,members,stocktakes]=await Promise.all([
+      client.from("stock_products").select("id",{count:"exact",head:true}).eq("company_id",companyId).eq("is_active",true),
+      client.from("company_memberships").select("user_id",{count:"exact",head:true}).eq("company_id",companyId).eq("status","active"),
+      venue?client.from("stocktakes").select("id",{count:"exact",head:true}).eq("company_id",companyId).eq("venue_id",venue.id).eq("status","completed"):Promise.resolve({count:0,error:null})
+    ]);
+    const status={venue:!!venue,stock:(products.count||0)>0,team:(members.count||0)>1,stocktake:(stocktakes.count||0)>0};
+    let done=0;
+    for(const step of steps){const complete=status[step.key];if(complete)done++;const node=container.querySelector('[data-setup-status="'+step.key+'"]');if(node){node.textContent=complete?"Complete":"Not started";node.classList.toggle("is-complete",complete);node.closest(".setup-card").classList.toggle("is-complete",complete);}}
+    const label=container.querySelector("#setup-progress-label"),text=container.querySelector("#setup-progress-text"),percent=container.querySelector("#setup-progress-percent"),bar=container.querySelector("#setup-progress-bar");
+    if(label)label.textContent=done===4?"Workspace ready":done+" of 4 complete";if(text)text.textContent=done+" of 4 complete";if(percent)percent.textContent=Math.round(done/4*100)+"%";if(bar)bar.value=done;
+  }
+  loadChecklist().catch(error=>{const label=container.querySelector("#setup-progress-label");if(label)label.textContent="Checklist temporarily unavailable";console.error(error);});
+  container.querySelector("#start-guided-tour")?.addEventListener("click",()=>{
+    if(!window.driver?.js?.driver){const label=container.querySelector("#setup-progress-label");if(label)label.textContent="Guided tour unavailable. Use the checklist below.";return;}
+    const tour=window.driver.js.driver({showProgress:true,allowClose:true,steps:[{element:".welcome-panel",popover:{title:"Welcome to TavernStack",description:"Your pub management workspace starts here."}},...steps.map(step=>({element:'[data-tour="setup-'+step.key+'"]',popover:{title:step.title,description:step.tour,side:"bottom"}}))]});
+    tour.drive();
+  });
+  const demoActions=container.querySelector("#demo-data-actions");
+  container.querySelector("#demo-data-load")?.addEventListener("click",async()=>{
+    const button=container.querySelector("#demo-data-load");button.disabled=true;button.textContent="Loading sample data…";
+    const {data:existing,error:existingError}=await client.from("stock_products").select("id").eq("company_id",companyId).like("sku","TS-DEMO-%").limit(1);
+    if(existingError){button.disabled=false;button.textContent="Load demo data";button.title=existingError.message;return;}
+    if(existing?.length){demoActions.innerHTML='<button type="button" class="stock-button stock-button--light" id="demo-data-remove">Remove demo data</button>';wireRemoveDemo();return;}
+    const {data:supplier,error:supplierError}=await client.from("suppliers").insert({company_id:companyId,name:"TavernStack Sample Supplier",account_number:"TS-DEMO",ordering_method:"email",delivery_days:["Monday","Thursday"],minimum_order_value:100}).select("id").single();
+    if(supplierError){button.disabled=false;button.textContent="Load demo data";button.title=supplierError.message;return;}
+    const samples=[["Tennents Lager 50L","Lager","keg",3,2,92.5],["Belhaven Best 50L","Ale","keg",1,2,88],["Guinness Draught 50L","Stout","keg",2,1,104],["Smirnoff Red Label 70cl","Vodka","bottle",7,4,15.25],["Gordons London Dry Gin 70cl","Gin","bottle",2,3,13.8],["Coca-Cola 24 x 330ml","Soft drinks","case",4,3,12.5],["Schweppes Slimline Tonic 24 x 200ml","Mixers","case",1,2,10.2],["Ready Salted Crisps 32 x 25g","Snacks","case",2,2,14.4]];
+    const {data:products,error:productError}=await client.from("stock_products").insert(samples.map((p,i)=>({company_id:companyId,name:p[0],category:p[1],unit:p[2],sku:"TS-DEMO-"+(i+1),supplier_name:"TavernStack Sample Supplier",cost_price_ex_vat:p[5]}))).select("id");
+    if(productError){await client.from("suppliers").delete().eq("id",supplier.id);button.disabled=false;button.textContent="Load demo data";button.title=productError.message;return;}
+    const stockRows=products.map((p,i)=>({company_id:companyId,venue_id:venue.id,product_id:p.id,quantity:samples[i][3],reorder_level:samples[i][4]}));
+    const {error:stockError}=await client.from("venue_stock").insert(stockRows);
+    if(stockError){button.disabled=false;button.textContent="Load demo data";button.title="Products added but sample stock could not be set: "+stockError.message;return;}
+    demoActions.innerHTML='<button type="button" class="stock-button stock-button--light" id="demo-data-remove">Remove demo data</button>';wireRemoveDemo();
+  });
+  function wireRemoveDemo(){
+    container.querySelector("#demo-data-remove")?.addEventListener("click",async()=>{
+      if(!confirm("Remove the TavernStack sample products, stock levels and sample supplier?"))return;
+      const button=container.querySelector("#demo-data-remove");button.disabled=true;button.textContent="Removing…";
+      const {data:demoProducts,error}=await client.from("stock_products").select("id").eq("company_id",companyId).like("sku","TS-DEMO-%");
+      if(error){button.disabled=false;button.textContent="Remove demo data";button.title=error.message;return;}
+      const ids=(demoProducts||[]).map(p=>p.id);
+      if(ids.length){const levels=await client.from("venue_stock").delete().eq("company_id",companyId).eq("venue_id",venue.id).in("product_id",ids);if(levels.error){button.disabled=false;button.textContent="Remove demo data";button.title=levels.error.message;return;}
+        const archived=await client.from("stock_products").update({is_active:false}).eq("company_id",companyId).in("id",ids);if(archived.error){button.disabled=false;button.textContent="Remove demo data";button.title=archived.error.message;return;}}
+      const supplier=await client.from("suppliers").delete().eq("company_id",companyId).eq("account_number","TS-DEMO");if(supplier.error){button.disabled=false;button.textContent="Remove demo data";button.title=supplier.error.message;return;}
+      demoActions.innerHTML='<button type="button" class="stock-button stock-button--light" id="demo-data-load">Load demo data</button>';
+      container.querySelector("#demo-data-load")?.addEventListener("click",()=>location.reload());
+      await loadChecklist();
+    });
+  }
 }

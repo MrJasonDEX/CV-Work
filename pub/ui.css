@@ -213,3 +213,9 @@ body[data-site="app"] .side-backdrop{background:rgba(40,22,75,.35)}
 #tsBarcodeOverlay .modal{max-width:520px;width:min(520px,94vw)}
 #tsHtml5Scanner video{border-radius:12px}
 @media(max-width:760px){.tabulator{font-size:12px}.tabulator .tabulator-cell{padding:8px 7px}}
+
+.subscription-banner{margin:14px 18px 18px;padding:13px 16px;border:1px solid var(--ts-purple-300);border-radius:12px;background:var(--ts-lilac);color:var(--ts-ink);line-height:1.55}
+.subscription-banner a{color:var(--ts-purple-800);font-weight:850;text-decoration:underline;text-underline-offset:3px}
+.subscription-banner strong{color:var(--ts-purple-900)}
+#app.subscription-readonly .subscription-banner{border-width:2px}
+@media(max-width:760px){.subscription-banner{margin:10px 12px 14px;font-size:13px}}

@@ -19,6 +19,13 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Inventory</h2><p>Stock on hand is tracked separately at each venue.</p></div><span class="stock-count" id="stock-count">— items</span></div><div class="stock-filters"><label class="stock-search"><i class="bi bi-search"></i><input id="stock-search" type="search" placeholder="Search stock items…" aria-label="Search stock items"></label><select id="stock-category" aria-label="Filter category"><option value="">All categories</option></select><select id="stock-status" aria-label="Filter stock"><option value="all">All stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div><div class="stock-table-wrap"><table class="stock-table"><thead><tr><th>Item</th><th>Supplier</th><th>On hand</th><th>Reorder at</th><th>Cost ex VAT</th><th>Sell inc VAT</th><th>Status</th></tr></thead><tbody id="stock-rows"><tr><td colspan="7" class="stock-empty">Loading inventory…</td></tr></tbody></table></div><div class="stock-mobile-list" id="stock-mobile-list"></div></section>'+
     '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Record a stock movement</h2><p>Log deliveries, wastage and adjustments.</p></div></div><form id="stock-movement-form" class="stock-movement-form"><label>Stock item<select name="product_id" id="movement-product" required><option value="">Choose an item</option></select></label><label>Movement<select name="movement_type"><option value="delivery">Delivery received (+)</option><option value="wastage">Wastage / breakage (−)</option><option value="adjustment">Stock correction (+)</option></select></label><label>Quantity<input name="quantity" type="number" min="0.001" step="0.001" required placeholder="0.000"></label><label>Note<input name="note" maxlength="500" placeholder="Optional reference"></label><button class="stock-button" type="submit">Record movement</button></form></section>'+
     '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Recent movements</h2><p>Latest stock activity at this venue.</p></div></div><div id="stock-movements"><p class="stock-empty">Loading movements…</p></div></section>'+
+
+    '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Suppliers</h2><p>Supplier contacts, ordering preferences and live price book.</p></div><button class="stock-button stock-button--light" id="supplier-refresh" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button></div><div id="supplier-feedback" class="stock-feedback" role="status" aria-live="polite"></div>' +
+    (canManage?'<form id="supplier-form" class="stock-form supplier-form"><label>Supplier name<input name="name" required maxlength="160" placeholder="e.g. Booker Wholesale"></label><label>Contact name<input name="contact_name" maxlength="120"></label><label>Contact email<input name="contact_email" type="email" maxlength="254"></label><label>Contact phone<input name="contact_phone" maxlength="40"></label><label>Account number<input name="account_number" maxlength="80"></label><label>Ordering method<select name="ordering_method"><option value="email">Email</option><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option><option value="portal">Supplier portal</option></select></label><label>Order email<input name="ordering_email" type="email" maxlength="254"></label><label>Order phone / WhatsApp<input name="ordering_phone" maxlength="40"></label><label>Portal URL<input name="ordering_url" type="url" maxlength="500" placeholder="https://"></label><label>Delivery days<input name="delivery_days" placeholder="Monday, Thursday"></label><label>Minimum order (£)<input name="minimum_order_value" type="number" min="0" step="0.01" value="0"></label><label>Delivery notes<input name="delivery_notes" maxlength="500"></label><div class="stock-form__actions"><button class="stock-button" type="submit">Add supplier</button></div></form>':'')+
+    '<div id="supplier-list" class="supplier-list"><p class="stock-empty">Loading suppliers…</p></div><div class="supplier-pricebook"><h3>Supplier price book</h3>'+(canManage?'<form id="supplier-price-form" class="stock-movement-form"><label>Supplier<select name="supplier_id" id="price-supplier" required><option value="">Choose supplier</option></select></label><label>Product<select name="product_id" id="price-product" required><option value="">Choose product</option></select></label><label>Unit cost (ex VAT)<input name="unit_cost_ex_vat" type="number" min="0" step="0.0001" required></label><label>VAT rate<select name="vat_rate"><option value="20">20%</option><option value="5">5%</option><option value="0">0%</option></select></label><button class="stock-button" type="submit">Save price</button></form>':'')+'<div id="supplier-price-list"><p class="stock-empty">Loading supplier prices…</p></div></div></section>' +
+    '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Purchase orders</h2><p>Build an order, review the totals, then send it using your supplier’s preferred method.</p></div><span class="stock-count" id="purchase-order-count">— orders</span></div><div id="purchase-feedback" class="stock-feedback" role="status" aria-live="polite"></div>' +
+    (canManage?'<form id="purchase-order-form" class="stock-form purchase-order-form"><label>Supplier<select name="supplier_id" id="po-supplier" required><option value="">Choose supplier</option></select></label><label>Expected delivery<input name="expected_delivery_date" type="date"></label><label>Product<select name="product_id" id="po-product" required><option value="">Choose product</option></select></label><label>Quantity<input name="ordered_quantity" id="po-quantity" type="number" min="0.001" step="0.001" required></label><label>Unit cost (ex VAT)<input name="unit_cost_ex_vat" id="po-cost" type="number" min="0" step="0.0001" required></label><label>VAT rate<select name="vat_rate" id="po-vat"><option value="20">20%</option><option value="5">5%</option><option value="0">0%</option></select></label><label class="purchase-order-notes">Order notes<input name="notes" maxlength="1000" placeholder="Delivery instructions"></label><div class="purchase-order-suggestion" id="purchase-suggestions"></div><div class="stock-form__actions"><button class="stock-button" type="submit">Create draft order</button></div></form>':'')+
+    '<div id="purchase-order-list"><p class="stock-empty">Loading purchase orders…</p></div></section>' +
     '<section class="stock-panel"><div class="stock-panel__heading"><div><h2>Stocktakes</h2><p>Count what is physically on the shelves and reconcile the difference.</p></div>'+(canManage?'<button class="stock-button" id="stocktake-start" type="button"><i class="bi bi-clipboard2-check"></i> Start stocktake</button>':'')+'</div><div id="stocktake-feedback" class="stock-feedback" role="status" aria-live="polite"></div><div id="stocktake-list"><p class="stock-empty">Loading stocktakes…</p></div><div id="stocktake-editor" hidden></div></section>';
 
   const feedback=root.querySelector("#stock-feedback"), rows=root.querySelector("#stock-rows"), mobile=root.querySelector("#stock-mobile-list");
@@ -120,5 +127,102 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     renderRows();
     await loadStocktakes();
   }
+
+  const supplierFeedback=root.querySelector("#supplier-feedback");
+  const purchaseFeedback=root.querySelector("#purchase-feedback");
+  const supplierSay=(message,ok=false)=>{supplierFeedback.textContent=message;supplierFeedback.classList.toggle("is-success",ok);};
+  const purchaseSay=(message,ok=false)=>{purchaseFeedback.textContent=message;purchaseFeedback.classList.toggle("is-success",ok);};
+  let suppliers=[];
+  root.querySelector("#supplier-refresh")?.addEventListener("click",loadSuppliers);
+  root.querySelector("#supplier-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector("button[type=submit]"),data=new FormData(form);button.disabled=true;
+    const days=String(data.get("delivery_days")||"").split(",").map(x=>x.trim()).filter(Boolean);
+    const payload={company_id:companyId,name:String(data.get("name")).trim(),contact_name:String(data.get("contact_name")||"").trim()||null,contact_email:String(data.get("contact_email")||"").trim()||null,contact_phone:String(data.get("contact_phone")||"").trim()||null,account_number:String(data.get("account_number")||"").trim()||null,ordering_method:data.get("ordering_method"),ordering_email:String(data.get("ordering_email")||"").trim()||null,ordering_phone:String(data.get("ordering_phone")||"").trim()||null,ordering_url:String(data.get("ordering_url")||"").trim()||null,delivery_days:days,minimum_order_value:Number(data.get("minimum_order_value")||0),delivery_notes:String(data.get("delivery_notes")||"").trim()||null};
+    const {error}=await client.from("suppliers").insert(payload);button.disabled=false;if(error){supplierSay(error.message);return;}form.reset();supplierSay("Supplier added.",true);await loadSuppliers();
+  });
+  root.querySelector("#supplier-price-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector("button[type=submit]"),data=new FormData(form);button.disabled=true;
+    const payload={company_id:companyId,supplier_id:data.get("supplier_id"),product_id:data.get("product_id"),unit_cost_ex_vat:Number(data.get("unit_cost_ex_vat")),vat_rate:Number(data.get("vat_rate")||20)};
+    const {error}=await client.from("supplier_product_prices").upsert(payload,{onConflict:"company_id,supplier_id,product_id"});button.disabled=false;
+    if(error){supplierSay(error.message);return;}supplierSay("Supplier price saved and price history updated.",true);form.reset();await loadSuppliers();
+  });
+  root.querySelector("#purchase-order-form")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector("button[type=submit]"),data=new FormData(form),product=products.find(p=>p.id===data.get("product_id"));
+    if(!product){purchaseSay("Choose a valid stock item.");return;}
+    button.disabled=true;
+    const reference="PO-"+new Date().toISOString().slice(2,10).replaceAll("-","")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+    const {data:order,error}=await client.from("purchase_orders").insert({company_id:companyId,venue_id:venue.id,supplier_id:data.get("supplier_id"),reference,status:"draft",expected_delivery_date:data.get("expected_delivery_date")||null,notes:String(data.get("notes")||"").trim()||null}).select("id").single();
+    if(error){button.disabled=false;purchaseSay(error.message);return;}
+    const {error:lineError}=await client.from("purchase_order_lines").insert({company_id:companyId,purchase_order_id:order.id,product_id:product.id,ordered_quantity:Number(data.get("ordered_quantity")),unit_cost_ex_vat:Number(data.get("unit_cost_ex_vat")),vat_rate:Number(data.get("vat_rate")||20)});
+    if(lineError){await client.from("purchase_orders").delete().eq("id",order.id);button.disabled=false;purchaseSay(lineError.message);return;}
+    button.disabled=false;form.reset();purchaseSay("Draft "+reference+" created. Review it below before submitting.",true);await loadPurchaseOrders();
+  });
+  root.querySelector("#po-supplier")?.addEventListener("change",async event=>{
+    const supplier=suppliers.find(x=>x.id===event.target.value),method=supplier?.ordering_method||"email";
+    root.querySelector("#purchase-suggestions").textContent=supplier?"Preferred ordering: "+method+". Minimum order: "+gbp(supplier.minimum_order_value)+".": "";
+  });
+  root.querySelector("#po-product")?.addEventListener("change",event=>{
+    const p=products.find(x=>x.id===event.target.value);if(!p)return;
+    root.querySelector("#po-cost").value=Number(p.cost_price_ex_vat||0).toFixed(4);root.querySelector("#po-vat").value=String(p.vat_rate??20);
+    const level=levels.get(p.id)||{quantity:0,reorder_level:0};const suggested=Math.max(0,Number(level.reorder_level)-Number(level.quantity));
+    root.querySelector("#po-quantity").value=suggested>0?suggested:"";
+  });
+  async function loadSuppliers(){
+    const [a,b]=await Promise.all([
+      client.from("suppliers").select("id,name,contact_email,contact_phone,ordering_method,ordering_email,ordering_phone,ordering_url,delivery_days,minimum_order_value,is_active").eq("company_id",companyId).order("name"),
+      client.from("supplier_product_prices").select("id,supplier_id,product_id,unit_cost_ex_vat,vat_rate,supplier_product_code,stock_products(name,unit),suppliers(name)").eq("company_id",companyId).eq("is_active",true).order("unit_cost_ex_vat")
+    ]);
+    const host=root.querySelector("#supplier-list"),priceHost=root.querySelector("#supplier-price-list");
+    if(a.error){host.innerHTML='<p class="stock-empty">Suppliers unavailable: '+esc(a.error.message)+'</p>';return;}
+    suppliers=a.data||[];
+    const opts='<option value="">Choose supplier</option>'+suppliers.filter(x=>x.is_active).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+    ["#price-supplier","#po-supplier"].forEach(id=>{const el=root.querySelector(id);if(el){const old=el.value;el.innerHTML=opts;if(suppliers.some(s=>s.id===old))el.value=old;}});
+    host.innerHTML=suppliers.length?'<div class="supplier-list__items">'+suppliers.map(s=>'<article class="supplier-card"><div><strong>'+esc(s.name)+'</strong><small>'+esc(s.ordering_method)+' · '+esc((s.delivery_days||[]).join(", ")||"Delivery days not set")+'</small></div><p>'+esc(s.contact_email||s.ordering_email||s.contact_phone||s.ordering_phone||"No contact details")+'</p><span>Minimum order '+gbp(s.minimum_order_value)+'</span></article>').join("")+'</div>':'<p class="stock-empty">No suppliers yet. Add your first supplier above.</p>';
+    if(b.error){priceHost.innerHTML='<p class="stock-empty">Price book unavailable: '+esc(b.error.message)+'</p>';return;}
+    const prices=b.data||[];
+    priceHost.innerHTML=prices.length?'<div class="supplier-price-list">'+prices.map(p=>'<div class="supplier-price-row"><span><strong>'+esc(p.stock_products?.name||"Stock item")+'</strong><small>'+esc(p.suppliers?.name||"Supplier")+'</small></span><b>'+gbp(p.unit_cost_ex_vat)+' <small>ex VAT</small></b></div>').join("")+'</div>':'<p class="stock-empty">No supplier prices recorded yet.</p>';
+    const productSelect=root.querySelector("#price-product");if(productSelect){const old=productSelect.value;productSelect.innerHTML='<option value="">Choose product</option>'+products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");productSelect.value=old;}
+  }
+  async function loadPurchaseOrders(){
+    const host=root.querySelector("#purchase-order-list");
+    const {data,error}=await client.from("purchase_orders").select("id,reference,status,order_date,expected_delivery_date,notes,suppliers(name),purchase_order_lines(id,product_id,ordered_quantity,received_quantity,damaged_quantity,short_quantity,unit_cost_ex_vat,vat_rate,stock_products(name,unit))").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(20);
+    if(error){host.innerHTML='<p class="stock-empty">Purchase orders unavailable: '+esc(error.message)+'</p>';return;}
+    const orders=data||[];root.querySelector("#purchase-order-count").textContent=orders.length+" orders";
+    host.innerHTML=orders.length?'<div class="purchase-order-list">'+orders.map(o=>{
+      const lines=o.purchase_order_lines||[],net=lines.reduce((sum,l)=>sum+Number(l.ordered_quantity)*Number(l.unit_cost_ex_vat),0),vat=lines.reduce((sum,l)=>sum+Number(l.ordered_quantity)*Number(l.unit_cost_ex_vat)*Number(l.vat_rate)/100,0);
+      return '<article class="purchase-order-card" data-order="'+o.id+'"><header><div><strong>'+esc(o.reference)+'</strong><small>'+esc(o.suppliers?.name||"Supplier")+' · '+esc(o.order_date)+'</small></div><span class="stock-state stock-state--'+(o.status==="received"?"ok":o.status==="cancelled"?"out":"low")+'">'+esc(o.status.replaceAll("_"," "))+'</span></header><div class="purchase-order-card__totals"><span>Net '+gbp(net)+'</span><span>VAT '+gbp(vat)+'</span><b>Total '+gbp(net+vat)+'</b></div><div class="purchase-order-card__lines">'+lines.map(l=>'<div><span>'+esc(l.stock_products?.name||"Item")+' · '+qty(l.ordered_quantity)+' '+esc(l.stock_products?.unit||"")+'</span><b>'+gbp(Number(l.ordered_quantity)*Number(l.unit_cost_ex_vat))+'</b></div>').join("")+'</div><footer>'+(o.status==="draft"&&canManage?'<button class="stock-button" type="button" data-order-submit="'+o.id+'">Mark submitted</button>':'')+(["submitted","partially_received"].includes(o.status)&&canManage?'<button class="stock-button" type="button" data-order-receive="'+o.id+'">Receive delivery</button>':'')+(["draft","submitted","partially_received"].includes(o.status)&&canManage?'<button class="stock-button stock-button--light" type="button" data-order-cancel="'+o.id+'">Cancel</button>':'')+'</footer><div class="purchase-receive" id="receive-'+o.id+'" hidden></div></article>';
+    }).join("")+'</div>':'<p class="stock-empty">No purchase orders yet. Create a draft above.</p>';
+    host.querySelectorAll("[data-order-submit]").forEach(btn=>btn.addEventListener("click",async()=>{btn.disabled=true;const {error}=await client.rpc("set_purchase_order_status",{p_order_id:btn.dataset.orderSubmit,p_status:"submitted"});if(error){purchaseSay(error.message);btn.disabled=false;return;}purchaseSay("Order submitted. Use the supplier's preferred channel to send it.",true);await loadPurchaseOrders();}));
+    host.querySelectorAll("[data-order-cancel]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("Cancel this purchase order?"))return;btn.disabled=true;const {error}=await client.rpc("set_purchase_order_status",{p_order_id:btn.dataset.orderCancel,p_status:"cancelled"});if(error){purchaseSay(error.message);btn.disabled=false;return;}await loadPurchaseOrders();}));
+    host.querySelectorAll("[data-order-receive]").forEach(btn=>btn.addEventListener("click",()=>openReceipt(btn.dataset.orderReceive)));
+  }
+  async function openReceipt(orderId){
+    const card=root.querySelector('[data-order="'+orderId+'"]'),box=card.querySelector("#receive-"+orderId);
+    const {data,error}=await client.from("purchase_order_lines").select("id,ordered_quantity,received_quantity,damaged_quantity,short_quantity,stock_products(name,unit)").eq("purchase_order_id",orderId);
+    if(error){purchaseSay(error.message);return;}
+    box.hidden=false;
+    box.innerHTML='<h3>Confirm delivered quantities</h3><p>Only accepted quantities are added to stock. Damaged and short quantities are recorded separately.</p>'+data.filter(l=>Number(l.ordered_quantity)>Number(l.received_quantity)+Number(l.damaged_quantity)+Number(l.short_quantity)).map(l=>{
+      const left=Number(l.ordered_quantity)-Number(l.received_quantity)-Number(l.damaged_quantity)-Number(l.short_quantity);
+      return '<div class="receipt-line" data-receipt-line="'+l.id+'"><strong>'+esc(l.stock_products?.name||"Item")+' <small>Outstanding '+qty(left)+' '+esc(l.stock_products?.unit||"")+'</small></strong><label>Accepted<input type="number" min="0" max="'+left+'" step="0.001" value="'+left+'" data-accepted></label><label>Damaged<input type="number" min="0" max="'+left+'" step="0.001" value="0" data-damaged></label><label>Short<input type="number" min="0" max="'+left+'" step="0.001" value="0" data-short></label><label>Wrong item / notes<input type="text" maxlength="500" data-wrong placeholder="Optional"></label><label class="receipt-credit"><input type="checkbox" data-credit> Credit note needed</label><label class="receipt-photo">Damage photo<input type="file" accept="image/jpeg,image/png,image/webp" data-photo></label></div>';
+    }).join("")+'<label class="receipt-notes">Delivery notes<input id="receipt-notes-'+orderId+'" maxlength="1000" placeholder="Delivery reference or notes"></label><button class="stock-button" type="button" data-confirm-receipt="'+orderId+'">Confirm delivery & update stock</button>';
+    box.querySelector("[data-confirm-receipt]")?.addEventListener("click",async buttonEvent=>{
+      const button=buttonEvent.currentTarget,lines=[];button.disabled=true;
+      for(const row of box.querySelectorAll("[data-receipt-line]")){
+        const accepted=Number(row.querySelector("[data-accepted]").value||0),damaged=Number(row.querySelector("[data-damaged]").value||0),short=Number(row.querySelector("[data-short]").value||0);
+        const photo=row.querySelector("[data-photo]").files[0];let photoPath=null;
+        if(photo){
+          const safeName=photo.name.replace(/[^a-z0-9._-]/gi,"_"),path=companyId+"/"+venue.id+"/"+crypto.randomUUID()+"-"+safeName;
+          const uploaded=await client.storage.from("tavernstack-delivery-evidence").upload(path,photo,{upsert:false,contentType:photo.type});
+          if(uploaded.error){purchaseSay("Photo upload failed: "+uploaded.error.message);button.disabled=false;return;}photoPath=path;
+        }
+        if(accepted+damaged+short>0)lines.push({line_id:row.dataset.receiptLine,accepted_quantity:accepted,damaged_quantity:damaged,short_quantity:short,wrong_item_notes:row.querySelector("[data-wrong]").value,damage_photo_path:photoPath,credit_note_required:row.querySelector("[data-credit]").checked});
+      }
+      const {error}=await client.rpc("confirm_purchase_receipt",{p_order_id:orderId,p_lines:lines,p_notes:root.querySelector("#receipt-notes-"+orderId).value});
+      button.disabled=false;if(error){purchaseSay(error.message);return;}purchaseSay("Delivery confirmed. Accepted stock and purchase costs have been updated.",true);await load();await loadPurchaseOrders();
+    });
+  }
+
   await load();
+  await loadSuppliers();
+  await loadPurchaseOrders();
 }

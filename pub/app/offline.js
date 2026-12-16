@@ -44,7 +44,8 @@ function collectStocktake(){
  return {workspace_id:workspace,venue_id:venue?.id,user_id:user.id,created_at:new Date().toISOString(),reference:'OFFLINE-ST-'+crypto.randomUUID(),items,status:'pending',error:null};
 }
 window.saveStocktake=async function(){
- if(!user?.id||!workspace||!venue?.id)return toast('Sign in and select a venue before saving a stocktake.');\n if(window.tsWorkspaceAccessState?.read_only)return toast('This workspace is read-only. Contact TavernStack to continue.');
+ if(!user?.id||!workspace||!venue?.id)return toast('Sign in and select a venue before saving a stocktake.');
+ if(window.tsWorkspaceAccessState?.read_only)return toast('This workspace is read-only. Contact TavernStack to continue.');
  let row;try{row=collectStocktake()}catch(e){return toast(e.message)}
  try{await dbLocal().stocktakes.add(row)}catch(e){return toast(e.message)}
  toast(navigator.onLine?'Stocktake queued. Syncing safely…':'Stocktake saved on this device. It will sync when you reconnect.');

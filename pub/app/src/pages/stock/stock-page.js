@@ -1,7 +1,7 @@
 import { renderPageHeading } from "../../shared/page-heading.js";
 import { UK_PUB_CATALOGUE } from "../../modules/catalog/uk-pub-catalogue.js";
 import { parseCsv, suggestMapping, validateMappedRows, CSV_FIELDS, CSV_TEMPLATES } from "../../modules/imports/csv-import.js";
-import { cacheStocktake, getCachedStocktake, queueOfflineCount, getPendingCounts, clearPendingCount } from "../../modules/offline/stocktake-offline.js";
+import { cacheStocktake, getCachedStocktake, queueOfflineCount, getPendingCounts, clearPendingCount, listCachedStocktakes } from "../../modules/offline/stocktake-offline.js";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const gbp = value => new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(Number(value||0));
@@ -181,8 +181,8 @@ export async function renderStockPage(root, client, companyId, venue, role) {
   async function loadStocktakes(){
     const host=root.querySelector("#stocktake-list");
     const {data,error}=await client.from("stocktakes").select("id,reference,status,notes,created_at,completed_at").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(12);
-    if(error){host.innerHTML='<p class="stock-empty">Stocktakes unavailable: '+esc(error.message)+'</p>';return;}
-    const items=data||[];
+    let items=data||[];
+    if(error){if(!navigator.onLine){items=await listCachedStocktakes(companyId,venue.id).catch(()=>[]);}else{host.innerHTML='<p class="stock-empty">Stocktakes unavailable: '+esc(error.message)+'</p>';return;}}
     host.innerHTML=items.length?'<div class="stocktake-list">'+items.map(item=>'<div class="stocktake-list__row"><span><strong>'+esc(item.reference)+'</strong><small>'+esc(new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"short"}).format(new Date(item.created_at)))+'</small></span><span class="stock-state stock-state--'+(item.status==="completed"?"ok":item.status==="draft"?"low":"out")+'">'+esc(item.status)+'</span><button class="stock-button stock-button--light" type="button" data-stocktake-open="'+item.id+'">'+(item.status==="draft"?"Continue":"View")+'</button></div>').join("")+'</div>':'<p class="stock-empty">No stocktakes yet. Start one to count this venue.</p>';
     host.querySelectorAll("[data-stocktake-open]").forEach(button=>button.addEventListener("click",()=>openStocktake(button.dataset.stocktakeOpen)));
   }
@@ -191,7 +191,7 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     let head=null,lines=[],headError=null,linesError=null;
     try{
       const [h,l]=await Promise.all([
-        client.from("stocktakes").select("id,reference,status,notes").eq("id",id).maybeSingle(),
+        client.from("stocktakes").select("id,company_id,venue_id,reference,status,notes,created_at,completed_at").eq("id",id).maybeSingle(),
         client.from("stocktake_lines").select("id,product_id,expected_quantity,counted_quantity,stock_products(name,unit,category,sku)").eq("stocktake_id",id).order("product_id")
       ]);
       head=h.data;lines=l.data||[];headError=h.error;linesError=l.error;

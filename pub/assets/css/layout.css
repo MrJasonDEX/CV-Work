@@ -40,3 +40,25 @@
 .profile-identity small { margin-top:2px; color:var(--ts-muted); font-size:10px; }
 .topbar-role { padding:6px 9px; border:1px solid var(--ts-border); border-radius:7px; color:var(--ts-muted); font-size:10px; font-weight:700; }
 @media(max-width:680px) { .profile-identity,.topbar-role { display:none; } }
+
+/* TavernStack light purple workspace */
+.sidebar{background:#fff;color:var(--ts-ink);border-right:1px solid var(--ts-border)}
+.sidebar .brand-lockup{color:var(--ts-ink)}
+.sidebar .brand-symbol{border-color:#e4dcf5;background:#f4f0ff;color:var(--ts-accent)}
+.brand-lockup small{color:#8c82a3}
+.sidebar-workspace{background:#faf8ff;border-color:var(--ts-border)}
+.sidebar-workspace strong{color:var(--ts-ink)}
+.sidebar-workspace>i{color:var(--ts-muted)}
+.workspace-avatar,.profile-avatar{background:#eee8ff;color:var(--ts-ink)}
+.nav-caption{color:#9288a8}
+.primary-nav .nav-link{color:#655b79}
+.primary-nav .nav-link i{color:#897da6}
+.primary-nav .nav-link:hover{background:#f7f4ff;color:var(--ts-ink)}
+.primary-nav .nav-link.is-active{background:#f0ebff;color:var(--ts-ink);box-shadow:inset 3px 0 var(--ts-accent)}
+.primary-nav .nav-link.is-active i{color:var(--ts-accent)}
+.sidebar-footer{color:var(--ts-muted)}
+.topbar-company{display:grid;gap:3px;min-width:150px}
+.topbar-company span{font-size:8px;font-weight:800;letter-spacing:.12em;color:var(--ts-muted)}
+.topbar-company select{max-width:220px;min-height:36px;padding:0 28px 0 10px;border:1px solid var(--ts-border);border-radius:8px;background:#fff;color:var(--ts-ink);font-size:11px;font-weight:700}
+.ts-inline-alert{margin:18px clamp(17px,4vw,54px) 0;padding:12px 15px;border:1px solid #e7defb;border-radius:10px;background:#f7f4ff;color:var(--ts-ink);font-size:12px}
+@media(max-width:680px){.topbar-company{min-width:0}.topbar-company select{max-width:125px;min-height:34px;font-size:10px}.topbar-actions{gap:8px}}

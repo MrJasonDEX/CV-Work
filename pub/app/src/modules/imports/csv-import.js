@@ -30,7 +30,7 @@ export function validateMappedRows(rows,fields,mapping,type){
     const errors=[];
     for(const f of fields)if(f.required&&!value(f.key))errors.push(f.label+" is required");
     const numberKeys=type==="stock"?["cost_price_ex_vat","selling_price_inc_vat","vat_rate","quantity","reorder_level","recipe_base_quantity"]:type==="prices"?["unit_cost_ex_vat","vat_rate","minimum_quantity","lead_days"]:type==="sales"?["quantity","gross_sales","vat_rate"]:[];
-    for(const key of numberKeys){const raw=value(key);if(raw!==""&&(!Number.isFinite(Number(raw))||Number(raw)<0))errors.push(key.replaceAll("_"," ")+" must be zero or more");}
+    for(const key of numberKeys){const raw=value(key);if(raw!==""&&(!Number.isFinite(Number(raw))||Number(raw)<0))errors.push(key.replaceAll("_"," ")+" must be zero or more");}if(type==="sales"&&value("quantity")!==""&&Number(value("quantity"))<=0)errors.push("Quantity sold must be greater than zero");
     if(type==="prices"&&(!value("supplier_name")||!value("product_name")))errors.push("Supplier name and product name are required");
     return {row,index:index+2,values:Object.fromEntries(fields.map(f=>[f.key,value(f.key)])),errors};
   });

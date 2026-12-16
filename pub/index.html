@@ -91,10 +91,26 @@ body{background:var(--bg);color:var(--ink)}
 .closing-panel:after{border-color:rgba(169,129,62,.15);box-shadow:0 0 0 35px rgba(169,129,62,.035),0 0 0 70px rgba(169,129,62,.025)}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.btn,.feature-card{transition:none}}
 
+
+/* UX refinement: clearer navigation, stronger focus states and easier scanning. */
+.skip-link{position:fixed;left:14px;top:10px;z-index:1000;transform:translateY(-160%);padding:11px 15px;border-radius:10px;background:#1c1e1f;color:#fff;font-weight:750;font-size:13px;box-shadow:0 8px 25px rgba(0,0,0,.2)}
+.skip-link:focus{transform:translateY(0)}
+:where(a,button,input,textarea,summary,[tabindex]):focus-visible{outline:3px solid #b28a45;outline-offset:3px}
+.nav{gap:18px}.nav-links{gap:clamp(12px,1.7vw,23px);font-size:12px}.nav-actions>.btn{white-space:nowrap;padding:12px 15px;font-size:12px}
+.nav-more{position:relative}.nav-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;color:#625b70;font-weight:700;padding:10px 0}.nav-more summary::-webkit-details-marker{display:none}.nav-more[open] summary,.nav-more summary:hover{color:var(--purple-dark)}.nav-dropdown{position:absolute;right:0;top:calc(100% + 13px);width:220px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 45px rgba(32,34,37,.14);display:grid;gap:2px}.nav-dropdown a{padding:10px 11px;border-radius:8px;font-size:12px;color:var(--ink)}.nav-dropdown a:hover{background:#f4ecdc;color:#89672f}
+.hero{padding-top:76px}.hero-reassurance{font-size:11px;color:var(--muted);margin:12px 0 0}.hero-actions .btn{min-height:48px}
+.section-head{max-width:720px}.section-head p{max-width:650px;margin-inline:auto}.feature-card,.expansion-card,.role-card,.price-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.expansion-card:hover,.role-card:hover,.price-card:hover{transform:translateY(-3px);border-color:#d7c49e;box-shadow:0 14px 32px rgba(32,34,37,.06)}
+.demo-tab:focus-visible,.demo-check:focus-within{outline:3px solid #b28a45;outline-offset:2px}
+.demo-panel{scroll-margin-top:100px}
+@media(max-width:1050px){.nav{gap:12px}.nav-links{gap:12px}.nav-actions>.btn{padding:10px 12px;font-size:11px}.brand{font-size:16px}.brand span small{font-size:7px}}
+@media(max-width:900px){.nav-links{gap:15px}.nav-actions>.btn{display:inline-flex}}
+@media(max-width:640px){.nav-links{top:calc(100% + 1px);max-height:calc(100dvh - 90px);overflow:auto;padding:10px}.nav-links>a,.nav-more summary{padding:13px 12px;border-radius:9px;font-size:14px}.nav-more{width:100%}.nav-dropdown{position:static;width:100%;box-shadow:none;border:0;border-radius:8px;background:#f8f6f1;padding:5px 8px 8px 16px}.nav-dropdown a{padding:11px;font-size:13px}.hero{padding-top:48px}.hero-actions{display:grid;grid-template-columns:1fr}.hero-actions .btn{width:100%}.hero-reassurance{line-height:1.6}.nav-actions>.btn{display:none}}
+@media(prefers-reduced-motion:reduce){.expansion-card,.role-card,.price-card{transition:none}}
+
 </style>
 </head>
 <body>
-  <div class="announcement"><strong>Built for the people behind the bar.</strong> One connected workspace for better-run venues.</div>
+  <a class="skip-link" href="#main-content">Skip to content</a>\n  <div class="announcement"><strong>Built for the people behind the bar.</strong> One connected workspace for better-run venues.</div>
   <header class="site-header">
     <div class="wrap nav">
       <a class="brand" href="#top" aria-label="TavernStack home">
@@ -102,20 +118,21 @@ body{background:var(--bg);color:var(--ink)}
         <span>TAVERNSTACK<small>PUB & HOSPITALITY OPERATIONS</small></span>
       </a>
       <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
-        <a href="#platform">Platform</a><a href="#features">What it does</a><a href="#workflow">How it works</a><a href="#teams">For your team</a><a href="#capabilities">Capabilities</a><a href="#integrations">AI & integrations</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+        <a href="#features">Platform</a><a href="#workflow">How it works</a><a href="#pricing">Pricing</a>
+        <details class="nav-more"><summary>Explore <span aria-hidden="true">⌄</span></summary><div class="nav-dropdown"><a href="#teams">For your team</a><a href="#capabilities">All capabilities</a><a href="#integrations">AI & integrations</a><a href="#trust">Security & controls</a><a href="#faq">Questions & answers</a></div></details>
       </nav>
       <div class="nav-actions"><a class="btn btn-primary" href="/pub/app/">Open the management app <span aria-hidden="true">↗</span></a><button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     </div>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
           <span class="eyebrow"><i></i> THE OPERATING SYSTEM FOR PUBS</span>
           <h1>RUN THE WHOLE<br><em>HOUSE.</em></h1>
           <p class="hero-copy">From spirit counts and keg orders to shift handovers, compliance and group-wide reporting — one connected operating system built around how pubs actually run.</p>
-          <div class="hero-actions"><a class="btn btn-primary" href="/pub/app/">Get started <span aria-hidden="true">→</span></a><a class="btn btn-quiet" href="#capabilities">Explore all capabilities</a></div>
+          <div class="hero-actions"><a class="btn btn-primary" href="/pub/app/">Open the management app <span aria-hidden="true">↗</span></a><a class="btn btn-quiet" href="#demo">Try the interactive demo <span aria-hidden="true">↓</span></a></div><p class="hero-reassurance">See the workflow before you sign in. The demo uses sample data only.</p>
           <div class="hero-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Built around the realities of the trade. From the cellar to the close.</div>
         </div>
         <div class="visual-wrap" aria-label="Illustrative TAVERNSTACK venue dashboard preview">
@@ -312,7 +329,14 @@ body{background:var(--bg);color:var(--ink)}
     const toggle=document.getElementById('menu-toggle');
     const nav=document.getElementById('primary-nav');
     toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation')});
-    nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open navigation')}));
+    function closePrimaryNav(){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open navigation');nav.querySelectorAll('details[open]').forEach(item=>item.open=false)}
+    nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closePrimaryNav));
+    nav.querySelectorAll('summary').forEach(summary=>summary.addEventListener('click',event=>{if(window.matchMedia('(max-width: 640px)').matches){const details=summary.parentElement;nav.querySelectorAll('details[open]').forEach(item=>{if(item!==details)item.open=false})}}));
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){closePrimaryNav();toggle.focus()}});
+    document.addEventListener('click',event=>{if(!nav.contains(event.target)&&!toggle.contains(event.target))closePrimaryNav()});
+    window.addEventListener('resize',()=>{if(window.innerWidth>640)closePrimaryNav()});
+    const sectionLinks=[...document.querySelectorAll('.nav-links a[href^="#"]')];
+    if('IntersectionObserver' in window){const navObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){sectionLinks.forEach(link=>{if(link.getAttribute('href')==='#'+entry.target.id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')})}}),{rootMargin:'-25% 0px -65% 0px'});document.querySelectorAll('main section[id],main .workflow[id]').forEach(section=>navObserver.observe(section))}
     document.getElementById('year').textContent=new Date().getFullYear();
     if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el))}
   </script>

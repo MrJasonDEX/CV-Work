@@ -387,6 +387,44 @@ window.tsStartGuidedTour=function(){
  const tour=window.driver.js.driver({showProgress:true,allowClose:true,steps:[{element:'.welcome-panel',popover:{title:'Your venue dashboard',description:'A quick view of the work and alerts that matter today.'}},{element:'.nav button[data-page="inventory"]',popover:{title:'Stock and inventory',description:'Manage products, current levels and reorder points.'}},{element:'.nav button[data-page="stocktake"]',popover:{title:'Stocktakes',description:'Count physical stock and record variances.'}},{element:'.nav button[data-page="team"]',popover:{title:'Your team',description:'Invite staff by email or share a venue invite code.'}}],onDestroyed:()=>localStorage.setItem(key,'1')});
  requestAnimationFrame(()=>tour.drive());
 };
+window.tsLookupOpenFoodFacts=async function(code){
+ if(!/^\d{8,14}$/.test(String(code||'')))throw new Error('Enter a valid 8–14 digit barcode');
+ const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,brands,quantity,categories,code',{headers:{Accept:'application/json'}});
+ if(!r.ok)throw new Error('Open Food Facts lookup failed ('+r.status+')');
+ const j=await r.json();if(j.status!==1||!j.product)throw new Error('No matching Open Food Facts product was found');return j.product;
+};
+window.tsStopHtml5Scanner=async function(){
+ const scanner=window.tsHtml5Scanner;
+ if(scanner){try{if(scanner.isScanning)await scanner.stop();await scanner.clear()}catch(e){}window.tsHtml5Scanner=null}
+ document.getElementById('tsBarcodeOverlay')?.remove();
+};
+window.openBarcodeScanner=async function(targetId,mode){
+ if(!window.Html5Qrcode)return toast('Barcode scanner is still loading. Try again in a moment.');
+ await window.tsStopHtml5Scanner();
+ const overlay=document.createElement('div');overlay.id='tsBarcodeOverlay';overlay.className='modal-bg';
+ overlay.innerHTML='<div class="modal"><div class="modal-head"><h2>Scan product barcode</h2><button onclick="tsStopHtml5Scanner()">Close</button></div><p class="small muted">Hold the barcode steady inside the camera frame.</p><div id="tsHtml5Scanner" style="width:100%;min-height:230px"></div><p id="tsScannerStatus" class="small muted">Starting camera…</p></div>';
+ document.body.appendChild(overlay);
+ const scanner=new Html5Qrcode('tsHtml5Scanner');window.tsHtml5Scanner=scanner;
+ try{
+  await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:130},aspectRatio:1.8},async decoded=>{
+   const code=String(decoded||'').trim();await window.tsStopHtml5Scanner();
+   const target=targetId?document.getElementById(targetId):null;if(target)target.value=code;
+   if(mode==='product'){
+    const result=document.getElementById('pBarcodeResult');
+    try{const p=await window.tsLookupOpenFoodFacts(code),name=document.getElementById('pName'),pack=document.getElementById('pPack');if(name&&!name.value)name.value=p.product_name||'';if(pack&&!pack.value)pack.value=p.quantity||'';if(result)result.textContent=(p.product_name||'Product found')+' · '+(p.brands||'Brand not listed')+' · Verify details before saving.'}
+    catch(e){if(result)result.textContent=e.message}
+   }
+   if(mode==='stocktake')await window.tsHandleStocktakeBarcode(code);
+  });
+ }catch(e){const status=document.getElementById('tsScannerStatus');if(status)status.textContent='Camera unavailable: '+e.message+'. Check camera permission or enter the barcode manually.'}
+};
+window.tsHandleStocktakeBarcode=async function(code){
+ const p=products.find(x=>String(x.barcode||'')===String(code)),out=document.getElementById('stocktakeScanResult');
+ if(p){const input=document.querySelector('[data-count-id="'+p.id+'"]');if(input){input.focus();if(out)out.textContent='Found '+p.name+'. Enter the physical count.';return}}
+ if(out)out.textContent='Looking up barcode in Open Food Facts…';
+ try{const item=await window.tsLookupOpenFoodFacts(code);if(out)out.textContent='Open Food Facts: '+(item.product_name||'Product found')+'. This item is not in your stock list yet; ask a manager to add it in Inventory.'}
+ catch(e){if(out)out.textContent=e.message}
+};
 async function render(){const fn={dashboard:dashboard,inventory:inventory,stocktake:stocktake,movements:movementPage,orders:ordersPage,suppliers:supplierPage,rota:rotaPage,operations:operationsPage,handovers:handoverPage,maintenance:maintenancePage,compliance:compliancePage,venues:venuesPage,reports:reportsPage,team:teamPage}[page]||dashboard;const out=await fn();if(typeof out==='string')$('content').innerHTML=out;window.tsInitTabulatorTables?.();window.tsRenderCharts?.();if(page==='operations')await renderShiftArea()}
 db.auth.getSession().then(({data})=>{if(data.session)start(data.session.user)});db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;$('app').classList.add('hidden');$('auth').classList.remove('hidden')}if(event==='PASSWORD_RECOVERY')showPasswordUpdate()});
 </script><script src="./staff.js?v=20261215-3"></script><script src="./expansion.js?v=20261216-11"></script><script src="./platform.js?v=20261215-1"></script><script src="./operations_hub.js?v=20261215-4"></script>

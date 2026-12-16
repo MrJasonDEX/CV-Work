@@ -15,7 +15,7 @@ export async function renderWorkspacePage(container, client, companyId, currentR
     ${renderPageHeading("Company & venues", "Manage your organisation details and the places your teams operate.") }
     <div class="workspace-feedback" id="workspace-feedback" role="status" aria-live="polite"></div>
     <section class="workspace-section">
-      <div class="workspace-section-heading"><div><span class="section-kicker">ORGANISATION</span><h2>Company details</h2><p>These details identify your business across TavernStack.</p></div><span class="workspace-access">${canEditCompany ? "Owner / admin access" : "View only"}</span></div>
+      <div class="workspace-section-heading"><div><span class="section-kicker">ORGANISATION</span><h2>Company details</h2><p>These details identify your business across TavernStack.</p></div><span class="workspace-access">${canEditCompany ? "Owner / admin access" : "View only"} · ${escapeHtml(company?.lifecycle_status || "trial")}</span></div>
       <form class="workspace-company-form" id="company-form">
         <label class="workspace-field workspace-field--wide">Company name<input name="name" required minlength="2" maxlength="120" placeholder="Your company name"></label>
         <label class="workspace-field">Contact email<input name="contact_email" type="email" maxlength="254" placeholder="office@example.co.uk"></label>
@@ -97,8 +97,8 @@ export async function renderWorkspacePage(container, client, companyId, currentR
       p_contact_phone:f.contact_phone.value.trim(),p_website:f.website.value.trim(),
       p_registered_address:f.registered_address.value.trim()
     });
-    showError(error ? error.message : "Company details saved.");
-    button.disabled = false;
+    if (error) { showError(error.message); button.disabled = false; }
+    else location.reload();
   });
 
   const resetEditor = () => { venueForm.reset(); venueForm.elements.id.value = ""; venueForm.elements.status.disabled = !canEditCompany; editor.hidden = true; };
@@ -120,6 +120,7 @@ export async function renderWorkspacePage(container, client, companyId, currentR
     else {
       showError("Venue saved.");
       resetEditor();
+      location.reload();
       const { data: refreshed, error: refreshError } = await client.from("venues").select("id,name,address,timezone,status,created_at").eq("company_id",companyId).order("name");
       if (refreshError) showError(refreshError.message); else drawVenues(refreshed || []);
     }

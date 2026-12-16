@@ -89,13 +89,10 @@ window.tsForceOfflineStocktake=async function(id){
 };
 window.addEventListener('online',()=>window.tsSyncOfflineStocktakes());
 window.addEventListener('offline',renderOfflineStatus);
-window.addEventListener('load',async()=>{
- try{await dbLocal();await renderOfflineStatus()}catch(e){console.warn(e)}
- const oldStart=window.start;
- if(typeof oldStart==='function'&&!oldStart.__offlineWrapped){
-  const wrapped=async function(...args){const result=await oldStart.apply(this,args);await renderOfflineStatus();if(navigator.onLine)window.tsSyncOfflineStocktakes();return result};
-  wrapped.__offlineWrapped=true;window.start=wrapped;
- }
- db.auth.onAuthStateChange(()=>{renderOfflineStatus()});
-});
+const oldStart=window.start;
+if(typeof oldStart==='function'&&!oldStart.__offlineWrapped){
+ const wrapped=async function(...args){const result=await oldStart.apply(this,args);await renderOfflineStatus();if(navigator.onLine)window.tsSyncOfflineStocktakes();return result};
+ wrapped.__offlineWrapped=true;window.start=wrapped;
+}
+window.addEventListener('load',async()=>{try{await dbLocal();await renderOfflineStatus()}catch(e){console.warn(e)}db.auth.onAuthStateChange(()=>{renderOfflineStatus()})});
 })();

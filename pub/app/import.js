@@ -64,7 +64,7 @@ function tsImportSetDataset(value){
 }
 function tsImportMappingChange(key,value){window._tsImportMapping[key]=value;window._tsImportErrors=[];tsImportRenderPreview()}
 async function tsImportHandleFile(file){
- if(!file)return;
+ if(!file)return;if(file.size>10*1024*1024){toast('Choose a file smaller than 10 MB.');return}
  const status=document.getElementById('import-file-status');if(status)status.textContent='Reading '+file.name+'…';
  try{
   let rows=[],headers=[];window._tsImportErrors=[];

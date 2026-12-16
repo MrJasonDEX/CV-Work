@@ -111,7 +111,7 @@ window.addEventListener('offline',renderOfflineStatus);
 const oldLoad=window.load;
 if(typeof oldLoad==='function'&&!oldLoad.__offlineWrapped){
  const wrappedLoad=async function(...args){
-  if(!navigator.onLine){const cached=await dbLocal().catalogue.get(workspace+'|'+venue?.id);if(!await restoreCachedWorkspace(cached))throw new Error('No saved offline venue data is available on this device.');return}
+  if(!navigator.onLine){const cached=await dbLocal().catalogue.get(workspace+'|'+venue?.id);if(!await restoreCachedWorkspace(cached)){const previous=await dbLocal().catalogue.orderBy('cached_at').last();await restoreCachedWorkspace(previous);toast('This venue has not been cached for offline use. Reconnect once to prepare it.')}return}
   const result=await oldLoad.apply(this,args);await cacheCurrentWorkspace();return result;
  };
  wrappedLoad.__offlineWrapped=true;window.load=wrappedLoad;

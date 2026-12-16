@@ -418,7 +418,9 @@ window.tsRenderCharts=function(){
 };
 window.tsStartGuidedTour=function(){
  const key='tavernstack_tour_'+workspace;if(!workspace||localStorage.getItem(key)||!window.driver?.js?.driver)return;
- const tour=window.driver.js.driver({showProgress:true,allowClose:true,steps:[{element:'.welcome-panel',popover:{title:'Your venue dashboard',description:'A quick view of the work and alerts that matter today.'}},{element:'.nav button[data-page="inventory"]',popover:{title:'Stock and inventory',description:'Manage products, current levels and reorder points.'}},{element:'.nav button[data-page="stocktake"]',popover:{title:'Stocktakes',description:'Count physical stock and record variances.'}},{element:'.nav button[data-page="team"]',popover:{title:'Your team',description:'Invite staff by email or share a venue invite code.'}}],onDestroyed:()=>localStorage.setItem(key,'1')});
+ const steps=[{element:'.welcome-panel',popover:{title:'Your venue dashboard',description:'A quick view of the work and alerts that matter today.'}},{element:'.nav button[data-page="inventory"]',popover:{title:'Stock and inventory',description:'Manage products, current levels and reorder points.'}},{element:'.nav button[data-page="stocktake"]',popover:{title:'Stocktakes',description:'Count physical stock and record variances.'}},{element:'.nav button[data-page="team"]',popover:{title:'Your team',description:'Invite staff by email or share a venue invite code.'}}].filter(step=>{const el=document.querySelector(step.element);return !!el&&!el.hidden});
+ if(!steps.length)return;
+ const tour=window.driver.js.driver({showProgress:true,allowClose:true,steps,onDestroyed:()=>localStorage.setItem(key,'1')});
  requestAnimationFrame(()=>tour.drive());
 };
 window.tsLookupOpenFoodFacts=async function(code){

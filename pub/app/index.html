@@ -460,7 +460,7 @@ window.exportReportsCSV=function(){if(!window._reportRows)return toast('Load a r
 async function saveSales(){
  const v={workspace_id:workspace,venue_id:venue?.id,sales_date:$('saleDate').value,gross_sales:Number($('saleGross').value||0),refunds:Number($('saleRefunds').value||0),discounts:Number($('saleDiscounts').value||0),cost_of_sales:Number($('saleCost').value||0),wet_sales_ex_vat:Number($('saleWetSales').value||0),wet_cost_of_sales_ex_vat:Number($('saleWetCost').value||0),cash_total:Number($('saleCash').value||0),card_total:Number($('saleCard').value||0),notes:$('saleNotes').value,recorded_by:user.id};
  if(!v.venue_id||!v.sales_date)return toast('Choose a venue and trading date');
- if([v.gross_sales,v.refunds,v.discounts,v.cost_of_sales,v.cash_total,v.card_total].some(x=>x<0))return toast('Sales figures cannot be negative');
+ if([v.gross_sales,v.refunds,v.discounts,v.cost_of_sales,v.wet_sales_ex_vat,v.wet_cost_of_sales_ex_vat,v.cash_total,v.card_total].some(x=>x<0))return toast('Sales figures cannot be negative');
  if(v.refunds+v.discounts>v.gross_sales)return toast('Refunds and discounts cannot exceed gross sales');
  const {error}=await db.from('daily_sales').upsert(v,{onConflict:'workspace_id,venue_id,sales_date'});
  if(error)return toast(error.message);

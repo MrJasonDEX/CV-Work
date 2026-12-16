@@ -10,3 +10,5 @@ export async function getCachedStocktake(id){const db=await offlineStocktakeDb()
 export async function queueOfflineCount(stocktakeId,productId,quantity){const db=await offlineStocktakeDb();await db.pending_counts.put({stocktake_id:stocktakeId,product_id:productId,quantity:Number(quantity),updated_at:new Date().toISOString()});}
 export async function getPendingCounts(stocktakeId){const db=await offlineStocktakeDb();return db.pending_counts.where("stocktake_id").equals(stocktakeId).toArray();}
 export async function clearPendingCount(stocktakeId,productId){const db=await offlineStocktakeDb();return db.pending_counts.delete([stocktakeId,productId]);}
+
+export async function listCachedStocktakes(companyId,venueId){const db=await offlineStocktakeDb();const rows=await db.snapshots.toArray();return rows.filter(x=>x.head?.company_id===companyId&&x.head?.venue_id===venueId).map(x=>({...x.head,offline_cached:true})).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));}

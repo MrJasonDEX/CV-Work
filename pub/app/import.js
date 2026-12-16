@@ -59,14 +59,14 @@ function tsImportAutoMap(){
 }
 function tsImportSetDataset(value){
  if(!tsImportFields[value])return;
- window._tsImportDataset=value;tsImportAutoMap();tsImportRenderMapping();tsImportRenderPreview();
+ window._tsImportDataset=value;window._tsImportErrors=[];tsImportAutoMap();tsImportRenderMapping();tsImportRenderPreview();
 }
-function tsImportMappingChange(key,value){window._tsImportMapping[key]=value;tsImportRenderPreview()}
+function tsImportMappingChange(key,value){window._tsImportMapping[key]=value;window._tsImportErrors=[];tsImportRenderPreview()}
 async function tsImportHandleFile(file){
  if(!file)return;
  const status=document.getElementById('import-file-status');if(status)status.textContent='Reading '+file.name+'…';
  try{
-  let rows=[],headers=[];
+  let rows=[],headers=[];window._tsImportErrors=[];
   if(/\.xlsx?$/i.test(file.name)){
    if(!window.XLSX)throw new Error('Spreadsheet reader is still loading. Please try again.');
    const book=XLSX.read(await file.arrayBuffer(),{type:'array'}),sheet=book.Sheets[book.SheetNames[0]];
@@ -111,12 +111,12 @@ function tsImportRenderMapping(){
 function tsImportRenderPreview(){
  const root=document.getElementById('importPreview'),button=document.getElementById('importCommit');if(!root)return;
  if(!window._tsImportRows.length){root.innerHTML='<div class="empty">Your file preview will appear here.</div>';if(button)button.disabled=true;return}
- const result=tsImportValidateRows(),all=[...result.valid,...result.errors].sort((a,b)=>a.rowNumber-b.rowNumber),sample=all.slice(0,12);
- root.innerHTML='<div class="import-summary"><span><strong>'+window._tsImportRows.length+'</strong> rows</span><span class="import-valid"><strong>'+result.valid.length+'</strong> ready</span><span class="import-invalid"><strong>'+result.errors.length+'</strong> need attention</span></div><div class="table-wrap"><table><thead><tr><th>Row</th><th>Item / supplier</th><th>Reference</th><th>Cost ex VAT</th><th>Result</th></tr></thead><tbody>'+sample.map(x=>'<tr><td>'+x.rowNumber+'</td><td>'+esc(x.mapped.name||x.mapped.supplier||'—')+'</td><td>'+esc(x.mapped.sku||x.mapped.product_sku||'—')+'</td><td>'+(x.mapped.unit_cost?('£'+esc(x.mapped.unit_cost)):'—')+'</td><td>'+(x.issues.length?'<span class="pill red">Error</span> '+esc(x.issues.join('; ')):'<span class="pill green">Ready</span>')+'</td></tr>').join('')+'</tbody></table></div>'+(all.length>12?'<p class="small muted">Showing first 12 rows of '+all.length+'. All rows are validated when you import.</p>':'')+(result.errors.length?'<details class="import-error-list"><summary>'+result.errors.length+' rows need attention</summary><ul>'+result.errors.map(x=>'<li>Row '+x.rowNumber+': '+esc(x.issues.join('; '))+'</li>').join('')+'</ul></details>':'<p class="small muted">No validation errors found in this preview.</p>');
- if(button){button.disabled=!result.valid.length;button.textContent='Import '+result.valid.length+' valid row'+(result.valid.length===1?'':'s')}
+ const result=tsImportValidateRows(),errorMap=new Map();[...result.errors,...(window._tsImportErrors||[])].forEach(x=>{const old=errorMap.get(x.rowNumber);errorMap.set(x.rowNumber,old?{...x,issues:[...new Set([...old.issues,...x.issues])]}:x)});const all=[...result.valid.filter(x=>!errorMap.has(x.rowNumber)),...errorMap.values()].sort((a,b)=>a.rowNumber-b.rowNumber),sample=all.slice(0,12),errorCount=errorMap.size,readyCount=result.valid.length-errorCount;
+ root.innerHTML='<div class="import-summary"><span><strong>'+window._tsImportRows.length+'</strong> rows</span><span class="import-valid"><strong>'+result.valid.length+'</strong> ready</span><span class="import-invalid"><strong>'+result.errors.length+'</strong> need attention</span></div><div class="table-wrap"><table><thead><tr><th>Row</th><th>Item / supplier</th><th>Reference</th><th>Cost ex VAT</th><th>Result</th></tr></thead><tbody>'+sample.map(x=>'<tr><td>'+x.rowNumber+'</td><td>'+esc(x.mapped.name||x.mapped.supplier||'—')+'</td><td>'+esc(x.mapped.sku||x.mapped.product_sku||'—')+'</td><td>'+(x.mapped.unit_cost?('£'+esc(x.mapped.unit_cost)):'—')+'</td><td>'+(x.issues.length?'<span class="pill red">Error</span> '+esc(x.issues.join('; ')):'<span class="pill green">Ready</span>')+'</td></tr>').join('')+'</tbody></table></div>'+(all.length>12?'<p class="small muted">Showing first 12 rows of '+all.length+'. All rows are validated when you import.</p>':'')+(errorCount?'<details class="import-error-list"><summary>'+errorCount+' rows need attention</summary><ul>'+[...errorMap.values()].map(x=>'<li>Row '+x.rowNumber+': '+esc(x.issues.join('; '))+'</li>').join('')+'</ul></details>':'<p class="small muted">No validation errors found in this preview.</p>');
+ if(button){button.disabled=!readyCount;button.textContent='Import '+readyCount+' valid row'+(readyCount===1?'':'s')}
 }
 function tsImportTemplate(){
- const headers=(tsImportFields[window._tsImportDataset]||[]).map(f=>f.key);
+ const headers={products:['name','category','sku','barcode','stock_unit','pack_size','supplier','unit_cost_ex_vat','sale_price_inc_vat','reorder_level','par_level'],suppliers:['name','account_number','contact_name','email','phone','order_email','notes'],prices:['supplier','product_sku','unit_cost_ex_vat','pack_size','effective_date']}[window._tsImportDataset];
  const examples={products:['Tennent’s Lager 50L Keg','Lager','TEN-LAG-50','','keg','50L','Demo Drinks Wholesaler','118.00','4.80','1','3'],suppliers:['Example Drinks Wholesaler','ACC-001','Sales Contact','orders@example.co.uk','01234567890','orders@example.co.uk','Main drinks supplier'],prices:['Example Drinks Wholesaler','TEN-LAG-50','118.00','50L',new Date().toISOString().slice(0,10)]};
  const csv=[headers.join(','),examples[window._tsImportDataset].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')].join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='tavernstack-'+window._tsImportDataset+'-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

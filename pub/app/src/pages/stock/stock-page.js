@@ -220,7 +220,7 @@ export async function renderStockPage(root, client, companyId, venue, role) {
         const productId=row.dataset.countLine;clearTimeout(saveTimers.get(productId));
         saveTimers.set(productId,setTimeout(()=>saveCount(productId),650));updateCountProgress();
       });
-      field.addEventListener("change",()=>saveCount(field.closest("tr").dataset.countLine));
+      field.addEventListener("change",()=>{const productId=field.closest("tr").dataset.countLine;clearTimeout(saveTimers.get(productId));saveCount(productId);});
     });
     editor.querySelectorAll("[data-step]").forEach(button=>button.addEventListener("click",()=>{
       const field=button.closest("tr").querySelector(".stocktake-count"),next=Math.max(0,Number(field.value||0)+Number(button.dataset.step));
@@ -234,6 +234,9 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     updateCountProgress();
     editor.querySelector("#stocktake-complete")?.addEventListener("click",async()=>{
       const button=editor.querySelector("#stocktake-complete");button.disabled=true;
+      const pending=[...editor.querySelectorAll(".stocktake-count")].filter(field=>field.value!==""&&field.dataset.saved!=="true");
+      const saved=await Promise.all(pending.map(field=>saveCount(field.closest("tr").dataset.countLine)));
+      if(saved.some(value=>!value)){button.disabled=false;stocktakeSay("Some counts have not saved yet. Check the count sheet and try again.");return;}
       const {error}=await client.rpc("complete_stocktake",{p_stocktake_id:id});
       button.disabled=false;
       if(error){stocktakeSay(error.message);return;}
@@ -244,7 +247,8 @@ export async function renderStockPage(root, client, companyId, venue, role) {
   }
   function renderRows(){
     const q=search.value.trim().toLowerCase(),cat=category.value,filter=status.value;
-    const visible=products.filter(p=>{const level=levels.get(p.id)||{quantity:0,reorder_level:0},low=Number(level.quantity)<=Number(level.reorder_level),hay=[p.name,p.category,p.sku,p.supplier_name].join(" ").toLowerCase();return(!q||hay.includes(q))&&(!cat||p.category===cat)&&(filter==="all"||(filter==="low"&&low)||(filter==="out"&&Number(level.quantity)===0));});
+    const searchMatches=window.Fuse&&q?new window.Fuse(products,{keys:["name","category","sku","supplier_name"],threshold:.34}).search(q).map(result=>result.item):products;
+    const visible=searchMatches.filter(p=>{const level=levels.get(p.id)||{quantity:0,reorder_level:0},low=Number(level.quantity)<=Number(level.reorder_level);return(!cat||p.category===cat)&&(filter==="all"||(filter==="low"&&low)||(filter==="out"&&Number(level.quantity)===0));});
     root.querySelector("#stock-count").textContent=visible.length+" items";
     const markup=visible.map(p=>{const l=levels.get(p.id)||{quantity:0,reorder_level:0},n=Number(l.quantity),r=Number(l.reorder_level),s=n===0?["Out of stock","out"]:n<=r?["Reorder","low"]:["In stock","ok"];return '<tr><td><strong>'+esc(p.name)+'</strong><small>'+esc(p.category)+' · '+esc(p.unit)+'</small></td><td>'+esc(p.supplier_name||"—")+'</td><td class="stock-number">'+qty(n)+' '+esc(p.unit)+'</td><td>'+qty(r)+'</td><td>'+gbp(p.cost_price_ex_vat)+'</td><td>'+gbp(p.selling_price_inc_vat)+'</td><td><span class="stock-state stock-state--'+s[1]+'">'+s[0]+'</span></td></tr>';}).join("");
     rows.innerHTML=markup||'<tr><td colspan="7" class="stock-empty">No stock items match these filters.</td></tr>';

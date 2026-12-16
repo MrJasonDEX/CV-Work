@@ -13,10 +13,10 @@ function dbLocal(){
 }
 async function cacheCurrentWorkspace(){
  if(!workspace||!venue?.id||!user?.id)return;
- try{await dbLocal().catalogue.put({key:workspace+'|'+venue.id,workspace_id:workspace,venue_id:venue.id,cached_at:new Date().toISOString(),role,venues,venueName:venue.name,workspaceName:$('venueLabel')?.textContent||'',products,levels,categories,suppliers,orders,movements,shifts,accessState:window.tsWorkspaceAccessState||null,features:window.tsWorkspaceFeatures||null})}catch(e){console.warn('Offline cache update failed',e)}
+ try{await dbLocal().catalogue.put({key:workspace+'|'+venue.id,workspace_id:workspace,venue_id:venue.id,user_id:user.id,cached_at:new Date().toISOString(),role,venues,venueName:venue.name,workspaceName:$('venueLabel')?.textContent||'',products,levels,categories,suppliers,orders,movements,shifts,accessState:window.tsWorkspaceAccessState||null,features:window.tsWorkspaceFeatures||null})}catch(e){console.warn('Offline cache update failed',e)}
 }
 async function restoreCachedWorkspace(row){
- if(!row)return false;
+ if(!row||!user?.id||row.user_id!==user.id)return false;
  workspace=row.workspace_id;role=row.role;venues=row.venues||[];venue=venues.find(x=>x.id===row.venue_id)||venues[0]||null;
  products=row.products||[];levels=row.levels||[];categories=row.categories||[];suppliers=row.suppliers||[];orders=row.orders||[];movements=row.movements||[];shifts=row.shifts||[];
  window.tsWorkspaceAccessState=row.accessState||null;window.tsWorkspaceFeatures=row.features||null;
@@ -54,7 +54,7 @@ window.saveStocktake=async function(){
 };
 async function syncOne(row,force=false){
  if(!navigator.onLine)throw new Error('You are offline.');
- if(!user?.id||row.workspace_id!==workspace||row.venue_id!==venue?.id)throw new Error('Sign in to the same workspace and venue to sync this stocktake.');
+ if(!user?.id||row.user_id!==user.id||row.workspace_id!==workspace||row.venue_id!==venue?.id)throw new Error('Sign in to the same workspace and venue to sync this stocktake.');
  if(!force){
   const ids=row.items.map(x=>x.product_id);
   const {data,error}=await db.from('stock_levels').select('product_id,quantity').eq('workspace_id',row.workspace_id).eq('venue_id',row.venue_id).in('product_id',ids);

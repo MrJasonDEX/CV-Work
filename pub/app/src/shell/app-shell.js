@@ -15,6 +15,7 @@ import { renderReportsPage } from "../pages/reports/reports-page.js";
 import { renderCalendarPage } from "../pages/reports/calendar-page.js";
 import { renderNotificationsPage } from "../pages/notifications/notifications-page.js";
 import { renderPlatformAdminPage } from "../pages/platform/platform-admin-page.js";
+import { renderPublicMenuAdminPage } from "../pages/menu/menu-admin-page.js";
 import { getSupabase } from "../core/supabase.js";
 import { renderAuthPage } from "../pages/auth/auth-page.js";
 import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
@@ -37,7 +38,8 @@ const nav = [
   { path: "/compliance", label: "Compliance", icon: "bi-shield-check" },
   { path: "/reports", label: "Reports", icon: "bi-graph-up" },
   { path: "/calendar", label: "Events & briefings", icon: "bi-calendar-event" },
-  { path: "/notifications", label: "Notifications", icon: "bi-bell" }
+  { path: "/notifications", label: "Notifications", icon: "bi-bell" },
+  { path: "/menu-admin", label: "QR menu", icon: "bi-qr-code" }
 ];
 
 export async function renderApp(root, context) {
@@ -116,6 +118,7 @@ export async function renderApp(root, context) {
     ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderReportsPage(container, client, membership.company_id, venue, membership.role) }],
     ["/calendar", { title: "Events & briefings", description: "Plan events, supplier deliveries and public holidays.", render: container => renderCalendarPage(container, client, membership.company_id, venue, session.user) }],
     ["/notifications", { title: "Notifications", description: "Your venue alerts and personal preferences.", render: container => renderNotificationsPage(container, client, membership.company_id, venue, session.user) }],
+    ["/menu-admin", { title: "QR menu", description: "Publish your guest-facing menu.", render: container => renderPublicMenuAdminPage(container, client, membership.company_id, venue, session.user, membership.role) }],
     ["/platform", { title: "Platform admin", description: "Manage TavernStack companies and access requests.", render: container => renderPlatformAdminPage(container, client, session.user) }]
   ];
   pages.forEach(([path, definition]) => registerRoute(path, definition));

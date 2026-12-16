@@ -1,7 +1,6 @@
 import { renderPageHeading } from "../../shared/page-heading.js";
+import { renderTeamRow } from "./team-row.js";
 
-const roleLabels = { owner: "Owner", admin: "Administrator", manager: "Manager", staff: "Staff" };
-const dateLabel = value => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[char]);
 
 async function sha256(value) {
@@ -23,7 +22,7 @@ export async function renderTeamPage(container, client, companyId, currentUser, 
     <div class="team-feedback" id="team-feedback" role="status" aria-live="polite"></div>
     <section class="team-panel">
       <div class="team-panel__header"><div><h3>People with access</h3><p>People who can access this company workspace.</p></div><span class="team-count" id="member-count">—</span></div>
-      <div class="team-table-wrap"><table class="team-table"><thead><tr><th>Person</th><th>Access level</th><th>Status</th><th>Joined</th></tr></thead><tbody id="team-members"><tr><td colspan="4" class="team-empty">Loading team members…</td></tr></tbody></table></div>
+      <div class="team-table-wrap"><table class="team-table"><thead><tr><th>Person</th><th>Access level</th><th>Status</th><th>Joined</th><th>Manage</th></tr></thead><tbody id="team-members"><tr><td colspan="5" class="team-empty">Loading team members…</td></tr></tbody></table></div>
     </section>
     <section class="team-panel team-invitations">
       <div class="team-panel__header"><div><h3>Pending invitations</h3><p>Invitations expire after seven days.</p></div></div>
@@ -69,12 +68,21 @@ export async function renderTeamPage(container, client, companyId, currentUser, 
     if (profileError) feedback.textContent = "Some profile details could not be loaded: " + profileError.message;
     const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
     container.querySelector("#member-count").textContent = String(members?.length || 0);
-    membersEl.innerHTML = (members || []).map(member => {
-      const profile = profileMap.get(member.user_id) || {};
-      const display = profile.display_name || profile.email || "Team member";
-      const initials = display.split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase();
-      return `<tr><td><div class="team-person"><span class="team-person__avatar">${escapeHtml(initials || "T")}</span><span><strong>${escapeHtml(display)}</strong><small>${escapeHtml(profile.email || "Email unavailable")}${member.user_id === currentUser.id ? " · You" : ""}</small></span></div></td><td><span class="role-pill">${roleLabels[member.role] || escapeHtml(member.role)}</span></td><td><span class="member-status member-status--${member.status}">${member.status === "active" ? "Active" : "Suspended"}</span></td><td>${dateLabel(member.joined_at)}</td></tr>`;
-    }).join("") || '<tr><td colspan="4" class="team-empty">No team members yet.</td></tr>';
+    membersEl.innerHTML = (members || []).map(member => renderTeamRow(member, profileMap.get(member.user_id) || {}, currentUser.id, currentRole)).join("") || '<tr><td colspan="5" class="team-empty">No team members yet.</td></tr>';
+    membersEl.querySelectorAll("[data-save-role]").forEach(button => button.addEventListener("click", async () => {
+      const userId = button.dataset.saveRole;
+      const select = membersEl.querySelector('[data-role-select="' + userId + '"]');
+      button.disabled = true;
+      const { error } = await client.rpc("set_company_member_role", { p_company_id: companyId, p_member_user_id: userId, p_new_role: select.value });
+      if (error) { feedback.textContent = error.message; button.disabled = false; return; }
+      await renderTeamPage(container, client, companyId, currentUser, currentRole);
+    }));
+    membersEl.querySelectorAll("[data-member-status]").forEach(button => button.addEventListener("click", async () => {
+      button.disabled = true;
+      const { error } = await client.rpc("set_company_member_status", { p_company_id: companyId, p_member_user_id: button.dataset.memberStatus, p_new_status: button.dataset.nextStatus });
+      if (error) { feedback.textContent = error.message; button.disabled = false; return; }
+      await renderTeamPage(container, client, companyId, currentUser, currentRole);
+    }));
   }
 
   if (!canInvite) return;

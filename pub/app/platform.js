@@ -133,7 +133,7 @@
    const payload={status,updated_at:new Date().toISOString()};
    if(status==='contacted')payload.contacted_at=new Date().toISOString();
    const {error}=await db.from('access_requests').update(payload).eq('id',id);
-   if(error)return msgP(error.message);msgP('Access request updated.');await render();
+   if(error)return msgP(error.message);msgP('Enquiry status updated.');await refreshPlatformEnquiryBadge();await render();
  };
  window.platformSaveRequestNotes=async function(id){
    if(!await checkPlatformAdmin())return msgP('Platform owner access required.');

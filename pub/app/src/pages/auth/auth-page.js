@@ -63,7 +63,7 @@ export function renderAuthPage(container, client) {
     try {
       if (mode === "signup") {
         const fullName = form.elements.name.value.trim();
-        const { data, error } = await client.auth.signUp({ email, password: pass, options: { data: { full_name: fullName }, emailRedirectTo: (() => { const redirect = new URL(location.href); const invite = redirect.hash.match(/^#\\/invite\\/([a-f0-9]{64})$/i); redirect.hash = ""; if (invite) redirect.searchParams.set("invite", invite[1]); return redirect.href; })() } });
+        const { data, error } = await client.auth.signUp({ email, password: pass, options: { data: { full_name: fullName }, emailRedirectTo: (() => { const redirect = new URL(location.href); redirect.hash = ""; return redirect.href; })() } });
         if (error) throw error;
         if (data.session) location.reload();
         else feedback.textContent = "Account created. Check your inbox to confirm your email, then sign in.";

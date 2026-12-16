@@ -7,8 +7,23 @@ function dbLocal(){
  if(localDb)return localDb;
  if(!window.Dexie)throw new Error('Offline storage library is unavailable. Reconnect and reload before starting an offline stocktake.');
  localDb=new Dexie('TavernStackOffline');
- localDb.version(1).stores({stocktakes:'++id,workspace_id,venue_id,status,created_at,reference'});
+ localDb.version(1).stores({stocktakes:'++id,workspace_id,venue_id,status,created_at,reference'});\n localDb.version(2).stores({stocktakes:'++id,workspace_id,venue_id,status,created_at,reference',catalogue:'key,workspace_id,venue_id,cached_at'});
  return localDb;
+}
+async function cacheCurrentWorkspace(){
+ if(!workspace||!venue?.id||!user?.id)return;
+ try{await dbLocal().catalogue.put({key:workspace+'|'+venue.id,workspace_id:workspace,venue_id:venue.id,cached_at:new Date().toISOString(),role,venues,venueName:venue.name,workspaceName:$('venueLabel')?.textContent||'',products,levels,categories,suppliers,orders,movements,shifts,accessState:window.tsWorkspaceAccessState||null,features:window.tsWorkspaceFeatures||null})}catch(e){console.warn('Offline cache update failed',e)}
+}
+async function restoreCachedWorkspace(row){
+ if(!row)return false;
+ workspace=row.workspace_id;role=row.role;venues=row.venues||[];venue=venues.find(x=>x.id===row.venue_id)||venues[0]||null;
+ products=row.products||[];levels=row.levels||[];categories=row.categories||[];suppliers=row.suppliers||[];orders=row.orders||[];movements=row.movements||[];shifts=row.shifts||[];
+ window.tsWorkspaceAccessState=row.accessState||null;window.tsWorkspaceFeatures=row.features||null;
+ const picker=$('venuePicker');if(picker){picker.innerHTML=venues.map(x=>'<option value="'+x.id+'">'+escO(x.name)+'</option>').join('');picker.value=venue?.id||'';picker.classList.toggle('hidden',venues.length<2)}
+ $('venueLabel').textContent=(venue?.name||row.workspaceName||'YOUR VENUE').toUpperCase();if($('sideVenue'))$('sideVenue').textContent=(venue?.name||row.workspaceName||'VENUE WORKSPACE').toUpperCase();
+ $('userLabel').textContent=(user?.email||'')+' · '+role.toUpperCase();$('auth').classList.add('hidden');$('app').classList.remove('hidden');
+ window.tsApplyWorkspaceAccessState?.();if(typeof applyRoleNavigation==='function')applyRoleNavigation();
+ return true;
 }
 async function queueCounts(){try{return await dbLocal().stocktakes.toArray()}catch(e){return []}}
 async function renderOfflineStatus(){
@@ -28,7 +43,7 @@ function collectStocktake(){
  return {workspace_id:workspace,venue_id:venue?.id,user_id:user.id,created_at:new Date().toISOString(),reference:'OFFLINE-ST-'+crypto.randomUUID(),items,status:'pending',error:null};
 }
 window.saveStocktake=async function(){
- if(!user?.id||!workspace||!venue?.id)return toast('Sign in and select a venue before saving a stocktake.');
+ if(!user?.id||!workspace||!venue?.id)return toast('Sign in and select a venue before saving a stocktake.');\n if(window.tsWorkspaceAccessState?.read_only)return toast('This workspace is read-only. Contact TavernStack to continue.');
  let row;try{row=collectStocktake()}catch(e){return toast(e.message)}
  try{await dbLocal().stocktakes.add(row)}catch(e){return toast(e.message)}
  toast(navigator.onLine?'Stocktake queued. Syncing safely…':'Stocktake saved on this device. It will sync when you reconnect.');
@@ -70,29 +85,47 @@ async function syncOne(row,force=false){
 window.tsSyncOfflineStocktakes=async function(){
  if(syncing||!navigator.onLine)return;
  syncing=true;await renderOfflineStatus();
+ let syncedAny=false;
  try{
   const rows=(await queueCounts()).filter(x=>['pending','error','syncing'].includes(x.status));
   for(const row of rows){
    if(row.workspace_id!==workspace||row.venue_id!==venue?.id)continue;
    await dbLocal().stocktakes.update(row.id,{status:'syncing',error:null});
-   try{await syncOne(row,false)}catch(e){await dbLocal().stocktakes.update(row.id,{status:'error',error:e.message||String(e)})}
+   try{const result=await syncOne(row,false);if(result==='synced')syncedAny=true}catch(e){await dbLocal().stocktakes.update(row.id,{status:'error',error:e.message||String(e)})}
   }
+  if(syncedAny){await load();render()}
  }finally{syncing=false;await renderOfflineStatus()}
 };
 window.tsForceOfflineStocktake=async function(id){
  if(!confirm('Stock has changed since this offline count. Sync the captured quantities anyway and apply the recorded variance?'))return;
  const row=await dbLocal().stocktakes.get(Number(id));if(!row)return;
  syncing=true;await renderOfflineStatus();
- try{await syncOne(row,true);toast('Offline stocktake synced using its captured expected quantities.');await refresh?.()}
+ try{await syncOne(row,true);toast('Offline stocktake synced using its captured expected quantities.');await load();render()}
  catch(e){await dbLocal().stocktakes.update(row.id,{status:'error',error:e.message||String(e)});toast(e.message||String(e))}
  finally{syncing=false;await renderOfflineStatus()}
 };
 window.addEventListener('online',()=>window.tsSyncOfflineStocktakes());
 window.addEventListener('offline',renderOfflineStatus);
+const oldLoad=window.load;
+if(typeof oldLoad==='function'&&!oldLoad.__offlineWrapped){
+ const wrappedLoad=async function(...args){
+  if(!navigator.onLine){const cached=await dbLocal().catalogue.get(workspace+'|'+venue?.id);if(!await restoreCachedWorkspace(cached))throw new Error('No saved offline venue data is available on this device.');return}
+  const result=await oldLoad.apply(this,args);await cacheCurrentWorkspace();return result;
+ };
+ wrappedLoad.__offlineWrapped=true;window.load=wrappedLoad;
+}
 const oldStart=window.start;
 if(typeof oldStart==='function'&&!oldStart.__offlineWrapped){
- const wrapped=async function(...args){const result=await oldStart.apply(this,args);await renderOfflineStatus();if(navigator.onLine)window.tsSyncOfflineStocktakes();return result};
- wrapped.__offlineWrapped=true;window.start=wrapped;
+ const wrappedStart=async function(...args){
+  if(!navigator.onLine){
+   const cached=await dbLocal().catalogue.orderBy('cached_at').last();
+   user=args[0]||user;
+   if(!await restoreCachedWorkspace(cached)){$('authMsg').textContent='This venue has not been saved for offline use on this device. Reconnect once to prepare offline stocktake.';showLogin();return}
+   await renderOfflineStatus();go('stocktake');return;
+  }
+  const result=await oldStart.apply(this,args);await cacheCurrentWorkspace();await renderOfflineStatus();if(navigator.onLine)window.tsSyncOfflineStocktakes();return result;
+ };
+ wrappedStart.__offlineWrapped=true;window.start=wrappedStart;
 }
-window.addEventListener('load',async()=>{try{await dbLocal();await renderOfflineStatus()}catch(e){console.warn(e)}db.auth.onAuthStateChange(()=>{renderOfflineStatus()})});
+window.addEventListener('load',async()=>{try{await dbLocal();await renderOfflineStatus();if(workspace&&venue?.id&&navigator.onLine)await cacheCurrentWorkspace()}catch(e){console.warn(e)}db.auth.onAuthStateChange(()=>{renderOfflineStatus()})});
 })();

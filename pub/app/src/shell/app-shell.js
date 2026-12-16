@@ -4,6 +4,7 @@ import { registerRoute, getRoute } from "../core/router.js";
 import { renderDashboard } from "../pages/dashboard/dashboard.js";
 import { getSupabase } from "../core/supabase.js";
 import { renderAuthPage } from "../pages/auth/auth-page.js";
+import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
 import { renderPlaceholderPage } from "../shared/placeholder-page.js";
 
 const nav = [
@@ -31,6 +32,18 @@ export async function renderApp(root, context) {
   if (error) throw error;
   if (!session) {
     renderAuthPage(root, client);
+    return;
+  }
+  const { data: membership, error: membershipError } = await client
+    .from("company_memberships")
+    .select("company_id, role")
+    .eq("user_id", session.user.id)
+    .eq("status", "active")
+    .limit(1)
+    .maybeSingle();
+  if (membershipError) throw membershipError;
+  if (!membership) {
+    renderOnboardingPage(root, client, session.user);
     return;
   }
   pages.forEach(([path, definition]) => registerRoute(path, definition));

@@ -12,7 +12,9 @@ create index if not exists staff_training_modules_scope_idx on public.staff_trai
 alter table public.staff_training_modules enable row level security;
 revoke all on public.staff_training_modules from anon,authenticated;
 grant select,insert,update,delete on public.staff_training_modules to authenticated;
+drop policy if exists staff_training_modules_read on public.staff_training_modules;
 create policy staff_training_modules_read on public.staff_training_modules for select to authenticated using(private.is_member(workspace_id));
+drop policy if exists staff_training_modules_manage on public.staff_training_modules;
 create policy staff_training_modules_manage on public.staff_training_modules for all to authenticated using(private.has_role(workspace_id,array['owner','manager']::text[])) with check(private.has_role(workspace_id,array['owner','manager']::text[]));
 
 create table if not exists public.staff_training_completions (
@@ -27,8 +29,11 @@ create index if not exists staff_training_completions_scope_idx on public.staff_
 alter table public.staff_training_completions enable row level security;
 revoke all on public.staff_training_completions from anon,authenticated;
 grant select,insert,update on public.staff_training_completions to authenticated;
+drop policy if exists staff_training_completions_read on public.staff_training_completions;
 create policy staff_training_completions_read on public.staff_training_completions for select to authenticated using(private.is_member(workspace_id) and (user_id=(select auth.uid()) or private.has_role(workspace_id,array['owner','manager']::text[])));
+drop policy if exists staff_training_completions_submit on public.staff_training_completions;
 create policy staff_training_completions_submit on public.staff_training_completions for insert to authenticated with check(private.is_member(workspace_id) and user_id=(select auth.uid()) and status in ('pending','submitted'));
+drop policy if exists staff_training_completions_update on public.staff_training_completions;
 create policy staff_training_completions_update on public.staff_training_completions for update to authenticated using(private.has_role(workspace_id,array['owner','manager']::text[]) or (private.is_member(workspace_id) and user_id=(select auth.uid()))) with check(private.has_role(workspace_id,array['owner','manager']::text[]) or (private.is_member(workspace_id) and user_id=(select auth.uid()) and status in ('pending','submitted')));
 
 create table if not exists public.shift_tip_pools (
@@ -54,8 +59,13 @@ create index if not exists shift_tip_allocations_user_idx on public.shift_tip_al
 alter table public.shift_tip_allocations enable row level security;
 revoke all on public.shift_tip_allocations from anon,authenticated;
 grant select,insert,update on public.shift_tip_allocations to authenticated;
+drop policy if exists shift_tip_pools_read on public.shift_tip_pools;
 create policy shift_tip_pools_read on public.shift_tip_pools for select to authenticated using(private.is_member(workspace_id) and (private.has_role(workspace_id,array['owner','manager']::text[]) or exists(select 1 from public.shift_tip_allocations a where a.pool_id=shift_tip_pools.id and a.user_id=(select auth.uid()))));
+drop policy if exists shift_tip_pools_manage on public.shift_tip_pools;
 create policy shift_tip_pools_manage on public.shift_tip_pools for insert to authenticated with check(private.has_role(workspace_id,array['owner','manager']::text[]) and created_by=(select auth.uid()));
+drop policy if exists shift_tip_pools_update on public.shift_tip_pools;
 create policy shift_tip_pools_update on public.shift_tip_pools for update to authenticated using(private.has_role(workspace_id,array['owner','manager']::text[])) with check(private.has_role(workspace_id,array['owner','manager']::text[]));
+drop policy if exists shift_tip_allocations_read on public.shift_tip_allocations;
 create policy shift_tip_allocations_read on public.shift_tip_allocations for select to authenticated using(private.is_member(workspace_id) and (user_id=(select auth.uid()) or private.has_role(workspace_id,array['owner','manager']::text[])));
+drop policy if exists shift_tip_allocations_manage on public.shift_tip_allocations;
 create policy shift_tip_allocations_manage on public.shift_tip_allocations for all to authenticated using(private.has_role(workspace_id,array['owner','manager']::text[])) with check(private.has_role(workspace_id,array['owner','manager']::text[]));

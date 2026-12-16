@@ -185,12 +185,7 @@ export async function renderApp(root, context) {
       moreMenu.hidden = !opening;
       moreToggle.setAttribute("aria-expanded", String(opening));
     });
-    document.addEventListener("click", event => {
-      if (moreMenu && !moreMenu.hidden && !moreMenu.contains(event.target) && !moreToggle?.contains(event.target)) {
-        moreMenu.hidden = true;
-        moreToggle?.setAttribute("aria-expanded", "false");
-      }
-    }, { once: true });
+
     root.querySelector("#company-switcher")?.addEventListener("change", event => {
       localStorage.setItem(companyStorageKey, event.target.value);
       location.hash = "/dashboard";

@@ -3,7 +3,7 @@ import { parseCsv, suggestMapping, validateMappedRows, CSV_FIELDS, CSV_TEMPLATES
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const gbp=v=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(Number(v||0));
 const isoDate=d=>new Date(d).toISOString().slice(0,10);
-const parseSoldAt=value=>{const raw=String(value||"").trim();if(!raw)return null;let d=new Date(raw);if(!Number.isNaN(d.getTime()))return d.toISOString();const m=raw.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})(?:[ ,T]+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$/);if(!m)return null;d=new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),Number(m[4]||0),Number(m[5]||0),Number(m[6]||0));return Number.isNaN(d.getTime())?null:d.toISOString();};
+const parseSoldAt=value=>{const raw=String(value||"").trim();if(!raw)return null;let d=new Date(raw);if(!Number.isNaN(d.getTime()))return d.toISOString();const m=raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);if(!m)return null;d=new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),Number(m[4]||0),Number(m[5]||0),Number(m[6]||0));return Number.isNaN(d.getTime())?null:d.toISOString();};
 export async function renderSalesPage(root,client,companyId,venue,role){
  const canManage=["owner","admin","manager"].includes(role);
  if(!venue){root.innerHTML=renderPageHeading("EPOS sales & variance","Import till sales and compare theoretical with actual stock usage.")+'<div class="stock-empty-state"><h2>No venue assigned</h2></div>';return;}

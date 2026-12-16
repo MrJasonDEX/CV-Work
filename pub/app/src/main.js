@@ -1,16 +1,26 @@
 import { renderApp } from "./shell/app-shell.js";
 import { getRuntimeConfig } from "./core/config.js";
 
+window.__TAVERNSTACK_STARTED__ = true;
 const root = document.querySelector("#app");
 
 function showStartupError(message) {
-  root.innerHTML = `
-    <main class="startup-error">
-      <div class="startup-error__mark">T</div>
-      <h1>We couldn't load TavernStack</h1>
-      <p>${message}</p>
-      <button class="btn btn-dark" type="button" onclick="location.reload()">Try again</button>
-    </main>`;
+  const main = document.createElement("main");
+  main.className = "startup-error";
+  const mark = document.createElement("div");
+  mark.className = "startup-error__mark";
+  mark.textContent = "T";
+  const heading = document.createElement("h1");
+  heading.textContent = "We couldn't load TavernStack";
+  const detail = document.createElement("p");
+  detail.textContent = message;
+  const retry = document.createElement("button");
+  retry.className = "btn btn-dark";
+  retry.type = "button";
+  retry.textContent = "Try again";
+  retry.addEventListener("click", () => location.reload());
+  main.append(mark, heading, detail, retry);
+  root.replaceChildren(main);
 }
 
 try {

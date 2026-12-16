@@ -28,7 +28,7 @@
    if(!await checkPlatformAdmin())return '<div class="notice error">Platform owner access required.</div>';
    const [plansRes,subsRes,workspacesRes,venuesRes,membersRes,activityRes,requestsRes]=await Promise.all([
      db.from('subscription_plans').select('*').order('sort_order'),
-     db.from('subscription_accounts').select('*').order('created_at',{ascending:false}),
+     db.from('platform_subscription_accounts').select('*').order('created_at',{ascending:false}),
      db.from('workspaces').select('id,name,created_at,created_by').order('created_at',{ascending:false}),
      db.from('venues').select('id,workspace_id,name,active'),
      db.from('workspace_members').select('workspace_id,user_id,role'),
@@ -73,7 +73,7 @@
  };
  window.platformEditSubscription=async function(workspaceId){
    if(!await checkPlatformAdmin())return msgP('Platform owner access required.');
-   const {data:sub,error}=await db.from('subscription_accounts').select('*').eq('workspace_id',workspaceId).maybeSingle();
+   const {data:sub,error}=await db.from('platform_subscription_accounts').select('*').eq('workspace_id',workspaceId).maybeSingle();
    const {data:w}=await db.from('workspaces').select('name').eq('id',workspaceId).maybeSingle();
    if(error)return msgP(error.message);
    const plans=await db.from('subscription_plans').select('code,name').order('sort_order');
@@ -85,7 +85,7 @@
    const trial=$p('peTrial').value;
    const selectedStatus=$p('peStatus').value;const payload={plan_code:$p('pePlan').value,lifecycle_status:selectedStatus,status:selectedStatus==='paused'?'past_due':selectedStatus,trial_ends_at:trial?new Date(trial+'T23:59:59Z').toISOString():null,venue_limit:Math.max(1,Number($p('peLimit').value)||1),billing_email:$p('peEmail').value.trim()||null,admin_notes:$p('peNotes').value.trim()||null,updated_at:new Date().toISOString()};
    if(payload.lifecycle_status==='trial'&&!payload.trial_ends_at)return msgP('Set a trial end date for a trial subscription.');
-   const {error}=await db.from('subscription_accounts').update(payload).eq('workspace_id',workspaceId);
+   const {error}=await db.rpc('platform_update_subscription',{p_workspace_id:workspaceId,p_plan_code:payload.plan_code,p_lifecycle_status:payload.lifecycle_status,p_trial_ends_at:payload.trial_ends_at,p_venue_limit:payload.venue_limit,p_billing_email:payload.billing_email,p_admin_notes:payload.admin_notes});
    if(error)return msgP(error.message);platformCloseModal();msgP('Customer subscription updated.');await render();
  };
  window.platformUpdateAccessRequest=async function(id,status){

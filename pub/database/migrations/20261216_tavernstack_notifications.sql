@@ -80,3 +80,9 @@ begin if new.assigned_to is not null and (tg_op='INSERT' or old.assigned_to is d
 revoke all on function private.notify_task_assigned() from public,anon,authenticated;
 drop trigger if exists task_assigned_notify on public.operational_tasks;
 create trigger task_assigned_notify after insert or update of assigned_to on public.operational_tasks for each row execute function private.notify_task_assigned();
+
+-- Personal inbox access: users can only see and update their own venue-scoped notifications.
+grant select,insert,update,delete on public.in_app_notifications to authenticated;
+create policy in_app_notifications_self_select on public.in_app_notifications for select to authenticated using(user_id=(select auth.uid()) and private.can_access_venue(company_id,venue_id));
+create policy in_app_notifications_self_insert on public.in_app_notifications for insert to authenticated with check(user_id=(select auth.uid()) and private.can_access_venue(company_id,venue_id));
+create policy in_app_notifications_self_update on public.in_app_notifications for update to authenticated using(user_id=(select auth.uid()) and private.can_access_venue(company_id,venue_id)) with check(user_id=(select auth.uid()) and private.can_access_venue(company_id,venue_id));

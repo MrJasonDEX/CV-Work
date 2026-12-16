@@ -110,9 +110,16 @@ export async function renderApp(root, context) {
   if (!getRoute(currentPath)) currentPath = "/dashboard";
 
   function mobileTabbar() {
-    return '<nav class="mobile-tabbar" aria-label="Mobile navigation">' + visibleNav.map(item =>
-      '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + item.label + '</span></a>'
-    ).join("") + '</nav>';
+    const primaryPaths = ["/dashboard", "/stock", "/recipes", "/rota"];
+    const primary = visibleNav.filter(item => primaryPaths.includes(item.path));
+    const secondary = visibleNav.filter(item => !primaryPaths.includes(item.path));
+    const moreActive = secondary.some(item => item.path === currentPath);
+    return '<nav class="mobile-tabbar" aria-label="Mobile navigation">' +
+      primary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + ({"/dashboard":"Home","/stock":"Stock","/recipes":"Menu","/rota":"Rota"}[item.path]) + '</span></a>').join("") +
+      '<button class="mobile-more-toggle ' + (moreActive ? 'is-active' : '') + '" id="mobile-more-toggle" type="button" aria-expanded="false" aria-controls="mobile-more-menu"><i class="bi bi-grid"></i><span>More</span></button>' +
+      '<div class="mobile-more-menu" id="mobile-more-menu" hidden>' +
+      secondary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + item.label + '</span></a>').join("") +
+      '</div></nav>';
   }
 
   function openCommandPalette() {

@@ -14,6 +14,7 @@ import { renderCompliancePage } from "../pages/compliance/compliance-page.js";
 import { renderReportsPage } from "../pages/reports/reports-page.js";
 import { renderCalendarPage } from "../pages/reports/calendar-page.js";
 import { renderNotificationsPage } from "../pages/notifications/notifications-page.js";
+import { renderPlatformAdminPage } from "../pages/platform/platform-admin-page.js";
 import { getSupabase } from "../core/supabase.js";
 import { renderAuthPage } from "../pages/auth/auth-page.js";
 import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
@@ -95,7 +96,9 @@ export async function renderApp(root, context) {
   const venue = availableVenues.find(item => item.id === storedVenueId) || availableVenues[0] || null;
   if (venue && venue.id !== storedVenueId) localStorage.setItem(venueStorageKey, venue.id);
 
+  const { data: platformAdmin } = await client.from("platform_admins").select("user_id").eq("user_id",session.user.id).eq("active",true).maybeSingle();
   const visibleNav = [...nav];
+  if (platformAdmin) visibleNav.push({ path: "/platform", label: "Platform admin", icon: "bi-shield-lock" });
   if (["owner","admin","manager"].includes(membership.role)) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
   const pages = [
     ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: container => renderDashboard(container, client, membership.company_id, venue, company) }],
@@ -112,7 +115,7 @@ export async function renderApp(root, context) {
     ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: container => renderCompliancePage(container, client, membership.company_id, venue, membership.role, session.user) }],
     ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderReportsPage(container, client, membership.company_id, venue, membership.role) }],
     ["/calendar", { title: "Events & briefings", description: "Plan events, supplier deliveries and public holidays.", render: container => renderCalendarPage(container, client, membership.company_id, venue, session.user) }],
-    ["/notifications", { title: "Notifications", description: "Your venue alerts and personal preferences.", render: container => renderNotificationsPage(container, client, membership.company_id, venue, session.user) }]
+    ["/notifications", { title: "Notifications", description: "Your venue alerts and personal preferences.", render: container => renderNotificationsPage(container, client, membership.company_id, venue, session.user) }],\n    ["/platform", { title: "Platform admin", description: "Manage TavernStack companies and access requests.", render: container => renderPlatformAdminPage(container, client, session.user) }]
   ];
   pages.forEach(([path, definition]) => registerRoute(path, definition));
   let currentPath = location.hash.slice(1) || "/dashboard";

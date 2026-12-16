@@ -455,7 +455,7 @@ window.applyReportRange=function(){
  const from=$('reportFrom').value,to=$('reportTo').value;if(!from||!to||from>to)return toast('Choose a valid date range.');
  window.tsReportFrom=from;window.tsReportTo=to;go('reports');
 };
-window.exportReportsCSV=function(){if(!window._reportRows)return toast('Load a report first');csvDownload('tavernstack-report-'+(window.tsReportFrom||'30-days')+'-'+(window.tsReportTo||today())+'.csv',window._reportRows)};
+window.exportReportsCSV=function(){if(!window._reportRows)return toast('Load a report first');const csv=window._reportRows.map(row=>row.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n'),blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tavernstack-report-'+(window.tsReportFrom||'30-days')+'-'+(window.tsReportTo||today())+'.csv';a.click();URL.revokeObjectURL(url)};
 
 async function saveSales(){
  const v={workspace_id:workspace,venue_id:venue?.id,sales_date:$('saleDate').value,gross_sales:Number($('saleGross').value||0),refunds:Number($('saleRefunds').value||0),discounts:Number($('saleDiscounts').value||0),cost_of_sales:Number($('saleCost').value||0),wet_sales_ex_vat:Number($('saleWetSales').value||0),wet_cost_of_sales_ex_vat:Number($('saleWetCost').value||0),cash_total:Number($('saleCash').value||0),card_total:Number($('saleCard').value||0),notes:$('saleNotes').value,recorded_by:user.id};

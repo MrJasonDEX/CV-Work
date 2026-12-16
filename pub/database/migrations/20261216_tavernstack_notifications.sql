@@ -38,3 +38,45 @@ create policy notification_preferences_self on public.user_notification_preferen
 create policy in_app_notifications_self_select on public.in_app_notifications for select to authenticated using(user_id=(select auth.uid()) and private.can_access_venue(company_id,venue_id));
 create policy in_app_notifications_self_update on public.in_app_notifications for update to authenticated using(user_id=(select auth.uid()) and private.can_access_venue(company_id,venue_id)) with check(user_id=(select auth.uid()) and private.can_access_venue(company_id,venue_id));
 create policy in_app_notifications_self_insert on public.in_app_notifications for insert to authenticated with check(user_id=(select auth.uid()) and private.can_access_venue(company_id,venue_id));
+-- Server-generated in-app alerts. These functions are private and not callable by API roles.
+create or replace function private.emit_venue_notification(p_company_id uuid,p_venue_id uuid,p_category text,p_title text,p_body text,p_action_url text default null,p_target_user uuid default null)
+returns void language plpgsql security definer set search_path='' as $$
+begin
+ insert into public.in_app_notifications(company_id,venue_id,user_id,category,title,body,action_url)
+ select p_company_id,p_venue_id,cm.user_id,p_category,p_title,p_body,p_action_url
+ from public.company_memberships cm
+ left join public.venue_memberships vm on vm.company_id=p_company_id and vm.venue_id=p_venue_id and vm.user_id=cm.user_id
+ left join public.user_notification_preferences pref on pref.company_id=p_company_id and pref.venue_id=p_venue_id and pref.user_id=cm.user_id
+ where cm.company_id=p_company_id and cm.status='active'
+ and (p_target_user is not null and cm.user_id=p_target_user or p_target_user is null and (cm.role in('owner','admin') or vm.id is not null))
+ and coalesce(pref.in_app_enabled,true)
+ and case p_category when 'stock' then coalesce(pref.alert_stock_low,true) when 'waste' then coalesce(pref.alert_waste,true) when 'temperature' then coalesce(pref.alert_temperature,true) when 'compliance' then coalesce(pref.alert_compliance,true) when 'task' then coalesce(pref.alert_tasks,true) when 'order' then coalesce(pref.alert_orders,true) else true end;
+end; $$;
+revoke all on function private.emit_venue_notification(uuid,uuid,text,text,text,text,uuid) from public,anon,authenticated;
+create or replace function private.notify_temperature_exception() returns trigger language plpgsql security definer set search_path='' as $$
+begin if new.within_range=false then perform private.emit_venue_notification(new.company_id,new.venue_id,'temperature','Temperature outside limits',new.equipment_name||' recorded '||new.temperature_c::text||'°C. Corrective action: '||coalesce(new.corrective_action,'Not recorded.'),'/compliance'); end if; return new; end; $$;
+revoke all on function private.notify_temperature_exception() from public,anon,authenticated;
+drop trigger if exists temperature_exception_notify on public.temperature_logs;
+create trigger temperature_exception_notify after insert on public.temperature_logs for each row execute function private.notify_temperature_exception();
+create or replace function private.notify_compliance_issue() returns trigger language plpgsql security definer set search_path='' as $$
+begin if new.result='issue_found' then perform private.emit_venue_notification(new.company_id,new.venue_id,'compliance','Compliance issue recorded',new.title||'. '||coalesce(new.corrective_action,new.details,'Review the compliance record.'),'/compliance'); end if; return new; end; $$;
+revoke all on function private.notify_compliance_issue() from public,anon,authenticated;
+drop trigger if exists compliance_issue_notify on public.compliance_checks;
+create trigger compliance_issue_notify after insert on public.compliance_checks for each row execute function private.notify_compliance_issue();
+create or replace function private.notify_waste_recorded() returns trigger language plpgsql security definer set search_path='' as $$
+declare product_name text;
+begin select name into product_name from public.stock_products where id=new.product_id and company_id=new.company_id; perform private.emit_venue_notification(new.company_id,new.venue_id,'waste','Stock waste recorded',coalesce(product_name,'Stock item')||': '||new.quantity::text||' wasted. Recorded value '||coalesce(new.value_ex_vat,0)::text||' GBP ex VAT.','/invoices-waste'); return new; end; $$;
+revoke all on function private.notify_waste_recorded() from public,anon,authenticated;
+drop trigger if exists waste_recorded_notify on public.waste_records;
+create trigger waste_recorded_notify after insert on public.waste_records for each row execute function private.notify_waste_recorded();
+create or replace function private.notify_low_stock() returns trigger language plpgsql security definer set search_path='' as $$
+declare product_name text;
+begin if new.quantity<=new.reorder_level and (tg_op='INSERT' or old.quantity>old.reorder_level) then select name into product_name from public.stock_products where id=new.product_id and company_id=new.company_id; perform private.emit_venue_notification(new.company_id,new.venue_id,'stock','Low stock alert',coalesce(product_name,'A stock item')||' has reached its reorder level ('||new.quantity::text||' remaining).','/stock'); end if; return new; end; $$;
+revoke all on function private.notify_low_stock() from public,anon,authenticated;
+drop trigger if exists low_stock_notify on public.venue_stock;
+create trigger low_stock_notify after insert or update of quantity on public.venue_stock for each row execute function private.notify_low_stock();
+create or replace function private.notify_task_assigned() returns trigger language plpgsql security definer set search_path='' as $$
+begin if new.assigned_to is not null and (tg_op='INSERT' or old.assigned_to is distinct from new.assigned_to) then perform private.emit_venue_notification(new.company_id,new.venue_id,'task','Task assigned to you',new.title||coalesce('. Due: '||new.due_at::text,''),'/operations',new.assigned_to); end if; return new; end; $$;
+revoke all on function private.notify_task_assigned() from public,anon,authenticated;
+drop trigger if exists task_assigned_notify on public.operational_tasks;
+create trigger task_assigned_notify after insert or update of assigned_to on public.operational_tasks for each row execute function private.notify_task_assigned();

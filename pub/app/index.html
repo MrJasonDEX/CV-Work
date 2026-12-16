@@ -351,7 +351,7 @@ async async function teamPage(){
  }
  if(codes.length){
   html+='<div class="section"><h2>Recent venue invites</h2></div><div class="card">';
-  html+=codes.map(c=>'<div class="row"><div><strong>'+esc(c.code)+'</strong><div class="small muted">'+esc(venues.find(v=>v.id===c.venue_id)?.name||'Venue')+' · '+esc(c.role)+' · '+c.uses+'/'+c.max_uses+' uses · expires '+new Date(c.expires_at).toLocaleDateString('en-GB')+'</div></div><button class="soft" onclick="copyVenueInvite(\\''+esc(c.code)+'\\')">Copy link</button></div>').join('');
+  html+=codes.map(c=>'<div class="row"><div><strong>'+esc(c.code)+'</strong><div class="small muted">'+esc(venues.find(v=>v.id===c.venue_id)?.name||'Venue')+' · '+esc(c.role)+' · '+c.uses+'/'+c.max_uses+' uses · expires '+new Date(c.expires_at).toLocaleDateString('en-GB')+'</div></div><button class="soft" data-code="'+esc(c.code)+'" onclick="copyVenueInvite(this.dataset.code)">Copy link</button></div>').join('');
   html+='</div>';
  }
  html+='<div class="section"><h2>Workspace members</h2></div><div class="card">'+members.map(m=>'<div class="row"><div><strong>'+esc(m.email||'Invited member')+'</strong><div class="small muted">'+esc(m.user_id)+'</div></div><span class="pill">'+esc(m.role)+'</span></div>').join('')+'</div>';

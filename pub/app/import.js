@@ -1,7 +1,7 @@
 const tsImportFields={
  products:[
   {key:'name',label:'Product name',required:true},{key:'category',label:'Category'},{key:'sku',label:'SKU'},
-  {key:'barcode',label:'Barcode / EAN'},{key:'stock_unit',label:'Stock unit'},{key:'pack_size',label:'Pack size'},
+  {key:'barcode',label:'Barcode / EAN'},{key:'stock_unit',label:'Stock unit'},{key:'pack_size',label:'Pack size'},{key:'content_quantity',label:'Pack contents quantity'},{key:'content_unit',label:'Pack contents unit (ml, g, each)'},
   {key:'supplier',label:'Supplier name'},{key:'unit_cost',label:'Unit cost ex VAT (£)'},{key:'sale_price',label:'Selling price inc VAT (£)'},
   {key:'reorder_level',label:'Reorder level'},{key:'par_level',label:'Par level'}
  ],
@@ -21,7 +21,7 @@ const tsImportAliases={
  sku:['sku','productsku','productcode','itemcode','code','stockcode'],
  barcode:['barcode','ean','upc','ean13'],
  stock_unit:['stockunit','unit','unitofmeasure','uom','countunit'],
- pack_size:['packsize','pack','size','caseformat'],
+ pack_size:['packsize','pack','size','caseformat'],content_quantity:['contentquantity','basequantity','packquantity','recipequantity'],content_unit:['contentunit','baseunit','recipeunit'],
  supplier:['supplier','suppliername','vendor','vendorname'],
  product_sku:['productsku','sku','productcode','itemcode','stockcode'],
  unit_cost:['unitcostexvat','unitcost','costprice','cost','purchaseprice','netprice','priceexvat'],
@@ -93,7 +93,7 @@ function tsImportValidateRows(){
  window._tsImportRows.forEach((raw,i)=>{
   const row=tsImportMapRow(raw),issues=[];
   fields.filter(f=>f.required).forEach(f=>{if(!row[f.key])issues.push(f.label+' is required')});
-  const numeric=window._tsImportDataset==='products'?['unit_cost','sale_price','reorder_level','par_level']:window._tsImportDataset==='prices'?['unit_cost']:[];
+  const numeric=window._tsImportDataset==='products'?['unit_cost','sale_price','reorder_level','par_level','content_quantity']:window._tsImportDataset==='prices'?['unit_cost']:[];
   numeric.forEach(k=>{if(row[k]!==''&&(!Number.isFinite(Number(row[k]))||Number(row[k])<0))issues.push(k.replaceAll('_',' ')+' must be a non-negative number')});
   if(window._tsImportDataset==='suppliers'&&row.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email))issues.push('Email address is not valid');
   if(window._tsImportDataset==='prices'&&row.effective_date&&!tsImportDateValue(row.effective_date))issues.push('Effective date must be a valid UK date or YYYY-MM-DD');
@@ -118,8 +118,8 @@ function tsImportRenderPreview(){
  if(button){button.disabled=!readyCount||tsImportIsReadOnly();button.textContent='Import '+readyCount+' valid row'+(readyCount===1?'':'s')}
 }
 function tsImportTemplate(){
- const headers={products:['name','category','sku','barcode','stock_unit','pack_size','supplier','unit_cost_ex_vat','sale_price_inc_vat','reorder_level','par_level'],suppliers:['name','account_number','contact_name','email','phone','order_email','notes'],prices:['supplier','product_sku','unit_cost_ex_vat','pack_size','effective_date']}[window._tsImportDataset];
- const examples={products:['Tennent’s Lager 50L Keg','Lager','TEN-LAG-50','','keg','50L','Demo Drinks Wholesaler','118.00','4.80','1','3'],suppliers:['Example Drinks Wholesaler','ACC-001','Sales Contact','orders@example.co.uk','01234567890','orders@example.co.uk','Main drinks supplier'],prices:['Example Drinks Wholesaler','TEN-LAG-50','118.00','50L',new Date().toISOString().slice(0,10)]};
+ const headers={products:['name','category','sku','barcode','stock_unit','pack_size','content_quantity','content_unit','supplier','unit_cost_ex_vat','sale_price_inc_vat','reorder_level','par_level'],suppliers:['name','account_number','contact_name','email','phone','order_email','notes'],prices:['supplier','product_sku','unit_cost_ex_vat','pack_size','effective_date']}[window._tsImportDataset];
+ const examples={products:['Tennent’s Lager 50L Keg','Lager','TEN-LAG-50','','keg','50L','50000','ml','Demo Drinks Wholesaler','118.00','4.80','1','3'],suppliers:['Example Drinks Wholesaler','ACC-001','Sales Contact','orders@example.co.uk','01234567890','orders@example.co.uk','Main drinks supplier'],prices:['Example Drinks Wholesaler','TEN-LAG-50','118.00','50L',new Date().toISOString().slice(0,10)]};
  const csv=[headers.join(','),examples[window._tsImportDataset].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')].join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='tavernstack-'+window._tsImportDataset+'-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -134,9 +134,9 @@ async function tsImportCommit(){
    const {data:supplierRows,error:supplierError}=await db.from('suppliers').select('id,name').eq('workspace_id',workspace);if(supplierError)throw supplierError;
    for(const item of pending){
     const r=item.mapped,payload={workspace_id:workspace,name:r.name,active:true,updated_at:new Date().toISOString()};
-    ['category','sku','barcode','stock_unit','pack_size'].forEach(k=>{if(r[k]!=='')payload[k]=r[k]});
+    ['category','sku','barcode','stock_unit','pack_size','content_unit'].forEach(k=>{if(r[k]!=='')payload[k]=r[k]});
     if(r.supplier){const supplier=supplierRows.find(x=>x.name.toLowerCase()===r.supplier.toLowerCase());if(!supplier){errors.push({...item,issues:['Supplier not found: '+r.supplier]});continue}payload.supplier_id=supplier.id}
-    ['unit_cost','sale_price','reorder_level','par_level'].forEach(k=>{if(r[k]!=='')payload[k]=Number(r[k])});
+    ['unit_cost','sale_price','reorder_level','par_level','content_quantity'].forEach(k=>{if(r[k]!=='')payload[k]=Number(r[k])});
     const skuMatches=r.sku?existing.filter(x=>x.sku&&x.sku.toLowerCase()===r.sku.toLowerCase()):[];
     const nameMatches=existing.filter(x=>x.name.toLowerCase()===r.name.toLowerCase()&&(!r.category||(x.category||'').toLowerCase()===r.category.toLowerCase()));
     if(skuMatches.length>1||(!skuMatches.length&&!r.category&&nameMatches.length>1)){errors.push({...item,issues:['This SKU or product name matches more than one existing item. Add a unique SKU or category.']});continue}

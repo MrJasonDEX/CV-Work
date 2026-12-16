@@ -1,0 +1,118 @@
+import { renderPageHeading } from "../../shared/page-heading.js";
+
+const roleLabels = { owner: "Owner", admin: "Administrator", manager: "Manager", staff: "Staff" };
+const dateLabel = value => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[char]);
+
+async function sha256(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function newToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function renderTeamPage(container, client, companyId, currentUser) {
+  container.innerHTML = `
+    ${renderPageHeading("People & access", "Manage the people who help run your venues.")}
+    <div class="team-toolbar"><div><span class="section-kicker">YOUR ORGANISATION</span><h2 class="team-title">Team members</h2><p class="team-subtitle">Company access and venue responsibilities.</p></div><button class="team-invite-button" id="show-invite"><i class="bi bi-person-plus"></i> Invite a person</button></div>
+    <div class="team-feedback" id="team-feedback" role="status" aria-live="polite"></div>
+    <section class="team-panel">
+      <div class="team-panel__header"><div><h3>People with access</h3><p>People who can access this company workspace.</p></div><span class="team-count" id="member-count">—</span></div>
+      <div class="team-table-wrap"><table class="team-table"><thead><tr><th>Person</th><th>Access level</th><th>Status</th><th>Joined</th></tr></thead><tbody id="team-members"><tr><td colspan="4" class="team-empty">Loading team members…</td></tr></tbody></table></div>
+    </section>
+    <section class="team-panel team-invitations">
+      <div class="team-panel__header"><div><h3>Pending invitations</h3><p>Invitations expire after seven days.</p></div></div>
+      <div id="pending-invitations"><p class="team-empty">Loading invitations…</p></div>
+    </section>
+    <section class="team-invite-panel" id="invite-panel" hidden>
+      <div class="team-panel__header"><div><h3>Invite someone to your team</h3><p>We'll create a secure invitation link for you to share.</p></div><button class="team-close" id="hide-invite" aria-label="Close invitation form"><i class="bi bi-x-lg"></i></button></div>
+      <form id="invite-form" class="team-invite-form">
+        <div class="auth-field"><label for="invite-email">Email address</label><input id="invite-email" name="email" type="email" required placeholder="colleague@example.com"></div>
+        <div class="auth-field"><label for="invite-role">Access level</label><select id="invite-role" name="role"><option value="staff">Staff</option><option value="manager">Manager</option><option value="admin">Administrator</option></select></div>
+        <p class="team-hint">Owners are assigned automatically when a company is created. You cannot invite another owner from this screen.</p>
+        <button class="team-invite-button" id="create-invite" type="submit">Create invitation</button>
+        <div class="team-invite-result" id="invite-result" hidden></div>
+      </form>
+    </section>`;
+
+  const feedback = container.querySelector("#team-feedback");
+  const membersEl = container.querySelector("#team-members");
+  const invitationsEl = container.querySelector("#pending-invitations");
+  const invitePanel = container.querySelector("#invite-panel");
+  const inviteResult = container.querySelector("#invite-result");
+  const showInvite = () => { invitePanel.hidden = false; invitePanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  container.querySelector("#show-invite").addEventListener("click", showInvite);
+  container.querySelector("#hide-invite").addEventListener("click", () => { invitePanel.hidden = true; });
+
+  const { data: members, error: memberError } = await client.from("company_memberships")
+    .select("id,user_id,role,status,joined_at")
+    .eq("company_id", companyId)
+    .order("joined_at", { ascending: true });
+  if (memberError) {
+    membersEl.innerHTML = `<tr><td colspan="4" class="team-empty">We couldn't load your team. ${escapeHtml(memberError.message)}</td></tr>`;
+  } else {
+    const ids = [...new Set((members || []).map(member => member.user_id))];
+    const { data: profiles, error: profileError } = ids.length
+      ? await client.from("profiles").select("id,display_name,email").in("id", ids)
+      : { data: [], error: null };
+    if (profileError) feedback.textContent = "Some profile details could not be loaded: " + profileError.message;
+    const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
+    container.querySelector("#member-count").textContent = String(members?.length || 0);
+    membersEl.innerHTML = (members || []).map(member => {
+      const profile = profileMap.get(member.user_id) || {};
+      const display = profile.display_name || profile.email || "Team member";
+      const initials = display.split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(part => part[0]).join("").toUpperCase();
+      return `<tr><td><div class="team-person"><span class="team-person__avatar">${escapeHtml(initials || "T")}</span><span><strong>${escapeHtml(display)}</strong><small>${escapeHtml(profile.email || "Email unavailable")}${member.user_id === currentUser.id ? " · You" : ""}</small></span></div></td><td><span class="role-pill">${roleLabels[member.role] || escapeHtml(member.role)}</span></td><td><span class="member-status member-status--${member.status}">${member.status === "active" ? "Active" : "Suspended"}</span></td><td>${dateLabel(member.joined_at)}</td></tr>`;
+    }).join("") || '<tr><td colspan="4" class="team-empty">No team members yet.</td></tr>';
+  }
+
+  const { data: invitations, error: inviteError } = await client.from("company_invitations")
+    .select("id,email,role,expires_at,created_at")
+    .eq("company_id", companyId)
+    .is("accepted_at", null)
+    .order("created_at", { ascending: false });
+  if (inviteError) {
+    invitationsEl.innerHTML = `<p class="team-empty">Pending invitations are unavailable. ${escapeHtml(inviteError.message)}</p>`;
+  } else {
+    const pending = (invitations || []).filter(item => new Date(item.expires_at) > new Date());
+    invitationsEl.innerHTML = pending.length ? pending.map(item => `
+      <div class="invitation-row"><span class="invitation-icon"><i class="bi bi-envelope"></i></span><span class="invitation-detail"><strong>${escapeHtml(item.email)}</strong><small>${roleLabels[item.role]} · Expires ${dateLabel(item.expires_at)}</small></span><span class="member-status member-status--pending">Pending</span></div>`).join("") : '<p class="team-empty">No pending invitations.</p>';
+  }
+
+  container.querySelector("#invite-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = container.querySelector("#create-invite");
+    const email = event.currentTarget.elements.email.value.trim().toLowerCase();
+    const role = event.currentTarget.elements.role.value;
+    button.disabled = true;
+    inviteResult.hidden = true;
+    feedback.textContent = "";
+    try {
+      const token = newToken();
+      const tokenHash = await sha256(token);
+      const { error } = await client.from("company_invitations").insert({
+        company_id: companyId, email, role, token_hash: tokenHash, invited_by: currentUser.id
+      });
+      if (error) throw error;
+      const link = new URL(location.href);
+      link.hash = `/invite/${token}`;
+      inviteResult.hidden = false;
+      inviteResult.innerHTML = `<strong>Invitation created</strong><p>Share this link with ${escapeHtml(email)}. They'll need to sign in using that email address.</p><div class="invite-link-row"><input aria-label="Invitation link" readonly value="${escapeHtml(link.href)}"><button type="button" id="copy-invite-link"><i class="bi bi-copy"></i> Copy link</button></div>`;
+      inviteResult.querySelector("#copy-invite-link").addEventListener("click", async () => {
+        const copyButton = inviteResult.querySelector("#copy-invite-link");
+        try { await navigator.clipboard.writeText(link.href); copyButton.innerHTML = '<i class="bi bi-check2"></i> Copied'; }
+        catch { const input = inviteResult.querySelector("input"); input.select(); feedback.textContent = "Select and copy the invitation link."; }
+      });
+      event.currentTarget.reset();
+      const { data: refreshed } = await client.from("company_invitations").select("id,email,role,expires_at,created_at").eq("company_id",companyId).is("accepted_at",null).order("created_at",{ascending:false});
+      const valid = (refreshed || []).filter(item => new Date(item.expires_at) > new Date());
+      invitationsEl.innerHTML = valid.length ? valid.map(item => `<div class="invitation-row"><span class="invitation-icon"><i class="bi bi-envelope"></i></span><span class="invitation-detail"><strong>${escapeHtml(item.email)}</strong><small>${roleLabels[item.role]} · Expires ${dateLabel(item.expires_at)}</small></span><span class="member-status member-status--pending">Pending</span></div>`).join("") : '<p class="team-empty">No pending invitations.</p>';
+    } catch (error) {
+      feedback.textContent = error.message || "We couldn't create the invitation.";
+    } finally { button.disabled = false; }
+  });
+}

@@ -21,7 +21,7 @@
    const section=document.createElement('div');
    section.id='platform-owner-nav';
    section.hidden=true;
-   section.innerHTML='<div class="nav-label">PLATFORM OWNER</div><button data-page="platform" onclick="go(\'platform\')"><span class="nav-icon">⚙</span>Platform control centre</button>';
+   section.innerHTML='<div class="nav-label">PLATFORM OWNER</div><button data-page="platform" onclick="go(\'platform\')"><span class="nav-icon">⚙</span>Platform control centre</button><button data-page="platform-enquiries" onclick="go(\'platform-enquiries\')"><span class="nav-icon">✉</span>Enquiries & feedback <span id="platform-enquiry-count" class="pill amber" hidden></span></button>';
    nav.appendChild(section);
  }
  async function platformPage(){
@@ -33,7 +33,7 @@
      db.from('venues').select('id,workspace_id,name,active'),
      db.from('workspace_members').select('workspace_id,user_id,role'),
      db.from('audit_log').select('workspace_id,created_at').order('created_at',{ascending:false}).limit(3000),
-     db.from('access_requests').select('*').order('created_at',{ascending:false}).limit(200)
+     db.from('access_requests').select('id,name,venue_name,email,phone,plan_code,message,status,admin_notes,contacted_at,created_at,updated_at').order('created_at',{ascending:false}).limit(200)
    ]);
    const error=[plansRes,subsRes,workspacesRes,venuesRes,membersRes,activityRes,requestsRes].find(x=>x.error);
    if(error)return '<div class="notice error">Unable to load platform controls: '+escp(error.error.message)+'</div>';
@@ -60,6 +60,45 @@
    '<div class="table-wrap"><table><thead><tr><th>Company</th><th>Plan</th><th>Status</th><th>Venues</th><th>Users</th><th>Last activity</th><th>Trial ends</th><th></th></tr></thead><tbody>'+companyRows+'</tbody></table></div>'+
    '<div class="section"><h2>Access requests</h2><span class="small muted">'+requests.length+' submissions · private to platform owners</span></div><div class="table-wrap"><table><thead><tr><th>Contact / venue</th><th>Email / phone</th><th>Plan</th><th>Received</th><th>Status</th><th>Private notes</th><th>Actions</th></tr></thead><tbody>'+requestRows+'</tbody></table></div>'+
    '<div class="section"><h2>Available plans</h2></div><div class="grid">'+plans.map(p=>'<div class="card"><div class="stat-label">'+escp(p.code.toUpperCase())+'</div><h2>'+escp(p.name)+'</h2><div class="stat">'+moneyP(p.monthly_price_pence)+'</div><div class="small muted">per month · '+Number(p.venue_limit)+' venues · '+Number(p.staff_limit||5)+' staff</div><p class="small">'+escp(p.description||'')+'</p><span class="pill">'+(p.active?'Available':'Disabled')+'</span></div>').join('')+'</div>';
+ }
+
+ async function platformEnquiriesPage(){
+   if(!await checkPlatformAdmin())return '<div class="notice error">Platform owner access required.</div>';
+   const {data,error}=await db.from('access_requests').select('id,name,venue_name,email,phone,plan_code,message,status,admin_notes,contacted_at,created_at,updated_at').order('created_at',{ascending:false}).limit(200);
+   if(error)return '<div class="notice error">Unable to load enquiries: '+escp(error.message)+'</div>';
+   const rows=data||[],counts={new:0,contacted:0,converted:0,closed:0};rows.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+   const cards=rows.map(r=>{
+     const status=r.status||'new',cls=status==='new'?'amber':status==='converted'?'green':status==='closed'?'red':'';
+     const subject='TavernStack enquiry — '+r.venue_name;
+     const emailUrl='mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent(subject);
+     const phoneUrl=r.phone?'tel:'+encodeURIComponent(r.phone):'';
+     return '<article class="card platform-enquiry-card" data-enquiry-status="'+escp(status)+'" style="margin-bottom:14px">'+
+       '<div class="row" style="align-items:flex-start"><div><div class="eyebrow">ENQUIRY · '+dateP(r.created_at)+'</div><h2 style="margin:5px 0 3px">'+escp(r.name)+'</h2><div class="muted">'+escp(r.venue_name)+'</div></div><span class="pill '+cls+'">'+escp(status.replace('_',' '))+'</span></div>'+
+       '<div class="grid two" style="margin-top:12px"><div><div class="stat-label">EMAIL</div><a href="'+emailUrl+'">'+escp(r.email)+'</a></div><div><div class="stat-label">PHONE</div>'+(r.phone?'<a href="'+phoneUrl+'">'+escp(r.phone)+'</a>':'<span class="muted">Not provided</span>')+'</div><div><div class="stat-label">PLAN OF INTEREST</div><strong>'+escp(r.plan_code)+'</strong></div><div><div class="stat-label">RECEIVED</div><strong>'+new Date(r.created_at).toLocaleString('en-GB')+'</strong></div></div>'+
+       '<div style="margin-top:14px"><div class="stat-label">MESSAGE / WHAT THEY NEED</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">'+(r.message?escp(r.message):'<span class="muted">No additional message supplied.</span>')+'</div></div>'+
+       '<div style="margin-top:16px"><label for="requestNotes-'+r.id+'">Private follow-up notes</label><textarea id="requestNotes-'+r.id+'" rows="3" maxlength="5000" placeholder="Record when you contacted them, what was discussed and the next step…">'+escp(r.admin_notes||'')+'</textarea><div class="small muted">Only platform owners can see these notes.</div></div>'+
+       '<div class="quick-actions" style="margin-top:12px">'+
+       '<a class="btn btn-primary" href="'+emailUrl+'">Email contact</a>'+
+       (r.phone?'<a class="btn btn-quiet" href="'+phoneUrl+'">Call contact</a>':'')+
+       '<button class="soft" onclick="platformSaveRequestNotes(\''+r.id+'\')">Save private notes</button>'+
+       '<select aria-label="Update enquiry status" onchange="platformUpdateAccessRequest(\''+r.id+'\',this.value)">'+['new','contacted','converted','closed'].map(s=>'<option value="'+s+'" '+(s===status?'selected':'')+'>'+s.replace('_',' ').replace(/^\\w/,x=>x.toUpperCase())+'</option>').join('')+'</select>'+
+       '</div></article>';
+   }).join('')||'<div class="card empty">No enquiries have been submitted yet. New homepage requests will appear here automatically.</div>';
+   return '<div class="welcome-panel"><div><div class="eyebrow">TAVERNSTACK · OWNER INBOX</div><h2>Enquiries & feedback</h2><p>Every homepage access request, with contact details and private follow-up notes. You decide who to contact and when.</p></div><div class="welcome-mark">✉</div></div>'+
+   '<div class="grid dashboard-stats"><div class="card"><div class="stat-label">NEW ENQUIRIES</div><div class="stat">'+counts.new+'</div></div><div class="card"><div class="stat-label">CONTACTED</div><div class="stat">'+counts.contacted+'</div></div><div class="card"><div class="stat-label">CONVERTED</div><div class="stat">'+counts.converted+'</div></div><div class="card"><div class="stat-label">CLOSED</div><div class="stat">'+counts.closed+'</div></div></div>'+
+   '<div class="section"><h2>All submissions</h2><div class="toolbar"><label for="platformEnquiryFilter">Show</label><select id="platformEnquiryFilter" onchange="platformFilterEnquiries()"><option value="all">All enquiries</option><option value="new">New</option><option value="contacted">Contacted</option><option value="converted">Converted</option><option value="closed">Closed</option></select><button class="soft" onclick="go(\'platform-enquiries\')">Refresh</button></div></div>'+
+   '<div id="platform-enquiry-list">'+cards+'</div>';
+ }
+ window.platformFilterEnquiries=function(){
+   const filter=$p('platformEnquiryFilter')?.value||'all';
+   document.querySelectorAll('.platform-enquiry-card').forEach(card=>card.hidden=filter!=='all'&&card.dataset.enquiryStatus!==filter);
+ };
+ async function refreshPlatformEnquiryBadge(){
+   if(!await checkPlatformAdmin())return;
+   const badge=$p('platform-enquiry-count');if(!badge)return;
+   const {count,error}=await db.from('access_requests').select('id',{count:'exact',head:true}).eq('status','new');
+   if(error)return;
+   badge.textContent=String(count||0);badge.hidden=!(count>0);
  }
  window.platformCreateCompany=async function(){
    if(!await checkPlatformAdmin())return msgP('Platform owner access required.');
@@ -103,10 +142,10 @@
    if(error)return msgP(error.message);msgP('Private notes saved.');
  };
  window.platformPageRefresh=()=>render();
- const platformRoutes={platform:platformPage};
+ const platformRoutes={platform:platformPage,'platform-enquiries':platformEnquiriesPage};
  const oldGo=window.go;
  window.go=function(p){
-   if(platformRoutes[p]){page=p;closeSide();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent='Platform control centre';$('dateLabel').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});render();return}
+   if(platformRoutes[p]){page=p;closeSide();document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=p==='platform-enquiries'?'Enquiries & feedback':'Platform control centre';$('dateLabel').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});render();return}
    return oldGo(p);
  };
  const oldRender=window.render;
@@ -120,5 +159,5 @@
  };
  const oldApply=window.applyRoleNavigation;
  window.applyRoleNavigation=function(){if(oldApply)oldApply();checkPlatformAdmin()};
- window.addEventListener('load',()=>{addPlatformNav();checkPlatformAdmin();});
+ window.addEventListener('load',()=>{addPlatformNav();checkPlatformAdmin();refreshPlatformEnquiryBadge();});
 })();

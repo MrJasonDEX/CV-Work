@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p4-invoices-waste-3";
+const CACHE_NAME = "tavernstack-shell-p4-invoices-waste-4";
 const APP_ROOT = new URL("./", self.location.href);
 const CORE_FILES = [
   "./",

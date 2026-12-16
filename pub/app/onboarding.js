@@ -18,7 +18,7 @@ window.tsRenderSetupChecklist=async function(){
  if(complete)window.tsMaybeConfetti?.();
 };
 window.tsMaybeConfetti=function(){
- const key='tavernstack_setup_complete_'+workspace;if(localStorage.getItem(key))return;localStorage.setItem(key,'1');
+ const key='tavernstack_setup_complete_'+workspace;if(window._tsConfettiShown)return;window._tsConfettiShown=true;try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
  const colours=['var(--ts-purple-400)','var(--ts-purple-500)','var(--ts-purple-600)','var(--ts-purple-700)','var(--ts-purple-300)'];
  for(let i=0;i<34;i++){const piece=document.createElement('span');piece.className='ts-confetti-piece';piece.style.left=(Math.random()*100)+'vw';piece.style.background=colours[i%colours.length];piece.style.animationDelay=(Math.random()*.35)+'s';piece.style.animationDuration=(1.4+Math.random()*.8)+'s';piece.style.transform='rotate('+(Math.random()*360)+'deg)';document.body.appendChild(piece);setTimeout(()=>piece.remove(),2600)}
  toast('Setup complete — you’re ready to go!');

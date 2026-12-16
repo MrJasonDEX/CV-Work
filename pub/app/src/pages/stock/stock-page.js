@@ -34,7 +34,7 @@ export async function renderStockPage(root, client, companyId, venue, role) {
 
   const feedback=root.querySelector("#stock-feedback"), rows=root.querySelector("#stock-rows"), mobile=root.querySelector("#stock-mobile-list");
   const panel=root.querySelector("#stock-add-panel"), search=root.querySelector("#stock-search"), category=root.querySelector("#stock-category"), status=root.querySelector("#stock-status");
-  let products=[], levels=new Map(), activeStocktake=null, csvImportState=null, barcodeScanner=null;
+  let products=[], levels=new Map(), activeStocktake=null, csvImportState=null, barcodeScanner=null, barcodeTarget="product";
   const say=(message,ok=false)=>{feedback.textContent=message;feedback.classList.toggle("is-success",ok);};
   root.querySelector("#stock-refresh").addEventListener("click",load);
   root.querySelector("#stocktake-start")?.addEventListener("click",startStocktake);
@@ -121,14 +121,20 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     if(barcodeScanner){try{await barcodeScanner.stop();}catch{}try{await barcodeScanner.clear();}catch{}barcodeScanner=null;}
     root.querySelector("#barcode-dialog").hidden=true;
   }
-  async function openBarcodeScanner(){
-    const dialog=root.querySelector("#barcode-dialog"),feedback=root.querySelector("#barcode-feedback");dialog.hidden=false;feedback.textContent="Starting camera…";
+  async function openBarcodeScanner(target="product"){
+    barcodeTarget=target;const dialog=root.querySelector("#barcode-dialog"),feedback=root.querySelector("#barcode-feedback");dialog.hidden=false;feedback.textContent="Starting camera…";
     if(!window.Html5Qrcode){feedback.textContent="The barcode scanner library could not load. Refresh the page and try again.";return;}
     try{
       barcodeScanner=new window.Html5Qrcode("barcode-reader");
       await barcodeScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:260,height:140},formatsToSupport:[window.Html5QrcodeSupportedFormats.EAN_13,window.Html5QrcodeSupportedFormats.EAN_8,window.Html5QrcodeSupportedFormats.UPC_A,window.Html5QrcodeSupportedFormats.UPC_E,window.Html5QrcodeSupportedFormats.CODE_128]},async code=>{
         feedback.textContent="Found barcode "+code+". Looking up product…";await stopBarcodeScanner();
         const form=root.querySelector("#stock-product-form");
+        if(barcodeTarget==="stocktake"){
+          const product=products.find(p=>p.sku===code),line=product&&root.querySelector('[data-count-line="'+product.id+'"]');
+          if(line){const field=line.querySelector(".stocktake-count");if(field){field.focus();field.scrollIntoView({behavior:"smooth",block:"center"});stocktakeSay("Found "+product.name+". Enter the physical count.");}}
+          else stocktakeSay("Barcode "+code+" is not in this venue's stock catalogue. Add it as a product first.");
+          return;
+        }
         if(form){
           const sku=form.querySelector('[name="sku"]'),name=form.querySelector('[name="name"]');if(sku)sku.value=code;
           try{const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,brands,quantity,categories");const result=await response.json();if(result.status===1&&result.product){const p=result.product;name.value=[p.brands,p.product_name].filter(Boolean).join(" ").trim();if(!name.value)name.value=p.product_name||"";const categoryField=form.querySelector('[name="category"]');if(categoryField&&p.categories)categoryField.value=p.categories.split(",")[0].trim();feedback.textContent="Product details found. Check the name and category before saving.";}else feedback.textContent="Barcode saved. No Open Food Facts match; enter the product name manually.";}catch{feedback.textContent="Barcode saved. Product lookup is temporarily unavailable.";}
@@ -142,7 +148,7 @@ export async function renderStockPage(root, client, companyId, venue, role) {
       feedback.textContent="Camera ready. Hold the barcode inside the frame.";
     }catch(error){feedback.textContent="Camera unavailable: "+error.message+". Allow camera access and use HTTPS.";}
   }
-  root.querySelector("#stock-barcode-open")?.addEventListener("click",openBarcodeScanner);
+  root.querySelector("#stock-barcode-open")?.addEventListener("click",()=>openBarcodeScanner("product"));
   root.querySelector("#barcode-close")?.addEventListener("click",stopBarcodeScanner);
 
 
@@ -183,21 +189,49 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     const editor=root.querySelector("#stocktake-editor");editor.hidden=false;editor.innerHTML='<p class="stock-empty">Loading count sheet…</p>';
     const [{data:head,error:headError},{data:lines,error:linesError}]=await Promise.all([
       client.from("stocktakes").select("id,reference,status,notes").eq("id",id).maybeSingle(),
-      client.from("stocktake_lines").select("id,product_id,expected_quantity,counted_quantity,stock_products(name,unit)").eq("stocktake_id",id).order("product_id")
+      client.from("stocktake_lines").select("id,product_id,expected_quantity,counted_quantity,stock_products(name,unit,category,sku)").eq("stocktake_id",id).order("product_id")
     ]);
     if(headError||linesError||!head){editor.innerHTML='<p class="stock-empty">Could not open this stocktake.</p>';stocktakeSay((headError||linesError)?.message||"Stocktake not found.");return;}
     activeStocktake=head;
     const draft=head.status==="draft";
-    editor.innerHTML='<div class="stocktake-editor__head"><div><h3>'+esc(head.reference)+'</h3><p>'+ (draft?"Enter the physical quantity counted for each item. Save each line as you go.":"This stocktake is closed. Counts are read-only.")+'</p></div><span class="stock-state stock-state--'+(draft?"low":"ok")+'">'+esc(head.status)+'</span></div><div class="stock-table-wrap"><table class="stock-table"><thead><tr><th>Item</th><th>Expected</th><th>Counted</th><th>Difference</th>'+(draft?'<th></th>':'')+'</tr></thead><tbody>'+lines.map(line=>'<tr data-count-line="'+line.product_id+'"><td><strong>'+esc(line.stock_products?.name||"Stock item")+'</strong><small>'+esc(line.stock_products?.unit||"unit")+'</small></td><td>'+qty(line.expected_quantity)+'</td><td>'+(draft?'<input class="stocktake-count" type="number" min="0" step="0.001" value="'+(line.counted_quantity??"")+'" aria-label="Count for '+esc(line.stock_products?.name||"item")+'" placeholder="Enter count">':qty(line.counted_quantity))+'</td><td>'+(line.counted_quantity===null?"—":qty(Number(line.counted_quantity)-Number(line.expected_quantity)))+'</td>'+(draft?'<td><button class="stock-button stock-button--light" type="button" data-stocktake-save="'+line.product_id+'">Save</button></td>':'')+'</tr>').join("")+'</tbody></table></div>'+(draft&&canManage?'<div class="stocktake-editor__actions"><button class="stock-button" id="stocktake-complete" type="button">Complete stocktake & update stock</button></div>':'');
-    editor.querySelectorAll("[data-stocktake-save]").forEach(button=>button.addEventListener("click",async()=>{
-      const row=button.closest("tr"),field=row.querySelector(".stocktake-count"),value=field.value;
-      if(value===""||!Number.isFinite(Number(value))||Number(value)<0){stocktakeSay("Enter a valid count of zero or more.");return;}
-      button.disabled=true;
-      const {error}=await client.rpc("save_stocktake_count",{p_stocktake_id:id,p_product_id:button.dataset.stocktakeSave,p_counted_quantity:Number(value)});
-      button.disabled=false;
-      if(error){stocktakeSay(error.message);return;}
-      button.textContent="Saved";stocktakeSay("Count saved.",true);
+    const categories=[...new Set(lines.map(line=>line.stock_products?.category||"General"))].sort();
+    editor.innerHTML='<div class="stocktake-editor__head"><div><h3>'+esc(head.reference)+'</h3><p>'+(draft?"Enter the physical quantity counted. Counts save automatically as you go.":"This stocktake is closed. Counts are read-only.")+'</p></div><span class="stock-state stock-state--'+(draft?"low":"ok")+'">'+esc(head.status)+'</span></div>'+(draft?'<div class="stocktake-progress"><div><strong id="stocktake-progress-label">0 of '+lines.length+' counted</strong><span id="stocktake-progress-percent">0%</span></div><progress id="stocktake-progress-bar" max="'+lines.length+'" value="0"></progress></div><div class="stocktake-filters"><input type="search" id="stocktake-search" placeholder="Find an item…" aria-label="Search count sheet"><select id="stocktake-category"><option value="">All categories</option>'+categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("")+'</select><button type="button" class="stock-button stock-button--light" id="stocktake-scan"><i class="bi bi-upc-scan"></i> Scan item</button></div>':'')+'<div class="stock-table-wrap"><table class="stock-table stocktake-table"><thead><tr><th>Item</th><th>Expected</th><th>Counted</th><th>Difference</th>'+(draft?'<th>Save</th>':'')+'</tr></thead><tbody>'+lines.map(line=>'<tr data-count-line="'+line.product_id+'" data-count-category="'+esc(line.stock_products?.category||"General")+'"><td><strong>'+esc(line.stock_products?.name||"Stock item")+'</strong><small>'+esc(line.stock_products?.unit||"unit")+'</small></td><td>'+qty(line.expected_quantity)+'</td><td>'+(draft?'<div class="stocktake-stepper"><button type="button" data-step="-1" aria-label="Decrease count">−</button><input class="stocktake-count" inputmode="decimal" type="number" min="0" step="0.001" value="'+(line.counted_quantity??"")+'" aria-label="Count for '+esc(line.stock_products?.name||"item")+'" placeholder="0"><button type="button" data-step="1" aria-label="Increase count">+</button></div><small class="stocktake-save-status">'+(line.counted_quantity===null?"Not counted":"Saved")+'</small>':qty(line.counted_quantity))+'</td><td>'+(line.counted_quantity===null?"—":qty(Number(line.counted_quantity)-Number(line.expected_quantity)))+'</td>'+(draft?'<td><button class="stock-button stock-button--light" type="button" data-stocktake-save="'+line.product_id+'">Save now</button></td>':'')+'</tr>').join("")+'</tbody></table></div>'+(draft&&canManage?'<div class="stocktake-editor__actions"><button class="stock-button" id="stocktake-complete" type="button">Complete stocktake & update stock</button></div>':'');
+    const saveTimers=new Map();
+    function updateCountProgress(){
+      const fields=[...editor.querySelectorAll(".stocktake-count")],saved=fields.filter(input=>input.dataset.saved==="true").length,total=lines.length;
+      const bar=editor.querySelector("#stocktake-progress-bar"),label=editor.querySelector("#stocktake-progress-label"),percent=editor.querySelector("#stocktake-progress-percent");
+      if(bar){bar.value=saved;label.textContent=saved+" of "+total+" counted";percent.textContent=(total?Math.round(saved/total*100):100)+"%";}
+    }
+    async function saveCount(productId,button){
+      const row=editor.querySelector('[data-count-line="'+productId+'"]'),field=row?.querySelector(".stocktake-count"),status=row?.querySelector(".stocktake-save-status");
+      if(!field||field.value===""||!Number.isFinite(Number(field.value))||Number(field.value)<0){if(status)status.textContent="Enter a count";return false;}
+      if(button)button.disabled=true;if(status)status.textContent="Saving…";
+      const {error}=await client.rpc("save_stocktake_count",{p_stocktake_id:id,p_product_id:productId,p_counted_quantity:Number(field.value)});
+      if(button)button.disabled=false;
+      if(error){if(status)status.textContent="Not saved";stocktakeSay(error.message);field.dataset.saved="false";updateCountProgress();return false;}
+      field.dataset.saved="true";if(status)status.textContent="Saved";if(button)button.textContent="Saved";
+      const cells=row.querySelectorAll("td");if(cells[3])cells[3].textContent=qty(Number(field.value)-Number(cells[1].textContent.replace(/,/g,"")));
+      updateCountProgress();return true;
+    }
+    editor.querySelectorAll(".stocktake-count").forEach(field=>{
+      field.dataset.saved=field.value!==""?"true":"false";
+      field.addEventListener("input",()=>{
+        field.dataset.saved="false";const row=field.closest("tr"),status=row.querySelector(".stocktake-save-status");if(status)status.textContent="Unsaved";
+        const productId=row.dataset.countLine;clearTimeout(saveTimers.get(productId));
+        saveTimers.set(productId,setTimeout(()=>saveCount(productId),650));updateCountProgress();
+      });
+      field.addEventListener("change",()=>saveCount(field.closest("tr").dataset.countLine));
+    });
+    editor.querySelectorAll("[data-step]").forEach(button=>button.addEventListener("click",()=>{
+      const field=button.closest("tr").querySelector(".stocktake-count"),next=Math.max(0,Number(field.value||0)+Number(button.dataset.step));
+      field.value=String(next);field.dispatchEvent(new Event("input",{bubbles:true}));
     }));
+    editor.querySelectorAll("[data-stocktake-save]").forEach(button=>button.addEventListener("click",()=>saveCount(button.dataset.stocktakeSave,button)));
+    const countSearch=editor.querySelector("#stocktake-search"),countCategory=editor.querySelector("#stocktake-category");
+    function filterCountLines(){const q=(countSearch?.value||"").toLowerCase(),cat=countCategory?.value||"";editor.querySelectorAll("[data-count-line]").forEach(row=>{const name=row.querySelector("td")?.textContent.toLowerCase()||"";row.hidden=!!((q&&!name.includes(q))||(cat&&row.dataset.countCategory!==cat));});}
+    countSearch?.addEventListener("input",filterCountLines);countCategory?.addEventListener("change",filterCountLines);
+    editor.querySelector("#stocktake-scan")?.addEventListener("click",()=>openBarcodeScanner("stocktake"));
+    updateCountProgress();
     editor.querySelector("#stocktake-complete")?.addEventListener("click",async()=>{
       const button=editor.querySelector("#stocktake-complete");button.disabled=true;
       const {error}=await client.rpc("complete_stocktake",{p_stocktake_id:id});

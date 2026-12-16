@@ -113,3 +113,24 @@
 .topbar-company span{color:var(--ts-muted)}
 .topbar-company select{border-color:var(--ts-border);background:#fff;color:var(--ts-ink)}
 .icon-button{color:var(--ts-accent)}
+
+/* Mobile navigation: four core destinations plus an accessible overflow menu. */
+@media(max-width:680px){
+ .mobile-tabbar{display:flex;align-items:stretch;justify-content:space-around;gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));}
+ .mobile-tabbar>a,.mobile-tabbar>.mobile-more-toggle{display:flex;flex:1 1 0;min-width:0;min-height:54px;align-items:center;justify-content:center;flex-direction:column;gap:4px;border:0;border-radius:10px;background:transparent;color:#746a89;text-decoration:none;font:700 10px var(--ts-font-body);}
+ .mobile-tabbar>a i,.mobile-tabbar>.mobile-more-toggle i{font-size:19px;line-height:1;}
+ .mobile-tabbar>a span,.mobile-tabbar>.mobile-more-toggle span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;}
+ .mobile-tabbar>a.is-active,.mobile-tabbar>.mobile-more-toggle.is-active{background:#f0ebff;color:var(--ts-accent);}
+ .mobile-more-toggle{cursor:pointer;}
+ .mobile-more-menu{position:absolute;right:10px;bottom:calc(100% + 9px);width:min(340px,calc(100vw - 20px));max-height:min(62vh,480px);overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:10px;border:1px solid #e8e0f8;border-radius:16px;background:#fff;box-shadow:0 14px 45px rgba(44,27,84,.18);}
+ .mobile-more-menu[hidden]{display:none!important;}
+ .mobile-more-menu a{display:flex;align-items:center;gap:9px;min-width:0;min-height:46px;padding:8px;border-radius:9px;color:#5c536d;text-decoration:none;font-size:11px;font-weight:700;}
+ .mobile-more-menu a i{flex:0 0 18px;color:#8061c6;font-size:16px;text-align:center;}
+ .mobile-more-menu a span{min-width:0;line-height:1.2;}
+ .mobile-more-menu a.is-active{background:#f0ebff;color:#4d318f;}
+ .page-content{padding:20px 15px calc(100px + env(safe-area-inset-bottom));}
+ .topbar{min-height:56px;padding:8px 15px;}
+ .sidebar{padding:10px 15px 8px;}
+ .sidebar .brand-lockup{padding:0;gap:10px;}
+ .brand-symbol{width:38px;height:38px;}
+}

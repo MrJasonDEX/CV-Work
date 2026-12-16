@@ -7,7 +7,8 @@ function dbLocal(){
  if(localDb)return localDb;
  if(!window.Dexie)throw new Error('Offline storage library is unavailable. Reconnect and reload before starting an offline stocktake.');
  localDb=new Dexie('TavernStackOffline');
- localDb.version(1).stores({stocktakes:'++id,workspace_id,venue_id,status,created_at,reference'});\n localDb.version(2).stores({stocktakes:'++id,workspace_id,venue_id,status,created_at,reference',catalogue:'key,workspace_id,venue_id,cached_at'});
+ localDb.version(1).stores({stocktakes:'++id,workspace_id,venue_id,status,created_at,reference'});
+ localDb.version(2).stores({stocktakes:'++id,workspace_id,venue_id,status,created_at,reference',catalogue:'key,workspace_id,venue_id,cached_at'});
  return localDb;
 }
 async function cacheCurrentWorkspace(){

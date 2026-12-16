@@ -111,7 +111,7 @@ function tsImportRenderMapping(){
 function tsImportRenderPreview(){
  const root=document.getElementById('importPreview'),button=document.getElementById('importCommit');if(!root)return;
  if(!window._tsImportRows.length){root.innerHTML='<div class="empty">Your file preview will appear here.</div>';if(button)button.disabled=true;return}
- const result=tsImportValidateRows(),errorMap=new Map();[...result.errors,...(window._tsImportErrors||[])].forEach(x=>{const old=errorMap.get(x.rowNumber);errorMap.set(x.rowNumber,old?{...x,issues:[...new Set([...old.issues,...x.issues])]}:x)});const all=[...result.valid.filter(x=>!errorMap.has(x.rowNumber)),...errorMap.values()].sort((a,b)=>a.rowNumber-b.rowNumber),sample=all.slice(0,12),errorCount=errorMap.size,readyCount=result.valid.length-errorCount;
+ const result=tsImportValidateRows(),errorMap=new Map();[...result.errors,...(window._tsImportErrors||[])].forEach(x=>{const old=errorMap.get(x.rowNumber);errorMap.set(x.rowNumber,old?{...x,issues:[...new Set([...old.issues,...x.issues])]}:x)});const all=[...result.valid.filter(x=>!errorMap.has(x.rowNumber)),...errorMap.values()].sort((a,b)=>a.rowNumber-b.rowNumber),sample=all.slice(0,12),errorCount=errorMap.size,importFailed=new Set((window._tsImportErrors||[]).map(x=>x.rowNumber)),readyCount=result.valid.filter(x=>!importFailed.has(x.rowNumber)).length;
  root.innerHTML='<div class="import-summary"><span><strong>'+window._tsImportRows.length+'</strong> rows</span><span class="import-valid"><strong>'+readyCount+'</strong> ready</span><span class="import-invalid"><strong>'+errorCount+'</strong> need attention</span></div><div class="table-wrap"><table><thead><tr><th>Row</th><th>Item / supplier</th><th>Reference</th><th>Cost ex VAT</th><th>Result</th></tr></thead><tbody>'+sample.map(x=>'<tr><td>'+x.rowNumber+'</td><td>'+esc(x.mapped.name||x.mapped.supplier||'—')+'</td><td>'+esc(x.mapped.sku||x.mapped.product_sku||'—')+'</td><td>'+(x.mapped.unit_cost?('£'+esc(x.mapped.unit_cost)):'—')+'</td><td>'+(x.issues.length?'<span class="pill red">Error</span> '+esc(x.issues.join('; ')):'<span class="pill green">Ready</span>')+'</td></tr>').join('')+'</tbody></table></div>'+(all.length>12?'<p class="small muted">Showing first 12 rows of '+all.length+'. All rows are validated when you import.</p>':'')+(errorCount?'<details class="import-error-list"><summary>'+errorCount+' rows need attention</summary><ul>'+[...errorMap.values()].map(x=>'<li>Row '+x.rowNumber+': '+esc(x.issues.join('; '))+'</li>').join('')+'</ul></details>':'<p class="small muted">No validation errors found in this preview.</p>');
  if(button){button.disabled=!readyCount;button.textContent='Import '+readyCount+' valid row'+(readyCount===1?'':'s')}
 }
@@ -123,14 +123,14 @@ function tsImportTemplate(){
 }
 async function tsImportCommit(){
  if(!tsCanManageImport())return toast('Owner or manager access required.');
- const result=tsImportValidateRows();if(!result.valid.length)return toast('There are no valid rows to import.');
+ const result=tsImportValidateRows(),failed=new Set((window._tsImportErrors||[]).map(x=>x.rowNumber)),pending=result.valid.filter(x=>!failed.has(x.rowNumber));if(!pending.length)return toast('There are no valid rows left to import.');
  const button=document.getElementById('importCommit');if(button){button.disabled=true;button.textContent='Importing…'}
  let imported=0,updated=0;const errors=result.errors.slice();
  try{
   if(window._tsImportDataset==='products'){
    const {data:existing,error}=await db.from('products').select('id,sku,name,category').eq('workspace_id',workspace);if(error)throw error;
    const {data:supplierRows,error:supplierError}=await db.from('suppliers').select('id,name').eq('workspace_id',workspace);if(supplierError)throw supplierError;
-   for(const item of result.valid){
+   for(const item of pending){
     const r=item.mapped,payload={workspace_id:workspace,name:r.name,category:r.category||null,sku:r.sku||null,barcode:r.barcode||null,stock_unit:r.stock_unit||'unit',pack_size:r.pack_size||null,active:true,updated_at:new Date().toISOString()};
     if(r.supplier){const supplier=supplierRows.find(x=>x.name.toLowerCase()===r.supplier.toLowerCase());if(!supplier){errors.push({...item,issues:['Supplier not found: '+r.supplier]});continue}payload.supplier_id=supplier.id}
     ['unit_cost','sale_price','reorder_level','par_level'].forEach(k=>{if(r[k]!=='')payload[k]=Number(r[k])});
@@ -150,7 +150,7 @@ async function tsImportCommit(){
    const [{data:productRows,error:productError},{data:supplierRows,error:supplierError}]=await Promise.all([db.from('products').select('id,sku,name').eq('workspace_id',workspace),db.from('suppliers').select('id,name').eq('workspace_id',workspace)]);
    if(productError||supplierError)throw productError||supplierError;
    const priceRows=[];
-   result.valid.forEach(item=>{
+   pending.forEach(item=>{
     const r=item.mapped,supplier=supplierRows.find(x=>x.name.toLowerCase()===r.supplier.toLowerCase()),product=productRows.find(x=>(x.sku||'').toLowerCase()===r.product_sku.toLowerCase());
     if(!supplier)item.issues=['Supplier not found: '+r.supplier];else if(!product)item.issues=['Product SKU not found: '+r.product_sku];
     if(item.issues.length){errors.push(item);return}

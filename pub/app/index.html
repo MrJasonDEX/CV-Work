@@ -335,7 +335,7 @@ async function rotaSendRequest(){const a=$("qFrom").value,b=$("qTo").value;if(!a
 async function rotaDecide(id,status){if(!manager())return;const r=await db.from("rota_requests").update({status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(r.error)return toast(r.error.message);await render();toast("Request "+status)}
 function rotaExport(){const rows=[["Date","Staff","Role","Start","Finish","Status"],...rotaShifts.map(x=>[x.shift_date,x.member_email,x.role_title,x.starts_at,x.ends_at,x.status])];const csv=rows.map(r=>r.map(v=>"\""+String(v??"").replace(/"/g,"\"\"")+"\"").join(",")).join("\n");const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.href=url;a.download="rota.csv";a.click();URL.revokeObjectURL(url)}
 
-async async function teamPage(){
+async function teamPage(){
  const {data,error}=await db.from('workspace_members').select('user_id,email,role,created_at').eq('workspace_id',workspace).order('created_at');
  if(error)return '<div class="notice error">'+esc(error.message)+'</div>';
  members=data||[];

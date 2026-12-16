@@ -1,6 +1,6 @@
 import { renderSidebar } from "./sidebar.js";
 import { renderTopbar } from "./topbar.js";
-import { registerRoute, getRoute, getRoutes } from "../core/router.js";
+import { registerRoute, getRoute } from "../core/router.js";
 import { renderDashboard } from "../pages/dashboard/dashboard.js";
 import { renderPlaceholderPage } from "../shared/placeholder-page.js";
 
@@ -15,11 +15,11 @@ const nav = [
 
 const pages = [
   ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: renderDashboard }],
-  ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: () => renderPlaceholderPage("Stock & orders", "Stock control will live here, with inventory, stocktakes, movements and purchase orders.") }],
-  ["/team", { title: "People & rota", description: "Your team, shifts, availability and approvals.", render: () => renderPlaceholderPage("People & rota", "Team records, rota planning, timesheets, training and access.") }],
-  ["/operations", { title: "Daily operations", description: "Keep every shift running consistently.", render: () => renderPlaceholderPage("Daily operations", "Shift tasks, handovers, maintenance and cash-up workflows.") }],
-  ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: () => renderPlaceholderPage("Compliance", "Licensing, safety, cleaning, temperature and audit records.") }],
-  ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: () => renderPlaceholderPage("Reports", "Sales, costs, margins, labour and operational reporting.") }]
+  ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderPlaceholderPage(container, "Stock & orders", "Stock control will live here, with inventory, stocktakes, movements and purchase orders.") }],
+  ["/team", { title: "People & rota", description: "Your team, shifts, availability and approvals.", render: container => renderPlaceholderPage(container, "People & rota", "Team records, rota planning, timesheets, training and access.") }],
+  ["/operations", { title: "Daily operations", description: "Keep every shift running consistently.", render: container => renderPlaceholderPage(container, "Daily operations", "Shift tasks, handovers, maintenance and cash-up workflows.") }],
+  ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: container => renderPlaceholderPage(container, "Compliance", "Licensing, safety, cleaning, temperature and audit records.") }],
+  ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderPlaceholderPage(container, "Reports", "Sales, costs, margins, labour and operational reporting.") }]
 ];
 
 export function renderApp(root, context) {

@@ -78,7 +78,7 @@
    if(error)return msgP(error.message);
    const plans=await db.from('subscription_plans').select('code,name').order('sort_order');
    const options=(plans.data||[]).map(p=>'<option value="'+escp(p.code)+'" '+(p.code===sub?.plan_code?'selected':'')+'>'+escp(p.name)+'</option>').join('');
-   $('modal').innerHTML='<div class="modal-bg"><div class="modal"><div class="modal-head"><h2>Manage '+escp(w?.name||'customer')+'</h2><button onclick="platformCloseModal()">✕</button></div><label>Plan</label><select id="pePlan">'+options+'</select><label>Subscription status</label><select id="peStatus">'+['trial','active','past_due','suspended','cancelled'].map(x=>'<option '+(x===(sub?.status||'trial')?'selected':'')+' value="'+x+'">'+x.replace('_',' ')+'</option>').join('')+'</select><label>Trial end date</label><input id="peTrial" type="date" value="'+(sub?.trial_ends_at?new Date(sub.trial_ends_at).toISOString().slice(0,10):'')+'"><label>Venue allowance</label><input id="peLimit" type="number" min="1" value="'+Number(sub?.venue_limit||1)+'"><label>Billing email</label><input id="peEmail" type="email" value="'+escp(sub?.billing_email||'')+'"><label>Internal notes</label><textarea id="peNotes">'+escp(sub?.admin_notes||'')+'</textarea><button class="primary" style="width:100%;margin-top:15px" onclick="platformSaveSubscription(\''+workspaceId+'\')">Save subscription</button></div></div>';
+   $('modal').innerHTML='<div class="modal-bg"><div class="modal"><div class="modal-head"><h2>Manage '+escp(w?.name||'customer')+'</h2><button onclick="platformCloseModal()">✕</button></div><label>Plan</label><select id="pePlan">'+options+'</select><label>Subscription status</label><select id="peStatus">'+['trial','active','paused','cancelled'].map(x=>'<option '+(x===(['past_due','suspended'].includes(sub?.status)?'paused':(sub?.status||'trial'))?'selected':'')+' value="'+x+'">'+x.replace('_',' ')+'</option>').join('')+'</select><label>Trial end date</label><input id="peTrial" type="date" value="'+(sub?.trial_ends_at?new Date(sub.trial_ends_at).toISOString().slice(0,10):'')+'"><label>Venue allowance</label><input id="peLimit" type="number" min="1" value="'+Number(sub?.venue_limit||1)+'"><label>Billing email</label><input id="peEmail" type="email" value="'+escp(sub?.billing_email||'')+'"><label>Internal notes</label><textarea id="peNotes">'+escp(sub?.admin_notes||'')+'</textarea><button class="primary" style="width:100%;margin-top:15px" onclick="platformSaveSubscription(\''+workspaceId+'\')">Save subscription</button></div></div>';
  };
  window.platformSaveSubscription=async function(workspaceId){
    if(!await checkPlatformAdmin())return msgP('Platform owner access required.');
@@ -87,6 +87,20 @@
    if(payload.status==='trial'&&!payload.trial_ends_at)return msgP('Set a trial end date for a trial subscription.');
    const {error}=await db.from('subscription_accounts').update(payload).eq('workspace_id',workspaceId);
    if(error)return msgP(error.message);platformCloseModal();msgP('Customer subscription updated.');await render();
+ };
+ window.platformUpdateAccessRequest=async function(id,status){
+   if(!await checkPlatformAdmin())return msgP('Platform owner access required.');
+   if(!['contacted','converted','closed'].includes(status))return msgP('Choose a valid request status.');
+   const payload={status,updated_at:new Date().toISOString()};
+   if(status==='contacted')payload.contacted_at=new Date().toISOString();
+   const {error}=await db.from('access_requests').update(payload).eq('id',id);
+   if(error)return msgP(error.message);msgP('Access request updated.');await render();
+ };
+ window.platformSaveRequestNotes=async function(id){
+   if(!await checkPlatformAdmin())return msgP('Platform owner access required.');
+   const notes=$p('requestNotes-'+id)?.value||'';
+   const {error}=await db.from('access_requests').update({admin_notes:notes,updated_at:new Date().toISOString()}).eq('id',id);
+   if(error)return msgP(error.message);msgP('Private notes saved.');
  };
  window.platformPageRefresh=()=>render();
  const platformRoutes={platform:platformPage};

@@ -157,6 +157,7 @@ begin
  if v_role not in('owner','admin','manager') or not private.can_access_venue(v_company,v_venue) then
   raise exception 'You do not have permission to manage recipes at this venue.';
  end if;
+ insert into public.recipe_settings(company_id,venue_id) values(v_company,v_venue) on conflict(company_id,venue_id) do nothing;
  if v_recipe_id is not null then
   perform 1 from public.recipes where id=v_recipe_id and company_id=v_company and venue_id=v_venue for update;
   if not found then raise exception 'Recipe not found for this venue.'; end if;

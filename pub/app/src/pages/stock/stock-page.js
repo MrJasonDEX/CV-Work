@@ -192,31 +192,46 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     root.querySelector("#po-quantity").value=suggested>0?suggested:"";
   });
   async function loadSuppliers(){
-    const [a,b]=await Promise.all([
+    const [a,b,d]=await Promise.all([
       client.from("suppliers").select("id,name,contact_email,contact_phone,ordering_method,ordering_email,ordering_phone,ordering_url,delivery_days,minimum_order_value,is_active").eq("company_id",companyId).order("name"),
-      client.from("supplier_product_prices").select("id,supplier_id,product_id,unit_cost_ex_vat,vat_rate,supplier_product_code,stock_products(name,unit),suppliers(name)").eq("company_id",companyId).eq("is_active",true).order("unit_cost_ex_vat")
+      client.from("supplier_product_prices").select("id,supplier_id,product_id,unit_cost_ex_vat,vat_rate,supplier_product_code,stock_products(name,unit),suppliers(name)").eq("company_id",companyId).eq("is_active",true).order("unit_cost_ex_vat"),
+      client.from("supplier_deals").select("id,supplier_id,title,deal_type,product_id,buy_quantity,free_quantity,discount_percent,rebate_per_unit,fixed_unit_price,starts_on,ends_on,is_active,suppliers(name),stock_products(name)").eq("company_id",companyId).eq("is_active",true).order("starts_on",{ascending:false})
     ]);
-    const host=root.querySelector("#supplier-list"),priceHost=root.querySelector("#supplier-price-list");
+    const host=root.querySelector("#supplier-list"),priceHost=root.querySelector("#supplier-price-list"),dealHost=root.querySelector("#supplier-deal-list");
     if(a.error){host.innerHTML='<p class="stock-empty">Suppliers unavailable: '+esc(a.error.message)+'</p>';return;}
     suppliers=a.data||[];
     const opts='<option value="">Choose supplier</option>'+suppliers.filter(x=>x.is_active).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
-    ["#price-supplier","#po-supplier"].forEach(id=>{const el=root.querySelector(id);if(el){const old=el.value;el.innerHTML=opts;if(suppliers.some(s=>s.id===old))el.value=old;}});
-    host.innerHTML=suppliers.length?'<div class="supplier-list__items">'+suppliers.map(s=>'<article class="supplier-card"><div><strong>'+esc(s.name)+'</strong><small>'+esc(s.ordering_method)+' · '+esc((s.delivery_days||[]).join(", ")||"Delivery days not set")+'</small></div><p>'+esc(s.contact_email||s.ordering_email||s.contact_phone||s.ordering_phone||"No contact details")+'</p><span>Minimum order '+gbp(s.minimum_order_value)+'</span></article>').join("")+'</div>':'<p class="stock-empty">No suppliers yet. Add your first supplier above.</p>';
+    ["#price-supplier","#po-supplier","#deal-supplier"].forEach(id=>{const el=root.querySelector(id);if(el){const old=el.value;el.innerHTML=opts;if(suppliers.some(x=>x.id===old))el.value=old;}});
+    host.innerHTML=suppliers.length?'<div class="supplier-list__items">'+suppliers.map(x=>'<article class="supplier-card"><div><strong>'+esc(x.name)+'</strong><small>'+esc(x.ordering_method)+' · '+esc((x.delivery_days||[]).join(", ")||"Delivery days not set")+'</small></div><p>'+esc(x.contact_email||x.ordering_email||x.contact_phone||x.ordering_phone||"No contact details")+'</p><span>Minimum order '+gbp(x.minimum_order_value)+'</span></article>').join("")+'</div>':'<p class="stock-empty">No suppliers yet. Add your first supplier above.</p>';
     if(b.error){priceHost.innerHTML='<p class="stock-empty">Price book unavailable: '+esc(b.error.message)+'</p>';return;}
-    const prices=b.data||[];
-    priceHost.innerHTML=prices.length?'<div class="supplier-price-list">'+prices.map(p=>'<div class="supplier-price-row"><span><strong>'+esc(p.stock_products?.name||"Stock item")+'</strong><small>'+esc(p.suppliers?.name||"Supplier")+'</small></span><b>'+gbp(p.unit_cost_ex_vat)+' <small>ex VAT</small></b></div>').join("")+'</div>':'<p class="stock-empty">No supplier prices recorded yet.</p>';
-    const dealSupplier=root.querySelector("#deal-supplier"),dealProduct=root.querySelector("#deal-product");
-    if(dealSupplier){const old=dealSupplier.value;dealSupplier.innerHTML=opts;dealSupplier.value=old;}
+    const prices=b.data||[],grouped=new Map();
+    prices.forEach(p=>{if(!grouped.has(p.product_id))grouped.set(p.product_id,[]);grouped.get(p.product_id).push(p);});
+    priceHost.innerHTML=prices.length?'<div class="supplier-price-list">'+[...grouped.values()].map(group=>{
+      group.sort((x,y)=>Number(x.unit_cost_ex_vat)-Number(y.unit_cost_ex_vat));
+      return '<div class="supplier-price-group"><strong>'+esc(group[0].stock_products?.name||"Stock item")+'</strong>'+group.map((p,i)=>'<div class="supplier-price-row"><span>'+esc(p.suppliers?.name||"Supplier")+(i===0?'<em class="supplier-cheapest"><i class="bi bi-check-circle-fill"></i> Cheapest</em>':'')+'<small>VAT '+qty(p.vat_rate)+'%</small></span><b>'+gbp(p.unit_cost_ex_vat)+' <small>ex VAT</small></b></div>').join("")+'</div>';
+    }).join("")+'</div>':'<p class="stock-empty">No supplier prices recorded yet.</p>';
+    const dealProduct=root.querySelector("#deal-product");
     if(dealProduct){const old=dealProduct.value;dealProduct.innerHTML='<option value="">All products / supplier-wide</option>'+products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");dealProduct.value=old;}
-    const dealHost=root.querySelector("#supplier-deal-list");
     if(d.error){dealHost.innerHTML='<p class="stock-empty">Deals unavailable: '+esc(d.error.message)+'</p>';}
-    else {const deals=d.data||[];dealHost.innerHTML=deals.length?'<div class="supplier-deal-list">'+deals.map(deal=>{const p=prices.find(x=>x.supplier_id===deal.supplier_id&&x.product_id===deal.product_id),base=Number(p?.unit_cost_ex_vat||0);let effective=base;if(deal.deal_type==="buy_get_free"&&Number(deal.buy_quantity)+Number(deal.free_quantity)>0)effective=base*Number(deal.buy_quantity)/(Number(deal.buy_quantity)+Number(deal.free_quantity));if(deal.deal_type==="discount_percent")effective=base*(1-Number(deal.discount_percent)/100);if(deal.deal_type==="rebate_per_unit")effective=Math.max(0,base-Number(deal.rebate_per_unit));if(deal.deal_type==="fixed_unit_price")effective=Number(deal.fixed_unit_price);return '<article class="supplier-deal-row"><div><strong>'+esc(deal.title)+'</strong><small>'+esc(deal.suppliers?.name||"Supplier")+' · '+esc(deal.stock_products?.name||"All products")+'</small><small>'+esc(deal.starts_on)+(deal.ends_on?" – "+esc(deal.ends_on):" · No end date")+'</small></div><b>'+(base?gbp(effective)+" effective / unit":deal.deal_type.replaceAll("_"," "))+'</b></article>';}).join("")+'</div>':'<p class="stock-empty">No active supplier deals recorded.</p>';}
-    const productSelect=root.querySelector("#price-product");if(productSelect){const old=productSelect.value;productSelect.innerHTML='<option value="">Choose product</option>'+products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");productSelect.value=old;}
+    else{
+      const deals=d.data||[];
+      dealHost.innerHTML=deals.length?'<div class="supplier-deal-list">'+deals.map(deal=>{
+        const price=prices.find(x=>x.supplier_id===deal.supplier_id&&x.product_id===deal.product_id),base=Number(price?.unit_cost_ex_vat||0);let effective=base;
+        if(deal.deal_type==="buy_get_free"&&Number(deal.buy_quantity)+Number(deal.free_quantity)>0)effective=base*Number(deal.buy_quantity)/(Number(deal.buy_quantity)+Number(deal.free_quantity));
+        if(deal.deal_type==="discount_percent")effective=base*(1-Number(deal.discount_percent)/100);
+        if(deal.deal_type==="rebate_per_unit")effective=Math.max(0,base-Number(deal.rebate_per_unit));
+        if(deal.deal_type==="fixed_unit_price")effective=Number(deal.fixed_unit_price);
+        const valid=new Date(deal.starts_on+"T00:00:00")<=new Date()&&(!deal.ends_on||new Date(deal.ends_on+"T23:59:59")>=new Date());
+        return '<article class="supplier-deal-row"><div><strong>'+esc(deal.title)+'</strong><small>'+esc(deal.suppliers?.name||"Supplier")+' · '+esc(deal.stock_products?.name||"All products")+'</small><small>'+esc(deal.starts_on)+(deal.ends_on?" – "+esc(deal.ends_on):" · No end date")+'</small></div><b>'+(base||deal.deal_type==="fixed_unit_price"?gbp(effective)+" effective / unit":"Price needed")+(valid?' · Active':' · Scheduled / expired')+'</b></article>';
+      }).join("")+'</div>':'<p class="stock-empty">No supplier deals recorded yet.</p>';
+    }
+    const productSelect=root.querySelector("#price-product");
+    if(productSelect){const old=productSelect.value;productSelect.innerHTML='<option value="">Choose product</option>'+products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");productSelect.value=old;}
     poLineHost?.querySelectorAll(".po-product").forEach(populateProductSelect);
   }
   async function loadPurchaseOrders(){
     const host=root.querySelector("#purchase-order-list");
-    const {data,error}=await client.from("purchase_orders").select("id,reference,status,order_date,expected_delivery_date,notes,suppliers(name,ordering_method,ordering_email,ordering_phone,ordering_url),purchase_order_lines(id,product_id,ordered_quantity,received_quantity,damaged_quantity,short_quantity,unit_cost_ex_vat,vat_rate,stock_products(name,unit))").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(20);
+    const {data,error}=await client.from("purchase_orders").select("id,supplier_id,reference,status,order_date,expected_delivery_date,notes,suppliers(name,ordering_method,ordering_email,ordering_phone,ordering_url),purchase_order_lines(id,product_id,ordered_quantity,received_quantity,damaged_quantity,short_quantity,unit_cost_ex_vat,vat_rate,stock_products(name,unit))").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(20);
     if(error){host.innerHTML='<p class="stock-empty">Purchase orders unavailable: '+esc(error.message)+'</p>';return;}
     const orders=data||[];root.querySelector("#purchase-order-count").textContent=orders.length+" orders";
     host.innerHTML=orders.length?'<div class="purchase-order-list">'+orders.map(o=>{

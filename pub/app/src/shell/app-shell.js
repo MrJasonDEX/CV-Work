@@ -12,6 +12,7 @@ import { renderPeoplePlanningPage } from "../pages/team/people-planning-page.js"
 import { renderOperationsPage } from "../pages/operations/operations-page.js";
 import { renderCompliancePage } from "../pages/compliance/compliance-page.js";
 import { renderReportsPage } from "../pages/reports/reports-page.js";
+import { renderCalendarPage } from "../pages/reports/calendar-page.js";
 import { getSupabase } from "../core/supabase.js";
 import { renderAuthPage } from "../pages/auth/auth-page.js";
 import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
@@ -32,7 +33,8 @@ const nav = [
   { path: "/team", label: "People & access", icon: "bi-people" },
   { path: "/operations", label: "Daily operations", icon: "bi-clipboard-check" },
   { path: "/compliance", label: "Compliance", icon: "bi-shield-check" },
-  { path: "/reports", label: "Reports", icon: "bi-graph-up" }
+  { path: "/reports", label: "Reports", icon: "bi-graph-up" },
+  { path: "/calendar", label: "Events & briefings", icon: "bi-calendar-event" }
 ];
 
 export async function renderApp(root, context) {
@@ -106,7 +108,8 @@ export async function renderApp(root, context) {
     ["/workspace", { title: "Company & venues", description: "Manage company details and locations.", render: container => renderWorkspacePage(container, client, membership.company_id, membership.role) }],
     ["/operations", { title: "Daily operations", description: "Keep every shift running consistently.", render: container => renderOperationsPage(container, client, membership.company_id, venue, membership.role, session.user) }],
     ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: container => renderCompliancePage(container, client, membership.company_id, venue, membership.role, session.user) }],
-    ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderReportsPage(container, client, membership.company_id, venue, membership.role) }]
+    ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderReportsPage(container, client, membership.company_id, venue, membership.role) }],
+    ["/calendar", { title: "Events & briefings", description: "Plan events, supplier deliveries and public holidays.", render: container => renderCalendarPage(container, client, membership.company_id, venue, session.user) }]
   ];
   pages.forEach(([path, definition]) => registerRoute(path, definition));
   let currentPath = location.hash.slice(1) || "/dashboard";

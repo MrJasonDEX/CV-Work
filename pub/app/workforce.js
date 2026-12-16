@@ -47,20 +47,21 @@ window.trainingSignOff=async function(id){
  if(up)return msgW(up.message);msgW('Training signed off.');render();
 };
 window.tipsPage=async function(){
- const [membersR,poolsR,allocR,profilesR,rulesR,logsR,productsR]=await Promise.all([
+ const [membersR,poolsR,allocR,profilesR,rulesR,logsR,productsR,shiftsR]=await Promise.all([
   db.from('workspace_members').select('user_id,email,role').eq('workspace_id',workspace),
   db.from('shift_tip_pools').select('*').eq('workspace_id',workspace).eq('venue_id',venue.id).order('trading_date',{ascending:false}).limit(100),
   db.from('shift_tip_allocations').select('*').eq('workspace_id',workspace).order('created_at',{ascending:false}).limit(500),
   db.from('employee_profiles').select('user_id,full_name').eq('workspace_id',workspace).eq('active',true),
   db.from('staff_drink_allowances').select('*,products(name,stock_unit)').eq('workspace_id',workspace).eq('venue_id',venue.id).eq('active',true).order('created_at',{ascending:false}),
   db.from('staff_drink_logs').select('*,products(name,stock_unit)').eq('workspace_id',workspace).eq('venue_id',venue.id).order('created_at',{ascending:false}).limit(100),
-  db.from('products').select('id,name,stock_unit').eq('workspace_id',workspace).eq('active',true).order('name')
+  db.from('products').select('id,name,stock_unit').eq('workspace_id',workspace).eq('active',true).order('name'),
+  db.from('shifts').select('id,shift_date,status').eq('workspace_id',workspace).eq('venue_id',venue.id).order('shift_date',{ascending:false}).limit(30)
  ]);
- const err=[membersR,poolsR,allocR,profilesR,rulesR,logsR,productsR].find(x=>x.error);if(err)return '<div class="notice error">'+escW(err.error.message)+'</div>';
- const members=membersR.data||[],pools=poolsR.data||[],alloc=allocR.data||[],profiles=new Map((profilesR.data||[]).map(x=>[x.user_id,x.full_name])),drinkRules=rulesR.data||[],drinkLogs=logsR.data||[],drinkProducts=productsR.data||[];
+ const err=[membersR,poolsR,allocR,profilesR,rulesR,logsR,productsR,shiftsR].find(x=>x.error);if(err)return '<div class="notice error">'+escW(err.error.message)+'</div>';
+ const members=membersR.data||[],pools=poolsR.data||[],alloc=allocR.data||[],profiles=new Map((profilesR.data||[]).map(x=>[x.user_id,x.full_name])),drinkRules=rulesR.data||[],drinkLogs=logsR.data||[],drinkProducts=productsR.data||[],recentShifts=shiftsR.data||[];
  const names=new Map(members.map(x=>[x.user_id,profiles.get(x.user_id)||x.email||x.user_id]));
  const ownAlloc=alloc.filter(x=>x.user_id===user.id),myApproved=ownAlloc.filter(x=>pools.find(p=>p.id===x.pool_id)?.status==='approved');
- const form=isManager()?'<div class="card"><h3>Create shift tip pool</h3><div class="form-grid"><div><label>Trading date</label><input id="tipDate" type="date" value="'+today()+'"></div><div><label>Shift label</label><input id="tipLabel" value="Evening shift"></div><div><label>Total tips (£)</label><input id="tipTotal" type="number" min="0" step=".01"></div><div><label>Split method</label><select id="tipMethod"><option value="equal">Equal split</option><option value="hours">Weighted by hours</option><option value="points">Weighted by points</option></select></div></div><p class="small muted">Select staff included in this tronc pool. For hours / points, enter each person’s weighting before creating the draft.</p><div class="table-wrap"><table><thead><tr><th>Include</th><th>Team member</th><th>Weight (hours / points)</th></tr></thead><tbody>'+members.map(m=>'<tr><td><input type="checkbox" checked id="tip-member-'+m.user_id+'"></td><td>'+escW(names.get(m.user_id))+'</td><td><input type="number" min=".01" step=".25" value="1" id="tip-weight-'+m.user_id+'"></td></tr>').join('')+'</tbody></table></div><label>Notes</label><textarea id="tipNotes"></textarea><button class="primary" onclick="tipsCreatePool()">Create draft split</button></div>':'';
+ const form=isManager()?'<div class="card"><h3>Create shift tip pool</h3><div class="form-grid"><div><label>Trading date</label><input id="tipDate" type="date" value="'+today()+'"></div><div><label>Shift label</label><input id="tipLabel" value="Evening shift"></div><div><label>Total tips (£)</label><input id="tipTotal" type="number" min="0" step=".01"></div><div><label>Link to shift</label><select id="tipShiftId"><option value="">No shift link</option>'+recentShifts.map(x=>'<option value="'+x.id+'">'+escW(x.shift_date)+' · '+escW(x.status)+'</option>').join('')+'</select></div>'+<div><label>Split method</label><select id="tipMethod"><option value="equal">Equal split</option><option value="hours">Weighted by hours</option><option value="points">Weighted by points</option></select></div></div><p class="small muted">Select staff included in this tronc pool. For hours / points, enter each person’s weighting before creating the draft.</p><div class="table-wrap"><table><thead><tr><th>Include</th><th>Team member</th><th>Weight (hours / points)</th></tr></thead><tbody>'+members.map(m=>'<tr><td><input type="checkbox" checked id="tip-member-'+m.user_id+'"></td><td>'+escW(names.get(m.user_id))+'</td><td><input type="number" min=".01" step=".25" value="1" id="tip-weight-'+m.user_id+'"></td></tr>').join('')+'</tbody></table></div><label>Notes</label><textarea id="tipNotes"></textarea><button class="primary" onclick="tipsCreatePool()">Create draft split</button></div>':'';
  const myRows=myApproved.map(a=>{const p=pools.find(x=>x.id===a.pool_id);return '<tr><td>'+dateW(p?.trading_date)+'</td><td>'+escW(p?.shift_label||'Shift')+'</td><td>'+money(Number(a.amount))+'</td><td>'+escW(p?.distribution_method||'equal')+'</td></tr>'}).join('');
  const poolRows=isManager()?pools.map(p=>{
   const rows=alloc.filter(a=>a.pool_id===p.id);
@@ -93,7 +94,7 @@ window.tipsCreatePool=async function(){
  const method=v('tipMethod'),sum=selected.reduce((n,x)=>n+(method==='equal'?1:x.weight),0);
  let allocated=0;
  const rows=selected.map((x,i)=>{const amount=i===selected.length-1?Math.round((total-allocated)*100)/100:Math.round((total*(method==='equal'?1:x.weight)/sum)*100)/100;allocated+=amount;return {user_id:x.id,weight:method==='equal'?1:x.weight,amount,workspace_id:workspace}});
- const {data:pool,error}=await db.from('shift_tip_pools').insert({workspace_id:workspace,venue_id:venue.id,trading_date:date,shift_label:v('tipLabel').trim()||'Shift',total_tips:total,distribution_method:method,notes:v('tipNotes').trim(),created_by:user.id}).select().single();
+ const {data:pool,error}=await db.from('shift_tip_pools').insert({workspace_id:workspace,venue_id:venue.id,trading_date:date,shift_id:v('tipShiftId')||null,shift_label:v('tipLabel').trim()||'Shift',total_tips:total,distribution_method:method,notes:v('tipNotes').trim(),created_by:user.id}).select().single();
  if(error)return msgW(error.message);
  const ins=await db.from('shift_tip_allocations').insert(rows.map(x=>({...x,pool_id:pool.id})));
  if(ins.error)return msgW(ins.error.message);

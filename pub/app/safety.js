@@ -91,5 +91,5 @@ window.markAllNotificationsRead=async function(){
  if(error)return msgS(error.message);await refreshNotificationBadge();msgS('All current alerts marked as read.');render();
 };
 const previousStart=window.start;if(typeof previousStart==='function'&&!previousStart.__notificationWrapped){const wrappedStart=async function(...args){const result=await previousStart.apply(this,args);await window.refreshNotificationBadge();return result};wrappedStart.__notificationWrapped=true;window.start=wrappedStart;}
-window.addEventListener('load',()=>{refreshNotificationBadge();const b=document.querySelector('#expansion-nav [data-page="notifications"]');if(b&&!b.querySelector('#notificationBadge')){const badge=document.createElement('span');badge.id='notificationBadge';badge.className='pill amber';badge.hidden=true;badge.style.marginLeft='auto';b.appendChild(badge)}});
+window.addEventListener('load',()=>{refreshNotificationBadge();const b=document.querySelector('#expansion-nav [data-page="notifications"]');if(b&&!b.querySelector('#notificationBadge')){const badge=document.createElement('span');badge.id='notificationBadge';badge.className='pill amber';badge.hidden=true;badge.style.marginLeft='auto';b.appendChild(badge)}refreshNotificationBadge();});
 })();

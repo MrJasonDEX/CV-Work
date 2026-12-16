@@ -25,6 +25,7 @@ export async function renderApp(root, context) {
   if (error) throw error;
 
   const inviteMatch = location.hash.match(/^#\/invite\/([a-f0-9]{64})$/i);
+  const inviteToken = new URLSearchParams(location.search).get("invite") || inviteMatch?.[1];
   if (!session) {
     renderAuthPage(root, client);
     return;

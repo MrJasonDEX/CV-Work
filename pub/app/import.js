@@ -166,7 +166,7 @@ async function tsImportCommit(){
  finally{if(button){button.disabled=false;tsImportRenderPreview()}}
 }
 async function tsAddCatalogue(){
- if(!tsCanManageImport())return toast('Owner or manager access required.');
+ if(!tsCanManageImport())return toast('Owner or manager access required.');if(tsImportIsReadOnly())return toast('This workspace is read-only. Contact us to continue.');
  const selected=[...document.querySelectorAll('.uk-catalogue-check:checked')].map(x=>ukPubCatalogue[Number(x.value)]).filter(Boolean);
  if(!selected.length)return toast('Select at least one catalogue item.');
  const {data:existing,error}=await db.from('products').select('name,category').eq('workspace_id',workspace);if(error)return toast(error.message);
@@ -177,14 +177,14 @@ async function tsAddCatalogue(){
 }
 function tsCatalogueSelectAll(value){document.querySelectorAll('.uk-catalogue-check').forEach(x=>x.checked=!!value)}
 async function tsSeedDemoData(){
- if(!tsCanManageImport())return toast('Owner or manager access required.');
+ if(!tsCanManageImport())return toast('Owner or manager access required.');if(tsImportIsReadOnly())return toast('This workspace is read-only. Contact us to continue.');
  if(!confirm('Add clearly labelled sample suppliers, products and stock levels to this trial workspace?'))return;
  const {data,error}=await db.rpc('seed_workspace_demo_data');if(error)return toast(error.message);
  toast('Demo data added: '+data.products+' products, '+data.suppliers+' suppliers and '+data.stock_levels+' stock levels.');
  await load();await render();
 }
 async function tsRemoveDemoData(){
- if(!tsCanManageImport())return toast('Owner or manager access required.');
+ if(!tsCanManageImport())return toast('Owner or manager access required.');if(tsImportIsReadOnly())return toast('This workspace is read-only. Contact us to continue.');
  if(!confirm('Remove the sample data from this workspace? Any sample items already used in stocktakes, orders or movements will be archived so history is preserved.'))return;
  const {data,error}=await db.rpc('remove_workspace_demo_data');if(error)return toast(error.message);
  toast('Sample data removed. '+(data.products_archived||0)+' used products and '+(data.suppliers_archived||0)+' used suppliers were archived to preserve history.');

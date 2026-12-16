@@ -97,10 +97,11 @@ alter table public.recipe_ingredients enable row level security;
 alter table public.recipe_settings enable row level security;
 alter table public.recipe_cost_alerts enable row level security;
 
-grant select,insert,update,delete on public.recipes to authenticated;
-grant select,insert,update,delete on public.recipe_ingredients to authenticated;
+revoke all on public.recipes,public.recipe_ingredients,public.recipe_settings,public.recipe_cost_alerts from anon,authenticated;
+grant select on public.recipes to authenticated;
+grant select on public.recipe_ingredients to authenticated;
 grant select,insert,update on public.recipe_settings to authenticated;
-grant select,update on public.recipe_cost_alerts to authenticated;
+grant select on public.recipe_cost_alerts to authenticated;
 
 create policy "Venue members read recipes" on public.recipes
  for select to authenticated using(private.can_access_venue(company_id,venue_id));
@@ -125,10 +126,6 @@ create policy "Managers manage recipe settings" on public.recipe_settings
 
 create policy "Venue members read recipe cost alerts" on public.recipe_cost_alerts
  for select to authenticated using(private.can_access_venue(company_id,venue_id));
-create policy "Managers update recipe cost alerts" on public.recipe_cost_alerts
- for update to authenticated
- using(private.has_company_role(company_id,array['owner','admin','manager']) and private.can_access_venue(company_id,venue_id))
- with check(private.has_company_role(company_id,array['owner','admin','manager']) and private.can_access_venue(company_id,venue_id));
 
 create or replace function private.save_recipe(p_recipe jsonb,p_ingredients jsonb)
 returns uuid language plpgsql security definer set search_path='' as $function$
@@ -230,8 +227,52 @@ drop trigger if exists stock_product_recipe_cost_alert on public.stock_products;
 create trigger stock_product_recipe_cost_alert after update of cost_price_ex_vat on public.stock_products
  for each row execute function private.record_recipe_cost_increase();
 
+
+create or replace function private.set_recipe_active(p_recipe_id uuid,p_is_active boolean)
+returns void language plpgsql security definer set search_path='' as $function$
+declare v_recipe public.recipes%rowtype; v_role text;
+begin
+ if auth.uid() is null then raise exception 'Sign in to update this recipe.'; end if;
+ select * into v_recipe from public.recipes where id=p_recipe_id for update;
+ if not found then raise exception 'Recipe not found.'; end if;
+ select role into v_role from public.company_memberships where company_id=v_recipe.company_id and user_id=auth.uid() and status='active';
+ if v_role not in('owner','admin','manager') or not private.can_access_venue(v_recipe.company_id,v_recipe.venue_id) then raise exception 'You cannot update recipes for this venue.'; end if;
+ update public.recipes set is_active=p_is_active,updated_at=now() where id=p_recipe_id;
+end; $function$;
+
+create or replace function public.set_recipe_active(p_recipe_id uuid,p_is_active boolean)
+returns void language sql security invoker set search_path='' as $function$
+ select private.set_recipe_active(p_recipe_id,p_is_active);
+$function$;
+
+create or replace function private.update_recipe_cost_alert(p_alert_id uuid,p_status text)
+returns void language plpgsql security definer set search_path='' as $function$
+declare v_alert public.recipe_cost_alerts%rowtype; v_role text;
+begin
+ if auth.uid() is null then raise exception 'Sign in to update this alert.'; end if;
+ if p_status not in('acknowledged','dismissed') then raise exception 'Choose acknowledge or dismiss.'; end if;
+ select * into v_alert from public.recipe_cost_alerts where id=p_alert_id for update;
+ if not found then raise exception 'Price alert not found.'; end if;
+ select role into v_role from public.company_memberships where company_id=v_alert.company_id and user_id=auth.uid() and status='active';
+ if v_role not in('owner','admin','manager') or not private.can_access_venue(v_alert.company_id,v_alert.venue_id) then raise exception 'You cannot update alerts for this venue.'; end if;
+ update public.recipe_cost_alerts set status=p_status,updated_at=now() where id=p_alert_id;
+end; $function$;
+
+create or replace function public.update_recipe_cost_alert(p_alert_id uuid,p_status text)
+returns void language sql security invoker set search_path='' as $function$
+ select private.update_recipe_cost_alert(p_alert_id,p_status);
+$function$;
+
 revoke all on function private.save_recipe(jsonb,jsonb) from public,anon,authenticated;
 revoke all on function private.record_recipe_cost_increase() from public,anon,authenticated;
+revoke all on function private.set_recipe_active(uuid,boolean) from public,anon,authenticated;
+revoke all on function private.update_recipe_cost_alert(uuid,text) from public,anon,authenticated;
 grant execute on function private.save_recipe(jsonb,jsonb) to authenticated;
+grant execute on function private.set_recipe_active(uuid,boolean) to authenticated;
+grant execute on function private.update_recipe_cost_alert(uuid,text) to authenticated;
 revoke all on function public.save_recipe(jsonb,jsonb) from public,anon;
 grant execute on function public.save_recipe(jsonb,jsonb) to authenticated;
+revoke all on function public.set_recipe_active(uuid,boolean) from public,anon;
+revoke all on function public.update_recipe_cost_alert(uuid,text) from public,anon;
+grant execute on function public.set_recipe_active(uuid,boolean) to authenticated;
+grant execute on function public.update_recipe_cost_alert(uuid,text) to authenticated;

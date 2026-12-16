@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p17-phase13-platform";
+const CACHE_NAME = "tavernstack-shell-p18-phase14-qr-menu";
 const APP_ROOT = new URL("./", self.location.href);
 const CORE_FILES = [
   "./",
@@ -20,6 +20,7 @@ const CORE_FILES = [
   "../assets/css/calendar.css",
   "../assets/css/notifications.css",
   "../assets/css/platform.css",
+  "../assets/css/menu-admin.css",
   "../assets/css/stock.css",
   "../assets/css/team.css",
   "../assets/css/tokens.css",
@@ -54,6 +55,7 @@ const CORE_FILES = [
   "./src/pages/reports/calendar-page.js",
   "./src/pages/notifications/notifications-page.js",
   "./src/pages/platform/platform-admin-page.js",
+  "./src/pages/menu/menu-admin-page.js",
   "./src/pages/dashboard/dashboard.js",
   "./src/pages/intelligence/invoices-waste-page.js",
   "./src/pages/onboarding/onboarding-page.js",

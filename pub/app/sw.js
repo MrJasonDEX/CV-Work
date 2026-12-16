@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p19-phase16-offline-stocktakes";
+const CACHE_NAME = "tavernstack-shell-p20-phase16-offline-stocktakes";
 const APP_ROOT = new URL("./", self.location.href);
 const DEXIE_URL = "https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/dexie.min.js";
 const CORE_FILES = [
@@ -47,6 +47,7 @@ const CORE_FILES = [
   "./src/modules/reports/index.js",
   "./src/modules/settings/index.js",
   "./src/modules/stock/index.js",
+  "./src/modules/offline/stocktake-offline.js",
   "./src/modules/team/index.js",
   "./src/pages/auth/auth-page.js",
   "./src/pages/cellar/cellar-page.js",

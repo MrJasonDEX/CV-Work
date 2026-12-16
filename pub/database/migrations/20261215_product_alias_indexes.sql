@@ -1,1 +1,0 @@
-create index if not exists product_aliases_created_by_idx on public.product_aliases(created_by);

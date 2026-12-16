@@ -2,6 +2,7 @@ import { renderSidebar } from "./sidebar.js";
 import { renderTopbar } from "./topbar.js";
 import { registerRoute, getRoute } from "../core/router.js";
 import { renderDashboard } from "../pages/dashboard/dashboard.js";
+import { renderStockPage } from "../pages/stock/stock-page.js";
 import { getSupabase } from "../core/supabase.js";
 import { renderAuthPage } from "../pages/auth/auth-page.js";
 import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
@@ -66,7 +67,7 @@ export async function renderApp(root, context) {
   if (["owner","admin","manager"].includes(membership.role)) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
   const pages = [
     ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: renderDashboard }],
-    ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderPlaceholderPage(container, "Stock & orders", "Stock control will live here, with inventory, stocktakes, movements and purchase orders.") }],
+    ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderStockPage(container, client, membership.company_id, venue, membership.role) }],
     ["/team", { title: "People & access", description: "Your team, shifts, availability and approvals.", render: container => renderTeamPage(container, client, membership.company_id, session.user, membership.role) }],
     ["/workspace", { title: "Company & venues", description: "Manage company details and locations.", render: container => renderWorkspacePage(container, client, membership.company_id, membership.role) }],
     ["/operations", { title: "Daily operations", description: "Keep every shift running consistently.", render: container => renderPlaceholderPage(container, "Daily operations", "Shift tasks, handovers, maintenance and cash-up workflows.") }],

@@ -2,6 +2,8 @@ import { renderSidebar } from "./sidebar.js";
 import { renderTopbar } from "./topbar.js";
 import { registerRoute, getRoute } from "../core/router.js";
 import { renderDashboard } from "../pages/dashboard/dashboard.js";
+import { getSupabase } from "../core/supabase.js";
+import { renderAuthPage } from "../pages/auth/auth-page.js";
 import { renderPlaceholderPage } from "../shared/placeholder-page.js";
 
 const nav = [
@@ -22,7 +24,15 @@ const pages = [
   ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderPlaceholderPage(container, "Reports", "Sales, costs, margins, labour and operational reporting.") }]
 ];
 
-export function renderApp(root, context) {
+export async function renderApp(root, context) {
+  const client = await getSupabase(context.config);
+  if (!client) throw new Error("Supabase configuration is missing.");
+  const { data: { session }, error } = await client.auth.getSession();
+  if (error) throw error;
+  if (!session) {
+    renderAuthPage(root, client);
+    return;
+  }
   pages.forEach(([path, definition]) => registerRoute(path, definition));
   let currentPath = location.hash.slice(1) || "/dashboard";
   if (!getRoute(currentPath)) currentPath = "/dashboard";

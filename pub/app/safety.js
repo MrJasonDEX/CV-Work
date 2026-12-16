@@ -71,7 +71,7 @@ window.refreshNotificationBadge=async function(){
  if(!workspace||!user?.id)return;
  try{const [alerts,reads]=await Promise.all([collectAlerts(),db.from('notification_reads').select('alert_key').eq('workspace_id',workspace).eq('user_id',user.id)]);if(reads.error)return;
  const seen=new Set((reads.data||[]).map(x=>x.alert_key)),count=alerts.filter(x=>!seen.has(x.key)).length;
- const b=document.getElementById('notificationBadge');if(b){b.textContent=count>99?'99+':String(count);b.hidden=count===0}
+ const b=document.getElementById('notificationBadge');if(b){b.textContent=count>99?'! 99+':'! '+String(count);b.setAttribute('aria-label',count+' unread notifications');b.hidden=count===0}
  }catch(e){}
 };
 window.notificationsPage=async function(){

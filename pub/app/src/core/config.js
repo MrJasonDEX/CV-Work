@@ -1,8 +1,8 @@
 const DEFAULT_CONFIG = Object.freeze({
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://nrueqeftisjayvfdnqgo.supabase.co",
+  supabaseAnonKey: "sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p",
   appName: "TavernStack",
-  environment: "development"
+  environment: "production"
 });
 
 export function getRuntimeConfig() {

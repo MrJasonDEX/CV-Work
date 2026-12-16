@@ -10,6 +10,7 @@ import { renderSalesPage } from "../pages/sales/sales-page.js";
 import { renderCellarPage } from "../pages/cellar/cellar-page.js";
 import { renderPeoplePlanningPage } from "../pages/team/people-planning-page.js";
 import { renderOperationsPage } from "../pages/operations/operations-page.js";
+import { renderCompliancePage } from "../pages/compliance/compliance-page.js";
 import { getSupabase } from "../core/supabase.js";
 import { renderAuthPage } from "../pages/auth/auth-page.js";
 import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
@@ -103,7 +104,7 @@ export async function renderApp(root, context) {
     ["/team", { title: "People & access", description: "Your team, shifts, availability and approvals.", render: container => renderTeamPage(container, client, membership.company_id, session.user, membership.role) }],
     ["/workspace", { title: "Company & venues", description: "Manage company details and locations.", render: container => renderWorkspacePage(container, client, membership.company_id, membership.role) }],
     ["/operations", { title: "Daily operations", description: "Keep every shift running consistently.", render: container => renderOperationsPage(container, client, membership.company_id, venue, membership.role, session.user) }],
-    ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: container => renderPlaceholderPage(container, "Compliance", "Licensing, safety, cleaning, temperature and audit records.") }],
+    ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: container => renderCompliancePage(container, client, membership.company_id, venue, membership.role, session.user) }],
     ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderPlaceholderPage(container, "Reports", "Sales, costs, margins, labour and operational reporting.") }]
   ];
   pages.forEach(([path, definition]) => registerRoute(path, definition));

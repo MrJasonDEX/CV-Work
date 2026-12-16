@@ -29,8 +29,8 @@ export async function renderApp(root, context) {
     renderAuthPage(root, client);
     return;
   }
-  if (inviteMatch) {
-    renderInvitationPage(root, client, session.user, inviteMatch[1]);
+  if (inviteToken) {
+    renderInvitationPage(root, client, session.user, inviteToken);
     return;
   }
 

@@ -110,7 +110,7 @@ declare
  v_user uuid:=auth.uid();v_company uuid;v_venue uuid;v_id uuid;v_role text;v_item jsonb;v_map jsonb;
  v_name text;v_key text;v_code text;v_qty numeric;v_gross numeric;v_vat numeric;v_sold timestamptz;
  v_mapping_type text;v_product uuid;v_recipe uuid;v_per_sale numeric;v_line_id uuid;v_line_number integer:=0;
- v_rows integer:=0;v_total numeric:=0;v_unit_cost numeric;v_measure numeric:=25;v_recipe public.recipes%rowtype;
+ v_rows integer:=0;v_total numeric:=0;v_unit_cost numeric;v_measure numeric:=25;v_recipe_row public.recipes%rowtype;
 begin
  if v_user is null then raise exception 'Sign in to import sales.'; end if;
  if p_import is null or jsonb_typeof(p_import)<>'object' or p_lines is null or jsonb_typeof(p_lines)<>'array' or jsonb_array_length(p_lines)=0 then raise exception 'Choose a valid sales CSV and check its rows.'; end if;
@@ -150,8 +150,8 @@ begin
   if v_mapping_type='product' then
    select cost_price_ex_vat,vat_rate into v_unit_cost,v_vat from public.stock_products where id=v_product and company_id=v_company and is_active;
   elsif v_mapping_type='recipe' then
-   select * into v_recipe from public.recipes where id=v_recipe and company_id=v_company and venue_id=v_venue and is_active;
-   v_vat:=v_recipe.vat_rate;
+   select * into v_recipe_row from public.recipes where id=v_recipe and company_id=v_company and venue_id=v_venue and is_active;
+   v_vat:=v_recipe_row.vat_rate;
   end if;
   insert into public.sales_import_lines(company_id,venue_id,import_id,line_number,external_item_name,external_item_key,external_item_code,quantity,gross_sales,vat_rate,sold_at,mapping_type,stock_product_id,recipe_id,quantity_per_sale,status)
   values(v_company,v_venue,v_id,v_line_number,v_name,v_key,nullif(v_code,''),v_qty,v_gross,v_vat,v_sold,v_mapping_type,v_product,v_recipe,coalesce(v_per_sale,1),case when v_mapping_type is null then 'unmapped' else 'mapped' end)
@@ -162,7 +162,7 @@ begin
    from public.stock_products sp where sp.id=v_product and sp.company_id=v_company;
   elsif v_mapping_type='recipe' then
    with recursive recipe_tree(recipe_id,multiplier,path) as (
-    select v_recipe.id,v_qty/ greatest(v_recipe.yield_quantity,0.001),array[v_recipe.id]
+    select v_recipe_row.id,v_qty/ greatest(v_recipe_row.yield_quantity,0.001),array[v_recipe_row.id]
     union all
     select sub.id,tree.multiplier*ri.quantity/greatest(sub.yield_quantity,0.001),tree.path||sub.id
     from recipe_tree tree join public.recipe_ingredients ri on ri.recipe_id=tree.recipe_id and ri.company_id=v_company and ri.venue_id=v_venue and ri.sub_recipe_id is not null

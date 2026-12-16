@@ -30,7 +30,7 @@ begin
  select wm.role into v_role from public.workspace_members wm where wm.workspace_id=v_workspace and wm.user_id=auth.uid();
  if v_role not in ('owner','manager') then raise exception 'Only owners and managers can create venue invites'; end if;
  if p_role='manager' and v_role<>'owner' then raise exception 'Only the owner can invite managers'; end if;
- v_code := upper(encode(gen_random_bytes(6),'hex'));
+ v_code := upper(encode(extensions.gen_random_bytes(6),'hex'));
  insert into public.venue_join_codes(workspace_id,venue_id,code,role,created_by,expires_at,max_uses)
  values(v_workspace,p_venue_id,v_code,p_role,auth.uid(),now()+make_interval(days=>greatest(1,least(coalesce(p_expires_days,7),30))),greatest(1,least(coalesce(p_max_uses,10),500)));
  return v_code;

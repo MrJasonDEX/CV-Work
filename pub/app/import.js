@@ -54,7 +54,7 @@ function tsImportAutoMap(){
  const fields=tsImportFields[window._tsImportDataset]||[];
  const normal=window._tsImportHeaders.map(h=>({raw:h,n:tsNormaliseHeader(h)}));
  const out={};
- fields.forEach(f=>{const aliases=[tsNormaliseHeader(f.key),...(tsImportAliases[f.key]||[])];const found=normal.find(h=>aliases.includes(h.n));out[f.key]=found?.raw||''});
+ fields.forEach(f=>{let aliases=[tsNormaliseHeader(f.key),...(tsImportAliases[f.key]||[])];if(f.key==='name'&&window._tsImportDataset==='products')aliases=['name','product','productname','item','itemname'];if(f.key==='name'&&window._tsImportDataset==='suppliers')aliases=['name','supplier','suppliername','vendor','vendorname','company','companyname'];if(f.key==='supplier')aliases=['supplier','suppliername','vendor','vendorname'];const found=normal.find(h=>aliases.includes(h.n));out[f.key]=found?.raw||''});
  window._tsImportMapping=out;
 }
 function tsImportSetDataset(value){

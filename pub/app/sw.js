@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p21-phase16-offline-stocktakes";
+const CACHE_NAME = "tavernstack-shell-p22-phase16-offline-stocktakes";
 const APP_ROOT = new URL("./", self.location.href);
 const DEXIE_URL = "https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/dexie.min.js";
 const SUPABASE_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js";

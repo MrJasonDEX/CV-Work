@@ -13,7 +13,9 @@ create table if not exists public.staff_drink_allowances (
 alter table public.staff_drink_allowances enable row level security;
 revoke all on public.staff_drink_allowances from anon,authenticated;
 grant select,insert,update,delete on public.staff_drink_allowances to authenticated;
+drop policy if exists staff_drink_allowances_read on public.staff_drink_allowances;
 create policy staff_drink_allowances_read on public.staff_drink_allowances for select to authenticated using(private.is_member(workspace_id));
+drop policy if exists staff_drink_allowances_manage on public.staff_drink_allowances;
 create policy staff_drink_allowances_manage on public.staff_drink_allowances for all to authenticated using(private.has_role(workspace_id,array['owner','manager']::text[])) with check(private.has_role(workspace_id,array['owner','manager']::text[]));
 
 create table if not exists public.staff_drink_logs (
@@ -31,7 +33,9 @@ create index if not exists staff_drink_logs_user_day_idx on public.staff_drink_l
 alter table public.staff_drink_logs enable row level security;
 revoke all on public.staff_drink_logs from anon,authenticated;
 grant select,insert on public.staff_drink_logs to authenticated;
+drop policy if exists staff_drink_logs_read on public.staff_drink_logs;
 create policy staff_drink_logs_read on public.staff_drink_logs for select to authenticated using(private.is_member(workspace_id) and (user_id=(select auth.uid()) or private.has_role(workspace_id,array['owner','manager']::text[])));
+drop policy if exists staff_drink_logs_insert on public.staff_drink_logs;
 create policy staff_drink_logs_insert on public.staff_drink_logs for insert to authenticated with check(private.is_member(workspace_id) and user_id=(select auth.uid()));
 
 create or replace function public.record_staff_drink(p_venue_id uuid,p_product_id uuid,p_quantity numeric,p_notes text default null)

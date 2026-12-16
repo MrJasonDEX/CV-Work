@@ -69,6 +69,86 @@ th{background:#f7f6f1}
 @media(max-width:760px){.main{padding:calc(12px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom))}.top{border:0}.welcome-panel{padding:20px}.welcome-panel h2{font-size:22px}.nav-search{margin-top:7px}}
 @media(prefers-reduced-motion:reduce){#content{animation:none}.dash-action{transition:none}}
 
+
+/* TavernStack premium operations UI — charcoal, warm brass and high-contrast surfaces */
+:root{color-scheme:dark;--purple:#c7a66a;--purple2:#e0c58d;--ink:#eee9df;--muted:#a29b8e;--bg:#111312;--panel:#1b1e1c;--line:#303530;--green:#75c59a;--red:#e58a8a;--amber:#dfb66d;--shadow:0 14px 36px #0005}
+body{background:var(--bg);color:var(--ink)}
+.auth{background:radial-gradient(ellipse at 75% 12%,#403520 0,transparent 36%),radial-gradient(ellipse at 12% 90%,#242b26 0,transparent 40%),#111312}
+.auth-card,.card,.table-wrap,.modal{background:#1b1e1c;border-color:#343a34;box-shadow:0 14px 38px #0004}
+.brand{color:#f3eee3}.brand span{color:#d2b477}
+.auth-card p,.muted,.small.muted{color:#aaa397}
+button{background:#242925;color:#eee9df;border-color:#3a413a;transition:background .16s,border-color .16s,transform .16s}
+button:hover{background:#303730;border-color:#6a6048}
+button.primary{background:#c5a36a;border-color:#c5a36a;color:#171713}
+button.primary:hover{background:#dfc18a;border-color:#dfc18a}
+button.soft{background:#302a20;color:#e0c58d;border-color:#594a32}
+button.danger{color:#f09b9b}
+input,select,textarea{background:#151816;color:#f1ede4;border-color:#3a413b}
+input::placeholder,textarea::placeholder{color:#777c73}
+input:focus,select:focus,textarea:focus{border-color:#c7a66a;box-shadow:0 0 0 3px #c7a66a24}
+label{color:#b9b1a4}
+.side{background:#171a18;border-color:#303630;box-shadow:8px 0 32px #0003}
+.side .brand{color:#f3eee3}
+.side-tag,.nav-label{color:#85877e}
+.side-workspace{background:#29251d;border-color:#51432d;color:#e0c58d}
+.workspace-dot{background:#8cc49a;box-shadow:0 0 0 3px #284031}
+.nav button{color:#b4b0a5}
+.nav button:hover{background:#282c28;color:#f0e5cd}
+.nav button.active{background:#302a20;color:#e5c98e;box-shadow:inset 3px 0 #c7a66a}
+.nav-search{background:#202420;border-color:#3b413a}
+.nav-search input{background:transparent;color:#eee9df}
+.nav-search kbd{background:#30352f;color:#b7b1a5;border-color:#444a43}
+.side-foot{border-color:#343a34}
+.main{background:#111312}
+.eyebrow{color:#d4b77e}
+.top{border-color:#303630}
+.top h1{color:#f2eee5}
+.welcome-panel{background:radial-gradient(circle at 90% 20%,#443923 0,transparent 30%),linear-gradient(115deg,#202521,#24231f);border-color:#514630}
+.welcome-panel h2{color:#f2ead9}
+.welcome-panel p{color:#b8b1a4}
+.welcome-mark{background:#c7a66a;color:#171713}
+.card h2,.section h2{color:#eee9df}
+.stat{color:#f0e9da}
+.stat-label{color:#aaa397}
+.pill{background:#342e22;color:#e1c68f}
+.pill.green{background:#20372b;color:#91d3a8}
+.pill.red{background:#3b2527;color:#f1a0a0}
+.pill.amber{background:#3c3020;color:#e4bf7c}
+.notice{background:#302a20;color:#e2ca98;border:1px solid #554832}
+.notice.error{background:#3b2527;color:#f0a0a0;border-color:#63373a}
+.empty{color:#aaa397}
+th{background:#242824;color:#c0b8aa}
+td,th{border-color:#343a34}
+tr:hover td{background:#222722}
+.row,.check{border-color:#343a34}
+.check label{color:#eee9df}
+.progress{background:#343a34}
+.progress span{background:#c7a66a}
+.toast{background:#e0c58d;color:#171713}
+.modal-bg{background:#050706c9}
+.modal h2{color:#f0eadf}
+.skip-link{background:#dfc18a;color:#171713}
+a{color:#dfc58f}
+a:hover{color:#f1dba9}
+#content{color:#eee9df}
+#content .card{border-radius:14px}
+#content .section{margin-top:27px}
+#content table{min-width:650px}
+#content button{min-height:38px}
+#content input[type=checkbox]{accent-color:#c7a66a}
+.side-backdrop{background:#000a}
+@media(max-width:760px){
+ .side{background:#171a18;box-shadow:18px 0 45px #0009}
+ .main{background:#111312}
+ .top{align-items:flex-start}
+ .top .actions{gap:6px}
+ .top .actions button,.top .actions select{font-size:11px;padding:9px}
+ .welcome-panel{align-items:flex-start;gap:12px}
+ .welcome-mark{width:46px;height:46px;border-radius:14px;flex:none}
+ .card{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
 </style></head><body>
 <a class="skip-link" href="#main-content">Skip to content</a><section id="auth" class="auth"><div class="auth-card"><div class="brand">Tavern<span>Stack</span></div><p class="muted">The operating system for pubs. Sign in to your venue workspace.</p><div id="login"><label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="you@venue.co.uk"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button class="primary" onclick="signIn()">Sign in</button><button onclick="resetPassword()">Forgot password?</button><button class="soft" onclick="showRegister()">Create a new workspace</button><p class="small muted" id="authMsg"></p></div><div id="register" class="hidden"><h2>Create your workspace</h2><label>Your name / pub group</label><input id="workspaceName" placeholder="e.g. The Crown Group"><label>First venue</label><input id="venueName" placeholder="e.g. The Crown"><label>Email</label><input id="newEmail" type="email"><label>Password (8+ characters)</label><input id="newPassword" type="password"><button class="primary" onclick="register()">Create account</button><button onclick="showLogin()">Back to sign in</button><p class="small muted" id="registerMsg"></p></div></div></section>
 <section id="app" class="shell hidden"><aside class="side" id="side"><div class="side-brand"><div class="brand">Tavern<span>Stack</span></div><div class="side-tag">THE OPERATING SYSTEM FOR PUBS</div></div><div class="side-workspace"><span class="workspace-dot"></span><span id="sideVenue">VENUE WORKSPACE</span></div><div class="nav-search"><span aria-hidden="true">⌕</span><input id="navSearch" type="search" placeholder="Find a page…" aria-label="Search navigation"><kbd>⌘ K</kbd></div><nav class="nav"><div class="nav-label">WORKSPACE</div><button data-page="dashboard" onclick="go('dashboard')"><span class="nav-icon">⌂</span>Overview</button><div class="nav-label">STOCK CONTROL</div><button data-page="ai_tools" onclick="go(&#39;ai_tools&#39;)"><span class="nav-icon">✦</span>Smart tools</button><button data-page="inventory" onclick="go('inventory')"><span class="nav-icon">▤</span>Inventory</button><button data-page="stocktake" onclick="go('stocktake')"><span class="nav-icon">▦</span>Stocktake</button><button data-page="movements" onclick="go('movements')"><span class="nav-icon">↕</span>Stock movements</button><button data-page="orders" onclick="go('orders')"><span class="nav-icon">▣</span>Supplier orders</button><button data-page="suppliers" onclick="go('suppliers')"><span class="nav-icon">♧</span>Suppliers</button><div class="nav-label">PEOPLE & OPERATIONS</div><button data-page="mywork" onclick="go('mywork')"><span class="nav-icon">♙</span>My work</button><button data-page="rota" onclick="go('rota')"><span class="nav-icon">▦</span>Rota & availability</button><button data-page="cashup" onclick="go('cashup')"><span class="nav-icon">£</span>Shift cash-up</button><button data-page="operations" onclick="go('operations')"><span class="nav-icon">☑</span>Shift tasks</button><button data-page="handovers" onclick="go('handovers')"><span class="nav-icon">▧</span>Handovers</button><button data-page="maintenance" onclick="go('maintenance')"><span class="nav-icon">⚒</span>Maintenance</button><button data-page="compliance" onclick="go('compliance')"><span class="nav-icon">✓</span>Compliance</button><div class="nav-label">BUSINESS</div><button data-page="reports" onclick="go('reports')"><span class="nav-icon">£</span>Daily takings & reports</button><button data-page="venues" onclick="go('venues')"><span class="nav-icon">⌂</span>Venues</button><button data-page="people" onclick="go('people')"><span class="nav-icon">♙</span>People & timesheets</button><button data-page="team" onclick="go('team')"><span class="nav-icon">♙</span>Team & access</button></nav><div class="side-foot"><div class="small muted" id="userLabel"></div><button style="width:100%;margin-top:10px" onclick="signOut()">Sign out</button></div></aside><button class="side-backdrop" id="side-backdrop" aria-label="Close navigation" tabindex="-1" onclick="closeSide()"></button>

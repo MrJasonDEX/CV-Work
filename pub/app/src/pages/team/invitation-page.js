@@ -25,6 +25,7 @@ export async function renderInvitationPage(container, client, user, token) {
       const tokenHash = await sha256(token);
       const { error } = await client.rpc("accept_company_invitation", { p_token_hash: tokenHash });
       if (error) throw error;
+      history.replaceState(null, "", location.pathname);
       location.hash = "/dashboard";
       location.reload();
     } catch (error) {

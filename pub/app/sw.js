@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p2-imports-1";
+const CACHE_NAME = "tavernstack-shell-p2-imports-2";
 const APP_ROOT = new URL("./", self.location.href);
 const CORE_FILES = [
   "./",
@@ -13,7 +13,12 @@ const CORE_FILES = [
   "../assets/css/team.css",
   "../assets/css/workspace.css",
   "../assets/css/stock.css",
-  "./src/main.js"
+  "./src/main.js",
+  "./src/shell/app-shell.js",
+  "./src/pages/dashboard/dashboard.js",
+  "./src/pages/stock/stock-page.js",
+  "./src/modules/imports/csv-import.js",
+  "./src/modules/catalog/uk-pub-catalogue.js"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_FILES)).then(() => self.skipWaiting()));

@@ -27,6 +27,7 @@ export async function renderTeamPage(container, client, companyId, currentUser, 
       <div class="team-panel__header"><div><h3>People with access</h3><p>People who can access this company workspace.</p></div><span class="team-count" id="member-count">—</span></div>
       <div class="team-table-wrap"><table class="team-table"><thead><tr><th>Person</th><th>Access level</th><th>Status</th><th>Joined</th><th>Manage</th></tr></thead><tbody id="team-members"><tr><td colspan="5" class="team-empty">Loading team members…</td></tr></tbody></table></div>
     </section>
+    <section class="team-panel" id="venue-access-section" hidden><div class="team-panel__header"><div><h3>Venue access</h3><p>Choose which pubs each manager or staff member can work in.</p></div></div><div id="venue-access-list"></div></section>
     <section class="team-panel team-invitations">
       <div class="team-panel__header"><div><h3>Pending invitations</h3><p>Invitations expire after seven days.</p></div></div>
       <div id="pending-invitations"><p class="team-empty">Loading invitations…</p></div>
@@ -86,6 +87,62 @@ export async function renderTeamPage(container, client, companyId, currentUser, 
       if (error) { feedback.textContent = error.message; button.disabled = false; return; }
       await renderTeamPage(container, client, companyId, currentUser, currentRole);
     }));
+  }
+
+  if (canInvite) {
+    const accessSection = container.querySelector("#venue-access-section");
+    const accessList = container.querySelector("#venue-access-list");
+    const [{ data: venues, error: venueError }, { data: assignments, error: assignmentError }] = await Promise.all([
+      client.from("venues").select("id,name").eq("company_id", companyId).eq("status", "active").order("name"),
+      client.from("venue_memberships").select("venue_id,user_id").eq("company_id", companyId)
+    ]);
+    if (venueError || assignmentError) {
+      feedback.textContent = "Venue access could not be loaded: " + (venueError || assignmentError).message;
+    } else {
+      const venueRows = venues || [];
+      const assigned = new Map();
+      (assignments || []).forEach(item => {
+        if (!assigned.has(item.user_id)) assigned.set(item.user_id, new Set());
+        assigned.get(item.user_id).add(item.venue_id);
+      });
+      const manageable = (members || []).filter(member =>
+        ["manager", "staff"].includes(member.role) && member.user_id !== currentUser.id &&
+        (["owner", "admin"].includes(currentRole) || (currentRole === "manager" && member.role === "staff"))
+      );
+      if (manageable.length) {
+        accessSection.hidden = false;
+        accessList.innerHTML = manageable.map(member => {
+          const profile = profileMap.get(member.user_id) || {};
+          const name = profile.display_name || profile.email || "Team member";
+          const selected = assigned.get(member.user_id) || new Set();
+          return '<div class="venue-access-person"><div class="venue-access-person__heading"><strong>' + escapeHtml(name) + '</strong><span>' + roleLabels[member.role] + '</span></div>' +
+            (venueRows.length ? '<div class="venue-access-checks">' + venueRows.map(venue =>
+              '<label><input type="checkbox" data-access-user="' + member.user_id + '" value="' + venue.id + '" ' + (selected.has(venue.id) ? "checked" : "") + '> ' + escapeHtml(venue.name) + '</label>'
+            ).join("") + '</div><div class="venue-access-footer"><small>Only selected venues will appear in this person’s workspace.</small><button type="button" class="team-action-button" data-save-access="' + member.user_id + '">Save access</button></div>' :
+            '<p class="team-empty">Add an active venue before assigning access.</p>') + '</div>';
+        }).join("");
+        accessList.querySelectorAll("[data-save-access]").forEach(button => button.addEventListener("click", async () => {
+          const userId = button.dataset.saveAccess;
+          const checks = [...accessList.querySelectorAll('[data-access-user="' + userId + '"]')];
+          const previous = assigned.get(userId) || new Set();
+          button.disabled = true;
+          feedback.textContent = "";
+          try {
+            for (const check of checks) {
+              if (check.checked === previous.has(check.value)) continue;
+              const { error } = await client.rpc("set_venue_member_assignment", {
+                p_company_id: companyId, p_venue_id: check.value, p_member_user_id: userId, p_assigned: check.checked
+              });
+              if (error) throw error;
+            }
+            await renderTeamPage(container, client, companyId, currentUser, currentRole);
+          } catch (error) {
+            feedback.textContent = error.message || "Venue access could not be saved.";
+            button.disabled = false;
+          }
+        }));
+      }
+    }
   }
 
   if (!canInvite) return;

@@ -15,7 +15,7 @@ $('#ts-command-open')?.addEventListener('click',openPalette);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette()}if(e.key==='Escape')closePalette()});
 const mobile=document.createElement('nav');mobile.className='ts-bottom-nav';mobile.setAttribute('aria-label','Primary mobile navigation');
 const mobilePages=[['dashboard','Home','house'],['inventory','Stock','package'],['stocktake','Count','clipboard-check'],['orders','Order','shopping-cart'],['import','Import','file-up'],['mywork','My work','list-check']];
-mobile.innerHTML=mobilePages.map(([page,label,ico])=>'<button type="button" data-mobile-page="'+page+'">'+icon(ico)+'<span>'+label+'</span></button>').join('');document.body.append(mobile);
+mobile.innerHTML=mobilePages.map(([page,label,ico])=>'<button type="button" data-mobile-page="'+page+'">'+icon(ico)+'<span>'+label+'</span></button>').join('');document.body.append(mobile);mobile.querySelectorAll('[data-mobile-page="import"]').forEach(b=>b.hidden=!['owner','manager','admin'].includes(role));
 function syncBottom(){const active=$('.nav button.active')?.dataset.page;$$('[data-mobile-page]').forEach(b=>b.classList.toggle('active',b.dataset.mobilePage===active))}
 mobile.addEventListener('click',e=>{const b=e.target.closest('[data-mobile-page]');if(!b)return;const target=navItems().find(n=>n.dataset.page===b.dataset.mobilePage);target?.click();syncBottom()});
 const side=$('#side');if(side&&!$('.side-backdrop')){const backdrop=document.createElement('button');backdrop.className='side-backdrop';backdrop.type='button';backdrop.setAttribute('aria-label','Close navigation');side.after(backdrop);backdrop.addEventListener('click',()=>side.classList.remove('open'))}

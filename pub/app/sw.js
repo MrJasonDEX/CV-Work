@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p24-library-cache-fix";
+const CACHE_NAME = "tavernstack-shell-p25-notifications-cleanup";
 const APP_ROOT = new URL("./", self.location.href);
 const DEXIE_URL = "https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/dexie.min.js";
 const SUPABASE_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js";

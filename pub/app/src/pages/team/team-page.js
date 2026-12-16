@@ -45,6 +45,7 @@ export async function renderTeamPage(container, client, companyId, currentUser, 
   const invitationsEl = container.querySelector("#pending-invitations");
   const invitePanel = container.querySelector("#invite-panel");
   const inviteResult = container.querySelector("#invite-result");
+  if (currentRole === "manager") container.querySelector("#invite-role option[value=\"admin\"]")?.remove();
   const showInvite = () => { invitePanel.hidden = false; invitePanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
   if (!canInvite) {
     container.querySelector("#show-invite").hidden = true;

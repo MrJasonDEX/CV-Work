@@ -204,7 +204,7 @@ body[data-site="app"] .side-backdrop{background:rgba(40,22,75,.35)}
 .tabulator .tabulator-footer{background:var(--ts-lilac)!important;border-top:1px solid var(--ts-border)!important;color:var(--ts-ink)!important}
 .tabulator .tabulator-footer .tabulator-page{border:1px solid var(--ts-border)!important;border-radius:7px!important;background:var(--ts-white)!important;color:var(--ts-purple-700)!important;min-width:36px;min-height:36px}
 .tabulator .tabulator-footer .tabulator-page.active{background:var(--ts-purple-700)!important;color:var(--ts-white)!important}
-.driver-popover{background:var(--ts-white)!important;color:var(--ts-ink)!important;border:1px solid var(--ts-purple-300)!important;border-radius:14px!important;box-shadow:var(--ts-shadow-md)!important}
+.driver-popover{background:var(--ts-white)!important;color:var(--ts-ink)!important;border:1px solid var(--ts-purple-300)!important;border-radius:14px!important;box-shadow:var(--ts-shadow-sm)!important}
 .driver-popover-title{color:var(--ts-purple-800)!important;font-family:Manrope,'DM Sans',sans-serif}
 .driver-popover-description{color:var(--ts-muted)!important}
 .driver-popover-prev-btn,.driver-popover-next-btn{background:var(--ts-purple-700)!important;color:var(--ts-white)!important;border:1px solid var(--ts-purple-700)!important;border-radius:8px!important;text-shadow:none!important}

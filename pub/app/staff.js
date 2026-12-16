@@ -1,7 +1,7 @@
 
 /* TavernStack staff self-service module */
 function applyRoleNavigation(){
- const allowed=new Set(["dashboard","mywork","rota","cashup","operations","handovers","maintenance","reports","ai_tools","cellar","training","tips","allergens","notifications"]);
+ const allowed=new Set(["dashboard","stocktake","mywork","rota","cashup","operations","handovers","maintenance","reports","ai_tools","cellar","training","tips","allergens","notifications"]);
  document.querySelectorAll(".nav [data-page]").forEach(b=>{b.hidden=!manager()&&!allowed.has(b.dataset.page)});
  document.querySelectorAll(".nav-label").forEach(l=>{let n=l.nextElementSibling,visible=false;while(n&&!n.classList.contains("nav-label")){if(n.matches("button")&&!n.hidden)visible=true;n=n.nextElementSibling}l.hidden=!visible});
 }

@@ -5,7 +5,7 @@ const root = document.querySelector("#app");
 
 try {
   const config = getRuntimeConfig();
-  renderApp(root, { config });
+  await renderApp(root, { config });
 } catch (error) {
   console.error("TavernStack failed to initialise:", error);
   root.innerHTML = `

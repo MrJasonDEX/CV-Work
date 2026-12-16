@@ -96,6 +96,26 @@ function organiseNavigation(){
  nav.querySelectorAll('.ts-nav-group-toggle').forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();b.closest('.ts-nav-group')?.querySelector('.ts-nav-link')?.focus()}}));
 }
 organiseNavigation();
+/* Platform-owner links are injected after authentication; fold them into Business. */
+const navObserver=new MutationObserver(()=>{
+ const business=nav.querySelector('[data-group="business"] .ts-nav-group-items');
+ if(!business)return;
+ const loose=[...nav.querySelectorAll('button[data-page]:not(.ts-nav-link)')];
+ loose.forEach(b=>{b.classList.add('ts-nav-link');b.setAttribute('data-nav-label',b.textContent.trim());business.append(b)});
+ nav.querySelectorAll(':scope > div.nav-label').forEach(x=>x.remove());
+ nav.querySelectorAll(':scope > section').forEach(section=>{if(!section.querySelector('button[data-page]'))section.remove()});
+});
+navObserver.observe(nav,{childList:true,subtree:true});
+const navSearch=$('#navSearch');
+if(navSearch)navSearch.addEventListener('input',()=>{
+ const q=navSearch.value.trim();
+ nav.querySelectorAll('.ts-nav-group').forEach(group=>{
+  const has=[...group.querySelectorAll('.ts-nav-link')].some(b=>!b.hidden);
+  group.hidden=!!q&&!has;
+  if(q&&has){group.classList.add('is-open');group.querySelector('.ts-nav-group-toggle')?.setAttribute('aria-expanded','true')}
+  if(!q){group.hidden=false;const active=group.querySelector('.ts-nav-link.active');group.classList.toggle('is-open',!!active||group.dataset.group==='home');group.querySelector('.ts-nav-group-toggle')?.setAttribute('aria-expanded',String(!!active||group.dataset.group==='home'))}
+ });
+});
 
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){

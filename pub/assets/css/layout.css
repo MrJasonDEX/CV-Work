@@ -143,3 +143,16 @@
  .topbar-context .eyebrow{font-size:8px;margin-bottom:1px;}
  .topbar-context strong{font-size:13px;}
 }
+/* Consistent mobile app chrome and safe-area spacing */
+@media(max-width:680px){
+ .sidebar{padding-top:10px;padding-bottom:6px;}
+ .brand-lockup{padding-bottom:0!important;}
+ .workspace-current-venue{display:none!important;}
+ .topbar-actions{gap:7px;}
+ .topbar-actions .icon-button{width:42px;height:42px;}
+ .page-heading{gap:5px;margin-bottom:19px;}
+ .page-heading h1{font-size:25px;line-height:1.16;}
+ .page-heading p{font-size:12px;line-height:1.5;}
+ .mobile-tabbar{padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+ .mobile-tabbar>a,.mobile-tabbar>.mobile-more-toggle{min-height:56px;}
+}

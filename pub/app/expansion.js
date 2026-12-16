@@ -101,7 +101,7 @@ async function headOfficePage(){
 }
 async function billingPage(){
  if(role!=='owner')return '<div class="notice error">Only the workspace owner can view subscription information.</div>';
- const {data,error}=await db.from('workspace_subscription_summary').select('plan_code,status,trial_ends_at,venue_limit,billing_email').eq('workspace_id',workspace).maybeSingle();
+ const {data,error}=await db.rpc('workspace_subscription_summary');
  if(error)return '<div class="notice error">'+escv(error.message)+'</div>';
  const x=data||{};
  return '<div class="welcome-panel"><div><div class="eyebrow">WORKSPACE ACCOUNT</div><h2>Plan & access</h2><p>Your subscription details are managed directly by the TavernStack team. No online payment is taken in this app.</p></div><div class="welcome-mark">◇</div></div><div class="grid"><div class="card"><div class="stat-label">CURRENT PLAN</div><div class="stat">'+escv(x.plan_code||'Not configured')+'</div></div><div class="card"><div class="stat-label">STATUS</div><div class="stat">'+escv(x.status||'Not configured')+'</div></div><div class="card"><div class="stat-label">VENUE ALLOWANCE</div><div class="stat">'+Number(x.venue_limit||1)+'</div></div><div class="card"><div class="stat-label">TRIAL ENDS</div><div class="stat">'+(x.trial_ends_at?new Date(x.trial_ends_at).toLocaleDateString('en-GB'):'Not applicable')+'</div></div></div><div class="card"><h2>Need to upgrade or continue?</h2><p class="small muted">Contact TavernStack and we will confirm the plan, venue allowance and next steps manually.</p><a class="primary" href="/pub/#request-access" style="display:inline-flex;padding:12px 16px;border-radius:10px">Contact us</a></div>';

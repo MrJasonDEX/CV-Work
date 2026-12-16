@@ -1,1 +1,0 @@
-drop trigger if exists ts_plan_feature_guard on public.supplier_price_book; create trigger ts_plan_feature_guard before insert or update or delete on public.supplier_price_book for each row execute function private.enforce_workspace_feature_write('inventory');

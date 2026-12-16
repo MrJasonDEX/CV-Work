@@ -57,7 +57,7 @@ window.cellarOpenKegChange=function(id){
  const tap=tapCache.find(x=>x.id===tapId);
  const current=tap||null;
  const modal=$c('modal');if(!modal)return;
- modal.innerHTML='<div class="modal-bg"><div class="modal"><div class="modal-head"><h2>Record keg change</h2><button onclick="platformCloseModal?.()">✕</button></div><p class="small muted">'+escC(current?.tap_name||tapName)+'</p><label>New product</label><select id="cellarNewProduct">'+productsForSelect(cellarProducts)+'</select><label>Actual pints remaining in removed keg</label><input id="cellarActualPints" type="number" min="0" step=".1" placeholder="Leave blank if first keg"><label>Notes</label><textarea id="cellarKegNotes"></textarea><button class="primary" style="width:100%;margin-top:14px" onclick="cellarSaveKegChange(\''+tapId+'\')">Save keg change</button></div></div>';
+ modal.innerHTML='<div class="modal-bg"><div class="modal"><div class="modal-head"><h2>Record keg change</h2><button onclick="platformCloseModal?.()">✕</button></div><p class="small muted">'+escC(current?.tap_name||tapName)+'</p><label>New product</label><select id="cellarNewProduct">'+productsForSelect(cellarProducts)+'</select><label>Actual pints dispensed from removed keg</label><input id="cellarActualPints" type="number" min="0" step=".1" placeholder="Leave blank if first keg"><label>Notes</label><textarea id="cellarKegNotes"></textarea><button class="primary" style="width:100%;margin-top:14px" onclick="cellarSaveKegChange(\''+tapId+'\')">Save keg change</button></div></div>';
 };
 window.cellarSaveKegChange=async function(id){
  const {data:tap,error:tapError}=await db.from('cellar_keg_taps').select('*').eq('id',id).eq('workspace_id',workspace).eq('venue_id',venue.id).single();

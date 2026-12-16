@@ -5,24 +5,17 @@ import { renderDashboard } from "../pages/dashboard/dashboard.js";
 import { getSupabase } from "../core/supabase.js";
 import { renderAuthPage } from "../pages/auth/auth-page.js";
 import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
+import { renderInvitationPage } from "../pages/team/invitation-page.js";
+import { renderTeamPage } from "../pages/team/team-page.js";
 import { renderPlaceholderPage } from "../shared/placeholder-page.js";
 
 const nav = [
   { path: "/dashboard", label: "Overview", icon: "bi-grid-1x2" },
   { path: "/stock", label: "Stock & orders", icon: "bi-box-seam" },
-  { path: "/team", label: "People & rota", icon: "bi-people" },
+  { path: "/team", label: "People & access", icon: "bi-people" },
   { path: "/operations", label: "Daily operations", icon: "bi-clipboard-check" },
   { path: "/compliance", label: "Compliance", icon: "bi-shield-check" },
   { path: "/reports", label: "Reports", icon: "bi-graph-up" }
-];
-
-const pages = [
-  ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: renderDashboard }],
-  ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderPlaceholderPage(container, "Stock & orders", "Stock control will live here, with inventory, stocktakes, movements and purchase orders.") }],
-  ["/team", { title: "People & rota", description: "Your team, shifts, availability and approvals.", render: container => renderPlaceholderPage(container, "People & rota", "Team records, rota planning, timesheets, training and access.") }],
-  ["/operations", { title: "Daily operations", description: "Keep every shift running consistently.", render: container => renderPlaceholderPage(container, "Daily operations", "Shift tasks, handovers, maintenance and cash-up workflows.") }],
-  ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: container => renderPlaceholderPage(container, "Compliance", "Licensing, safety, cleaning, temperature and audit records.") }],
-  ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderPlaceholderPage(container, "Reports", "Sales, costs, margins, labour and operational reporting.") }]
 ];
 
 export async function renderApp(root, context) {
@@ -30,22 +23,47 @@ export async function renderApp(root, context) {
   if (!client) throw new Error("Supabase configuration is missing.");
   const { data: { session }, error } = await client.auth.getSession();
   if (error) throw error;
+
+  const inviteMatch = location.hash.match(/^#\/invite\/([a-f0-9]{64})$/i);
   if (!session) {
     renderAuthPage(root, client);
     return;
   }
-  const { data: membership, error: membershipError } = await client
+  if (inviteMatch) {
+    renderInvitationPage(root, client, session.user, inviteMatch[1]);
+    return;
+  }
+
+  const { data: memberships, error: membershipError } = await client
     .from("company_memberships")
     .select("company_id, role")
     .eq("user_id", session.user.id)
     .eq("status", "active")
-    .limit(1)
-    .maybeSingle();
+    .order("joined_at", { ascending: true })
+    .limit(1);
   if (membershipError) throw membershipError;
+  const membership = memberships?.[0];
   if (!membership) {
     renderOnboardingPage(root, client, session.user);
     return;
   }
+
+  const [{ data: company, error: companyError }, { data: venues, error: venuesError }] = await Promise.all([
+    client.from("companies").select("id,name,lifecycle_status").eq("id", membership.company_id).maybeSingle(),
+    client.from("venues").select("id,name").eq("company_id", membership.company_id).order("name").limit(1)
+  ]);
+  if (companyError) throw companyError;
+  if (venuesError) throw venuesError;
+  const venue = venues?.[0] || null;
+
+  const pages = [
+    ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: renderDashboard }],
+    ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderPlaceholderPage(container, "Stock & orders", "Stock control will live here, with inventory, stocktakes, movements and purchase orders.") }],
+    ["/team", { title: "People & access", description: "Your team, shifts, availability and approvals.", render: container => renderTeamPage(container, client, membership.company_id, session.user) }],
+    ["/operations", { title: "Daily operations", description: "Keep every shift running consistently.", render: container => renderPlaceholderPage(container, "Daily operations", "Shift tasks, handovers, maintenance and cash-up workflows.") }],
+    ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: container => renderPlaceholderPage(container, "Compliance", "Licensing, safety, cleaning, temperature and audit records.") }],
+    ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderPlaceholderPage(container, "Reports", "Sales, costs, margins, labour and operational reporting.") }]
+  ];
   pages.forEach(([path, definition]) => registerRoute(path, definition));
   let currentPath = location.hash.slice(1) || "/dashboard";
   if (!getRoute(currentPath)) currentPath = "/dashboard";
@@ -54,9 +72,9 @@ export async function renderApp(root, context) {
     const route = getRoute(currentPath);
     root.innerHTML = `
       <div class="app-frame">
-        ${renderSidebar(nav, currentPath)}
+        ${renderSidebar(nav, currentPath, company?.name, venue?.name)}
         <div class="app-main">
-          ${renderTopbar(context.config)}
+          ${renderTopbar(context.config, session.user, membership.role)}
           <main class="page-content" id="page-content"></main>
         </div>
       </div>`;
@@ -67,10 +85,21 @@ export async function renderApp(root, context) {
       location.hash = currentPath;
       paint();
     }));
+    root.querySelector("#sign-out")?.addEventListener("click", async () => {
+      const { error: signOutError } = await client.auth.signOut();
+      if (signOutError) console.error(signOutError);
+      location.hash = "";
+      location.reload();
+    });
   }
 
   window.addEventListener("hashchange", () => {
-    currentPath = location.hash.slice(1) || "/dashboard";
+    const nextHash = location.hash.slice(1) || "/dashboard";
+    if (nextHash.startsWith("/invite/")) {
+      renderInvitationPage(root, client, session.user, nextHash.split("/")[2] || "");
+      return;
+    }
+    currentPath = nextHash;
     paint();
   });
   paint();

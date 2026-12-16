@@ -134,3 +134,12 @@
  .sidebar .brand-lockup{padding:0;gap:10px;}
  .brand-symbol{width:38px;height:38px;}
 }
+
+@media(max-width:680px){
+ .workspace-current-venue{display:none!important;}
+ .sidebar{min-height:0!important;height:auto;}
+ .app-frame{min-height:100vh;}
+ .app-main{min-height:calc(100vh - 58px);}
+ .topbar-context .eyebrow{font-size:8px;margin-bottom:1px;}
+ .topbar-context strong{font-size:13px;}
+}

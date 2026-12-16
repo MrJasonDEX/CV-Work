@@ -53,7 +53,8 @@ jobs:
           const missing = [];
           for (const file of files) {
             const source = fs.readFileSync(file, 'utf8');
-            for (const match of source.matchAll(/from\\s+["'](\\.\\.?\\/[^"']+)["']/g)) {
+            for (const match of source.matchAll(/from\s+["']([^"']+)["']/g)) {
+              if (!match[1].startsWith("./") && !match[1].startsWith("../")) continue;
               const target = path.resolve(path.dirname(file), match[1]);
               if (!fs.existsSync(target)) missing.push(file + ' -> ' + match[1]);
             }

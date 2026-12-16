@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p10-mobile-nav";
+const CACHE_NAME = "tavernstack-shell-p11-mobile-ux";
 const APP_ROOT = new URL("./", self.location.href);
 const CORE_FILES = [
   "./",

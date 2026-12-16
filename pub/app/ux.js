@@ -5,7 +5,7 @@ const params=new URLSearchParams(location.search);if(params.get('signup')==='1')
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const navItems=()=>$$('.nav button[data-page]').filter(b=>!b.hidden);
 const icon=(name)=>'<i data-lucide="'+name+'" aria-hidden="true"></i>';
-const actions=$('.top .actions');if(actions){const tools=document.createElement('div');tools.className='ts-top-tools';tools.innerHTML='<button class="ts-icon-btn" id="ts-command-open" aria-label="Quick search" aria-keyshortcuts="Control+K Meta+K /" title="Quick search (Ctrl+K)">'+icon('search')+'</button><button class="ts-icon-btn" id="ts-collapse" aria-label="Collapse sidebar" title="Collapse sidebar">'+icon('panel-left-close')+'</button>';actions.prepend(tools);const collapse=$('#ts-collapse');function syncCollapse(){const isCollapsed=body.classList.contains('ts-nav-collapsed');collapse.setAttribute('aria-label',isCollapsed?'Expand sidebar':'Collapse sidebar');collapse.title=isCollapsed?'Expand sidebar':'Collapse sidebar';collapse.innerHTML=icon(isCollapsed?'panel-left-open':'panel-left-close');window.lucide?.createIcons?.()}collapse.addEventListener('click',()=>{body.classList.toggle('ts-nav-collapsed');try{localStorage.setItem('ts-nav-collapsed',String(body.classList.contains('ts-nav-collapsed')))}catch{}syncCollapse()});try{if(localStorage.getItem('ts-nav-collapsed')==='true'&&innerWidth>760)body.classList.add('ts-nav-collapsed')}catch{}syncCollapse()}
+const actions=$('.top .actions');if(actions){const tools=document.createElement('div');tools.className='ts-top-tools';tools.innerHTML='<button class="ts-icon-btn" id="ts-command-open" aria-label="Quick search" aria-keyshortcuts="Control+K Meta+K /" title="Quick search (Ctrl+K)">'+icon('search')+'</button><button class="ts-icon-btn" id="ts-collapse" aria-label="Collapse sidebar" title="Collapse sidebar">'+icon('panel-left-close')+'</button>';actions.prepend(tools);const collapse=$('#ts-collapse');function syncCollapse(){const isCollapsed=body.classList.contains('ts-nav-collapsed');collapse.setAttribute('aria-label',isCollapsed?'Expand sidebar':'Collapse sidebar');collapse.title=isCollapsed?'Expand sidebar':'Collapse sidebar';collapse.innerHTML=icon(isCollapsed?'panel-left-open':'panel-left-close');window.lucide?.createIcons?.()}collapse.addEventListener('click',()=>{body.classList.toggle('ts-nav-collapsed');try{localStorage.setItem('ts-nav-collapsed',String(body.classList.contains('ts-nav-collapsed')))}catch{}syncCollapse()});try{if(localStorage.getItem('ts-nav-collapsed')==='true'&&innerWidth>760)body.classList.add('ts-nav-collapsed')}catch{}window.addEventListener('resize',()=>{if(innerWidth<=760&&body.classList.contains('ts-nav-collapsed')){body.classList.remove('ts-nav-collapsed');syncCollapse()}});syncCollapse()}
 const names={dashboard:'Dashboard',ai_tools:'AI task centre',inventory:'Inventory',stocktake:'Stocktake',movements:'Stock movements',orders:'Create order',order_history:'Order history',suppliers:'Suppliers',mywork:'My work',rota:'Rota',cashup:'Cash-up',operations:'Operations',handovers:'Handovers',maintenance:'Maintenance',compliance:'Compliance',reports:'Reports',venues:'Venues',people:'People',team:'Team',settings:'Settings',customer_centre:'Customer centre',hub:'Operations hub',finance:'Finance',import:'Import data'};
 let palette=null,lastPaletteTrigger=null;
 function openPalette(){
@@ -15,15 +15,13 @@ function openPalette(){
   document.body.append(palette);
   palette.addEventListener('click',e=>{if(e.target===palette)closePalette()});
   $('#ts-command-input').addEventListener('input',renderCommands);
-  $('#ts-command-input').addEventListener('keydown',e=>{
-   const items=$$('.ts-command-item');let i=items.indexOf(document.activeElement);
-   if(e.key==='ArrowDown'){e.preventDefault();(items[Math.min(i+1,items.length-1)]||items[0])?.focus()}
-   if(e.key==='ArrowUp'){e.preventDefault();(items[i<0?items.length-1:Math.max(i-1,0)])?.focus()}
-   if(e.key==='Enter'&&items.length===1){e.preventDefault();items[0].click()}
-   if(e.key==='Tab'&&!e.shiftKey&&items.length===0){e.preventDefault();$('#ts-command-input').focus()}
-  });
+  $('#ts-command-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('.ts-command-item').length===1){e.preventDefault();$('.ts-command-item')[0].click()}});
   palette.addEventListener('keydown',e=>{
-   if(e.key==='Tab'&&e.shiftKey&&document.activeElement===$('#ts-command-input')){e.preventDefault();const items=$$('.ts-command-item');(items[items.length-1]||$('#ts-command-input')).focus()}
+   const items=$('.ts-command-item');const index=items.indexOf(document.activeElement);
+   if(e.key==='ArrowDown'&&items.length){e.preventDefault();items[index<0?0:Math.min(index+1,items.length-1)].focus()}
+   if(e.key==='ArrowUp'&&items.length){e.preventDefault();items[index<0?items.length-1:Math.max(index-1,0)].focus()}
+   if(e.key==='Tab'&&e.shiftKey&&document.activeElement===$('#ts-command-input')){e.preventDefault();(items[items.length-1]||$('#ts-command-input')).focus()}
+   if(e.key==='Tab'&&!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();$('#ts-command-input').focus()}
   });
  }
  lastPaletteTrigger=document.activeElement;palette.hidden=false;$('#ts-command-input').value='';renderCommands();requestAnimationFrame(()=>$('#ts-command-input').focus());

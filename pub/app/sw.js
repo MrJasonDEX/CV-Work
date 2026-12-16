@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p3-recipes-1";
+const CACHE_NAME = "tavernstack-shell-p3-recipes-2";
 const APP_ROOT = new URL("./", self.location.href);
 const CORE_FILES = [
   "./",

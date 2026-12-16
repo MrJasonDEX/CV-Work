@@ -1,0 +1,1 @@
+revoke all on function private.submit_access_request(text,text,text,text,text,text,text) from public,anon,authenticated;

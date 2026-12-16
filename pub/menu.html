@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7650c9"><meta name="description" content="View the latest food and drinks menu.">
+<title>Venue menu | TavernStack</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#352751;background:#f8f6fc;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.menu-shell{max-width:760px;margin:auto;padding:24px 18px 60px}.menu-brand{display:flex;align-items:center;gap:10px;color:#6e4db7;font-size:12px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}.menu-brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#eee8fb;font-size:20px}.menu-hero{margin:24px 0;padding:27px 23px;border:1px solid #e7def3;border-radius:20px;background:linear-gradient(135deg,#fff,#f1ebff)}.menu-hero h1{margin:0;color:#38285e;font-size:clamp(28px,7vw,42px);letter-spacing:-.04em}.menu-hero p{margin:10px 0 0;color:#756a87;line-height:1.6}.menu-section{margin:24px 0}.menu-section h2{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #e6deef;color:#4a3676;font-size:18px}.menu-item{display:flex;justify-content:space-between;gap:18px;padding:15px 0;border-bottom:1px solid #eee9f5}.menu-item h3{margin:0;color:#40305f;font-size:15px}.menu-item p{margin:6px 0 0;color:#766c86;font-size:13px;line-height:1.5}.menu-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.menu-tag{padding:3px 7px;border-radius:20px;background:#eee9f8;color:#6549a1;font-size:10px;font-weight:750}.menu-price{flex:none;color:#6545a8;font-size:14px;font-weight:850}.menu-note{margin-top:25px;padding:15px;border:1px solid #e6def1;border-radius:12px;background:#fff;color:#756a86;font-size:12px;line-height:1.6}.menu-state{padding:25px;border:1px dashed #dcd2eb;border-radius:14px;background:#fff;color:#716681;text-align:center;line-height:1.6}@media(max-width:480px){.menu-shell{padding:16px 14px 40px}.menu-hero{padding:22px 18px}.menu-item{gap:10px}}
+</style>
+</head>
+<body><main class="menu-shell"><div class="menu-brand"><span class="menu-brand-mark">T</span> TavernStack · Guest menu</div><section class="menu-hero"><h1 id="menu-title">Our menu</h1><p id="menu-intro">Loading the latest menu…</p></section><div id="menu-content" class="menu-state" role="status">Loading menu…</div><footer class="menu-note">Please tell a member of staff about any allergies or dietary requirements before ordering. Allergen information is provided by the venue and should be confirmed with staff.</footer></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script>
+(async()=>{
+ const out=document.getElementById("menu-content"),params=new URLSearchParams(location.search),slug=params.get("slug");
+ const cfg={url:"https://nrueqeftisjayvfdnqgo.supabase.co",key:"sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_JKqu6P6p"};
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const gbp=v=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(Number(v||0));
+ if(!slug){out.textContent="This menu link is incomplete. Please scan the venue QR code again.";return;}
+ try{
+  const client=window.supabase.createClient(cfg.url,cfg.key);
+  const {data:menu,error}=await client.from("venue_public_menus").select("id,title,introduction,show_prices").eq("slug",slug).eq("is_published",true).maybeSingle();
+  if(error)throw error;if(!menu){out.textContent="This menu is not currently available. Please ask a member of staff.";return;}
+  document.title=menu.title+" | Venue menu";document.getElementById("menu-title").textContent=menu.title;document.getElementById("menu-intro").textContent=menu.introduction||"Food and drink served at this venue.";
+  const {data:items,error:itemError}=await client.from("venue_public_menu_items").select("id,name,description,category,price_inc_vat,allergens,dietary_tags,display_order").eq("menu_id",menu.id).eq("is_published",true).eq("is_available",true).order("display_order").order("name");
+  if(itemError)throw itemError;
+  if(!items?.length){out.textContent="The venue has not published any menu items yet.";return;}
+  const groups=items.reduce((acc,x)=>{(acc[x.category||"Menu"]??=[]).push(x);return acc;},{});
+  out.className="";
+  out.innerHTML=Object.entries(groups).map(([category,rows])=>'<section class="menu-section"><h2>'+esc(category)+'</h2>'+rows.map(x=>'<article class="menu-item"><div><h3>'+esc(x.name)+'</h3>'+(x.description?'<p>'+esc(x.description)+'</p>':"")+'<div class="menu-tags">'+(x.dietary_tags||[]).map(t=>'<span class="menu-tag">'+esc(t)+'</span>').join("")+(x.allergens?.length?'<span class="menu-tag">Allergens: '+esc(x.allergens.join(", "))+'</span>':"")+'</div></div>'+(menu.show_prices&&x.price_inc_vat!=null?'<span class="menu-price">'+gbp(x.price_inc_vat)+'</span>':"")+'</article>').join("")+'</section>').join("");
+ }catch(e){out.textContent="We could not load this menu just now. Please try again shortly.";}
+})();
+</script></body></html>

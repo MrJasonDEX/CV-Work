@@ -19,3 +19,26 @@
 .placeholder-page { padding: 35px; border: 1px solid var(--ts-border); border-radius: var(--ts-radius-lg); background: white; }
 .placeholder-page p { max-width: 620px; color: var(--ts-muted); line-height: 1.7; }
 @media (max-width: 680px) { .welcome-panel { padding: 23px; } .page-heading { align-items: flex-start; flex-direction: column; } }
+
+/* TavernStack dashboard: light lilac, white and one purple accent */
+.welcome-panel{background:linear-gradient(120deg,#f4efff 0%,#fbfaff 72%);color:var(--ts-ink);border:1px solid #e8e0fb}
+.welcome-panel::after{border-color:rgba(121,86,216,.14);box-shadow:0 0 0 28px rgba(121,86,216,.035),0 0 0 58px rgba(121,86,216,.025)}
+.welcome-panel h2{color:var(--ts-ink)}
+.welcome-panel p{color:#6f6680}
+.welcome-panel .welcome-tag{color:var(--ts-accent)}
+.welcome-tour-button{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:16px;padding:0 15px;border:1px solid #dcd0f7;border-radius:8px;background:#fff;color:var(--ts-accent);font-size:12px;font-weight:700}
+.setup-progress{margin:0 0 14px;padding:13px 15px;border:1px solid var(--ts-border);border-radius:10px;background:#fff}
+.setup-progress>div{display:flex;justify-content:space-between;gap:10px;color:var(--ts-muted);font-size:11px}
+.setup-progress strong{color:var(--ts-accent)}
+.setup-progress progress{width:100%;height:8px;margin-top:8px;accent-color:var(--ts-accent)}
+.setup-step-status{display:inline-flex;margin-top:9px;padding:4px 8px;border-radius:20px;background:#f4f1fa;color:#766b89;font-size:9px;font-weight:700}
+.setup-step-status.is-complete{background:#f0fbf5;color:#28734d}
+.setup-card.is-complete{border-color:#d8cafa}
+.setup-card__icon{background:#f2edff;color:var(--ts-accent)}
+.setup-card a{color:var(--ts-accent)}
+.demo-data-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px;border:1px solid #e5dcf8;border-radius:10px;background:#fbf9ff}
+.demo-data-panel strong{color:var(--ts-ink);font-size:13px}
+.demo-data-panel p{margin:4px 0 0;color:var(--ts-muted);font-size:11px}
+.demo-data-panel #demo-data-actions{flex-shrink:0}
+.module-card h3 i{color:var(--ts-accent)!important}
+@media(max-width:560px){.demo-data-panel{align-items:stretch;flex-direction:column}.demo-data-panel .stock-button{width:100%}}

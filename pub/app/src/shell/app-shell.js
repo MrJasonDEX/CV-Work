@@ -79,7 +79,7 @@ export async function renderApp(root, context) {
   const visibleNav = [...nav];
   if (["owner","admin","manager"].includes(membership.role)) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
   const pages = [
-    ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: renderDashboard }],
+    ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: container => renderDashboard(container, client, membership.company_id, venue, company) }],
     ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderStockPage(container, client, membership.company_id, venue, membership.role) }],
     ["/team", { title: "People & access", description: "Your team, shifts, availability and approvals.", render: container => renderTeamPage(container, client, membership.company_id, session.user, membership.role) }],
     ["/workspace", { title: "Company & venues", description: "Manage company details and locations.", render: container => renderWorkspacePage(container, client, membership.company_id, membership.role) }],

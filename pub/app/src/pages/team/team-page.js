@@ -107,7 +107,8 @@ export async function renderTeamPage(container, client, companyId, currentUser, 
       });
       if (error) throw error;
       const link = new URL(location.href);
-      link.hash = `/invite/${token}`;
+      link.searchParams.set("invite", token);
+      link.hash = "";
       inviteResult.hidden = false;
       inviteResult.innerHTML = `<strong>Invitation created</strong><p>Share this link with ${escapeHtml(email)}. They'll need to sign in using that email address.</p><div class="invite-link-row"><input aria-label="Invitation link" readonly value="${escapeHtml(link.href)}"><button type="button" id="copy-invite-link"><i class="bi bi-copy"></i> Copy link</button></div>`;
       inviteResult.querySelector("#copy-invite-link").addEventListener("click", async () => {

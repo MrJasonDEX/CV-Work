@@ -268,6 +268,7 @@ export async function renderStockPage(root, client, companyId, venue, role) {
     updateCountProgress();
     editor.querySelector("#stocktake-complete")?.addEventListener("click",async()=>{
       const button=editor.querySelector("#stocktake-complete");button.disabled=true;
+      if(!navigator.onLine){button.disabled=false;stocktakeSay("Reconnect to sync all saved counts before completing this stocktake.");return;}
       const pending=[...editor.querySelectorAll(".stocktake-count")].filter(field=>field.value!==""&&field.dataset.saved!=="true");
       const saved=await Promise.all(pending.map(field=>saveCount(field.closest("tr").dataset.countLine)));
       if(saved.some(value=>!value)){button.disabled=false;stocktakeSay("Some counts have not saved yet. Check the count sheet and try again.");return;}

@@ -32,6 +32,17 @@ export async function renderTeamPage(container, client, companyId, currentUser, 
       <div class="team-panel__header"><div><h3>Pending invitations</h3><p>Invitations expire after seven days.</p></div></div>
       <div id="pending-invitations"><p class="team-empty">Loading invitations…</p></div>
     </section>
+    <section class="team-panel" id="venue-code-section" hidden>
+      <div class="team-panel__header"><div><h3>Venue access codes</h3><p>Create limited-use codes for people joining a specific pub.</p></div></div>
+      <form id="venue-code-form" class="team-invite-form">
+        <div class="auth-field"><label for="venue-code-venue">Venue</label><select id="venue-code-venue" name="venue" required></select></div>
+        <div class="auth-field"><label for="venue-code-role">Access level</label><select id="venue-code-role" name="role"><option value="staff">Staff</option><option value="manager">Manager</option></select></div>
+        <div class="auth-field"><label for="venue-code-uses">Maximum uses</label><input id="venue-code-uses" name="uses" type="number" min="1" max="500" value="1" required></div>
+        <div class="auth-field"><label for="venue-code-expiry">Expires after</label><select id="venue-code-expiry" name="expiry"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="90">90 days</option></select></div>
+        <button class="team-invite-button" type="submit">Create venue code</button>
+        <div id="venue-code-result" class="team-invite-result" hidden></div>
+      </form>
+    </section>
     <section class="team-invite-panel" id="invite-panel" hidden>
       <div class="team-panel__header"><div><h3>Invite someone to your team</h3><p>We'll create a secure invitation link for you to share.</p></div><button class="team-close" id="hide-invite" aria-label="Close invitation form"><i class="bi bi-x-lg"></i></button></div>
       <form id="invite-form" class="team-invite-form">
@@ -146,6 +157,41 @@ export async function renderTeamPage(container, client, companyId, currentUser, 
   }
 
   if (!canInvite) return;
+  const codeSection = container.querySelector("#venue-code-section");
+  const codeForm = container.querySelector("#venue-code-form");
+  const codeVenue = container.querySelector("#venue-code-venue");
+  const codeResult = container.querySelector("#venue-code-result");
+  const { data: codeVenues, error: codeVenueError } = await client.from("venues").select("id,name").eq("company_id",companyId).eq("status","active").order("name");
+  if (codeVenueError) feedback.textContent = "Venue codes could not be loaded: " + codeVenueError.message;
+  else if (codeVenues?.length) {
+    codeSection.hidden = false;
+    codeVenue.innerHTML = codeVenues.map(item => '<option value="' + item.id + '">' + escapeHtml(item.name) + '</option>').join("");
+    codeForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = codeForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      codeResult.hidden = true;
+      try {
+        const { data: code, error } = await client.rpc("create_venue_access_code", {
+          p_company_id: companyId,
+          p_venue_id: codeForm.elements.venue.value,
+          p_granted_role: codeForm.elements.role.value,
+          p_max_uses: Number(codeForm.elements.uses.value),
+          p_expires_in_days: Number(codeForm.elements.expiry.value)
+        });
+        if (error) throw error;
+        codeResult.hidden = false;
+        codeResult.innerHTML = '<strong>Venue code created</strong><p>Share this code with the person joining. It can only grant manager or staff access and will expire automatically.</p><div class="invite-link-row"><input aria-label="Venue access code" readonly value="' + escapeHtml(code) + '"><button type="button" id="copy-venue-code"><i class="bi bi-copy"></i> Copy code</button></div>';
+        codeResult.querySelector("#copy-venue-code").addEventListener("click", async () => {
+          const copyButton = codeResult.querySelector("#copy-venue-code");
+          try { await navigator.clipboard.writeText(code); copyButton.innerHTML = '<i class="bi bi-check2"></i> Copied'; }
+          catch { const input=codeResult.querySelector("input"); input.select(); feedback.textContent="Select and copy the venue code."; }
+        });
+      } catch (error) { feedback.textContent = error.message || "We couldn't create the venue code."; }
+      finally { button.disabled = false; }
+    });
+  }
+
   const { data: invitations, error: inviteError } = await client.from("company_invitations")
     .select("id,email,role,expires_at,created_at")
     .eq("company_id", companyId)

@@ -43,6 +43,7 @@ export const CSV_FIELDS={
 };
 export const CSV_TEMPLATES={
  stock:"name,category,sku,unit,supplier_name,cost_price_ex_vat,selling_price_inc_vat,vat_rate,recipe_base_quantity,recipe_base_unit,quantity,reorder_level\nTennents Lager 50L,Lager,,keg,,0,0,20,50000,ml,0,2",
- sales:"item_name,item_code,quantity,gross_sales,vat_rate,sold_at\nGin and tonic,DRINK-001,1,6.50,20,2026-12-16 19:30:00",\n suppliers:"name,contact_name,contact_email,contact_phone,account_number,ordering_method,ordering_email,ordering_phone,ordering_url,delivery_days,minimum_order_value\nBooker Wholesale,,,,,email,,,,Monday;Thursday,150",
+ sales:"item_name,item_code,quantity,gross_sales,vat_rate,sold_at\nGin and tonic,DRINK-001,1,6.50,20,2026-12-16 19:30:00",
+ suppliers:"name,contact_name,contact_email,contact_phone,account_number,ordering_method,ordering_email,ordering_phone,ordering_url,delivery_days,minimum_order_value\nBooker Wholesale,,,,,email,,,,Monday;Thursday,150",
  prices:"supplier_name,product_name,supplier_product_code,pack_description,unit_cost_ex_vat,vat_rate,minimum_quantity,lead_days\nBooker Wholesale,Tennents Lager 50L,,50L keg,95.00,20,1,2"
 };

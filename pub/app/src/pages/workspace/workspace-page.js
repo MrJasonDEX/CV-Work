@@ -15,7 +15,7 @@ export async function renderWorkspacePage(container, client, companyId, currentR
     ${renderPageHeading("Company & venues", "Manage your organisation details and the places your teams operate.") }
     <div class="workspace-feedback" id="workspace-feedback" role="status" aria-live="polite"></div>
     <section class="workspace-section">
-      <div class="workspace-section-heading"><div><span class="section-kicker">ORGANISATION</span><h2>Company details</h2><p>These details identify your business across TavernStack.</p></div><span class="workspace-access">${canEditCompany ? "Owner / admin access" : "View only"} · ${escapeHtml(company?.lifecycle_status || "trial")}</span></div>
+      <div class="workspace-section-heading"><div><span class="section-kicker">ORGANISATION</span><h2>Company details</h2><p>These details identify your business across TavernStack.</p></div><span class="workspace-access" id="company-lifecycle">Loading account status</span></div>
       <form class="workspace-company-form" id="company-form">
         <label class="workspace-field workspace-field--wide">Company name<input name="name" required minlength="2" maxlength="120" placeholder="Your company name"></label>
         <label class="workspace-field">Contact email<input name="contact_email" type="email" maxlength="254" placeholder="office@example.co.uk"></label>
@@ -52,6 +52,7 @@ export async function renderWorkspacePage(container, client, companyId, currentR
     client.from("companies").select("id,name,contact_email,contact_phone,website,registered_address,lifecycle_status").eq("id",companyId).maybeSingle(),
     client.from("venues").select("id,name,address,timezone,status,created_at").eq("company_id",companyId).order("name")
   ]);
+  container.querySelector("#company-lifecycle").textContent = "Account: " + (company?.lifecycle_status || "unknown");
   if (companyError || venueError) {
     showError((companyError || venueError).message);
     venueList.innerHTML = '<p class="workspace-empty">We could not load your workspace details.</p>';

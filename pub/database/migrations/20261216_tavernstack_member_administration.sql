@@ -31,14 +31,14 @@ declare
   v_target_role text;
 begin
   if auth.uid() is null then raise exception 'Sign in to manage team access.'; end if;
-  if p_new_role not in ('admin','manager','staff') then raise exception 'That access level is not available.'; end if;
+  if p_new_role is null or p_new_role not in ('admin','manager','staff') then raise exception 'That access level is not available.'; end if;
   if p_member_user_id = auth.uid() then raise exception 'You cannot change your own access level.'; end if;
 
   select role into v_actor_role
   from public.company_memberships
   where company_id = p_company_id and user_id = auth.uid() and status = 'active';
 
-  if v_actor_role not in ('owner','admin') then raise exception 'You do not have permission to manage team access.'; end if;
+  if coalesce(v_actor_role,'') not in ('owner','admin') then raise exception 'You do not have permission to manage team access.'; end if;
 
   select role into v_target_role
   from public.company_memberships
@@ -74,7 +74,7 @@ declare
   v_target_role text;
 begin
   if auth.uid() is null then raise exception 'Sign in to manage team access.'; end if;
-  if p_new_status not in ('active','suspended') then raise exception 'That membership status is not available.'; end if;
+  if p_new_status is null or p_new_status not in ('active','suspended') then raise exception 'That membership status is not available.'; end if;
   if p_member_user_id = auth.uid() then raise exception 'You cannot suspend your own account.'; end if;
 
   select role into v_actor_role

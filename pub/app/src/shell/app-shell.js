@@ -7,6 +7,7 @@ import { renderAuthPage } from "../pages/auth/auth-page.js";
 import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
 import { renderInvitationPage } from "../pages/team/invitation-page.js";
 import { renderTeamPage } from "../pages/team/team-page.js";
+import { renderWorkspacePage } from "../pages/workspace/workspace-page.js";
 import { renderPlaceholderPage } from "../shared/placeholder-page.js";
 
 const nav = [
@@ -51,16 +52,23 @@ export async function renderApp(root, context) {
 
   const [{ data: company, error: companyError }, { data: venues, error: venuesError }] = await Promise.all([
     client.from("companies").select("id,name,lifecycle_status").eq("id", membership.company_id).maybeSingle(),
-    client.from("venues").select("id,name").eq("company_id", membership.company_id).order("name").limit(1)
+    client.from("venues").select("id,name,status").eq("company_id", membership.company_id).eq("status","active").order("name")
   ]);
   if (companyError) throw companyError;
   if (venuesError) throw venuesError;
-  const venue = venues?.[0] || null;
+  const availableVenues = venues || [];
+  const venueStorageKey = "tavernstack.venue." + membership.company_id;
+  const storedVenueId = localStorage.getItem(venueStorageKey);
+  const venue = availableVenues.find(item => item.id === storedVenueId) || availableVenues[0] || null;
+  if (venue && venue.id !== storedVenueId) localStorage.setItem(venueStorageKey, venue.id);
 
+  const visibleNav = [...nav];
+  if (["owner","admin","manager"].includes(membership.role)) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
   const pages = [
     ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: renderDashboard }],
     ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderPlaceholderPage(container, "Stock & orders", "Stock control will live here, with inventory, stocktakes, movements and purchase orders.") }],
     ["/team", { title: "People & access", description: "Your team, shifts, availability and approvals.", render: container => renderTeamPage(container, client, membership.company_id, session.user, membership.role) }],
+    ["/workspace", { title: "Company & venues", description: "Manage company details and locations.", render: container => renderWorkspacePage(container, client, membership.company_id, membership.role) }],
     ["/operations", { title: "Daily operations", description: "Keep every shift running consistently.", render: container => renderPlaceholderPage(container, "Daily operations", "Shift tasks, handovers, maintenance and cash-up workflows.") }],
     ["/compliance", { title: "Compliance", description: "Keep essential records organised and visible.", render: container => renderPlaceholderPage(container, "Compliance", "Licensing, safety, cleaning, temperature and audit records.") }],
     ["/reports", { title: "Reports", description: "Understand performance across your venue.", render: container => renderPlaceholderPage(container, "Reports", "Sales, costs, margins, labour and operational reporting.") }]
@@ -73,13 +81,17 @@ export async function renderApp(root, context) {
     const route = getRoute(currentPath);
     root.innerHTML = `
       <div class="app-frame">
-        ${renderSidebar(nav, currentPath, company?.name, venue?.name)}
+        ${renderSidebar(visibleNav, currentPath, company?.name, venue?.name, availableVenues, venue?.id)}
         <div class="app-main">
           ${renderTopbar(context.config, session.user, membership.role)}
           <main class="page-content" id="page-content"></main>
         </div>
       </div>`;
     route.render(root.querySelector("#page-content"));
+    root.querySelector("#venue-switcher")?.addEventListener("change", event => {
+      localStorage.setItem(venueStorageKey, event.target.value);
+      location.reload();
+    });
     root.querySelectorAll("[data-route]").forEach(link => link.addEventListener("click", event => {
       event.preventDefault();
       currentPath = link.dataset.route;

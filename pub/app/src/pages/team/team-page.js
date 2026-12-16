@@ -15,7 +15,8 @@ function newToken() {
   return [...bytes].map(byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export async function renderTeamPage(container, client, companyId, currentUser) {
+export async function renderTeamPage(container, client, companyId, currentUser, currentRole) {
+  const canInvite = ["owner", "admin", "manager"].includes(currentRole);
   container.innerHTML = `
     ${renderPageHeading("People & access", "Manage the people who help run your venues.")}
     <div class="team-toolbar"><div><span class="section-kicker">YOUR ORGANISATION</span><h2 class="team-title">Team members</h2><p class="team-subtitle">Company access and venue responsibilities.</p></div><button class="team-invite-button" id="show-invite"><i class="bi bi-person-plus"></i> Invite a person</button></div>
@@ -45,6 +46,11 @@ export async function renderTeamPage(container, client, companyId, currentUser) 
   const invitePanel = container.querySelector("#invite-panel");
   const inviteResult = container.querySelector("#invite-result");
   const showInvite = () => { invitePanel.hidden = false; invitePanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+  if (!canInvite) {
+    container.querySelector("#show-invite").hidden = true;
+    container.querySelector(".team-invitations").hidden = true;
+    invitePanel.hidden = true;
+  }
   container.querySelector("#show-invite").addEventListener("click", showInvite);
   container.querySelector("#hide-invite").addEventListener("click", () => { invitePanel.hidden = true; });
 
@@ -70,6 +76,7 @@ export async function renderTeamPage(container, client, companyId, currentUser) 
     }).join("") || '<tr><td colspan="4" class="team-empty">No team members yet.</td></tr>';
   }
 
+  if (!canInvite) return;
   const { data: invitations, error: inviteError } = await client.from("company_invitations")
     .select("id,email,role,expires_at,created_at")
     .eq("company_id", companyId)

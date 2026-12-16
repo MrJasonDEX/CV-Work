@@ -13,7 +13,7 @@ window.allergensPage=async function(){
   db.from('recipes').select('id,name,category,allergens,active').eq('workspace_id',workspace).eq('active',true).order('name'),
   db.from('recipe_ingredients').select('recipe_id,product_id,sub_recipe_id').eq('workspace_id',workspace),
   db.from('challenge25_refusals').select('*').eq('workspace_id',workspace).eq('venue_id',venue.id).order('occurred_at',{ascending:false}).limit(50),
-  db.from('venue_documents').select('id,title,category,expires_on').eq('workspace_id',workspace).eq('venue_id',venue.id).not('expires_on','is',null).order('expires_on').limit(100)
+  db.from('venue_documents').select('id,title,category,expires_on').eq('workspace_id',workspace).or('venue_id.is.null,venue_id.eq.'+venue.id).not('expires_on','is',null).order('expires_on').limit(100)
  ]);
  const err=[p,r,ri,ref,docs].find(x=>x.error);if(err)return '<div class="notice error">'+escS(err.error.message)+'</div>';
  const products=p.data||[],recipes=r.data||[],ingredients=ri.data||[],refusals=ref.data||[],documents=docs.data||[];
@@ -31,7 +31,7 @@ window.allergensPage=async function(){
 function dateS(d){return d?new Date(d+'T12:00:00').toLocaleDateString('en-GB'):'—'}
 window.saveProductAllergens=async function(id){
  if(!manager())return msgS('Manager access required.');
- const values=v('allergen-product-'+id).split(',').map(x=>x.trim()).filter(Boolean);
+ const values=v('allergen-product-'+id).split(',').map(x=>allergens.find(a=>a.toLowerCase()===x.trim().toLowerCase())).filter(Boolean);
  const invalid=values.filter(x=>!allergens.some(a=>a.toLowerCase()===x.toLowerCase()));
  if(invalid.length)return msgS('Use the recognised allergen names. Unmatched: '+invalid.join(', '));
  const {error}=await db.from('products').update({allergens:values}).eq('id',id).eq('workspace_id',workspace);
@@ -39,7 +39,7 @@ window.saveProductAllergens=async function(id){
 };
 window.saveRecipeAllergens=async function(id){
  if(!manager())return msgS('Manager access required.');
- const values=v('allergen-recipe-'+id).split(',').map(x=>x.trim()).filter(Boolean);
+ const values=v('allergen-recipe-'+id).split(',').map(x=>allergens.find(a=>a.toLowerCase()===x.trim().toLowerCase())).filter(Boolean);
  const invalid=values.filter(x=>!allergens.some(a=>a.toLowerCase()===x.toLowerCase()));
  if(invalid.length)return msgS('Use the recognised allergen names. Unmatched: '+invalid.join(', '));
  const {error}=await db.from('recipes').update({allergens:values}).eq('id',id).eq('workspace_id',workspace);

@@ -252,3 +252,5 @@ body[data-site="app"] .side-backdrop{background:rgba(40,22,75,.35)}
 @media(max-width:620px){.setup-steps{grid-template-columns:1fr}.setup-checklist{padding:15px}.setup-step{align-items:flex-start;flex-wrap:wrap}.setup-step-action{margin-left:38px}.import-toolbar,.import-mapping-grid,.catalogue-items{grid-template-columns:1fr}.import-demo-card{align-items:flex-start;flex-direction:column}.import-demo-card button{width:100%}.import-actions{align-items:stretch;flex-direction:column}.import-actions button{width:100%}}
 
 .setup-checklist .progress{height:8px;margin:14px 0 16px;border-radius:999px;background:var(--ts-lilac);overflow:hidden}.setup-checklist .progress span{display:block;height:100%;border-radius:999px;background:var(--ts-purple-600)}
+
+.rota-day-dragover{border-color:var(--ts-purple-500);background:var(--ts-purple-50);box-shadow:inset 0 0 0 2px var(--ts-purple-200)}.rota-shift[draggable=true]{cursor:grab}.rota-shift[draggable=true]:active{cursor:grabbing}

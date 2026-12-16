@@ -136,6 +136,7 @@ export async function renderApp(root, context) {
           ${renderTopbar(context.config, session.user, membership.role, companies || [], membership.company_id)}
           <main class="page-content" id="page-content"></main>
         </div>
+        ${mobileTabbar()}
       </div>`;
     const joinError = sessionStorage.getItem("tavernstack.pendingVenueCodeError");
     if (joinError) {

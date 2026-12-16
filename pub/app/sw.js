@@ -1,6 +1,8 @@
-const CACHE_NAME = "tavernstack-shell-p18-phase14-qr-menu";
+const CACHE_NAME = "tavernstack-shell-p19-phase16-offline-stocktakes";
 const APP_ROOT = new URL("./", self.location.href);
+const DEXIE_URL = "https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/dexie.min.js";
 const CORE_FILES = [
+  DEXIE_URL,
   "./",
   "./index.html",
   "./manifest.webmanifest",
@@ -83,6 +85,10 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
+  if (url.href === DEXIE_URL) {
+    event.respondWith(caches.match(DEXIE_URL).then(cached => cached || fetch(request).then(response => { if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put(DEXIE_URL,response.clone())); return response; })));
+    return;
+  }
   if (url.origin !== self.location.origin || !url.pathname.includes("/pub/app/")) return;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then(response => {

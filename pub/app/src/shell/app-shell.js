@@ -152,7 +152,8 @@ export async function renderApp(root, context) {
       localStorage.setItem(venueStorageKey, event.target.value);
       location.reload();
     });
-    root.querySelector("#command-open")?.addEventListener("click", openCommandPalette);\n    root.querySelector("#company-switcher")?.addEventListener("change", event => {
+    root.querySelector("#command-open")?.addEventListener("click", openCommandPalette);
+    root.querySelector("#company-switcher")?.addEventListener("change", event => {
       localStorage.setItem(companyStorageKey, event.target.value);
       location.hash = "/dashboard";
       location.reload();

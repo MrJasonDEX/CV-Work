@@ -83,7 +83,7 @@
  window.platformSaveSubscription=async function(workspaceId){
    if(!await checkPlatformAdmin())return msgP('Platform owner access required.');
    const trial=$p('peTrial').value;
-   const selectedStatus=$p('peStatus').value;const payload={plan_code:$p('pePlan').value,lifecycle_status:selectedStatus,status:selectedStatus==='paused'?'suspended':selectedStatus,trial_ends_at:trial?new Date(trial+'T23:59:59Z').toISOString():null,venue_limit:Math.max(1,Number($p('peLimit').value)||1),billing_email:$p('peEmail').value.trim()||null,admin_notes:$p('peNotes').value.trim()||null,updated_at:new Date().toISOString()};
+   const selectedStatus=$p('peStatus').value;const payload={plan_code:$p('pePlan').value,lifecycle_status:selectedStatus,status:selectedStatus==='paused'?'past_due':selectedStatus,trial_ends_at:trial?new Date(trial+'T23:59:59Z').toISOString():null,venue_limit:Math.max(1,Number($p('peLimit').value)||1),billing_email:$p('peEmail').value.trim()||null,admin_notes:$p('peNotes').value.trim()||null,updated_at:new Date().toISOString()};
    if(payload.lifecycle_status==='trial'&&!payload.trial_ends_at)return msgP('Set a trial end date for a trial subscription.');
    const {error}=await db.from('subscription_accounts').update(payload).eq('workspace_id',workspaceId);
    if(error)return msgP(error.message);platformCloseModal();msgP('Customer subscription updated.');await render();

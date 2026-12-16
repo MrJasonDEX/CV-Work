@@ -628,4 +628,4 @@ nav.addEventListener('click',e=>{if(e.target.closest('button[data-page]')&&inner
 draw();const root=document.getElementById('app');if(root&&'MutationObserver'in window){let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw()})}).observe(root,{childList:true,subtree:true})}window.addEventListener('load',draw,{once:true});
 })();
 </script>
-<script defer src="./ux.js?v=20261216-4"></script></body></html>
+<script defer src="./ux.js?v=20261216-5"></script></body></html>

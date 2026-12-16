@@ -18,9 +18,13 @@ alter table public.cellar_keg_taps enable row level security;
 revoke all on public.cellar_keg_taps from anon,authenticated;
 grant select,insert,delete on public.cellar_keg_taps to authenticated;
 grant update(product_id,installed_at,expected_pints,updated_at) on public.cellar_keg_taps to authenticated;
+drop policy if exists cellar_keg_taps_read on public.cellar_keg_taps;
 create policy cellar_keg_taps_read on public.cellar_keg_taps for select to authenticated using(private.is_member(workspace_id));
+drop policy if exists cellar_keg_taps_manager_insert on public.cellar_keg_taps;
 create policy cellar_keg_taps_manager_insert on public.cellar_keg_taps for insert to authenticated with check(private.has_role(workspace_id,array['owner','manager']::text[]) and created_by=(select auth.uid()));
+drop policy if exists cellar_keg_taps_manager_delete on public.cellar_keg_taps;
 create policy cellar_keg_taps_manager_delete on public.cellar_keg_taps for delete to authenticated using(private.has_role(workspace_id,array['owner','manager']::text[]));
+drop policy if exists cellar_keg_taps_member_update on public.cellar_keg_taps;
 create policy cellar_keg_taps_member_update on public.cellar_keg_taps for update to authenticated using(private.is_member(workspace_id)) with check(private.is_member(workspace_id));
 
 create table if not exists public.cellar_keg_changes (
@@ -42,7 +46,9 @@ create index if not exists cellar_keg_changes_scope_idx on public.cellar_keg_cha
 alter table public.cellar_keg_changes enable row level security;
 revoke all on public.cellar_keg_changes from anon,authenticated;
 grant select,insert on public.cellar_keg_changes to authenticated;
+drop policy if exists cellar_keg_changes_read on public.cellar_keg_changes;
 create policy cellar_keg_changes_read on public.cellar_keg_changes for select to authenticated using(private.is_member(workspace_id));
+drop policy if exists cellar_keg_changes_insert on public.cellar_keg_changes;
 create policy cellar_keg_changes_insert on public.cellar_keg_changes for insert to authenticated with check(private.is_member(workspace_id) and recorded_by=(select auth.uid()) and exists(select 1 from public.cellar_keg_taps t where t.id=tap_id and t.workspace_id=cellar_keg_changes.workspace_id and t.venue_id=cellar_keg_changes.venue_id));
 
 create table if not exists public.cellar_cleaning_schedules (
@@ -65,10 +71,15 @@ alter table public.cellar_cleaning_schedules enable row level security;
 revoke all on public.cellar_cleaning_schedules from anon,authenticated;
 grant select,insert,delete on public.cellar_cleaning_schedules to authenticated;
 grant update(last_cleaned_at,next_due_at,updated_at) on public.cellar_cleaning_schedules to authenticated;
+drop policy if exists cellar_cleaning_read on public.cellar_cleaning_schedules;
 create policy cellar_cleaning_read on public.cellar_cleaning_schedules for select to authenticated using(private.is_member(workspace_id));
+drop policy if exists cellar_cleaning_manager_insert on public.cellar_cleaning_schedules;
 create policy cellar_cleaning_manager_insert on public.cellar_cleaning_schedules for insert to authenticated with check(private.has_role(workspace_id,array['owner','manager']::text[]) and created_by=(select auth.uid()));
+drop policy if exists cellar_cleaning_manager_delete on public.cellar_cleaning_schedules;
 create policy cellar_cleaning_manager_delete on public.cellar_cleaning_schedules for delete to authenticated using(private.has_role(workspace_id,array['owner','manager']::text[]));
+drop policy if exists cellar_cleaning_manager_update on public.cellar_cleaning_schedules;
 create policy cellar_cleaning_manager_update on public.cellar_cleaning_schedules for update to authenticated using(private.has_role(workspace_id,array['owner','manager']::text[])) with check(private.has_role(workspace_id,array['owner','manager']::text[]));
+drop policy if exists cellar_cleaning_member_mark_clean on public.cellar_cleaning_schedules;
 create policy cellar_cleaning_member_mark_clean on public.cellar_cleaning_schedules for update to authenticated using(private.is_member(workspace_id)) with check(private.is_member(workspace_id));
 
 create table if not exists public.cellar_temperature_logs (
@@ -89,5 +100,7 @@ create index if not exists cellar_temperature_scope_idx on public.cellar_tempera
 alter table public.cellar_temperature_logs enable row level security;
 revoke all on public.cellar_temperature_logs from anon,authenticated;
 grant select,insert on public.cellar_temperature_logs to authenticated;
+drop policy if exists cellar_temperature_read on public.cellar_temperature_logs;
 create policy cellar_temperature_read on public.cellar_temperature_logs for select to authenticated using(private.is_member(workspace_id));
+drop policy if exists cellar_temperature_insert on public.cellar_temperature_logs;
 create policy cellar_temperature_insert on public.cellar_temperature_logs for insert to authenticated with check(private.is_member(workspace_id) and recorded_by=(select auth.uid()));

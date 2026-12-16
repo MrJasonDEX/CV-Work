@@ -28,7 +28,7 @@ begin
  select v.workspace_id into v_workspace from public.venues v where v.id=p_venue_id and v.active=true;
  if v_workspace is null then raise exception 'Venue not found'; end if;
  select wm.role into v_role from public.workspace_members wm where wm.workspace_id=v_workspace and wm.user_id=auth.uid();
- if v_role not in ('owner','manager') then raise exception 'Only owners and managers can create venue invites'; end if;
+ if v_role is null or v_role not in ('owner','manager') then raise exception 'Only owners and managers can create venue invites'; end if;
  if p_role='manager' and v_role<>'owner' then raise exception 'Only the owner can invite managers'; end if;
  v_code := upper(encode(extensions.gen_random_bytes(6),'hex'));
  insert into public.venue_join_codes(workspace_id,venue_id,code,role,created_by,expires_at,max_uses)

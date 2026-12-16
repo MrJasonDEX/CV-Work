@@ -107,6 +107,72 @@ body{background:var(--bg);color:var(--ink)}
 @media(max-width:640px){.nav-links{top:calc(100% + 1px);max-height:calc(100dvh - 90px);overflow:auto;padding:10px}.nav-links>a,.nav-more summary{padding:13px 12px;border-radius:9px;font-size:14px}.nav-more{width:100%}.nav-dropdown{position:static;width:100%;box-shadow:none;border:0;border-radius:8px;background:#f8f6f1;padding:5px 8px 8px 16px}.nav-dropdown a{padding:11px;font-size:13px}.hero{padding-top:48px}.hero-actions{display:grid;grid-template-columns:1fr}.hero-actions .btn{width:100%}.hero-reassurance{line-height:1.6}.nav-actions>.btn{display:none}}
 @media(prefers-reduced-motion:reduce){.expansion-card,.role-card,.price-card{transition:none}}
 
+
+/* Matching TavernStack charcoal and brass brand system */
+:root{color-scheme:dark;--ink:#eee9df;--muted:#aaa397;--purple:#c7a66a;--purple-dark:#dfc18a;--lav:#302a20;--line:#343a34;--surface:#1b1e1c;--bg:#111312;--mint:#20372b;--green:#91d3a8;--amber:#3c3020;--shadow:0 24px 70px #0006;--radius:20px}
+html{background:var(--bg);scroll-padding-top:100px}
+body{background:var(--bg);color:var(--ink)}
+.announcement{background:#c7a66a;color:#1a1915}
+.announcement strong{color:#111}
+.site-header{background:rgba(17,19,18,.9);border-color:#343a34}
+.brand{color:#f3eee3}.brand-mark{background:linear-gradient(145deg,#dfc18a,#987544);color:#171713;box-shadow:0 7px 18px #0005}
+.brand span small{color:#aaa397}
+.nav-links{color:#c0b9ac}.nav-links a:hover,.nav-links a[aria-current=location]{color:#e2c78e}
+.nav-dropdown,.nav-more{background:#1b1e1c;border-color:#343a34;color:#eee9df}
+.btn-primary{background:#c7a66a;color:#171713;box-shadow:0 9px 22px #0005}
+.btn-primary:hover{background:#dfc18a;color:#171713}
+.btn-quiet{background:#202420;border-color:#41483f;color:#eee9df}
+.hero{background:radial-gradient(ellipse at 78% 30%,#3b3222 0,transparent 38%),#111312}
+.hero:before{background:radial-gradient(circle,#54432966,transparent 68%)}
+.eyebrow{background:#302a20;border-color:#5a4b32;color:#e0c58d}
+.eyebrow i{background:#c7a66a;box-shadow:0 0 0 4px #55452d}
+.hero h1,.section-head h2,.section h2{color:#f1ede4}
+.hero h1 em{color:#dfc18a}
+.hero-copy,.section-head p,.hero-note{color:#aaa397}
+.app-window{background:#1b1e1c;border-color:#3a413a;box-shadow:0 35px 90px #0008}
+.window-top{border-color:#343a34}.window-dots b{background:#50554e}.window-label{color:#aaa397}
+.window-user{background:#342e22;color:#e0c58d}
+.dash-side{background:#171a18;border-color:#343a34}.mini-brand{color:#eee9df}
+.mini-nav{color:#aaa397}.mini-nav.active{background:#302a20;color:#e0c58d}
+.dash-main{background:#1b1e1c}.dash-heading small,.dash-stats .stat span{color:#aaa397}
+.dash-heading h3,.dash-card h4{color:#eee9df}.dash-date{border-color:#41483f;color:#aaa397}
+.stat,.dash-card{background:#202420;border-color:#3a413a}.stat strong{color:#f1ede4}
+.stat small{color:#91d3a8}.bar{background:#343a34}.bar b{background:linear-gradient(90deg,#dfc18a,#a17d45)}
+.dash-card{color:#eee9df}.bar-row,.task{color:#b9b1a4}
+.task i{background:#20372b;color:#91d3a8}.task.pending i{background:#3c3020;color:#e4bf7c}
+.floating-pill{background:#202420;border-color:#41483f;color:#eee9df;box-shadow:0 14px 35px #0008}
+.floating-icon{background:#20372b;color:#91d3a8}
+.trust-strip{background:#171a18;border-color:#303630}
+.trust-label,.trust-items{color:#aaa397}
+.section{background:transparent}
+.feature-card,.expansion-card,.role-card,.price-card,.roadmap-card,.flow-step,.faq-list,.demo-shell,.closing-panel{background:#1b1e1c;border-color:#343a34;color:#eee9df;box-shadow:0 12px 35px #0004}
+.feature-card:hover,.expansion-card:hover,.role-card:hover,.price-card:hover{border-color:#746044;box-shadow:0 18px 42px #0006}
+.feature-card p,.expansion-card p,.role-card p,.price-card p,.roadmap-card p,.flow-step p,.faq-list p{color:#aaa397}
+.feature-icon{background:#302a20;color:#dfc18a}
+.section-kicker{color:#dfc18a}
+.price-card.featured{border-color:#c7a66a;background:linear-gradient(160deg,#29251e,#1b1e1c)}
+.price-amount{color:#f1e5ca}
+.demo-shell{background:#171a18}.demo-top,.demo-tabs{border-color:#343a34}
+.demo-tab{background:#202420;color:#bdb5a7;border-color:#3a413a}
+.demo-tab.active{background:#c7a66a;color:#171713;border-color:#c7a66a}
+.demo-panel,.demo-content{background:#1b1e1c;color:#eee9df}
+.demo-label,.demo-note-label{color:#cbb88f}
+.demo-metric,.demo-table,.demo-check{background:#202420;border-color:#3a413a;color:#eee9df}
+.demo-check input{accent-color:#c7a66a}
+.demo-status{color:#91d3a8}
+.billing-step{background:#202420;border-color:#3a413a}
+.closing-panel{background:radial-gradient(circle at 90% 15%,#463923 0,transparent 34%),#1b1e1c}
+.footer{background:#0d0f0e;border-color:#303630;color:#bcb5a9}
+.footer a,.footer-links a{color:#d8c08f}
+.footer-bottom{border-color:#303630;color:#8e8a80}
+.faq-list details{border-color:#343a34}
+a{color:#dfc18a}
+a:hover{color:#f0dcae}
+::selection{background:#c7a66a;color:#171713}
+:focus-visible{outline:3px solid #dfc18a;outline-offset:3px}
+@media(max-width:640px){.nav-links{background:#171a18;border-color:#343a34;box-shadow:0 20px 50px #0009}.nav-dropdown,.nav-more{background:#202420}.hero{padding-top:55px}.floating-pill{right:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>

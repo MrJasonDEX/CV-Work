@@ -37,25 +37,38 @@ export async function renderApp(root, context) {
     return;
   }
 
+  const pendingVenueCode = sessionStorage.getItem("tavernstack.pendingVenueCode");
+  if (pendingVenueCode) {
+    const { error: joinError } = await client.rpc("accept_venue_access_code", { p_code: pendingVenueCode });
+    sessionStorage.removeItem("tavernstack.pendingVenueCode");
+    if (joinError) sessionStorage.setItem("tavernstack.pendingVenueCodeError", joinError.message);
+    else sessionStorage.removeItem("tavernstack.pendingVenueCodeError");
+  }
+
   const { data: memberships, error: membershipError } = await client
     .from("company_memberships")
-    .select("company_id, role")
+    .select("company_id, role, joined_at")
     .eq("user_id", session.user.id)
     .eq("status", "active")
-    .order("joined_at", { ascending: true })
-    .limit(1);
+    .order("joined_at", { ascending: true });
   if (membershipError) throw membershipError;
-  const membership = memberships?.[0];
-  if (!membership) {
+  if (!memberships?.length) {
     renderOnboardingPage(root, client, session.user);
     return;
   }
 
-  const [{ data: company, error: companyError }, { data: venues, error: venuesError }] = await Promise.all([
-    client.from("companies").select("id,name,lifecycle_status").eq("id", membership.company_id).maybeSingle(),
-    client.from("venues").select("id,name,status").eq("company_id", membership.company_id).eq("status","active").order("name")
-  ]);
-  if (companyError) throw companyError;
+  const companyIds = [...new Set(memberships.map(item => item.company_id))];
+  const { data: companies, error: companiesError } = await client
+    .from("companies").select("id,name,lifecycle_status").in("id", companyIds).order("name");
+  if (companiesError) throw companiesError;
+  const companyStorageKey = "tavernstack.company";
+  const storedCompanyId = localStorage.getItem(companyStorageKey);
+  const membership = memberships.find(item => item.company_id === storedCompanyId) || memberships[0];
+  const company = (companies || []).find(item => item.id === membership.company_id) || null;
+  if (membership.company_id !== storedCompanyId) localStorage.setItem(companyStorageKey, membership.company_id);
+
+  const { data: venues, error: venuesError } = await client
+    .from("venues").select("id,name,status").eq("company_id", membership.company_id).eq("status","active").order("name");
   if (venuesError) throw venuesError;
   const availableVenues = venues || [];
   const venueStorageKey = "tavernstack.venue." + membership.company_id;
@@ -84,13 +97,27 @@ export async function renderApp(root, context) {
       <div class="app-frame">
         ${renderSidebar(visibleNav, currentPath, company?.name, venue?.name, availableVenues, venue?.id)}
         <div class="app-main">
-          ${renderTopbar(context.config, session.user, membership.role)}
+          ${renderTopbar(context.config, session.user, membership.role, companies || [], membership.company_id)}
           <main class="page-content" id="page-content"></main>
         </div>
       </div>`;
+    const joinError = sessionStorage.getItem("tavernstack.pendingVenueCodeError");
+    if (joinError) {
+      const alert = document.createElement("div");
+      alert.className = "ts-inline-alert";
+      alert.setAttribute("role","alert");
+      alert.textContent = "Venue code: " + joinError;
+      root.querySelector("#page-content").before(alert);
+      sessionStorage.removeItem("tavernstack.pendingVenueCodeError");
+    }
     route.render(root.querySelector("#page-content"));
     root.querySelector("#venue-switcher")?.addEventListener("change", event => {
       localStorage.setItem(venueStorageKey, event.target.value);
+      location.reload();
+    });
+    root.querySelector("#company-switcher")?.addEventListener("change", event => {
+      localStorage.setItem(companyStorageKey, event.target.value);
+      location.hash = "/dashboard";
       location.reload();
     });
     root.querySelectorAll("[data-route]").forEach(link => link.addEventListener("click", event => {

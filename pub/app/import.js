@@ -136,7 +136,7 @@ async function tsImportCommit(){
     const r=item.mapped,payload={workspace_id:workspace,name:r.name,category:r.category||null,sku:r.sku||null,barcode:r.barcode||null,stock_unit:r.stock_unit||'unit',pack_size:r.pack_size||null,active:true,updated_at:new Date().toISOString()};
     if(r.supplier){const supplier=supplierRows.find(x=>x.name.toLowerCase()===r.supplier.toLowerCase());if(!supplier){errors.push({...item,issues:['Supplier not found: '+r.supplier]});continue}payload.supplier_id=supplier.id}
     ['unit_cost','sale_price','reorder_level','par_level'].forEach(k=>{if(r[k]!=='')payload[k]=Number(r[k])});
-    const found=existing.find(x=>r.sku&&x.sku&&x.sku.toLowerCase()===r.sku.toLowerCase())||(!r.sku?existing.find(x=>x.name.toLowerCase()===r.name.toLowerCase()&&(x.category||'').toLowerCase()===(r.category||'').toLowerCase()):null);
+    const found=existing.find(x=>r.sku&&x.sku&&x.sku.toLowerCase()===r.sku.toLowerCase())||existing.find(x=>x.name.toLowerCase()===r.name.toLowerCase()&&(x.category||'').toLowerCase()===(r.category||'').toLowerCase());
     const res=found?await db.from('products').update(payload).eq('id',found.id).eq('workspace_id',workspace):await db.from('products').insert(payload);
     if(res.error)errors.push({...item,issues:[res.error.message]});else{if(found)updated++;else imported++}
    }

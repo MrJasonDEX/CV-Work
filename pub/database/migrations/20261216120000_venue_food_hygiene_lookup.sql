@@ -1,1 +1,0 @@
-alter table public.venues add column if not exists fsa_establishment_id integer, add column if not exists fsa_rating_checked_at timestamptz;

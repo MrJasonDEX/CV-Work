@@ -35,6 +35,7 @@ export function renderAuthPage(container, client) {
   const title = container.querySelector("#auth-title");
   const description = container.querySelector("#auth-description");
   const submit = container.querySelector("#auth-submit");
+  const authRedirectUrl = new URL("./", window.location.href).href;
   const toggle = container.querySelector("#auth-toggle");
   const nameField = container.querySelector("#name-field");
   const password = container.querySelector("#auth-password");
@@ -63,7 +64,7 @@ export function renderAuthPage(container, client) {
     try {
       if (mode === "signup") {
         const fullName = form.elements.name.value.trim();
-        const { data, error } = await client.auth.signUp({ email, password: pass, options: { data: { full_name: fullName }, emailRedirectTo: (() => { const redirect = new URL(location.href); redirect.hash = ""; return redirect.href; })() } });
+        const { data, error } = await client.auth.signUp({ email, password: pass, options: { data: { full_name: fullName }, emailRedirectTo: authRedirectUrl } });
         if (error) throw error;
         if (data.session) location.reload();
         else feedback.textContent = "Account created. Check your inbox to confirm your email, then sign in.";
@@ -84,7 +85,7 @@ export function renderAuthPage(container, client) {
     if (!email) { feedback.textContent = "Enter your email address first."; return; }
     feedback.textContent = "";
     try {
-      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: authRedirectUrl });
       if (error) throw error;
       feedback.textContent = "If an account exists for that address, a password reset email has been sent.";
     } catch (error) { feedback.textContent = error.message || "We couldn't send the reset email."; }

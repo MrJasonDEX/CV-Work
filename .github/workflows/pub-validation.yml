@@ -38,7 +38,7 @@ jobs:
           const checks = [
             ['Management panel document', /<title>TavernStack \| Management<\/title>/.test(html)],
             ['Responsive viewport', /name="viewport"/.test(html)],
-            ['ES module entry point', /type="module" src="\.\/src\/main\.js"/.test(html)],
+            ['ES module entry point', /type="module" src="\.\/src\/main\.js(?:\?[^"]*)?"/.test(html)],
             ['Design tokens loaded', /assets\/css\/tokens\.css/.test(html)],
             ['Accessible app root', /id="app"/.test(html)],
           ];

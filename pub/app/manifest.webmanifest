@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "TavernStack | Pub Management",
+  "short_name": "TavernStack",
+  "description": "Pub and venue management for stock, people and daily operations.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf8ff",
+  "theme_color": "#7956d8",
+  "icons": [
+    { "src": "./tavernstack-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

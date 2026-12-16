@@ -29,3 +29,10 @@
 .workspace-editor-heading h3{margin:0;font:800 14px var(--ts-font-heading)}
 .workspace-close{width:30px;height:30px;border:0;border-radius:7px;background:var(--ts-canvas);color:var(--ts-muted)}
 @media(max-width:700px){.workspace-section{padding:16px}.workspace-section-heading{flex-direction:column}.workspace-company-form,.workspace-venue-form{grid-template-columns:1fr}.workspace-field--wide,.workspace-form-footer{grid-column:1}.workspace-form-footer{align-items:flex-start;flex-direction:column}.workspace-primary{width:100%}.workspace-access{display:none}}
+
+.workspace-venue-picker{display:grid;gap:5px;margin:8px 16px 20px;padding:0 10px}
+.workspace-venue-picker span{color:#91a0aa;font-size:8px;font-weight:800;letter-spacing:.1em}
+.workspace-venue-picker select{width:100%;min-height:35px;padding:0 8px;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:#26343e;color:#fff;font:600 10px var(--ts-font-body)}
+.workspace-current-venue{display:block;margin:7px 26px 20px;color:#aeb9c0;font-size:10px}
+.workspace-company-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.workspace-company-name strong{color:#fff;font-size:11px}

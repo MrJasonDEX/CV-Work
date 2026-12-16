@@ -38,6 +38,47 @@ const tsAiOriginalRender=render;render=function(){if(page==="ai_tools"){$("pageT
 const tsAiOriginalStocktake=stocktake;stocktake=function(){return tsAiOriginalStocktake().replace('<div class="toolbar">','<div class="toolbar"><button class="soft" onclick="go(\'ai_tools\');tsAiOpen(\'stock_import\')">✦ Smart Stock Import</button>')};
 const tsAiOriginalInventory=inventory;inventory=function(){return tsAiOriginalInventory().replace('<div class="toolbar">','<div class="toolbar"><button class="soft" onclick="go(\'ai_tools\');tsAiOpen(\'catalogue_import\')">✦ AI Catalogue Import</button>')};
 
+
+/* Invoice review workflow: compare extracted lines with the live catalogue and save only after manager approval. */
+const tsAiGenericBeforeInvoice=tsAiRenderGeneric;
+tsAiRenderGeneric=function(){if(tsAiTask==="invoice_reader"){tsAiRenderInvoice();return}tsAiGenericBeforeInvoice()};
+function tsAiRenderInvoice(){
+ const r=tsAiResult||{},lines=Array.isArray(r.lines)?r.lines:[];
+ lines.forEach(line=>{
+  if(typeof line.include==="undefined")line.include=true;
+  if(typeof line.product_id==="undefined"){
+   const d=String(line.description||"").toLowerCase();
+   const match=products.find(p=>d===String(p.name||"").toLowerCase())||products.find(p=>d.includes(String(p.name||"").toLowerCase())&&String(p.name||"").length>3);
+   line.product_id=match?.id||"";
+  }
+ });
+ const supplierMatch=suppliers.find(s=>String(s.name||"").trim().toLowerCase()===String(r.supplier||"").trim().toLowerCase());
+ let h='<div class="notice">'+esc(r.summary||"Invoice extracted. Check every field against the original document before saving.")+'</div>';
+ if(r.warnings?.length)h+='<div class="notice error"><strong>Extraction warnings</strong><ul>'+r.warnings.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';
+ if(r.discrepancies?.length)h+='<div class="notice error"><strong>Potential discrepancies</strong><ul>'+r.discrepancies.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';
+ h+='<div class="form-grid"><div><label>Supplier</label><input id="tsInvSupplier" value="'+esc(r.supplier||"")+'"></div><div><label>Match supplier record</label><select id="tsInvSupplierId"><option value="">No supplier match</option>'+suppliers.map(s=>'<option value="'+s.id+'" '+(supplierMatch?.id===s.id?'selected':'')+'>'+esc(s.name)+'</option>').join("")+'</select></div><div><label>Invoice number</label><input id="tsInvNumber" value="'+esc(r.invoice_number||"")+'"></div><div><label>Invoice date</label><input id="tsInvDate" type="date" value="'+esc(r.invoice_date||"")+'"></div><div><label>Due date</label><input id="tsInvDue" type="date" value="'+esc(r.due_date||"")+'"></div><div><label>Subtotal (£)</label><input id="tsInvSubtotal" type="number" min="0" step=".01" value="'+(r.subtotal??"")+'"></div><div><label>VAT (£)</label><input id="tsInvVat" type="number" min="0" step=".01" value="'+(r.vat??"")+'"></div><div><label>Total (£)</label><input id="tsInvTotal" type="number" min="0" step=".01" value="'+(r.total??"")+'"></div></div>';
+ h+='<div class="section"><h3>Invoice lines · '+lines.length+'</h3></div><div class="table-wrap"><table style="min-width:760px"><thead><tr><th>Include</th><th>Description</th><th>Catalogue match</th><th>Qty</th><th>Unit price</th><th>Line total</th><th>Current cost</th></tr></thead><tbody>';
+ lines.forEach((x,i)=>{const p=products.find(z=>z.id===x.product_id);const price=Number(x.unit_price),old=Number(p?.unit_cost);const rise=p&&Number.isFinite(price)&&price>old?price-old:null;
+  h+='<tr><td><input type="checkbox" '+(x.include?'checked':'')+' onchange="tsAiInvoiceSet('+i+',\'include\',this.checked)"></td><td>'+esc(x.description||"—")+'<div class="small muted">'+esc(x.sku||"")+'</div></td><td><select onchange="tsAiInvoiceSet('+i+',\'product_id\',this.value)"><option value="">Unmatched</option>'+products.map(z=>'<option value="'+z.id+'" '+(x.product_id===z.id?'selected':'')+'>'+esc(z.name)+'</option>').join("")+'</select></td><td>'+esc(x.quantity??"—")+' '+esc(x.unit||"")+'</td><td>'+esc(x.unit_price??"—")+'</td><td>'+esc(x.line_total??"—")+'</td><td>'+(p?(money(old)+(rise!==null?'<div class="small" style="color:#b45309">+'+money(rise)+' vs current</div>':'<div class="small muted">No increase detected</div>')):'<span class="small muted">Match product</span>')+'</td></tr>';
+ });
+ h+='</tbody></table></div><div class="notice">Saving creates an expense record and adds reviewed invoice lines to the supplier price book. It does not update catalogue costs, receive stock or mark the invoice as paid. Confirm pack sizes, VAT and units against the original.</div><button onclick="tsAiCopy()">Copy extracted data</button> <button class="primary" onclick="tsAiSaveInvoice()">Approve & save invoice</button>';
+ $("tsAiOutput").innerHTML=h;
+}
+function tsAiInvoiceSet(i,k,v){const x=tsAiResult.lines[i];x[k]=v;tsAiRenderInvoice()}
+async function tsAiSaveInvoice(){
+ if(!manager())return toast("Manager access required");
+ const supplier=$("tsInvSupplier").value.trim(),date=$("tsInvDate").value,total=$("tsInvTotal").value;
+ if(!supplier||!date||total===""||!Number.isFinite(Number(total))||Number(total)<0)return toast("Check supplier, invoice date and total before saving");
+ const number=$("tsInvNumber").value.trim();
+ if(number){const dup=await db.from("expense_records").select("id").eq("workspace_id",workspace).eq("venue_id",venue.id).eq("supplier_name",supplier).eq("invoice_number",number).limit(1);if(dup.error)return toast(dup.error.message);if(dup.data?.length)return toast("An invoice with this supplier and number is already recorded")}
+ const lines=(tsAiResult.lines||[]).filter(x=>x.include!==false).map(x=>({...x,product_id:x.product_id||null,product_name:products.find(p=>p.id===x.product_id)?.name||null}));
+ const net=Number($("tsInvSubtotal").value||0),vat=Number($("tsInvVat").value||0),gross=Number(total);
+ if(Math.abs(net+vat-gross)>.02&&$("tsInvSubtotal").value!==""&&$("tsInvVat").value!=="")return toast("Subtotal plus VAT does not equal the invoice total. Correct the figures first.");
+ const payload={workspace_id:workspace,venue_id:venue.id,supplier_name:supplier,invoice_number:number||null,expense_date:date,due_date:$("tsInvDue").value||null,category:"Stock / supplier invoice",net_amount:net,vat_amount:vat,gross_amount:gross,status:"unpaid",notes:JSON.stringify({reviewed_invoice:{...tsAiResult,supplier,invoice_number:number||null,invoice_date:date,due_date:$("tsInvDue").value||null,subtotal:net,vat,total:gross,lines},matched_supplier_id:$("tsInvSupplierId").value||null,reviewed_by:user.id,reviewed_at:new Date().toISOString()}),recorded_by:user.id};
+ const ins=await db.from("expense_records").insert(payload);if(ins.error)return toast(ins.error.message);
+ toast("Reviewed supplier invoice saved to Finance & Supplier Price Book");go("finance");
+}
+
 /* Approved downstream workflows for catalogue and order imports. */
 const tsAiBaseGeneric=tsAiRenderGeneric;
 tsAiRenderGeneric=function(){if(tsAiTask==="catalogue_import"){tsAiRenderCatalogue();return}if(tsAiTask==="order_import"){tsAiRenderOrder();return}tsAiBaseGeneric()};

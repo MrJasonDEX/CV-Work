@@ -1,6 +1,9 @@
 import { renderPageHeading } from "../../shared/page-heading.js";
 import { renderTeamRow } from "./team-row.js";
 
+const roleLabels = { owner:"Owner", admin:"Administrator", manager:"Manager", staff:"Staff" };
+const dateLabel = value => new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", year:"numeric" }).format(new Date(value));
+
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[char]);
 
 async function sha256(value) {

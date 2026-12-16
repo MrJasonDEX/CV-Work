@@ -8,6 +8,7 @@ import { renderInvoicesWastePage } from "../pages/intelligence/invoices-waste-pa
 import { renderTransfersPage } from "../pages/transfers/transfers-page.js";
 import { renderSalesPage } from "../pages/sales/sales-page.js";
 import { renderCellarPage } from "../pages/cellar/cellar-page.js";
+import { renderPeoplePlanningPage } from "../pages/team/people-planning-page.js";
 import { getSupabase } from "../core/supabase.js";
 import { renderAuthPage } from "../pages/auth/auth-page.js";
 import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
@@ -24,6 +25,7 @@ const nav = [
   { path: "/transfers", label: "Stock transfers", icon: "bi-arrow-left-right" },
   { path: "/sales", label: "EPOS sales & variance", icon: "bi-bar-chart-line" },
   { path: "/cellar", label: "Cellar & keg tracker", icon: "bi-beer" },
+  { path: "/rota", label: "Rota & people", icon: "bi-calendar-week" },
   { path: "/team", label: "People & access", icon: "bi-people" },
   { path: "/operations", label: "Daily operations", icon: "bi-clipboard-check" },
   { path: "/compliance", label: "Compliance", icon: "bi-shield-check" },
@@ -96,6 +98,7 @@ export async function renderApp(root, context) {
     ["/transfers", { title: "Stock transfers", description: "Move stock between venues with receiving confirmation.", render: container => renderTransfersPage(container, client, membership.company_id, venue, membership.role) }],
     ["/sales", { title: "EPOS sales & variance", description: "Import till sales and compare actual and theoretical stock usage.", render: container => renderSalesPage(container, client, membership.company_id, venue, membership.role) }],
     ["/cellar", { title: "Cellar & keg tracker", description: "Track keg changes, line cleaning and temperature readings.", render: container => renderCellarPage(container, client, membership.company_id, venue, membership.role) }],
+    ["/rota", { title: "Rota & people", description: "Plan shifts, manage requests and keep track of the team.", render: container => renderPeoplePlanningPage(container, client, membership.company_id, venue, membership.role, session.user) }],
     ["/team", { title: "People & access", description: "Your team, shifts, availability and approvals.", render: container => renderTeamPage(container, client, membership.company_id, session.user, membership.role) }],
     ["/workspace", { title: "Company & venues", description: "Manage company details and locations.", render: container => renderWorkspacePage(container, client, membership.company_id, membership.role) }],
     ["/operations", { title: "Daily operations", description: "Keep every shift running consistently.", render: container => renderPlaceholderPage(container, "Daily operations", "Shift tasks, handovers, maintenance and cash-up workflows.") }],

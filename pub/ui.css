@@ -420,3 +420,25 @@ body[data-site="marketing"] .request-form input,body[data-site="marketing"] .req
  body[data-site="app"] .ts-bottom-nav{box-shadow:0 -3px 16px rgba(16,42,50,.08)}
 }
 @media(prefers-reduced-motion:reduce){body[data-site] *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Interaction polish — keyboard navigation, clear command search and five-item mobile dock */
+body[data-site="app"] .ts-command-heading{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 0;color:var(--ts-muted);font-size:10px;font-weight:800;letter-spacing:.1em}
+body[data-site="app"] .ts-command-heading kbd,body[data-site="app"] .ts-command-foot span{font:inherit;color:var(--ts-muted);background:#f1f4f5;border:1px solid var(--ts-border);border-radius:6px;padding:3px 7px}
+body[data-site="app"] .ts-command-foot{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--ts-border);font-size:11px;color:var(--ts-muted)}
+body[data-site="app"] .ts-command-label{display:flex;align-items:center;gap:11px}
+body[data-site="app"] .ts-command-label svg{width:17px;height:17px;color:var(--ts-purple-700)}
+body[data-site="app"] .ts-command-item[aria-selected="true"],body[data-site="app"] .ts-command-item:focus-visible{background:var(--ts-purple-50);outline:2px solid var(--ts-purple-400);outline-offset:-2px}
+body[data-site="app"] .ts-page-context{max-width:720px}
+body[data-site="app"] .top .actions{align-items:center}
+body[data-site="app"] .top .actions>select{min-height:42px}
+body[data-site="app"] .nav button[aria-current="page"]{font-weight:750}
+@media(max-width:760px){
+ body[data-site="app"] .ts-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ body[data-site="app"] .ts-bottom-nav button{gap:4px;font-size:10px;min-width:0;padding:5px 2px}
+ body[data-site="app"] .ts-bottom-nav button svg{width:19px;height:19px}
+ body[data-site="app"] .top .actions{gap:6px}
+ body[data-site="app"] .top .actions>select{max-width:125px!important;min-width:100px!important}
+ body[data-site="app"] .ts-command-backdrop{padding:7vh 10px 16px}
+ body[data-site="app"] .ts-command{border-radius:15px}
+ body[data-site="app"] .ts-command-foot{gap:7px}
+}

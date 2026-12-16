@@ -35,7 +35,6 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
   const start=weekStart(weekInput.value),end=new Date(start);end.setDate(end.getDate()+7);
   const requests=[
    client.from("company_memberships").select("user_id,role,status").eq("company_id",companyId).eq("status","active"),
-   client.from("profiles").select("id,display_name,email"),
    client.from("staff_profiles").select("*").eq("company_id",companyId).eq("venue_id",venue.id).eq("is_active",true),
    client.from("job_positions").select("*").eq("company_id",companyId).eq("venue_id",venue.id).eq("is_active",true).order("name"),
    client.from("rota_shifts").select("*").eq("company_id",companyId).eq("venue_id",venue.id).gte("starts_at",start.toISOString()).lt("starts_at",end.toISOString()).order("starts_at"),
@@ -52,8 +51,12 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
   );
   const results=await Promise.all(requests);
   const error=results.find(x=>x.error);if(error){feedback("Some people data could not be loaded: "+error.error.message);return;}
-  [members,profiles,staff,positions,shifts,availability,leaves,swaps,entries]=results.slice(0,9).map(x=>x.data||[]);
-  if(canManage)[training,absences,pools,allocations]=results.slice(9).map(x=>x.data||[]);
+  [members,staff,positions,shifts,availability,leaves,swaps,entries]=results.slice(0,8).map(x=>x.data||[]);
+  const memberIds=members.map(m=>m.user_id);
+  const profileResult=memberIds.length?await client.from("profiles").select("id,display_name,email").in("id",memberIds):{data:[],error:null};
+  profiles=profileResult.data||[];
+  if(profileResult.error) feedback("Some team names could not be loaded: "+profileResult.error.message);
+  if(canManage)[training,absences,pools,allocations]=results.slice(8).map(x=>x.data||[]);
   const profileMap=new Map(profiles.map(x=>[x.id,x]));
   const assignedIds=new Set([currentUser.id,...members.filter(m=>["owner","admin"].includes(m.role)).map(m=>m.user_id)]);
   const {data:venueAssignments}=await client.from("venue_memberships").select("user_id").eq("company_id",companyId).eq("venue_id",venue.id);

@@ -133,17 +133,22 @@ async function tsImportCommit(){
    const {data:existing,error}=await db.from('products').select('id,sku,name,category').eq('workspace_id',workspace);if(error)throw error;
    const {data:supplierRows,error:supplierError}=await db.from('suppliers').select('id,name').eq('workspace_id',workspace);if(supplierError)throw supplierError;
    for(const item of pending){
-    const r=item.mapped,payload={workspace_id:workspace,name:r.name,category:r.category||null,sku:r.sku||null,barcode:r.barcode||null,stock_unit:r.stock_unit||'unit',pack_size:r.pack_size||null,active:true,updated_at:new Date().toISOString()};
+    const r=item.mapped,payload={workspace_id:workspace,name:r.name,active:true,updated_at:new Date().toISOString()};
+    ['category','sku','barcode','stock_unit','pack_size'].forEach(k=>{if(r[k]!=='')payload[k]=r[k]});
     if(r.supplier){const supplier=supplierRows.find(x=>x.name.toLowerCase()===r.supplier.toLowerCase());if(!supplier){errors.push({...item,issues:['Supplier not found: '+r.supplier]});continue}payload.supplier_id=supplier.id}
     ['unit_cost','sale_price','reorder_level','par_level'].forEach(k=>{if(r[k]!=='')payload[k]=Number(r[k])});
-    const found=existing.find(x=>r.sku&&x.sku&&x.sku.toLowerCase()===r.sku.toLowerCase())||existing.find(x=>x.name.toLowerCase()===r.name.toLowerCase()&&(x.category||'').toLowerCase()===(r.category||'').toLowerCase());
+    const skuMatches=r.sku?existing.filter(x=>x.sku&&x.sku.toLowerCase()===r.sku.toLowerCase()):[];
+    const nameMatches=existing.filter(x=>x.name.toLowerCase()===r.name.toLowerCase()&&(!r.category||(x.category||'').toLowerCase()===r.category.toLowerCase()));
+    if(skuMatches.length>1||(!skuMatches.length&&!r.category&&nameMatches.length>1)){errors.push({...item,issues:['This SKU or product name matches more than one existing item. Add a unique SKU or category.']});continue}
+    const found=skuMatches[0]||nameMatches[0];
     const res=found?await db.from('products').update(payload).eq('id',found.id).eq('workspace_id',workspace):await db.from('products').insert(payload);
     if(res.error)errors.push({...item,issues:[res.error.message]});else{if(found)updated++;else imported++}
    }
   }else if(window._tsImportDataset==='suppliers'){
    const {data:existing,error}=await db.from('suppliers').select('id,name').eq('workspace_id',workspace);if(error)throw error;
    for(const item of result.valid){
-    const r=item.mapped,payload={workspace_id:workspace,name:r.name,account_number:r.account_number||null,contact_name:r.contact_name||null,email:r.email||null,phone:r.phone||null,order_email:r.order_email||null,notes:r.notes||null,active:true};
+    const r=item.mapped,payload={workspace_id:workspace,name:r.name,active:true};
+    ['account_number','contact_name','email','phone','order_email','notes'].forEach(k=>{if(r[k]!=='')payload[k]=r[k]});
     const found=existing.find(x=>x.name.toLowerCase()===r.name.toLowerCase());
     const res=found?await db.from('suppliers').update(payload).eq('id',found.id).eq('workspace_id',workspace):await db.from('suppliers').insert(payload);
     if(res.error)errors.push({...item,issues:[res.error.message]});else{if(found)updated++;else imported++}

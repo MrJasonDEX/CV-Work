@@ -37,7 +37,7 @@ export function renderAuthPage(container, client) {
   const title = container.querySelector("#auth-title");
   const description = container.querySelector("#auth-description");
   const submit = container.querySelector("#auth-submit");
-  const authRedirectUrl = new URL("./", window.location.href).href;
+  const authRedirectUrl = APP_URL;
   const toggle = container.querySelector("#auth-toggle");
   const nameField = container.querySelector("#name-field");
   const password = container.querySelector("#auth-password");

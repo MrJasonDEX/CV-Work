@@ -1,1 +1,0 @@
-revoke all on function public.platform_update_subscription(uuid,text,text,timestamptz,integer,text,text) from public,anon,authenticated;

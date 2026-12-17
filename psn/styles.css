@@ -63,3 +63,6 @@ body.light .backup-retention{background:#fff}
 
 /* Expanded friend detail panel */
 .friend-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.friend-meta .meta-wide{grid-column:1/-1}.friend-meta .meta-warning{color:#e7bd68}.friend-meta .meta-good{color:#8bcf9d}@media(max-width:480px){.friend-meta{grid-template-columns:1fr 1fr}.friend-meta .meta-wide{grid-column:1/-1}.app-modal .modal-footer{display:flex;flex-wrap:wrap;gap:8px}.app-modal .modal-footer .flex-grow-1{display:none}.app-modal .modal-footer #friendKeepToggle{width:100%}.app-modal .modal-footer #saveFriendBtn{flex:1}}
+
+/* Friend row quick actions */
+.row-actions{display:flex;align-items:center;gap:6px;white-space:nowrap}.row-action{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--muted);transition:color .15s,border-color .15s,background .15s}.row-action:hover{color:var(--accent);border-color:var(--accent);background:rgba(200,243,106,.07)}.row-action:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

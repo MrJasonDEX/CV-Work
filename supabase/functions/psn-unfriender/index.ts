@@ -503,6 +503,39 @@ Deno.serve(async (req: Request) => {
       return response({ games, total: Number(data?.totalItemCount ?? games.length) }, 200, origin);
     }
 
+    if (action === "lookup_player") {
+      const npsso = String(body.npsso || "").trim();
+      const onlineId = String(body.online_id || "").trim();
+      if (npsso.length < 20 || npsso.length > 500) throw new Error("Reconnect your PlayStation account before searching.");
+      if (!/^[A-Za-z0-9_-]{3,32}$/.test(onlineId)) throw new Error("Enter a valid PlayStation Online ID.");
+      const jwt = await accessToken(npsso);
+      const searchRes = await request("POST", "https://m.np.playstation.com/api/search/v1/universalSearch", {
+        headers: psnHeaders(jwt),
+        body: JSON.stringify({ searchTerm: onlineId, domainRequests: [{ domain: "SocialAllAccounts" }] }),
+      }, "player_search");
+      const searchData = await searchRes.json();
+      const results = (searchData?.domainResponses || []).flatMap((domain: any) => Array.isArray(domain?.results) ? domain.results : []);
+      const exact = results.find((item: any) => String(item?.socialMetadata?.onlineId || item?.onlineId || "").toLowerCase() === onlineId.toLowerCase());
+      const selected = exact || results[0];
+      const accountId = firstString(selected?.socialMetadata?.accountId, selected?.accountId, selected?.account?.accountId);
+      if (!accountId) throw new Error("No public PlayStation profile was found for that Online ID.");
+      const profileRes = await request("GET", "https://m.np.playstation.com/api/userProfile/v1/internal/users/" + encodeURIComponent(accountId) + "/profiles", { headers: psnHeaders(jwt) }, "player_profile");
+      const profileData = await profileRes.json();
+      const p = profilePayload(profileData);
+      const safe = {
+        onlineId: firstString(p.onlineId, p.onlineID, selected?.socialMetadata?.onlineId, selected?.onlineId) || onlineId,
+        accountId,
+        aboutMe: typeof p.aboutMe === "string" ? p.aboutMe : "",
+        avatarUrls: Array.isArray(p.avatarUrls) ? p.avatarUrls : Array.isArray(p.avatars) ? p.avatars : [],
+        plus: p.plus ?? false,
+        isOfficiallyVerified: p.isOfficiallyVerified === true,
+        trophySummary: p.trophySummary || {},
+        primaryOnlineStatus: firstString(p.primaryOnlineStatus),
+        presences: Array.isArray(p.presences) ? p.presences : [],
+      };
+      return response({ profile: safe }, 200, origin);
+    }
+
     if (action === "remove") {
       if (body.confirm !== true) {
         throw new Error("Explicit confirmation is required.");

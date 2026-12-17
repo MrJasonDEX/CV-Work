@@ -50,7 +50,7 @@
       const total=Number(stats.total_members||0);
       $("communityMemberMessage").textContent=total===1?"You're the first player in the Playerbase community.":total<10?"You're one of the first "+total+" players to join Playerbase.":total<100?"You're part of a growing community of "+total+" players.":total.toLocaleString()+" players have joined the Playerbase community.";
       $("communityGrowthBar").style.width=Math.max(2,Math.min(100,total))+"%";
-      $("communityGrowthLabel").textContent=Number(stats.joined_this_month||0).toLocaleString()+" joined this month · "+Number(stats.active_30d||0).toLocaleString()+" active in the last 30 days";
+      $("communityGrowthLabel").textContent=total.toLocaleString()+" / 100 founding-member milestone · "+Number(stats.joined_this_month||0).toLocaleString()+" joined this month";
     }catch(error){
       $("communityMemberCount").textContent="—";
       $("communityMemberMessage").textContent="Community count is temporarily unavailable.";

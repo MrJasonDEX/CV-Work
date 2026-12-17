@@ -327,3 +327,5 @@ body{background:radial-gradient(ellipse at 78% -12%,#263b6b40,transparent 36%),r
  .side-link{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+@media(max-width:760px){.friends-table tbody tr:has(td[colspan]){display:block;padding:0;background:transparent;border:0;box-shadow:none}.friends-table tbody tr:has(td[colspan]) td{display:block;padding:0}}

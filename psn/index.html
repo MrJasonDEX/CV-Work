@@ -53,6 +53,7 @@
       <button class="side-link" data-view="activity"><i class="bi bi-clock-history"></i> Activity</button>
       <div class="side-label side-label-bottom">PREFERENCES</div>
       <button class="side-link" data-view="settings"><i class="bi bi-sliders"></i> Settings</button>
+      <button id="adminNav" class="side-link d-none" data-view="admin"><i class="bi bi-people-gear"></i> Administration</button>
       <div class="sidebar-bottom">
         <div class="connection-state"><span class="state-dot"></span><span id="connectionLabel">Not connected to PSN</span></div>
         <div class="user-row"><div class="user-avatar"><i class="bi bi-person"></i></div><div class="user-meta"><b id="userEmail">Account</b><small id="userRank">CUSTOMER</small></div><button id="signOutBtn" class="icon-btn" title="Sign out"><i class="bi bi-box-arrow-right"></i></button></div>
@@ -117,6 +118,7 @@
         </div>
         <div class="insight-disclaimer"><i class="bi bi-info-circle"></i> This is a workspace summary, not a Sony account security score. It cannot see private online status, playtime or activity that Sony does not provide to this app.</div>
       </section>
+      <section id="view-admin" class="view-panel d-none"><div class="page-heading"><div><div class="eyebrow">PLATFORM CONTROL</div><h2>Member <span>management.</span></h2><p class="muted">Review accounts and assign internal staff permissions. Customer subscription plans are managed separately.</p></div><div class="heading-actions"><button id="adminRefresh" class="btn btn-outline-soft"><i class="bi bi-arrow-repeat"></i> Refresh</button></div></div><div class="settings-card"><div class="settings-title"><i class="bi bi-shield-lock"></i><div><b>Staff access</b><small>Only the owner can change roles. Customers cannot promote themselves.</small></div></div><div class="table-responsive mt-3"><table class="table friends-table"><thead><tr><th>USERNAME</th><th>ROLE</th><th>PLAN</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="adminMembers"><tr><td colspan="5">Loading member accounts…</td></tr></tbody></table></div></div></section>
       <footer class="app-footer">PSN UNFRIENDER <span>·</span> PRIVATE BY DESIGN <span>·</span> NOT AN OFFICIAL PLAYSTATION PRODUCT</footer>
     </main>
   </div>

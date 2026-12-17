@@ -42,7 +42,7 @@
       const grid=document.querySelector('.project-grid');
       if(!grid||!data?.length)return;
       const cards=data.map(row=>{
-        const points=(row.description||'').split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+        const points=(row.description||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
         const visualClass=row.is_featured?'green':row.category==='technology'?'purple':'';
         return '<article class="project-card reveal show cv-db-project" data-category="'+esc(row.category||'software')+'"><div class="project-visual '+visualClass+'"><span class="visual-number">'+(row.is_featured?'FEATURED PROJECT':'INDEPENDENT PROJECT')+'</span><span class="visual-word">'+esc(row.title.toUpperCase())+'<span class="lime">.</span></span><span class="visual-small">'+esc((row.category||'PROJECT').toUpperCase())+'</span></div><div class="project-body"><div class="project-topline"><span>Independent project</span><span>'+esc(row.status_label||'PROJECT')+'</span></div><h3>'+esc(row.title)+'</h3><p>'+esc(row.summary)+'</p>'+(points.length?'<ul class="project-points">'+points.map(point=>'<li>'+esc(point)+'</li>').join('')+'</ul>':'')+'<div class="cv-project-links">'+(row.live_url?'<a class="project-link" data-project-link href="'+esc(row.live_url)+'" target="_blank" rel="noopener noreferrer">VIEW PROJECT <span>↗</span></a>':'')+(row.repository_url?'<a class="project-link" data-project-link href="'+esc(row.repository_url)+'" target="_blank" rel="noopener noreferrer">VIEW SOURCE <span>↗</span></a>':'')+'</div></div></article>';
       }).join('');

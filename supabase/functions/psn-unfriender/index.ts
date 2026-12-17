@@ -186,41 +186,38 @@ function psnHeaders(jwt: string) {
   };
 }
 
-async function getFriends(jwt: string) {
-  const res = await request(
-    "GET",
-    "https://m.np.playstation.com/api/userProfile/v1/internal/users/me/friends?limit=1000",
-    { headers: psnHeaders(jwt) },
-    "friends_list",
-  );
-  const data = await res.json();
-  return (data.friends || [])
-    .map((friend: any) => typeof friend === "string"
-      ? { accountId: friend, onlineId: null }
-      : {
-          accountId: String(friend.accountId || friend.profileId || friend.id || ""),
-          onlineId: friend.onlineId || friend.onlineID || friend.online_id || null,
-        })
-    .filter((friend: any) => friend.accountId);
+function firstString(...values: unknown[]): string | null {
+  for (const value of values) if (typeof value === 'string' && value.trim()) return value.trim();
+  return null;
 }
-
+function profilePayload(entry: any): any {
+  return entry?.profile || entry?.publicProfile || entry?.userProfile || entry?.basicProfile || entry;
+}
+function accountIdOf(entry: any): string | null {
+  const p = profilePayload(entry);
+  return firstString(entry?.accountId, entry?.accountID, entry?.profileId, entry?.id, p?.accountId, p?.accountID, p?.profileId, p?.id);
+}
+function onlineIdOf(entry: any): string | null {
+  const p = profilePayload(entry);
+  return firstString(entry?.onlineId, entry?.onlineID, entry?.online_id, entry?.onlineName, p?.onlineId, p?.onlineID, p?.online_id, p?.onlineName);
+}
+async function getFriends(jwt: string) {
+  const res = await request('GET', 'https://m.np.playstation.com/api/userProfile/v1/internal/users/me/friends?limit=1000', { headers: psnHeaders(jwt) }, 'friends_list');
+  const data = await res.json();
+  const entries = Array.isArray(data.friends) ? data.friends : Array.isArray(data.friendList) ? data.friendList : [];
+  return entries.map((entry: any) => typeof entry === 'string' ? { accountId: entry, onlineId: null } : { accountId: accountIdOf(entry), onlineId: onlineIdOf(entry) }).filter((friend: any) => Boolean(friend.accountId));
+}
 async function getProfiles(jwt: string, ids: string[]) {
   const profiles: any[] = [];
   for (let i = 0; i < ids.length; i += 100) {
-    const query = encodeURIComponent(ids.slice(i, i + 100).join(","));
-    const res = await request(
-      "GET",
-      "https://m.np.playstation.com/api/userProfile/v1/internal/users/profiles?accountIds=" +
-        query,
-      { headers: psnHeaders(jwt) },
-      "profile_lookup",
-    );
+    const query = encodeURIComponent(ids.slice(i, i + 100).join(','));
+    const res = await request('GET', 'https://m.np.playstation.com/api/userProfile/v1/internal/users/profiles?accountIds=' + query, { headers: psnHeaders(jwt) }, 'profile_lookup');
     const data = await res.json();
-    profiles.push(...(data.profiles || []));
+    const entries = Array.isArray(data.profiles) ? data.profiles : Array.isArray(data.profileList) ? data.profileList : Array.isArray(data.users) ? data.users : [];
+    profiles.push(...entries);
   }
   return profiles;
 }
-
 async function record(
   userId: string,
   type: string,
@@ -241,17 +238,19 @@ async function sync(userId: string, npsso: string) {
   const friends = await getFriends(jwt);
   const ids = friends.map((friend: any) => friend.accountId);
   const profiles = await getProfiles(jwt, ids);
-  const byId = new Map(profiles.map((profile: any) => [
-    String(profile.accountId || profile.accountID || profile.profileId || profile.id || ""),
-    profile.profile || profile,
-  ]));
+  const byId = new Map<string, any>();
+  for (const entry of profiles) {
+    const id = accountIdOf(entry);
+    if (id) byId.set(id, profilePayload(entry));
+  }
   const now = new Date().toISOString();
+  let usernamesFound = 0;
 
   const rows = friends.map((friend: any) => {
     const id = friend.accountId;
     const profile = byId.get(id) || {};
-    const onlineId = profile.onlineId || profile.onlineID ||
-      profile.online_id || friend.onlineId || id;
+    const onlineId = onlineIdOf(profile) || onlineIdOf(friend) || id;
+    if (onlineId !== id) usernamesFound++;
     const avatar = profile.avatars?.[0]?.url ||
       profile.avatarUrls?.[0]?.url || profile.avatarUrl || null;
     return {
@@ -302,7 +301,7 @@ async function sync(userId: string, npsso: string) {
       if (error) throw error;
     }
   }
-  return { count: ids.length };
+  return { count: ids.length, usernames_found: usernamesFound, usernames_missing: ids.length - usernamesFound };
 }
 
 async function removeOne(jwt: string, id: string) {

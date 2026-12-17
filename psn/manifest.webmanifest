@@ -1,11 +1,18 @@
 {
-  "name":"PSN Unfriender",
-  "short_name":"PSN Unfriender",
-  "description":"A private PlayStation Network friends manager.",
-  "start_url":"./",
-  "scope":"./",
-  "display":"standalone",
-  "background_color":"#090b10",
-  "theme_color":"#090b10",
-  "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "Playerbase",
+  "short_name": "Playerbase",
+  "description": "A free gaming companion for PlayStation and Xbox players.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

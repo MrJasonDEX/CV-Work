@@ -365,3 +365,25 @@ body{background:radial-gradient(ellipse at 78% -12%,#263b6b40,transparent 36%),r
 .trophy-count.platinum b{color:#aebfff}.trophy-count.gold b{color:#f3c76a}.trophy-count.silver b{color:#c5d0df}.trophy-count.bronze b{color:#d69a72}
 @media(max-width:900px){.profile-studio-grid{grid-template-columns:1fr}.profile-bio-card{grid-row:auto}}
 @media(max-width:600px){.profile-studio-hero{grid-template-columns:auto minmax(0,1fr);gap:13px;padding:16px}.profile-studio-avatar{width:65px;height:65px;border-radius:18px}.profile-studio-identity h3{font-size:21px}.profile-studio-actions{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}.profile-tool-card{padding:16px}.avatar-gallery{grid-template-columns:repeat(4,minmax(0,1fr))}.bio-actions>*{flex:1}.trophy-count-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* PlayStation game library */
+.game-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 15px}
+.game-stats article{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:5px;min-width:0}
+.game-stats small{font-size:9px;letter-spacing:1.1px;color:var(--muted);font-weight:700}
+.game-stats b{font:700 23px "Space Grotesk";overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-toolbar{display:flex;gap:9px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+.game-toolbar .search-wrap{flex:1;min-width:150px}.game-toolbar select{width:auto;min-width:130px}
+.game-library-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.game-card{min-width:0;overflow:hidden;border-radius:15px;background:var(--panel);border:1px solid var(--line);transition:transform .18s,border-color .18s}
+.game-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.game-art{position:relative;aspect-ratio:16/10;background:linear-gradient(140deg,#18233a,#25213a);overflow:hidden}
+.game-art img{width:100%;height:100%;object-fit:cover}
+.game-art>span:first-child{display:grid;place-items:center;height:100%;font-size:34px;color:#aebfff}
+.game-platform{position:absolute;right:8px;top:8px;padding:4px 7px;border-radius:6px;background:rgba(4,8,16,.82);color:#e5ebff;font-size:9px;font-weight:800}
+.game-card-copy{padding:12px;display:grid;gap:8px}
+.game-card-copy>b{font-size:12px;line-height:1.35;min-height:32px}
+.game-card-meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:9px}
+.game-card-copy>small{color:var(--muted);font-size:9px}
+@media(max-width:1100px){.game-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.game-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.game-toolbar{flex-wrap:wrap}.game-toolbar .search-wrap{flex-basis:100%}.game-toolbar select{flex:1;min-width:0}.game-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.game-library-grid{gap:8px}.game-card-copy{padding:9px}.game-card-copy>b{font-size:10px}}

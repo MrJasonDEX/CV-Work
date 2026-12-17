@@ -82,6 +82,10 @@
 
       <section id="view-backups" class="view-panel d-none">
         <div class="page-heading"><div><div class="eyebrow">DATA & RECOVERY</div><h2>Your <span>backups.</span></h2><p class="muted">Save snapshots of your list and restore your notes, tags and keep rules.</p></div><div class="heading-actions"><button id="importBackupBtn" class="btn btn-outline-soft"><i class="bi bi-upload"></i> Import JSON</button><button id="createBackupBtn" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Create backup</button></div></div>
+        <div class="backup-management">
+          <div id="backupSummary" class="backup-summary">Loading backup details…</div>
+          <div class="backup-retention"><label for="backupRetention">Keep newest</label><select id="backupRetention" class="form-select form-select-sm"><option value="10">10 backups</option><option value="25" selected>25 backups</option><option value="50">50 backups</option><option value="0">All backups</option></select><button id="applyBackupRetention" class="btn btn-sm btn-outline-soft">Clean up older backups</button></div>
+        </div>
         <div id="backupList" class="backup-grid"><div class="empty-card">No backups yet. Create one before making changes to your list.</div></div>
       </section>
 

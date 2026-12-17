@@ -126,6 +126,40 @@
   async function createBackup(name="Manual backup"){const snapshot=state.friends.map(f=>({profile_id:f.profile_id,online_id:f.online_id,display_name:f.display_name,avatar_url:f.avatar_url,is_kept:f.is_kept,note:f.note,tags:f.tags,removed_at:f.removed_at}));const {error}=await db.from("psn_backups").insert({user_id:state.user.id,name,friend_count:snapshot.length,snapshot});if(error)throw error;await logActivity("backup_created","Created backup: "+name,{friend_count:snapshot.length});await loadWorkspace();notify("Backup created");}
   async function restoreBackup(id){if(!confirm("Restore organisation details from this backup? This restores notes, tags and Keep/Review status for friends who are still active in your saved list. It will NOT re-add anyone on PlayStation or undo a removal."))return;const {data,error}=await db.from("psn_backups").select("name,snapshot").eq("id",id).single();if(error)throw error;const snapshot=data.snapshot||[];let restored=0,skipped=0;for(const f of snapshot){const current=state.friends.find(x=>x.profile_id===f.profile_id);if(!current||current.removed_at){skipped++;continue;}const {error:updateError}=await db.from("psn_friends").update({is_kept:!!f.is_kept,note:f.note||"",tags:Array.isArray(f.tags)?f.tags:[],updated_at:new Date().toISOString()}).eq("user_id",state.user.id).eq("profile_id",f.profile_id);if(updateError)throw updateError;restored++;}await logActivity("backup_restored","Restored organisation details from: "+data.name,{restored,skipped});await loadWorkspace();notify("Restored "+restored+" · skipped "+skipped+" (no PSN changes made)");}
   async function compareBackup(id){const {data,error}=await db.from("psn_backups").select("name,snapshot").eq("id",id).single();if(error)throw error;const before=new Map((data.snapshot||[]).map(f=>[f.profile_id,f]));const now=new Map(state.friends.map(f=>[f.profile_id,f]));const added=[...now.keys()].filter(k=>!before.has(k));const missing=[...before.keys()].filter(k=>!now.has(k));const changed=[...before.keys()].filter(k=>now.has(k)&&((!!before.get(k).is_kept)!==!!now.get(k).is_kept||(before.get(k).note||"")!==(now.get(k).note||"")));const names=(ids,map)=>ids.slice(0,8).map(id=>map.get(id)?.online_id||id).join(", ");alert("Compared: "+data.name+" → current workspace\n\nAdded since backup ("+added.length+"): "+(names(added,now)||"None") +"\nMissing from current ("+missing.length+"): "+(names(missing,before)||"None")+"\nChanged keep status or notes ("+changed.length+"): "+(names(changed,now)||"None"));}
+  function renderBackupCompareOptions(){
+    const from=$("backupCompareFrom"),to=$("backupCompareTo"),button=$("compareSnapshotsBtn");
+    const previousFrom=from.value,previousTo=to.value;
+    const options=state.backups.map(b=>'<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.name)+' · '+dateLabel(b.created_at)+'</option>').join("");
+    from.innerHTML=options;to.innerHTML=options;
+    if(state.backups.some(b=>b.id===previousFrom))from.value=previousFrom;
+    else if(state.backups.length)from.value=state.backups[state.backups.length-1].id;
+    if(state.backups.some(b=>b.id===previousTo))to.value=previousTo;
+    else if(state.backups.length>1)to.value=state.backups[0].id;
+    if(from.value===to.value&&state.backups.length>1)to.value=state.backups.find(b=>b.id!==from.value)?.id||"";
+    button.disabled=state.backups.length<2;
+    if(state.backups.length<2)$("backupCompareResult").textContent="Create at least two backups to compare snapshots.";
+  }
+  async function compareSnapshots(){
+    const fromId=$("backupCompareFrom").value,toId=$("backupCompareTo").value;
+    if(!fromId||!toId||fromId===toId){notify("Choose two different backups to compare");return;}
+    const {data,error}=await db.from("psn_backups").select("id,name,snapshot,created_at").eq("user_id",state.user.id).in("id",[fromId,toId]);
+    if(error)throw error;
+    if(!data||data.length!==2)throw new Error("One or both backups could not be loaded.");
+    const ordered=[...data].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at));
+    const older=ordered[0],newer=ordered[1];
+    const beforeRows=Array.isArray(older.snapshot)?older.snapshot:[],afterRows=Array.isArray(newer.snapshot)?newer.snapshot:[];
+    const before=new Map(beforeRows.map(f=>[f.profile_id,f])),after=new Map(afterRows.map(f=>[f.profile_id,f]));
+    const added=[...after.keys()].filter(id=>!before.has(id));
+    const missing=[...before.keys()].filter(id=>!after.has(id));
+    const changed=[...before.keys()].filter(id=>{
+      if(!after.has(id))return false;
+      const a=before.get(id),b=after.get(id);
+      return (!!a.is_kept)!==!!b.is_kept||(a.note||"")!==(b.note||"")||JSON.stringify([...(a.tags||[])].sort())!==JSON.stringify([...(b.tags||[])].sort())||!!a.removed_at!==!!b.removed_at;
+    });
+    const label=f=>{const value=f?.online_id||f?.display_name||"";return /^\d{12,}$/.test(String(value))?"Username unavailable":String(value||"Unknown player");};
+    const list=(ids,map,kind)=>ids.length?'<ul class="backup-diff-list '+kind+'">'+ids.slice(0,30).map(id=>'<li>'+escapeHtml(label(map.get(id)))+'</li>').join("")+'</ul>'+(ids.length>30?'<small class="backup-diff-more">And '+(ids.length-30)+' more…</small>':""):'<p class="backup-diff-none">No changes</p>';
+    $("backupCompareResult").innerHTML='<div class="backup-diff-summary"><b>'+escapeHtml(older.name)+' → '+escapeHtml(newer.name)+'</b><span>'+dateLabel(older.created_at)+' to '+dateLabel(newer.created_at)+'</span></div><div class="backup-diff-grid"><section><b class="added-text">Added · '+added.length+'</b>'+list(added,after,"added")+'</section><section><b class="missing-text">Missing · '+missing.length+'</b>'+list(missing,before,"missing")+'</section><section><b class="changed-text">Organisation changed · '+changed.length+'</b>'+list(changed,after,"changed")+'</section></div>';
+  }
   async function deleteBackup(id){
     const backup=state.backups.find(b=>b.id===id);if(!backup)return;
     if(!confirm("Permanently delete the backup “"+backup.name+"”? This only deletes this saved snapshot. It does not change your PlayStation friends list."))return;
@@ -176,7 +210,7 @@
   $("bulkReviewBtn").addEventListener("click",async()=>{try{for(const f of state.friends.filter(f=>state.selected.has(f.profile_id)))await saveFriend(f,{is_kept:false});state.selected.clear();notify("Moved selected friends to review");}catch(e){notify(e.message);}});
   $("bulkRemoveBtn").addEventListener("click",removeSelected);$("stopRemoveBtn").addEventListener("click",()=>{state.stopRequested=true;$("stopRemoveBtn").textContent="Stopping…";$("stopRemoveBtn").disabled=true;});
   $("saveFriendBtn").addEventListener("click",async()=>{const f=state.friends.find(x=>x.profile_id===$("editProfileId").value);if(!f)return;const tags=$("tagsInput").value.split(",").map(t=>t.trim()).filter(Boolean).slice(0,20);try{await saveFriend(f,{note:$("noteInput").value.trim(),tags});friendModal.hide();notify("Friend details saved");}catch(e){notify(e.message);}});
-  $("backupQuickBtn").addEventListener("click",()=>createBackup());$("createBackupBtn").addEventListener("click",()=>{const name=prompt("Backup name","Manual backup");if(name)createBackup(name);});$("applyBackupRetention").addEventListener("click",()=>applyBackupRetention().catch(e=>notify("Cleanup failed: "+e.message)));$("backupRetention").addEventListener("change",()=>renderBackups());
+  $("compareSnapshotsBtn").addEventListener("click",()=>compareSnapshots().catch(e=>notify("Comparison failed: "+e.message)));  $("backupQuickBtn").addEventListener("click",()=>createBackup());$("createBackupBtn").addEventListener("click",()=>{const name=prompt("Backup name","Manual backup");if(name)createBackup(name);});$("applyBackupRetention").addEventListener("click",()=>applyBackupRetention().catch(e=>notify("Cleanup failed: "+e.message)));$("backupRetention").addEventListener("change",()=>renderBackups());
   $("importBackupBtn").addEventListener("click",()=>$("backupFileInput").click());$("backupFileInput").addEventListener("change",e=>{if(e.target.files[0])handleBackupImport(e.target.files[0]);e.target.value="";});
   $("saveSettingsBtn").addEventListener("click",saveSettings);$("disconnectBtn").addEventListener("click",removeConnection);
   $("exportCsvBtn").addEventListener("click",exportCsv);$("exportJsonBtn").addEventListener("click",exportJson);

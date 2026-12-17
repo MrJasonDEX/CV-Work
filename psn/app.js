@@ -55,18 +55,21 @@
   function renderSelection(){const visible=visibleFriends();const n=state.selected.size;$("selectedCount").textContent=n+" selected";["bulkKeepBtn","bulkReviewBtn","bulkRemoveBtn"].forEach(id=>$(id).disabled=!n||state.busy);$("selectAll").checked=visible.length>0&&visible.every(f=>state.selected.has(f.profile_id));$("selectAll").indeterminate=visible.some(f=>state.selected.has(f.profile_id))&&!$("selectAll").checked;}
   function renderBackups(){
     const host=$("backupList");host.replaceChildren();
-    const totalFriends=state.backups.reduce((sum,b)=>sum+(Number(b.friend_count)||0),0);
-    const oldest=state.backups.length?state.backups[state.backups.length-1]:null;
-    $("backupSummary").textContent=state.backups.length
-      ? state.backups.length+" saved snapshots · "+totalFriends.toLocaleString()+" friend records across snapshots · oldest "+dateLabel(oldest.created_at)
-      : "No saved snapshots yet. Create a backup before making significant changes.";
+    const backups=state.backups||[];
+    const totalFriends=backups.reduce((sum,b)=>sum+(Number(b.friend_count)||0),0);
+    const oldest=backups.length?backups[backups.length-1]:null;
+    const latest=backups[0]||null;
+    $("backupSummary").innerHTML=backups.length
+      ? '<div class="backup-summary-grid"><div class="backup-summary-stat"><span>Saved snapshots</span><strong>'+backups.length.toLocaleString()+'</strong></div><div class="backup-summary-stat"><span>Friend records saved</span><strong>'+totalFriends.toLocaleString()+'</strong></div><div class="backup-summary-stat"><span>Latest recovery point</span><strong class="backup-summary-date">'+escapeHtml(dateLabel(latest.created_at))+'</strong><small>'+escapeHtml(latest.name||"Untitled backup")+'</small></div><div class="backup-summary-stat"><span>History since</span><strong class="backup-summary-date">'+escapeHtml(dateLabel(oldest.created_at))+'</strong><small>Oldest saved snapshot</small></div></div>'
+      : '<div class="backup-empty-summary"><i class="bi bi-shield-check"></i><div><b>Your recovery history starts here</b><span>Create a snapshot before making significant changes. Backups preserve your saved friend details, notes, tags and Keep/Review choices.</span></div></div>';
     const retention=$("backupRetention"),keep=Number(retention.value||25);
-    $("applyBackupRetention").disabled=!state.backups.length||keep===0||state.backups.length<=keep;
-    if(!state.backups.length){host.innerHTML='<div class="empty-card">No backups yet. Create one before making changes to your list.</div>';return;}
-    state.backups.forEach(b=>{
+    $("applyBackupRetention").disabled=!backups.length||keep===0||backups.length<=keep;
+    if(!backups.length){host.innerHTML='<div class="empty-card"><i class="bi bi-archive"></i><br>No backups yet. Create your first snapshot to give your workspace a recovery point.</div>';return;}
+    backups.forEach((b,index)=>{
       const el=document.createElement("article");el.className="backup-card";
-      el.innerHTML='<div class="backup-icon"><i class="bi bi-archive"></i></div><div class="backup-info"><b>'+escapeHtml(b.name)+'</b><small>'+Number(b.friend_count||0).toLocaleString()+' friends · '+dateLabel(b.created_at)+'</small></div><div class="backup-actions"><button class="btn btn-sm btn-outline-soft compare-btn">Compare</button><button class="btn btn-sm btn-outline-soft restore-btn">Restore details</button><button class="btn btn-sm btn-outline-soft export-btn" title="Export" aria-label="Export backup"><i class="bi bi-download"></i></button><button class="btn btn-sm btn-danger-soft delete-btn" title="Delete backup" aria-label="Delete backup"><i class="bi bi-trash3"></i></button></div>';
-      el.querySelector(".compare-btn").addEventListener("click",()=>compareBackup(b.id));
+      const when=dateLabel(b.created_at);
+      el.innerHTML='<div class="backup-icon"><i class="bi bi-archive"></i></div><div class="backup-info"><div class="backup-name-line"><b>'+escapeHtml(b.name||"Untitled backup")+'</b>'+(index===0?'<span class="backup-latest">LATEST</span>':'')+'</div><small><span>'+Number(b.friend_count||0).toLocaleString()+' friends</span><span class="backup-dot">·</span><span>'+escapeHtml(when)+'</span></small><span class="backup-subline">Saved recovery point · '+escapeHtml(new Date(b.created_at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))+'</span></div><div class="backup-actions"><button class="btn btn-sm btn-outline-soft compare-btn"><i class="bi bi-arrows"></i><span>Compare</span></button><button class="btn btn-sm btn-outline-soft restore-btn"><i class="bi bi-arrow-counterclockwise"></i><span>Restore details</span></button><button class="btn btn-sm btn-outline-soft export-btn" title="Export" aria-label="Export backup"><i class="bi bi-download"></i></button><button class="btn btn-sm btn-danger-soft delete-btn" title="Delete backup" aria-label="Delete backup"><i class="bi bi-trash3"></i></button></div>';
+      el.querySelector(".compare-btn").addEventListener("click",()=>compareBackup(b.id).catch(e=>notify("Compare failed: "+e.message)));
       el.querySelector(".restore-btn").addEventListener("click",()=>restoreBackup(b.id).catch(e=>notify("Restore failed: "+e.message)));
       el.querySelector(".export-btn").addEventListener("click",()=>exportBackup(b.id).catch(e=>notify("Export failed: "+e.message)));
       el.querySelector(".delete-btn").addEventListener("click",()=>deleteBackup(b.id).catch(e=>notify("Delete failed: "+e.message)));
@@ -210,7 +213,7 @@
   $("bulkReviewBtn").addEventListener("click",async()=>{try{for(const f of state.friends.filter(f=>state.selected.has(f.profile_id)))await saveFriend(f,{is_kept:false});state.selected.clear();notify("Moved selected friends to review");}catch(e){notify(e.message);}});
   $("bulkRemoveBtn").addEventListener("click",removeSelected);$("stopRemoveBtn").addEventListener("click",()=>{state.stopRequested=true;$("stopRemoveBtn").textContent="Stopping…";$("stopRemoveBtn").disabled=true;});
   $("saveFriendBtn").addEventListener("click",async()=>{const f=state.friends.find(x=>x.profile_id===$("editProfileId").value);if(!f)return;const tags=$("tagsInput").value.split(",").map(t=>t.trim()).filter(Boolean).slice(0,20);try{await saveFriend(f,{note:$("noteInput").value.trim(),tags});friendModal.hide();notify("Friend details saved");}catch(e){notify(e.message);}});
-  $("compareSnapshotsBtn").addEventListener("click",()=>compareSnapshots().catch(e=>notify("Comparison failed: "+e.message)));  $("backupQuickBtn").addEventListener("click",()=>createBackup());$("createBackupBtn").addEventListener("click",()=>{const name=prompt("Backup name","Manual backup");if(name)createBackup(name);});$("applyBackupRetention").addEventListener("click",()=>applyBackupRetention().catch(e=>notify("Cleanup failed: "+e.message)));$("backupRetention").addEventListener("change",()=>renderBackups());
+  $("compareSnapshotsBtn").addEventListener("click",()=>compareSnapshots().catch(e=>notify("Comparison failed: "+e.message)));  $("backupQuickBtn").addEventListener("click",()=>createBackup());$("createBackupBtn").addEventListener("click",()=>createBackup("Manual backup · "+new Date().toLocaleString()));$("applyBackupRetention").addEventListener("click",()=>applyBackupRetention().catch(e=>notify("Cleanup failed: "+e.message)));$("backupRetention").addEventListener("change",()=>renderBackups());
   $("importBackupBtn").addEventListener("click",()=>$("backupFileInput").click());$("backupFileInput").addEventListener("change",e=>{if(e.target.files[0])handleBackupImport(e.target.files[0]);e.target.value="";});
   $("saveSettingsBtn").addEventListener("click",saveSettings);$("disconnectBtn").addEventListener("click",removeConnection);
   $("exportCsvBtn").addEventListener("click",exportCsv);$("exportJsonBtn").addEventListener("click",exportJson);

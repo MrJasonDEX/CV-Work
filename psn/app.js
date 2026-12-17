@@ -159,7 +159,7 @@
       const recent=state.games.filter(g=>g.lastPlayedDateTime).sort((a,b)=>new Date(b.lastPlayedDateTime)-new Date(a.lastPlayedDateTime))[0];
       $("gameRecent").textContent=recent?.name||"—";
       $("gamePlatforms").textContent=[...new Set(state.games.map(g=>g.category).filter(Boolean))].map(x=>x==="ps5_native_game"?"PS5":x==="ps4_game"?"PS4":x==="pspc_game"?"PC":x).join(" · ")||"—";
-      renderGames();notify("Loaded "+state.games.length+" games from PlayStation");
+      renderGames();updateDashboardProgress();notify("Loaded "+state.games.length+" games from PlayStation");
     }catch(error){notify(error.message);}
     finally{button.disabled=false;button.innerHTML='<i class="bi bi-arrow-repeat"></i> Load game library';}
   }
@@ -186,6 +186,7 @@
     const totals=[["Platinum",earned.platinum??earned.earnedTrophies?.platinum??0,"platinum"],["Gold",earned.gold??earned.earnedTrophies?.gold??0,"gold"],["Silver",earned.silver??earned.earnedTrophies?.silver??0,"silver"],["Bronze",earned.bronze??earned.earnedTrophies?.bronze??0,"bronze"]];
     const level=profile.trophySummary?.level??profile.trophySummary?.levelProgress??null;
     $("profileTrophySummary").innerHTML='<div class="trophy-level"><b>'+escapeHtml(level??"—")+'</b><span>Trophy level</span></div><div class="trophy-count-grid">'+totals.map(([label,count,kind])=>'<div class="trophy-count '+kind+'"><b>'+Number(count||0).toLocaleString()+'</b><span>'+label+'</span></div>').join("")+'</div>';
+    updateDashboardProgress();
   }
   function updateBioPreview(){
     const value=$("aboutMeEditor").value||"";
@@ -261,13 +262,14 @@
   $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("emailInput").value.trim();if(!email.includes("@")){$("authMessage").textContent="Enter the email address on your account first. Password reset cannot be sent to a username.";return;}const button=$("forgotPasswordBtn");button.disabled=true;$("authMessage").textContent="Sending password reset email…";try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;$("authMessage").textContent="If an account exists for that address, a password reset email has been sent.";}catch(error){$("authMessage").textContent=error.message||"Could not send the reset email.";}finally{button.disabled=false;}});
 
   $("adminNav").addEventListener("click",()=>{if(["owner","admin","staff"].includes(state.role))renderAdmin();});
-  $("adminRefresh").addEventListener("click",renderAdmin);\n  document.querySelectorAll("[data-go-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.goView)));\n  document.querySelectorAll("[data-connect-psn]").forEach(button=>button.addEventListener("click",()=>connectModal.show()));
+  $("adminRefresh").addEventListener("click",renderAdmin);
+  document.querySelectorAll("[data-go-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.goView)));\n  document.querySelectorAll("[data-connect-psn]").forEach(button=>button.addEventListener("click",()=>connectModal.show()));
   $("adminMemberSearch").addEventListener("input",renderAdminRows);
   $("adminRoleFilter").addEventListener("change",renderAdminRows);
   $("adminMembers").addEventListener("click",async e=>{const button=e.target.closest("[data-save-role]");if(!button)return;const userId=button.dataset.saveRole;const select=$("adminMembers").querySelector('[data-user="'+CSS.escape(userId)+'"]');if(!select)return;button.disabled=true;try{await adminApi("set_role",{user_id:userId,role:select.value});notify("Member role updated");await renderAdmin();}catch(error){notify(error.message);}finally{button.disabled=false;}});
   $("xboxGamertag").addEventListener("input",()=>{$("xboxPreviewName").textContent=$("xboxGamertag").value.trim()||"YourGamertag";});
   $("xboxBio").addEventListener("input",()=>{$("xboxPreviewBio").textContent=$("xboxBio").value.trim()||"Your gaming bio appears here.";});
-  $("copyXboxCard").addEventListener("click",async()=>{const tag=$("xboxGamertag").value.trim();if(!tag){notify("Add your Xbox gamertag first.");$("xboxGamertag").focus();return;}const card="XBOX PLAYER CARD\n"+tag+"\n"+$("xboxBio").value.trim()+"\nPLAYERBASE MEMBER";try{await navigator.clipboard.writeText(card);state.xboxCardCreated=true;updateDashboardProgress();notify("Gamer card copied.");}catch(e){notify("Clipboard access unavailable in this browser.");}});
+  $("copyXboxCard").addEventListener("click",async()=>{const tag=$("xboxGamertag").value.trim();if(!tag){notify("Add your Xbox gamertag first.");$("xboxGamertag").focus();return;}const card="XBOX PLAYER CARD\n"+tag+"\n"+$("xboxBio").value.trim()+"\nPLAYERBASE MEMBER";state.xboxCardCreated=true;updateDashboardProgress();try{await navigator.clipboard.writeText(card);notify("Gamer card copied.");}catch(e){notify("Clipboard access unavailable in this browser.");}});
   $("deleteAccountBtn").addEventListener("click",async()=>{if(!confirm("Permanently delete your Playerbase account and all saved workspace data? This cannot be undone."))return;const typed=prompt('Type DELETE to confirm permanent account deletion:');if(typed!=="DELETE")return;const button=$("deleteAccountBtn");button.disabled=true;button.textContent="Deleting account…";try{const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error("Please sign in again before deleting your account.");const response=await fetch(SUPABASE_URL+"/functions/v1/psn-account",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:JSON.stringify({confirm:"DELETE"})});const result=await response.json().catch(()=>({error:"Unreadable response"}));if(!response.ok)throw new Error(result.error||"Account deletion failed.");notify("Account and saved workspace data deleted.");await db.auth.signOut({scope:"local"});}catch(error){notify(error.message||"Account deletion failed.");button.disabled=false;button.innerHTML='<i class="bi bi-trash3"></i> Delete my account';}});
   $("signOutBtn").addEventListener("click",async()=>{state.npsso=null;state.connected=false;state.selected.clear();await db.auth.signOut();});
   $("connectBtn").addEventListener("click",()=>state.connected?syncFriends():connectModal.show());$("connectPromptBtn").addEventListener("click",()=>connectModal.show());$("settingsConnectBtn").addEventListener("click",()=>connectModal.show());$("saveConnectionBtn").addEventListener("click",connect);$("syncBtn").addEventListener("click",syncFriends);

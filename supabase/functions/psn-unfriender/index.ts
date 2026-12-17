@@ -238,20 +238,27 @@ async function record(
 
 async function sync(userId: string, npsso: string) {
   const jwt = await accessToken(npsso);
-  const ids = await getFriends(jwt);
+  const friends = await getFriends(jwt);
+  const ids = friends.map((friend: any) => friend.accountId);
   const profiles = await getProfiles(jwt, ids);
-  const byId = new Map(profiles.map((profile) => [profile.accountId, profile]));
+  const byId = new Map(profiles.map((profile: any) => [
+    String(profile.accountId || profile.accountID || profile.profileId || profile.id || ""),
+    profile.profile || profile,
+  ]));
   const now = new Date().toISOString();
 
-  const rows = ids.map((id) => {
+  const rows = friends.map((friend: any) => {
+    const id = friend.accountId;
     const profile = byId.get(id) || {};
+    const onlineId = profile.onlineId || profile.onlineID ||
+      profile.online_id || friend.onlineId || id;
     const avatar = profile.avatars?.[0]?.url ||
-      profile.avatarUrls?.[0]?.url || null;
+      profile.avatarUrls?.[0]?.url || profile.avatarUrl || null;
     return {
       user_id: userId,
       profile_id: id,
-      online_id: profile.onlineId || id,
-      display_name: profile.onlineId || id,
+      online_id: onlineId,
+      display_name: onlineId,
       avatar_url: avatar,
       last_seen_at: now,
       removed_at: null,

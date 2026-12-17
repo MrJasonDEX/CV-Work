@@ -53,7 +53,7 @@
     if(!client){setStatus('The enquiry service is temporarily unavailable. Please email jasongillam6@gmail.com.','is-error');return;}
     const last=Number(sessionStorage.getItem('cv_enquiry_last')||0);
     if(Date.now()-last<30000){setStatus('Please wait a moment before sending another enquiry.','is-error');return;}
-    const button=form.querySelector('button[type="submit]');
+    const button=form.querySelector('button[type="submit"]');
     button.disabled=true;setStatus('Sending your enquiry…');
     try{
       const payload={name:values.name.trim(),email:values.email.trim(),organisation:values.organisation.trim()||null,opportunity_type:values.opportunity_type,message:values.message.trim()};

@@ -3,7 +3,7 @@ import { getRuntimeConfig } from "./core/config.js";
 
 window.__TAVERNSTACK_STARTED__ = true;
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=ts-p38").catch(error => console.warn("TavernStack offline shell registration failed:", error)));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=ts-p39").catch(error => console.warn("TavernStack offline shell registration failed:", error)));
 }
 const root = document.querySelector("#app");
 

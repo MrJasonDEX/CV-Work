@@ -4,11 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090811">
-<meta name="description" content="NEXORA - Free everyday tools, calculators, live information and hospitality resources.">
+<meta name="theme-color" content="#090a0c">
+<meta name="description" content="NEXORA by Jason Gillan — useful everyday tools, calculators and practical resources.">
 <meta name="keywords" content="free tools, calculators, pub toolkit, currency converter, weather, NEXORA">
-<meta name="author" content="NEXORA">
-<title>NEXORA — Tools for Everyday Life</title>
+<meta name="author" content="Jason Gillan">
+<title>NEXORA® — Everyday tools, made useful | Jason Gillan</title>
 
 <!-- Google Font -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,15 +26,15 @@
 
 <style>
 :root {
-    --bg: #090811;
-    --surface: #12101e;
-    --surface2: #191629;
-    --purple: #8b5cf6;
-    --purple2: #a78bfa;
-    --pink: #d946ef;
-    --text: #f5f3ff;
-    --muted: #a5a0b8;
-    --border: rgba(255,255,255,.09);
+    --bg: #090a0c;
+    --surface: #111318;
+    --surface2: #171a20;
+    --purple: #c8f36a;
+    --purple2: #c8f36a;
+    --pink: #7c9cff;
+    --text: #f4f5f7;
+    --muted: #9da3ad;
+    --border: rgba(255,255,255,.10);
     --success: #34d399;
     --danger: #fb7185;
 }
@@ -96,8 +96,8 @@ a {
     position: relative;
     overflow: hidden;
     background:
-        radial-gradient(ellipse at 80% 30%, rgba(139,92,246,.22), transparent 45%),
-        radial-gradient(ellipse at 15% 80%, rgba(217,70,239,.12), transparent 40%);
+        radial-gradient(ellipse at 80% 30%, rgba(124,156,255,.13), transparent 45%),
+        radial-gradient(ellipse at 15% 80%, rgba(200,243,106,.08), transparent 40%);
 }
 
 .hero-content {
@@ -108,8 +108,8 @@ a {
 .hero-label {
     display: inline-block;
     padding: 8px 14px;
-    border: 1px solid rgba(167,139,250,.35);
-    background: rgba(139,92,246,.1);
+    border: 1px solid rgba(200,243,106,.30);
+    background: rgba(200,243,106,.08);
     color: var(--purple2);
     border-radius: 30px;
     font-size: .8rem;
@@ -124,7 +124,7 @@ a {
 }
 
 .gradient-text {
-    background: linear-gradient(100deg, #a78bfa, #d946ef);
+    background: linear-gradient(100deg, #c8f36a, #7c9cff);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -150,18 +150,18 @@ a {
 .btn-purple:hover {
     color: white;
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(139,92,246,.25);
+    box-shadow: 0 8px 25px rgba(200,243,106,.18);
 }
 
 .btn-outline-purple {
     color: var(--purple2);
-    border: 1px solid rgba(167,139,250,.4);
+    border: 1px solid rgba(200,243,106,.38);
     border-radius: 10px;
     padding: 11px 20px;
 }
 
 .btn-outline-purple:hover {
-    background: rgba(139,92,246,.15);
+    background: rgba(200,243,106,.10);
     color: white;
 }
 
@@ -213,7 +213,7 @@ a {
     justify-content: center;
     border-radius: 13px;
     color: var(--purple2);
-    background: rgba(139,92,246,.15);
+    background: rgba(200,243,106,.10);
     font-size: 1.2rem;
     margin-bottom: 18px;
 }
@@ -260,7 +260,7 @@ a {
     background: #0d0b17;
     color: white;
     border-color: var(--purple);
-    box-shadow: 0 0 0 .2rem rgba(139,92,246,.15);
+    box-shadow: 0 0 0 .2rem rgba(200,243,106,.10);
 }
 
 .form-control::placeholder {
@@ -268,13 +268,13 @@ a {
 }
 
 .form-select option {
-    background: #12101e;
+    background: #111318;
     color: white;
 }
 
 .result-box {
-    background: rgba(139,92,246,.1);
-    border: 1px solid rgba(139,92,246,.2);
+    background: rgba(200,243,106,.08);
+    border: 1px solid rgba(200,243,106,.10);
     padding: 15px;
     border-radius: 10px;
     margin-top: 15px;
@@ -298,7 +298,7 @@ a {
 
 .live-card {
     background:
-        radial-gradient(circle at 100% 0%, rgba(139,92,246,.2), transparent 50%),
+        radial-gradient(circle at 100% 0%, rgba(200,243,106,.10), transparent 50%),
         var(--surface);
     border: 1px solid var(--border);
     border-radius: 18px;
@@ -377,8 +377,8 @@ a {
 
 .notice {
     color: var(--muted);
-    background: rgba(139,92,246,.08);
-    border: 1px solid rgba(139,92,246,.18);
+    background: rgba(200,243,106,.06);
+    border: 1px solid rgba(200,243,106,.15);
     padding: 13px;
     border-radius: 10px;
     font-size: .82rem;
@@ -415,7 +415,7 @@ footer p {
     right: 20px;
     z-index: 9999;
     background: #211b36;
-    border: 1px solid rgba(167,139,250,.4);
+    border: 1px solid rgba(200,243,106,.38);
     color: white;
     padding: 14px 18px;
     border-radius: 10px;
@@ -441,6 +441,24 @@ footer p {
         padding: 19px;
     }
 }
+
+/* JG / NEXORA brand alignment */
+.jg-mark{width:34px;height:34px;display:inline-grid;place-items:center;border:1px solid var(--success);color:var(--success);font-size:.72rem;font-weight:800;letter-spacing:-.04em}
+.navbar-brand{font-size:1.25rem;letter-spacing:1.5px}
+.nav-link{font-size:.78rem;letter-spacing:.04em}
+.hero-label{border-radius:3px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.btn-purple{border-radius:3px;color:#10130b;font-weight:800;letter-spacing:.04em}
+.btn-purple:hover{color:#10130b;box-shadow:0 8px 25px rgba(200,243,106,.15)}
+.btn-outline-purple{border-radius:3px;color:var(--success);border-color:rgba(200,243,106,.4)}
+.btn-outline-purple:hover{background:rgba(200,243,106,.09);color:#fff}
+.tool-card,.panel,.live-card,.deal-card{border-radius:5px}
+.tool-card:hover,.deal-card:hover{border-color:rgba(200,243,106,.45)}
+.tool-icon{border-radius:4px;color:var(--success);background:rgba(200,243,106,.09)}
+.result-box{border-radius:4px;background:rgba(200,243,106,.06);border-color:rgba(200,243,106,.18)}
+.result-value,.weather-icon{color:var(--success)}
+.ad-slot{border-radius:4px}
+@media(max-width:767px){.navbar-brand{font-size:1.1rem}.jg-mark{width:31px;height:31px}}
+
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2933050912535082" crossorigin="anonymous"></script>
 </head>
@@ -450,7 +468,7 @@ footer p {
 <!-- NAVIGATION -->
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
 <div class="container">
-<a class="navbar-brand" href="#home">NE<span class="brand-x">X</span>ORA</a>
+<a class="navbar-brand d-flex align-items-center gap-2" href="#home"><span class="jg-mark">JG</span><span>NE<span class="brand-x">X</span>ORA</span></a>
 
 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
 <span class="navbar-toggler-icon"></span>
@@ -458,6 +476,8 @@ footer p {
 
 <div class="collapse navbar-collapse" id="mainNav">
 <ul class="navbar-nav ms-auto align-items-lg-center">
+<li class="nav-item"><a class="nav-link" href="index.html">Jason Gillan</a></li>
+<li class="nav-item"><a class="nav-link" href="portfolio.html">Portfolio &amp; CV</a></li>
 <li class="nav-item"><a class="nav-link" href="#tools">Tools</a></li>
 <li class="nav-item"><a class="nav-link" href="#live">Live data</a></li>
 <li class="nav-item"><a class="nav-link" href="#pubtoolkit">PubToolkit</a></li>
@@ -473,11 +493,11 @@ footer p {
 <!-- HERO -->
 <header class="hero" id="home">
 <div class="container hero-content">
-<div class="hero-label"><i class="fa-solid fa-bolt me-2"></i>YOUR EVERYDAY DIGITAL TOOLKIT</div>
-<h1>Make life a little<br><span class="gradient-text">easier.</span></h1>
+<div class="hero-label"><i class="fa-solid fa-bolt me-2"></i>AN INDEPENDENT PROJECT BY JASON GILLAN</div>
+<h1>Useful tools.<br><span class="gradient-text">Less hassle.</span></h1>
 <p>
-Useful tools, live information and practical resources, all in one place.
-No complicated sign-ups. No unnecessary clutter.
+A growing collection of free, practical digital tools for everyday tasks, work and hospitality.
+Straightforward to use. Built to solve real little problems.
 </p>
 <div class="d-flex flex-wrap gap-3 mt-4">
 <a href="#tools" class="btn btn-purple">Explore the tools <i class="fa-solid fa-arrow-right ms-2"></i></a>
@@ -988,7 +1008,7 @@ No complicated sign-ups. No unnecessary clutter.
 
 <div class="d-flex flex-wrap justify-content-between gap-2 small-note">
 <span>© <span id="year"></span> NEXORA. All rights reserved.</span>
-<span>Built for everyday life.</span>
+<span>INDEPENDENTLY BUILT BY JASON GILLAN · <a href="index.html">MAIN SITE ↗</a></span>
 </div>
 </div>
 </footer>
@@ -1617,11 +1637,11 @@ function createExampleChart() {
             datasets: [{
                 data: [80, 10, 10],
                 backgroundColor: [
-                    "#8b5cf6",
-                    "#d946ef",
+                    "#c8f36a",
+                    "#7c9cff",
                     "#34d399"
                 ],
-                borderColor: "#12101e",
+                borderColor: "#111318",
                 borderWidth: 4,
                 hoverOffset: 8
             }]

@@ -36,3 +36,10 @@
 .cv-tailored-downloads button{border:0;border-bottom:1px solid rgba(215,255,100,.35);background:transparent;color:var(--lime);padding:5px 0;font:600 9px var(--font);letter-spacing:.08em;cursor:pointer}
 .cv-tailored-downloads button:hover{border-color:var(--lime);color:#fff}
 @media(max-width:650px){.cv-tailored-downloads{gap:12px}.cv-tailored-downloads>span{width:100%}}
+
+
+/* Project case-study entry point — additive to the existing portfolio design. */
+.project-showcase-cta{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;margin-top:34px;padding:22px 24px;border:1px solid rgba(215,255,100,.22);background:rgba(215,255,100,.035)}
+.project-showcase-cta p{font-size:12px;line-height:1.6;color:var(--muted)}
+.project-showcase-cta .project-link{margin:0}
+@media(max-width:650px){.project-showcase-cta{align-items:flex-start;flex-direction:column}}

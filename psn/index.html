@@ -51,6 +51,7 @@
       <a class="brand" href="./"><span class="brand-icon"><i class="bi bi-controller"></i></span><span><b>PSN</b><small>UNFRIENDER</small></span></a>
       <div class="side-label">WORKSPACE</div>
       <button class="side-link active" data-view="friends"><i class="bi bi-people"></i> Friends <span id="navFriendCount" class="side-count">0</span></button>
+      <button class="side-link" data-view="profile"><i class="bi bi-person-badge"></i> Profile Studio</button>
       <button class="side-link" data-view="insights"><i class="bi bi-graph-up-arrow"></i> Insights</button>
       <button class="side-link" data-view="activity"><i class="bi bi-clock-history"></i> Activity</button>
       <div class="side-label side-label-bottom">PREFERENCES</div>
@@ -69,6 +70,35 @@
         <div class="top-actions"><span class="secure-pill"><i class="bi bi-shield-check"></i> PRIVATE SESSION</span><button id="themeBtn" class="icon-btn" title="Toggle theme"><i class="bi bi-sun"></i></button></div>
       </header>
 
+      <section id="view-profile" class="view-panel d-none">
+        <div class="page-heading"><div><div class="eyebrow">PLAYSTATION IDENTITY</div><h2>Your profile, <span>your style.</span></h2><p class="muted">Explore your public PSN profile and create an About Me bio that sounds like you.</p></div><div class="heading-actions"><button id="loadProfileBtn" class="btn btn-accent"><i class="bi bi-arrow-repeat"></i> Load PSN profile</button></div></div>
+        <div id="profileConnectPrompt" class="connect-banner"><div class="connect-symbol"><i class="bi bi-playstation"></i></div><div><b>Connect your PlayStation account</b><p>Connect to load your profile details, avatar and trophy summary.</p></div><button class="btn btn-accent" id="profileConnectBtn">Connect PSN</button></div>
+        <div id="psnProfileCard" class="profile-studio-hero d-none">
+          <div class="profile-studio-avatar" id="psnProfileAvatar"><i class="bi bi-person"></i></div>
+          <div class="profile-studio-identity"><div class="eyebrow">YOUR PLAYSTATION PROFILE</div><h3 id="psnProfileName">—</h3><p id="psnProfileAbout" class="profile-about-preview">No About Me text set.</p><div class="profile-studio-meta" id="psnProfileMeta"></div></div>
+          <div class="profile-studio-actions"><span class="profile-loaded" id="profileLoadedAt">Not loaded</span><a class="btn btn-outline-soft btn-sm" href="https://www.playstation.com/en-gb/" target="_blank" rel="noopener">PlayStation <i class="bi bi-box-arrow-up-right"></i></a></div>
+        </div>
+        <div class="profile-studio-grid">
+          <article class="profile-tool-card profile-bio-card">
+            <div class="profile-tool-heading"><span class="profile-tool-icon"><i class="bi bi-pencil-square"></i></span><div><b>About Me editor</b><small>Write, style and preview your PSN introduction.</small></div></div>
+            <label class="form-label mt-4" for="aboutMeEditor">Your About Me</label>
+            <textarea id="aboutMeEditor" class="form-control bio-editor" rows="5" maxlength="140" placeholder="A little introduction, your favourite games or your gaming motto…"></textarea>
+            <div class="bio-editor-footer"><span id="aboutMeCount">0 / 140</span><span>Draft saved in this browser</span></div>
+            <div class="bio-preview-wrap"><small>PROFILE PREVIEW</small><div id="aboutMePreview" class="bio-preview">Your introduction will appear here.</div></div>
+            <div class="bio-actions"><button id="copyAboutMeBtn" class="btn btn-accent"><i class="bi bi-copy"></i> Copy bio</button><button id="useCurrentBioBtn" class="btn btn-outline-soft">Restore current bio</button><button id="clearAboutMeBtn" class="btn btn-outline-soft">Clear</button></div>
+            <div class="profile-tool-note"><i class="bi bi-info-circle"></i> This editor prepares and copies your bio. PlayStation does not expose a verified profile-bio write operation to this app, so paste it into your profile settings to publish it.</div>
+          </article>
+          <article class="profile-tool-card">
+            <div class="profile-tool-heading"><span class="profile-tool-icon"><i class="bi bi-images"></i></span><div><b>Avatar gallery</b><small>Browse the avatar images returned by your PSN profile.</small></div></div>
+            <div id="avatarGallery" class="avatar-gallery"><div class="profile-empty">Load your profile to see available avatar images.</div></div>
+            <div class="profile-tool-note"><i class="bi bi-lock"></i> This shows profile avatar images, not a catalogue of every purchasable or legacy PlayStation avatar.</div>
+          </article>
+          <article class="profile-tool-card profile-trophy-card">
+            <div class="profile-tool-heading"><span class="profile-tool-icon"><i class="bi bi-trophy"></i></span><div><b>Trophy snapshot</b><small>Your current public trophy totals, when Sony provides them.</small></div></div>
+            <div id="profileTrophySummary" class="profile-trophy-summary"><div class="profile-empty">Trophy information will appear after your profile loads.</div></div>
+          </article>
+        </div>
+      </section>
       <section id="view-friends" class="view-panel">
         <div class="page-heading">
           <div><div class="eyebrow">FRIEND MANAGEMENT</div><h2>Your friends, <span>your call.</span></h2><p class="muted">Review your list, protect the people who matter and clear out the rest.</p></div>

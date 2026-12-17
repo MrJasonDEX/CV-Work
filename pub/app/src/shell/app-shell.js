@@ -106,7 +106,8 @@ export async function renderApp(root, context) {
   const venue = availableVenues.find(item => item.id === storedVenueId) || availableVenues[0] || null;
   if (venue && venue.id !== storedVenueId) localStorage.setItem(venueStorageKey, venue.id);
 
-  const { data: platformAdmin } = await client.from("platform_admins").select("user_id").eq("user_id",session.user.id).eq("active",true).maybeSingle();
+  const { data: platformAdmin, error: platformAdminError } = await client.from("platform_admins").select("user_id").eq("user_id",session.user.id).eq("active",true).maybeSingle();
+  if (platformAdminError) throw platformAdminError;
   const visibleNav = [...nav];
   if (platformAdmin) visibleNav.push({ path: "/platform", label: "Platform admin", icon: "bi-shield-lock" });
   if (["owner","admin","manager"].includes(membership.role)) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
@@ -127,7 +128,13 @@ export async function renderApp(root, context) {
     ["/calendar", { title: "Events & briefings", description: "Plan events, supplier deliveries and public holidays.", render: container => renderCalendarPage(container, client, membership.company_id, venue, session.user) }],
     ["/notifications", { title: "Notifications", description: "Your venue alerts and personal preferences.", render: container => renderNotificationsPage(container, client, membership.company_id, venue, session.user) }],
     ["/menu-admin", { title: "QR menu", description: "Publish your guest-facing menu.", render: container => renderPublicMenuAdminPage(container, client, membership.company_id, venue, session.user, membership.role) }],
-    ["/platform", { title: "Platform admin", description: "Manage TavernStack companies and access requests.", render: container => renderPlatformAdminPage(container, client, session.user) }]
+    ["/platform", { title: "Platform admin", description: "Manage TavernStack companies and access requests.", render: container => {
+      if (!platformAdmin) {
+        container.innerHTML = '<section class="ts-access-denied" role="alert"><h2>Access restricted</h2><p>This area is only available to authorised TavernStack platform administrators.</p></section>';
+        return;
+      }
+      renderPlatformAdminPage(container, client, session.user);
+    } }]
   ];
   pages.forEach(([path, definition]) => registerRoute(path, definition));
   let currentPath = location.hash.slice(1) || "/dashboard";
@@ -245,7 +252,8 @@ export async function renderApp(root, context) {
       renderInvitationPage(root, client, session.user, nextHash.split("/")[2] || "");
       return;
     }
-    currentPath = nextHash;
+    currentPath = getRoute(nextHash) ? nextHash : "/dashboard";
+    if (currentPath !== nextHash) location.hash = currentPath;
     paint();
   });
   paint();

@@ -15,6 +15,6 @@ export async function listCachedStocktakes(companyId,venueId){const db=await off
 
 export async function clearOfflineStocktakeData(){
  if(!window.Dexie)return;
+ if(dbPromise){try{const db=await dbPromise;db.close();}catch{}dbPromise=undefined;}
  await window.Dexie.delete(DB_NAME);
- dbPromise=undefined;
 }

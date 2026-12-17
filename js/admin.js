@@ -40,6 +40,12 @@ async function addItem(){const result=await db.from(configs[active].table).inser
 async function toggleItem(id){const row=rows.find(r=>r.id===id);const result=await db.from(configs[active].table).update({is_published:!row.is_published}).eq('id',id);if(result.error)notice(result.error.message,'error');else await renderTab();}
 async function deleteItem(id){if(!confirm('Delete this item from your CV?'))return;const result=await db.from(configs[active].table).delete().eq('id',id);if(result.error)notice(result.error.message,'error');else await renderTab();}
 
+function csvDownload(filename, rows){
+  const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+}
 async function renderAnalytics(){
   $('#editorTitle').textContent='Website analytics';
   $('#editorDescription').textContent='Privacy-conscious event totals. No names, email addresses, full referrer URLs, IP addresses or cross-site tracking are stored.';
@@ -49,18 +55,48 @@ async function renderAnalytics(){
     db.from('cv_enquiries').select('id',{count:'exact',head:true})
   ]);
   if(events.error){$('#editorList').innerHTML='';notice(events.error.message,'error');return;}
-  const data=events.data||[],count=name=>data.filter(e=>e.event_name===name).length;
-  const cards=[['Page views',count('page_view')],['Section views',count('section_view')],['Project views',count('project_view')],['CV downloads',count('cv_download')],['Project clicks',count('project_click')],['Contact clicks',count('contact_click')],['Enquiries',enquiries.count??0]];
-  const topCounts=key=>{const map=new Map();data.forEach(row=>{const value=row[key];if(value)map.set(value,(map.get(value)||0)+1);});return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);};
-  const sections=topCounts('page_path').filter(([path])=>path.includes('#')&&!path.includes('#project:'));
-  const projects=topCounts('page_path').filter(([path])=>path.includes('#project:'));
-  const referrers=topCounts('referrer_domain');
-  const list=(items,empty)=>items.length?items.map(([label,total])=>'<div class="admin-row"><div><strong>'+esc(label.split('#').pop().replace('project:','').replaceAll('-',' '))+'</strong></div><strong>'+total+'</strong></div>').join(''):'<div class="admin-notice">'+empty+'</div>';
-  $('#editorList').innerHTML='<div class="analytics-cards">'+cards.map(([label,value])=>'<div class="analytics-card"><small>'+esc(label)+'</small><strong>'+value.toLocaleString()+'</strong></div>').join('')+'</div><div class="admin-grid"><div class="admin-panel"><h3>Most viewed sections</h3><div class="admin-list">'+list(sections,'Section view data will appear as visitors explore the site.')+'</div></div><div class="admin-panel"><h3>Most viewed projects</h3><div class="admin-list">'+list(projects,'Project view data will appear as visitors explore the work.')+'</div></div><div class="admin-panel"><h3>Referring domains</h3><div class="admin-list">'+(referrers.map(([domain,total])=>'<div class="admin-row"><strong>'+esc(domain)+'</strong><strong>'+total+'</strong></div>').join('')||'<div class="admin-notice">No referrer domains recorded yet.</div>')+'</div></div></div><div class="admin-panel"><h3>Recent activity</h3><p>Latest recorded events, up to 5,000 entries.</p><div class="admin-list">'+(data.slice(0,35).map(e=>'<div class="admin-row"><div><strong>'+esc(e.event_name.replaceAll('_',' '))+'</strong><small>'+esc(e.page_path)+' · '+new Date(e.created_at).toLocaleString()+'</small></div></div>').join('')||'<div class="admin-notice">No website events recorded yet. Visit the public website to start collecting anonymous totals.</div>')+'</div></div>';
+  const all=events.data||[];
+  const draw=range=>{
+    const cutoff=range==='all'?0:Date.now()-Number(range)*86400000;
+    const data=all.filter(e=>!cutoff||new Date(e.created_at).getTime()>=cutoff);
+    const count=name=>data.filter(e=>e.event_name===name).length;
+    const cards=[['Page views',count('page_view')],['Section views',count('section_view')],['Project views',count('project_view')],['CV downloads',count('cv_download')],['Project clicks',count('project_click')],['Contact clicks',count('contact_click')],['Enquiries',enquiries.count??0]];
+    const topCounts=key=>{const map=new Map();data.forEach(row=>{const value=row[key];if(value)map.set(value,(map.get(value)||0)+1);});return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);};
+    const sections=topCounts('page_path').filter(([path])=>path.includes('#')&&!path.includes('#project:'));
+    const projects=topCounts('page_path').filter(([path])=>path.includes('#project:'));
+    const referrers=topCounts('referrer_domain');
+    const list=(items,empty)=>items.length?items.map(([label,total])=>'<div class="admin-row"><div><strong>'+esc(label.split('#').pop().replace('project:','').replaceAll('-',' '))+'</strong></div><strong>'+total+'</strong></div>').join(''):'<div class="admin-notice">'+empty+'</div>';
+    $('#editorList').innerHTML='<div class="analytics-toolbar"><div class="analytics-range" role="group" aria-label="Analytics date range">'+[['7','7 DAYS'],['30','30 DAYS'],['90','90 DAYS'],['all','ALL TIME']].map(([value,label])=>'<button type="button" class="admin-tab '+(range===value?'active':'')+'" data-range="'+value+'">'+label+'</button>').join('')+'</div><button type="button" class="admin-button" id="exportAnalytics">EXPORT CSV ↓</button></div><p class="admin-status">Showing '+data.length.toLocaleString()+' events'+(range==='all'?'':' from the last '+range+' days')+'. Event history is capped at the latest 5,000 records.</p><div class="analytics-cards">'+cards.map(([label,value])=>'<div class="analytics-card"><small>'+esc(label)+'</small><strong>'+value.toLocaleString()+'</strong></div>').join('')+'</div><div class="admin-grid"><div class="admin-panel"><h3>Most viewed sections</h3><div class="admin-list">'+list(sections,'Section view data will appear as visitors explore the site.')+'</div></div><div class="admin-panel"><h3>Most viewed projects</h3><div class="admin-list">'+list(projects,'Project view data will appear as visitors explore the work.')+'</div></div><div class="admin-panel"><h3>Referring domains</h3><div class="admin-list">'+(referrers.map(([domain,total])=>'<div class="admin-row"><strong>'+esc(domain)+'</strong><strong>'+total+'</strong></div>').join('')||'<div class="admin-notice">No referrer domains recorded yet.</div>')+'</div></div></div><div class="admin-panel"><h3>Recent activity</h3><div class="admin-list">'+(data.slice(0,35).map(e=>'<div class="admin-row"><div><strong>'+esc(e.event_name.replaceAll('_',' '))+'</strong><small>'+esc(e.page_path)+' · '+new Date(e.created_at).toLocaleString()+'</small></div></div>').join('')||'<div class="admin-notice">No website events recorded yet. Visit the public website to start collecting anonymous totals.</div>')+'</div></div>';
+    $('#editorList').querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>draw(button.dataset.range)));
+    $('#exportAnalytics').onclick=()=>csvDownload('jason-gillan-portfolio-analytics.csv',[['Event','Page path','Referrer domain','Date'],...data.map(e=>[e.event_name,e.page_path,e.referrer_domain,e.created_at])]);
+  };
+  draw('30');
   notice('Analytics loaded. Event history is limited to the latest 5,000 records.','success');
 }
-
-async function renderEnquiries(){const {data,error}=await db.from('cv_enquiries').select('*').order('created_at',{ascending:false});$('#editorTitle').textContent='Employer enquiries';$('#editorDescription').textContent='Private messages submitted through your public portfolio contact form.';$('#editorForm').innerHTML='';if(error){$('#editorList').innerHTML='';notice(error.message,'error');return;}$('#editorList').innerHTML=(data||[]).map(row=>'<article class="admin-panel"><div class="admin-row"><div><strong>'+esc(row.name)+' · '+esc(row.organisation||'Individual')+'</strong><small>'+esc(row.email)+' · '+new Date(row.created_at).toLocaleString()+'</small></div><select data-status="'+row.id+'"><option value="new">New</option><option value="reviewing">Reviewing</option><option value="replied">Replied</option><option value="closed">Closed</option></select></div><p>'+esc(row.opportunity_type||'Enquiry')+'</p><p>'+esc(row.message)+'</p><a class="admin-button" href="mailto:'+encodeURIComponent(row.email)+'?subject='+encodeURIComponent('Re: Your enquiry')+'">REPLY BY EMAIL ↗</a></article>').join('')||'<div class="admin-notice">No enquiries yet.</div>';$('#editorList').querySelectorAll('[data-status]').forEach(s=>{s.value=(data.find(r=>r.id===s.dataset.status)||{}).status||'new';s.onchange=async()=>{const {error}=await db.from('cv_enquiries').update({status:s.value}).eq('id',s.dataset.status);if(error)notice(error.message,'error');};});}
+async function renderEnquiries(){
+  const {data,error}=await db.from('cv_enquiries').select('*').order('created_at',{ascending:false});
+  $('#editorTitle').textContent='Employer enquiries';
+  $('#editorDescription').textContent='Private messages submitted through your public portfolio contact form. Search, triage and reply without leaving the control centre.';
+  $('#editorForm').innerHTML='';
+  if(error){$('#editorList').innerHTML='';notice(error.message,'error');return;}
+  const all=data||[];
+  const totals=['new','reviewing','replied','closed'].map(status=>[status,all.filter(row=>(row.status||'new')===status).length]);
+  $('#editorList').innerHTML='<div class="analytics-cards">'+totals.map(([status,total])=>'<div class="analytics-card"><small>'+status.toUpperCase()+'</small><strong>'+total+'</strong></div>').join('')+'</div><div class="enquiry-toolbar"><input id="enquirySearch" type="search" placeholder="Search name, company, email or message…" aria-label="Search enquiries"><select id="enquiryFilter" aria-label="Filter enquiries"><option value="all">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="replied">Replied</option><option value="closed">Closed</option></select><button type="button" class="admin-button" id="exportEnquiries">EXPORT CSV ↓</button></div><div class="admin-list" id="enquiryResults"></div>';
+  const results=$('#enquiryResults'),search=$('#enquirySearch'),filter=$('#enquiryFilter');
+  const draw=()=>{
+    const term=search.value.trim().toLowerCase(),status=filter.value;
+    const visible=all.filter(row=>{
+      const matchesStatus=status==='all'||(row.status||'new')===status;
+      const haystack=[row.name,row.organisation,row.email,row.opportunity_type,row.message].join(' ').toLowerCase();
+      return matchesStatus&&(!term||haystack.includes(term));
+    });
+    results.innerHTML=visible.map(row=>'<article class="admin-panel"><div class="admin-row"><div><strong>'+esc(row.name)+' · '+esc(row.organisation||'Individual')+'</strong><small>'+esc(row.email)+' · '+new Date(row.created_at).toLocaleString()+'</small></div><select data-status="'+row.id+'" aria-label="Enquiry status for '+esc(row.name)+'"><option value="new">New</option><option value="reviewing">Reviewing</option><option value="replied">Replied</option><option value="closed">Closed</option></select></div><p>'+esc(row.opportunity_type||'Enquiry')+'</p><p>'+esc(row.message)+'</p><div class="admin-actions"><a class="admin-button" href="mailto:'+encodeURIComponent(row.email)+'?subject='+encodeURIComponent('Re: Your enquiry')+'">REPLY BY EMAIL ↗</a><button type="button" data-copy-email="'+esc(row.email)+'">COPY EMAIL</button></div></article>').join('')||'<div class="admin-notice">No enquiries match this search.</div>';
+    results.querySelectorAll('[data-status]').forEach(select=>{select.value=(all.find(r=>r.id===select.dataset.status)||{}).status||'new';select.onchange=async()=>{select.disabled=true;const {error}=await db.from('cv_enquiries').update({status:select.value}).eq('id',select.dataset.status);if(error){notice(error.message,'error');select.disabled=false;}else{const row=all.find(r=>r.id===select.dataset.status);if(row)row.status=select.value;notice('Enquiry status updated.','success');}};});
+    results.querySelectorAll('[data-copy-email]').forEach(button=>button.onclick=async()=>{try{await navigator.clipboard.writeText(button.dataset.copyEmail);notice('Email address copied.','success');}catch(_){notice('Clipboard access is unavailable in this browser.','error');}});
+    $('#exportEnquiries').onclick=()=>csvDownload('jason-gillan-enquiries.csv',[['Name','Email','Organisation','Type','Message','Status','Received'],...visible.map(row=>[row.name,row.email,row.organisation,row.opportunity_type,row.message,row.status||'new',row.created_at])]);
+  };
+  search.addEventListener('input',draw);filter.addEventListener('change',draw);draw();
+}
 $('#sendLink').addEventListener('click',sendLink);
 $('#signOut').addEventListener('click',async()=>{await db.auth.signOut();location.reload();});
 document.querySelectorAll('.admin-tab').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.tab;renderTab();}));

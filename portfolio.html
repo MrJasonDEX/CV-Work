@@ -44,7 +44,6 @@
     <div class="site-loader-track" aria-hidden="true"><span></span></div>
   </div>
 </div>
-</div>
 
 <div class="scroll-line" id="scrollLine"></div>
 <div class="cursor-glow" id="cursorGlow"></div>
@@ -247,11 +246,11 @@
       <p>Projects and experiments that show what interests me outside the traditional job description.</p>
     </div>
     <div class="project-filter reveal">
-      <button class="filter active" data-filter="all">All work</button>
-      <button class="filter" data-filter="software">Software</button>
-      <button class="filter" data-filter="digital">Digital</button>
-      <button class="filter" data-filter="technology">Technology</button>
-      <button class="filter" data-filter="web">Web design</button>
+      <button type="button" class="filter active" data-filter="all" aria-pressed="true">All work</button>
+      <button type="button" class="filter" data-filter="software" aria-pressed="false">Software</button>
+      <button type="button" class="filter" data-filter="digital" aria-pressed="false">Digital</button>
+      <button type="button" class="filter" data-filter="technology" aria-pressed="false">Technology</button>
+      <button type="button" class="filter" data-filter="web" aria-pressed="false">Web design</button>
     </div>
     <div class="project-grid">
       <article class="project-card reveal" data-category="software">
@@ -291,7 +290,7 @@
           <h3>Home Technology Lab</h3>
           <p>Personal experiments in device customisation, Android debugging, network privacy and making technology work the way I want it to.</p>
           <ul class="project-points"><li>Android Debug Bridge over Wi-Fi</li><li>Fire TV launcher customisation</li><li>Termux command-line workflows</li><li>DNS filtering and privacy research</li></ul>
-          <span class="project-link">PERSONAL EXPERIMENTS <span>✳</span></span>
+          <span class="project-note">PERSONAL EXPERIMENTS <span aria-hidden="true">✳</span></span>
         </div>
       </article>
       <article class="project-card reveal delay1" data-category="web">

@@ -387,3 +387,21 @@ body{background:radial-gradient(ellipse at 78% -12%,#263b6b40,transparent 36%),r
 @media(max-width:1100px){.game-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.game-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.game-toolbar{flex-wrap:wrap}.game-toolbar .search-wrap{flex-basis:100%}.game-toolbar select{flex:1;min-width:0}.game-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.game-library-grid{gap:8px}.game-card-copy{padding:9px}.game-card-copy>b{font-size:10px}}
+
+/* Player Explorer */
+.player-search-card{display:flex;gap:10px;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-bottom:13px}
+.player-search-card .search-wrap{flex:1;min-width:0}.player-search-card .btn{white-space:nowrap}
+.player-result-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.player-result-top{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.player-result-avatar,.player-result-avatar-fallback{width:76px;height:76px;border-radius:20px;object-fit:cover;background:var(--surface);border:1px solid var(--line)}
+.player-result-avatar-fallback{display:grid;place-items:center;font-size:30px;color:var(--muted)}
+.player-result-name{flex:1;min-width:140px}.player-result-name h3{font:700 24px "Space Grotesk";margin:4px 0}
+.player-presence{display:inline-flex;padding:4px 9px;border-radius:99px;background:var(--surface);color:var(--muted);font-size:10px;text-transform:capitalize}
+.player-presence.is-online{background:rgba(75,190,130,.12);color:#72d9a2}
+.player-result-bio{margin:18px 0;padding:14px;background:var(--surface);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6}
+.player-result-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.player-result-stats>div{padding:13px 8px;background:var(--surface);border:1px solid var(--line);border-radius:11px;display:grid;gap:4px;text-align:center}
+.player-result-stats b{font:700 21px "Space Grotesk"}.player-result-stats span{font-size:9px;color:var(--muted)}
+.player-current-game{display:flex;align-items:center;gap:9px;margin-top:13px;padding:12px;background:rgba(145,170,255,.08);border-radius:10px;font-size:11px}.player-current-game span{color:var(--muted)}.player-current-game b{margin-left:auto}
+.player-result-foot{margin-top:15px;color:var(--muted);font-size:9px;overflow-wrap:anywhere}
+@media(max-width:600px){.player-search-card{flex-direction:column}.player-search-card .btn{width:100%}.player-result-card{padding:15px}.player-result-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.player-result-top .btn{width:100%}.player-current-game{flex-wrap:wrap}.player-current-game b{width:100%;margin-left:0}}

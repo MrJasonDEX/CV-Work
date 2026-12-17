@@ -40,7 +40,7 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
    client.from("rota_shifts").select("*").eq("company_id",companyId).eq("venue_id",venue.id).gte("starts_at",start.toISOString()).lt("starts_at",end.toISOString()).order("starts_at"),
    client.from("staff_availability").select("*").eq("company_id",companyId).eq("venue_id",venue.id).order("weekday"),
    client.from("leave_requests").select("*").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(30),
-   client.from("shift_swap_requests").select("*,rota_shifts(starts_at,ends_at)").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(30),
+   client.from("shift_swap_requests").select("*,rota_shifts!shift_swap_requests_shift_id_fkey(starts_at,ends_at)").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(30),
    client.from("time_entries").select("*").eq("company_id",companyId).eq("venue_id",venue.id).order("clocked_in_at",{ascending:false}).limit(60)
   ];
   if(canManage) requests.push(

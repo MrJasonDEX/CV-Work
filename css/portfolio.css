@@ -402,3 +402,14 @@ button{font-family:inherit}
 .project-body h3{font-size:clamp(21px,2.1vw,26px);line-height:1.18;letter-spacing:-.045em;margin:15px 0 11px;overflow-wrap:anywhere}
 .project-visual .visual-small{max-width:calc(100% - 46px);line-height:1.5}
 @media(max-width:600px){.project-body{padding:22px}.project-body h3{font-size:23px}.project-topline{font-size:8px;letter-spacing:.09em}}
+
+
+/* TavernStack featured card — artwork stays contained and uncluttered */
+.project-visual.tavern-visual{height:clamp(190px,24vw,250px);min-height:0;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.project-visual.tavern-visual .visual-word{font-size:clamp(76px,12vw,132px);line-height:1;letter-spacing:-.09em;white-space:nowrap;max-width:100%;padding:0 18px}
+.project-visual.tavern-visual .visual-small{left:0;right:0;bottom:20px;text-align:center;max-width:none;letter-spacing:.18em;font-size:9px}
+.project-card:first-child .project-topline{gap:8px 18px;letter-spacing:.11em}
+.project-card:first-child .project-body h3{font-size:clamp(25px,3vw,32px);margin:18px 0 12px}
+.project-card:first-child .project-body>p:not(.project-status){max-width:580px;font-size:13px}
+@media(max-width:760px){.project-visual.tavern-visual{height:205px}.project-visual.tavern-visual .visual-word{font-size:100px}.project-card:first-child .project-body{padding:24px}.project-card:first-child .project-body h3{font-size:28px}}
+@media(max-width:380px){.project-visual.tavern-visual{height:180px}.project-visual.tavern-visual .visual-word{font-size:82px}.project-card:first-child .project-topline{font-size:8px;letter-spacing:.07em}}

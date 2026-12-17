@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="A private, browser-based PlayStation Network friends manager.">
+  <title>PSN Unfriender — Friends, organised.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div id="authScreen" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-mark"><i class="bi bi-controller"></i></div>
+      <div class="eyebrow">YOUR PLAYSTATION FRIENDS, IN ORDER</div>
+      <h1>PSN <span>Unfriender</span></h1>
+      <p class="muted">A calmer way to review, organise and manage your friends list.</p>
+      <form id="loginForm" class="mt-4">
+        <label class="form-label" for="emailInput">Email address</label>
+        <input id="emailInput" class="form-control form-control-lg" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="btn btn-accent btn-lg w-100 mt-3" type="submit"><span>Send secure sign-in link</span><i class="bi bi-arrow-up-right"></i></button>
+      </form>
+      <div id="authMessage" class="notice mt-3" role="status">Sign in with a private email link. No password to remember.</div>
+      <div class="security-note"><i class="bi bi-shield-lock"></i><span>Your PSN credential is sent directly to the secure backend and encrypted before storage.</span></div>
+    </div>
+    <div class="auth-foot">INDEPENDENT TOOL · NOT AFFILIATED WITH SONY OR PLAYSTATION</div>
+  </div>
+
+  <div id="appShell" class="app-shell d-none">
+    <aside class="sidebar">
+      <a class="brand" href="./"><span class="brand-icon"><i class="bi bi-controller"></i></span><span><b>PSN</b><small>UNFRIENDER</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="side-link active" data-view="friends"><i class="bi bi-people"></i> Friends <span id="navFriendCount" class="side-count">0</span></button>
+      <button class="side-link" data-view="backups"><i class="bi bi-archive"></i> Backups</button>
+      <button class="side-link" data-view="activity"><i class="bi bi-clock-history"></i> Activity</button>
+      <div class="side-label side-label-bottom">PREFERENCES</div>
+      <button class="side-link" data-view="settings"><i class="bi bi-sliders"></i> Settings</button>
+      <div class="sidebar-bottom">
+        <div class="connection-state"><span class="state-dot"></span><span id="connectionLabel">Not connected to PSN</span></div>
+        <div class="user-row"><div class="user-avatar"><i class="bi bi-person"></i></div><div class="user-meta"><b id="userEmail">Account</b><small>Private workspace</small></div><button id="signOutBtn" class="icon-btn" title="Sign out"><i class="bi bi-box-arrow-right"></i></button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><i class="bi bi-controller"></i> PSN <span>UNFRIENDER</span></div>
+        <div class="breadcrumb-text">Workspace <i class="bi bi-chevron-right"></i> <b id="crumbCurrent">Friends</b></div>
+        <div class="top-actions"><span class="secure-pill"><i class="bi bi-shield-check"></i> PRIVATE SESSION</span><button id="themeBtn" class="icon-btn" title="Toggle theme"><i class="bi bi-sun"></i></button></div>
+      </header>
+
+      <section id="view-friends" class="view-panel">
+        <div class="page-heading">
+          <div><div class="eyebrow">FRIEND MANAGEMENT</div><h2>Your friends, <span>your call.</span></h2><p class="muted">Review your list, protect the people who matter and clear out the rest.</p></div>
+          <div class="heading-actions"><button id="backupQuickBtn" class="btn btn-outline-soft"><i class="bi bi-download"></i> Backup</button><button id="connectBtn" class="btn btn-accent"><i class="bi bi-link-45deg"></i> Connect PSN</button></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total friends</span><i class="bi bi-people"></i></div><strong id="statTotal">—</strong><small>Latest synced list</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Protected</span><i class="bi bi-shield-check"></i></div><strong id="statKept">—</strong><small>Marked to keep</small></article>
+          <article class="stat-card"><div class="stat-top"><span>To review</span><i class="bi bi-funnel"></i></div><strong id="statReview">—</strong><small>Not currently protected</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Last synced</span><i class="bi bi-arrow-repeat"></i></div><strong id="statSynced" class="stat-date">Never</strong><small>PlayStation Network</small></article>
+        </div>
+        <div id="connectPrompt" class="connect-banner"><div class="connect-symbol"><i class="bi bi-playstation"></i></div><div><b>Connect your PlayStation account</b><p>Load your current friends list and start organising it. Your NPSSO credential stays encrypted on the server.</p></div><button class="btn btn-accent" id="connectPromptBtn">Get started <i class="bi bi-arrow-right"></i></button></div>
+        <div class="toolbar-card">
+          <div class="toolbar-main"><div class="search-wrap"><i class="bi bi-search"></i><input id="searchInput" type="search" placeholder="Search PSN ID, notes or tags…" aria-label="Search friends"></div><div class="filter-tabs" role="group" aria-label="Friend filter"><button class="filter-tab active" data-filter="all">All <span id="filterAll">0</span></button><button class="filter-tab" data-filter="keep">Keep <span id="filterKeep">0</span></button><button class="filter-tab" data-filter="review">Review <span id="filterReview">0</span></button><button class="filter-tab" data-filter="removed">Removed <span id="filterRemoved">0</span></button></div></div>
+          <div class="toolbar-bottom"><div class="selection-info"><input id="selectAll" type="checkbox" class="form-check-input"><label for="selectAll">Select visible</label><span id="selectedCount">0 selected</span></div><div class="bulk-actions"><button id="bulkKeepBtn" class="btn btn-sm btn-outline-soft" disabled><i class="bi bi-shield-check"></i> Keep</button><button id="bulkReviewBtn" class="btn btn-sm btn-outline-soft" disabled><i class="bi bi-arrow-counterclockwise"></i> Review</button><button id="bulkRemoveBtn" class="btn btn-sm btn-danger-soft" disabled><i class="bi bi-person-dash"></i> Remove</button></div></div>
+        </div>
+        <div class="table-card">
+          <div class="table-responsive"><table class="table friends-table mb-0"><thead><tr><th class="check-col"></th><th>PLAYER</th><th>STATUS</th><th>NOTES & TAGS</th><th class="text-end">ACTIONS</th></tr></thead><tbody id="friendsBody"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon"><i class="bi bi-controller"></i></div><h3>Your list starts here</h3><p>Connect your PSN account to securely load your friends.</p></div></td></tr></tbody></table></div>
+          <div class="table-footer"><span id="tableSummary">No friends loaded</span><button id="syncBtn" class="btn btn-sm btn-outline-soft"><i class="bi bi-arrow-repeat"></i> Sync friends</button></div>
+        </div>
+        <div class="fine-print"><i class="bi bi-info-circle"></i> Removing a friend is permanent unless you send them a new friend request. Always review your selection before confirming.</div>
+      </section>
+
+      <section id="view-backups" class="view-panel d-none">
+        <div class="page-heading"><div><div class="eyebrow">DATA & RECOVERY</div><h2>Your <span>backups.</span></h2><p class="muted">Save snapshots of your list and restore your notes, tags and keep rules.</p></div><div class="heading-actions"><button id="importBackupBtn" class="btn btn-outline-soft"><i class="bi bi-upload"></i> Import JSON</button><button id="createBackupBtn" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Create backup</button></div></div>
+        <div id="backupList" class="backup-grid"><div class="empty-card">No backups yet. Create one before making changes to your list.</div></div>
+      </section>
+
+      <section id="view-activity" class="view-panel d-none">
+        <div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h2>Recent <span>activity.</span></h2><p class="muted">A record of syncs, backups and changes made in your workspace.</p></div></div>
+        <div class="activity-card" id="activityList"><div class="empty-card">Activity will appear here as you use the app.</div></div>
+      </section>
+
+      <section id="view-settings" class="view-panel d-none">
+        <div class="page-heading"><div><div class="eyebrow">WORKSPACE PREFERENCES</div><h2>App <span>settings.</span></h2><p class="muted">Control your whitelist, appearance and PlayStation connection.</p></div></div>
+        <div class="settings-grid">
+          <article class="settings-card"><div class="settings-title"><i class="bi bi-shield-check"></i><div><b>Whitelist protection</b><small>Matching names are automatically marked to keep after a sync.</small></div></div><label for="whitelistInput" class="form-label mt-4">Regex patterns · one per line</label><textarea id="whitelistInput" class="form-control" rows="7" placeholder=".*Family.*&#10;BestFriend123&#10;^MyOtherAccount$"></textarea><div class="form-hint">Use regular expressions. Test your patterns carefully; matches will be protected, not removed.</div><button id="saveSettingsBtn" class="btn btn-accent mt-3">Save whitelist</button></article>
+          <article class="settings-card"><div class="settings-title"><i class="bi bi-key"></i><div><b>PlayStation connection</b><small>Your NPSSO token is encrypted in private server storage.</small></div></div><div class="connection-detail"><span class="state-dot"></span><span id="settingsConnection">Not connected</span></div><button id="settingsConnectBtn" class="btn btn-outline-soft w-100">Update connection</button><button id="disconnectBtn" class="btn btn-danger-soft w-100 mt-2">Disconnect and erase credential</button><div class="form-hint mt-3">Disconnecting erases the stored credential. It does not delete your local friend notes or backups.</div></article>
+          <article class="settings-card"><div class="settings-title"><i class="bi bi-file-earmark-arrow-down"></i><div><b>Your data</b><small>Export a copy of your friend metadata at any time.</small></div></div><button id="exportCsvBtn" class="btn btn-outline-soft w-100 mt-4">Export friends as CSV</button><button id="exportJsonBtn" class="btn btn-outline-soft w-100 mt-2">Export workspace JSON</button><div class="form-hint mt-3">Exports contain PSN IDs, notes and tags. Keep downloaded files private.</div></article>
+        </div>
+      </section>
+      <footer class="app-footer">PSN UNFRIENDER <span>·</span> PRIVATE BY DESIGN <span>·</span> NOT AN OFFICIAL PLAYSTATION PRODUCT</footer>
+    </main>
+  </div>
+
+  <div class="modal fade" id="connectModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content app-modal"><div class="modal-header"><div><div class="eyebrow">SECURE CONNECTION</div><h5 class="modal-title">Connect PlayStation</h5></div><button class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><div class="security-callout"><i class="bi bi-shield-lock"></i><span>Your NPSSO token is sent over HTTPS to your private backend and encrypted before storage. It is never saved in this browser.</span></div><label class="form-label mt-3" for="npssoInput">NPSSO token</label><input id="npssoInput" class="form-control" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your NPSSO token"><div class="form-hint mt-2">Only obtain this from your own signed-in PlayStation account. Never share it with anyone.</div><a class="help-link" href="https://ca.account.sony.com/api/v1/ssocookie" target="_blank" rel="noopener">Open Sony account token page <i class="bi bi-box-arrow-up-right"></i></a><div id="connectError" class="error-message d-none" role="alert"></div></div><div class="modal-footer"><button class="btn btn-outline-soft" data-bs-dismiss="modal">Cancel</button><button id="saveConnectionBtn" class="btn btn-accent">Verify & connect <i class="bi bi-arrow-right"></i></button></div></div></div></div>
+
+  <div class="modal fade" id="friendModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content app-modal"><div class="modal-header"><div><div class="eyebrow">FRIEND DETAILS</div><h5 class="modal-title" id="friendModalTitle">Edit friend</h5></div><button class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><input id="editProfileId" type="hidden"><label class="form-label" for="noteInput">Private note</label><textarea id="noteInput" class="form-control" rows="3" placeholder="Add a reminder about this player…"></textarea><label class="form-label mt-3" for="tagsInput">Tags</label><input id="tagsInput" class="form-control" placeholder="family, friends, gaming (comma separated)"></div><div class="modal-footer"><button class="btn btn-outline-soft" data-bs-dismiss="modal">Cancel</button><button id="saveFriendBtn" class="btn btn-accent">Save details</button></div></div></div></div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast app-toast" role="status"><div class="toast-body"><i class="bi bi-check-circle"></i><span id="toastText">Saved</span></div></div></div>
+  <input id="backupFileInput" type="file" accept="application/json,.json" class="d-none">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

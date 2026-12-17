@@ -30,6 +30,8 @@ jobs:
           test -f pub/app/index.html
           test -f pub/app/src/main.js
           grep -q 'TavernStack | Management' pub/app/index.html
+      - name: Check PSN Unfriender JavaScript
+        run: node --check psn/app.js
       - name: Check portfolio JavaScript
         run: |
           find js -maxdepth 1 -name '*.js' -print0 | while IFS= read -r -d '' file; do

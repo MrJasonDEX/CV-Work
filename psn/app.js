@@ -99,7 +99,28 @@
   async function saveSettings(){const patterns=$("whitelistInput").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);try{for(const p of patterns)new RegExp(p);const {error}=await db.from("psn_settings").upsert({user_id:state.user.id,whitelist_patterns:patterns,theme:state.settings.theme,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;state.settings.whitelist_patterns=patterns;await logActivity("settings_updated","Updated whitelist protection",{pattern_count:patterns.length});notify("Whitelist saved");}catch(e){notify("Invalid regex or save error: "+e.message);}}
   async function removeConnection(){if(!confirm("Disconnect PlayStation? The temporary token held in this tab will be cleared. Your saved friend notes and tags will remain."))return;state.npsso=null;state.connected=false;await logActivity("disconnected","Disconnected PlayStation Network");await loadWorkspace();notify("PlayStation disconnected");}
   async function showApp(){ $("authScreen").classList.add("d-none");$("appShell").classList.remove("d-none");$("userEmail").textContent=state.user.email||"Signed in";try{const [p,r]=await Promise.all([db.from("psn_profiles").select("username").eq("user_id",state.user.id).maybeSingle(),db.from("psn_user_roles").select("role").eq("user_id",state.user.id).maybeSingle()]);if(p.data?.username)$("userEmail").textContent=p.data.username;state.role=r.data?.role||"customer";if($("userRank"))$("userRank").textContent=state.role.toUpperCase();if(["owner","admin","staff"].includes(state.role))$("adminNav").classList.remove("d-none");else $("adminNav").classList.add("d-none");await loadWorkspace();}catch(e){notify(e.message);}}
-  async function init(){if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});const {data:{session}}=await db.auth.getSession();if(session){state.user=session.user;await showApp();}db.auth.onAuthStateChange(async(event,session)=>{if(event==="PASSWORD_RECOVERY"&&session){state.user=session.user;$("appShell").classList.add("d-none");$("authScreen").classList.remove("d-none");$("loginForm").classList.add("d-none");$("forgotPasswordBtn").classList.add("d-none");document.querySelector(".auth-mode-switch").classList.add("d-none");$("recoveryPanel").classList.remove("d-none");$("authTitle").textContent="Choose a new password.";$("authSubtitle").textContent="Set a new password for your PSN Unfriender account.";$("authMessage").textContent="Your reset link is verified. Choose a strong new password.";}if(event==="SIGNED_IN"&&session){state.user=session.user;await showApp();}if(event==="SIGNED_OUT"){state.user=null;state.npsso=null;state.connected=false;state.friends=[];$("appShell").classList.add("d-none");$("authScreen").classList.remove("d-none");$("loginForm").classList.remove("d-none");$("forgotPasswordBtn").classList.remove("d-none");document.querySelector(".auth-mode-switch").classList.remove("d-none");$("recoveryPanel").classList.add("d-none");}});}
+  async function init(){
+    if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    // Subscribe before reading the session so the PASSWORD_RECOVERY event is not missed.
+    db.auth.onAuthStateChange(async(event,session)=>{
+      if(event==="PASSWORD_RECOVERY"&&session){
+        state.user=session.user;$("appShell").classList.add("d-none");$("authScreen").classList.remove("d-none");
+        $("loginForm").classList.add("d-none");$("forgotPasswordBtn").classList.add("d-none");
+        document.querySelector(".auth-mode-switch").classList.add("d-none");$("recoveryPanel").classList.remove("d-none");
+        $("authTitle").textContent="Choose a new password.";$("authSubtitle").textContent="Set a new password for your PSN Unfriender account.";
+        $("authMessage").textContent="Your reset link is verified. Choose a strong new password.";
+      }
+      if(event==="SIGNED_IN"&&session){state.user=session.user;await showApp();}
+      if(event==="SIGNED_OUT"){
+        state.user=null;state.npsso=null;state.connected=false;state.friends=[];
+        $("appShell").classList.add("d-none");$("authScreen").classList.remove("d-none");
+        $("loginForm").classList.remove("d-none");$("forgotPasswordBtn").classList.remove("d-none");
+        document.querySelector(".auth-mode-switch").classList.remove("d-none");$("recoveryPanel").classList.add("d-none");
+      }
+    });
+    const {data:{session}}=await db.auth.getSession();
+    if(session&&$("recoveryPanel").classList.contains("d-none")){state.user=session.user;await showApp();}
+  }
   let authMode="login";
   function setAuthMode(mode){authMode=mode;const signup=mode==="signup";$("usernameField").classList.toggle("d-none",!signup);$("usernameInput").required=signup;$("emailInput").type=signup?"email":"text";$("emailInput").autocomplete=signup?"email":"username";$("emailInput").placeholder=signup?"you@example.com":"you@example.com or your_username";$("emailInput").previousElementSibling.textContent=signup?"Email address":"Email or username";$("passwordInput").autocomplete=signup?"new-password":"current-password";$("passwordInput").minLength=signup?10:1;$("authTitle").textContent=signup?"Create your account.":"Welcome back.";$("authSubtitle").textContent=signup?"Choose a username and set up your private workspace.":"Sign in with your email or username and password.";$("authSubmit").querySelector("span").textContent=signup?"Create account":"Log in";$("forgotPasswordBtn").classList.toggle("d-none",signup);document.querySelectorAll("[data-auth-mode]").forEach(b=>b.classList.toggle("active",b.dataset.authMode===mode));$("authMessage").textContent=signup?"Your username must be 3–24 letters, numbers or underscores.":"Enter your email or username and password."; }
   document.querySelectorAll("[data-auth-mode]").forEach(b=>b.addEventListener("click",()=>setAuthMode(b.dataset.authMode)));

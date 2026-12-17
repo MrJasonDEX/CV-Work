@@ -110,3 +110,7 @@ body.light .backup-retention{background:#fff}
 #authScreen .signup-card .auth-mode-switch{margin-top:24px}
 #authScreen .signup-card .security-note{margin-top:22px;padding-top:16px;border-top:1px solid #ffffff12;color:#8591a1;line-height:1.65}
 @media(max-width:520px){#authScreen .signup-section{padding:18px}#authScreen .signup-card{padding:27px 22px;border-radius:19px}}
+
+
+/* Password visibility controls */
+.password-field-wrap{position:relative}.password-field-wrap>input{padding-right:3.2rem!important}.password-visibility-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center}.password-visibility-toggle:hover,.password-visibility-toggle:focus-visible{color:var(--accent);background:var(--panel2);outline:2px solid transparent}.password-visibility-toggle:focus-visible{outline-color:var(--accent)}

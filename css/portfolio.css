@@ -393,3 +393,12 @@ button{font-family:inherit}
  .intro{display:none}
  .reveal{opacity:1;transform:none}
 }
+
+
+/* Project cards — cleaner hierarchy and consistent topic labels */
+.project-topline{align-items:center;flex-wrap:wrap;row-gap:7px;font-size:9px;letter-spacing:.12em;line-height:1.5}
+.project-topline span:first-child{color:#aeb3aa}
+.project-topline span:last-child{color:var(--lime);white-space:nowrap}
+.project-body h3{font-size:clamp(21px,2.1vw,26px);line-height:1.18;letter-spacing:-.045em;margin:15px 0 11px;overflow-wrap:anywhere}
+.project-visual .visual-small{max-width:calc(100% - 46px);line-height:1.5}
+@media(max-width:600px){.project-body{padding:22px}.project-body h3{font-size:23px}.project-topline{font-size:8px;letter-spacing:.09em}}

@@ -157,5 +157,6 @@
   $("exportCsvBtn").addEventListener("click",exportCsv);$("exportJsonBtn").addEventListener("click",exportJson);
   $("themeBtn").addEventListener("click",async()=>{const theme=state.settings.theme==="dark"?"light":"dark";applyTheme(theme);if(state.user){const {error}=await db.from("psn_settings").upsert({user_id:state.user.id,whitelist_patterns:state.settings.whitelist_patterns||[],theme,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)notify(error.message);}});
 
+  document.querySelectorAll('input[type="password"]').forEach(input=>{const wrap=document.createElement("div");wrap.className="password-field-wrap";input.parentNode.insertBefore(wrap,input);wrap.append(input);const toggle=document.createElement("button");toggle.type="button";toggle.className="password-visibility-toggle";toggle.setAttribute("aria-label","Show password");toggle.setAttribute("aria-pressed","false");toggle.innerHTML='<i class="bi bi-eye"></i>';toggle.addEventListener("click",()=>{const visible=input.type==="password";input.type=visible?"text":"password";toggle.setAttribute("aria-label",visible?"Hide password":"Show password");toggle.setAttribute("aria-pressed",String(visible));toggle.innerHTML=visible?'<i class="bi bi-eye-slash"></i>':'<i class="bi bi-eye"></i>';});wrap.append(toggle);});
   init();
 })();

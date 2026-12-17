@@ -45,8 +45,9 @@ $$(".reveal").forEach(el=>revealObserver.observe(el));
 const filters = $$(".filter");
 filters.forEach(button=>{
   button.addEventListener("click",()=>{
-    filters.forEach(b=>b.classList.remove("active"));
+    filters.forEach(b=>{b.classList.remove("active");b.setAttribute("aria-pressed","false")});
     button.classList.add("active");
+    button.setAttribute("aria-pressed","true");
     const value=button.dataset.filter;
     document.querySelectorAll(".project-card").forEach(card=>{
       const show=value==="all" || card.dataset.category===value;

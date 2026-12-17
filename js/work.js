@@ -27,7 +27,7 @@
       $('dataStatus').textContent='LIVE';
       $('workProjects').innerHTML=data?.length?data.map(projectCard).join(''):'<p class="work-loading">NO PUBLISHED PROJECTS ARE AVAILABLE YET.</p>';
       $('workDbNote').textContent='Showing '+(data?.length||0)+' published project records from the live portfolio database.';
-      db.from('cv_analytics_events').insert({event_name:'work_page_view',page_path:'/work.html',referrer_domain:(()=>{try{return document.referrer?new URL(document.referrer).hostname:null}catch(_){return null}})()}).then(({error:trackError})=>{if(trackError)console.debug('Portfolio analytics unavailable:',trackError.message);});
+      db.from('cv_analytics_events').insert({event_name:'page_view',page_path:'/work.html',referrer_domain:(()=>{try{return document.referrer?new URL(document.referrer).hostname:null}catch(_){return null}})()}).then(({error:trackError})=>{if(trackError)console.debug('Portfolio analytics unavailable:',trackError.message);});
     }catch(error){
       $('dataStatus').textContent='UNAVAILABLE';
       $('workProjects').innerHTML='<p class="work-loading">THE PROJECT DATABASE IS TEMPORARILY UNAVAILABLE. The rest of this page and its interactive demonstration remain available.</p>';

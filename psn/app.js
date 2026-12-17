@@ -36,6 +36,11 @@
       $("adminTeamCount").textContent=Number(overview.team_count||0).toLocaleString();
       $("adminFreeCount").textContent=Number(overview.free_members||0).toLocaleString();
       $("adminActivityCount").textContent=Number(overview.recent_activity||0).toLocaleString();
+      $("ownerDisplayName").textContent=overview.owner?.username||"JasonDEX";
+      $("ownerEmail").textContent=overview.owner?.email||"";
+      $("ownerFriendCount").textContent=Number(overview.owner?.friend_count||0).toLocaleString();
+      $("ownerActivityCount").textContent=Number(overview.owner?.activity_count||0).toLocaleString();
+      $("ownerJoinedAt").textContent=overview.owner?.created_at?new Date(overview.owner.created_at).toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"}):"—";
       adminMembersCache=members.members||[];
       renderAdminRows();
     }catch(e){$("adminMembers").innerHTML='<tr><td colspan="5">'+escapeHtml(e.message)+'</td></tr>';notify(e.message);}

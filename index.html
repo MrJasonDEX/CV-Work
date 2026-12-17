@@ -34,16 +34,34 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
 @media(hover:hover) and (pointer:fine){body:after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(380px circle at var(--pointer-x,50%) var(--pointer-y,35%),rgba(200,243,106,.055),transparent 70%)}}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}#back-top{transition:none}}
 
+
+.skip-link{position:fixed;top:10px;left:10px;z-index:2000;padding:12px 16px;background:var(--lime);color:#10130b;font-size:12px;font-weight:800;transform:translateY(-160%);transition:transform .2s}
+.skip-link:focus{transform:translateY(0)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+[id]{scroll-margin-top:24px}
+.hero{background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:64px 64px;background-position:center top}
+.ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0d0f13}
+.ticker-track{display:flex;width:max-content;animation:ticker-run 34s linear infinite}
+.ticker-group{display:flex;align-items:center;gap:30px;padding:17px 15px;white-space:nowrap;color:#aab1bc;font-size:10px;font-weight:700;letter-spacing:.18em}
+.ticker-group span:nth-child(odd){color:var(--lime)}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes ticker-run{to{transform:translateX(-50%)}}
+.card{transform-style:preserve-3d;will-change:transform}
+.card .number,.card h3,.card p,.card .go{transform:translateZ(8px)}
+@media(hover:hover) and (pointer:fine){.card.tilt{transition:transform .16s ease-out,border-color .2s}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.card{will-change:auto}}
+
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 <div id="reading-progress" aria-hidden="true"></div>
 <header class="wrap nav">
  <a class="brand" href="./"><span class="mark">JG</span><span>JASON GILLAN®</span></a>
  <nav class="navlinks" aria-label="Main navigation"><a href="#projects">Projects</a><a href="#about">About</a><a href="updates.html">Updates</a><a class="nav-portfolio" href="portfolio.html">PORTFOLIO &amp; CV ↗</a><a class="nav-cta" href="mailto:jasongillam6@gmail.com">Get in touch ↗</a></nav>
 </header>
-<main>
+<main id="main-content">
 <section class="hero"><div class="wrap">
  <div class="eyebrow">GLASGOW, SCOTLAND · INDEPENDENTLY BUILT</div>
  <h1>PEOPLE.<br>IDEAS.<br><span>SYSTEMS.</span></h1>
@@ -52,6 +70,7 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
  <div class="hero-actions"><a class="button" href="#projects">EXPLORE THE PROJECTS <span>↘</span></a><a class="button alt" href="portfolio.html">VIEW PORTFOLIO &amp; CV ↗</a></div>
  <div class="hero-foot"><span>INDEPENDENT PROJECTS</span><span>DIGITAL PRODUCTS</span><span>HOSPITALITY & OPERATIONS</span><span>ALWAYS IN PROGRESS</span></div>
 </div></section>
+<div class="ticker" aria-label="Areas of interest"><div class="ticker-track" aria-hidden="true"><div class="ticker-group"><span>PEOPLE</span> ✳ <span>IDEAS</span> ✳ <span>SYSTEMS</span> ✳ HOSPITALITY ✳ DIGITAL PRODUCTS ✳ OPERATIONS ✳ CREATIVE PROBLEM-SOLVING ✳ </div><div class="ticker-group"><span>PEOPLE</span> ✳ <span>IDEAS</span> ✳ <span>SYSTEMS</span> ✳ HOSPITALITY ✳ DIGITAL PRODUCTS ✳ OPERATIONS ✳ CREATIVE PROBLEM-SOLVING ✳ </div></div></div>
 <section class="section" id="projects"><div class="wrap">
  <div class="section-head"><div><div class="eyebrow">01 / WHAT I'M BUILDING</div><h2>Ideas turned into something useful.</h2></div><p>A growing collection of products, experiments and practical projects. Each one starts with a problem worth solving.</p></div>
  <div class="cards">
@@ -96,6 +115,18 @@ body:before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;
      document.body.style.setProperty('--pointer-x', e.clientX + 'px');
      document.body.style.setProperty('--pointer-y', e.clientY + 'px');
    }, {passive:true});
+ }
+
+ const cards = document.querySelectorAll('.card');
+ if (window.matchMedia('(hover:hover) and (pointer:fine)').matches && !reduceMotion) {
+   cards.forEach(card => {
+     card.classList.add('tilt');
+     card.addEventListener('pointermove', e => {
+       const r=card.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+       card.style.transform='perspective(900px) rotateX('+((.5-y)*3.5)+'deg) rotateY('+((x-.5)*4.5)+'deg) translateY(-3px)';
+     });
+     card.addEventListener('pointerleave', () => { card.style.transform=''; });
+   });
  }
  const target = document.getElementById('typewriter-text');
  if (!target || reduceMotion) return;

@@ -38,17 +38,3 @@ create policy "Users read their own PSN activity" on public.psn_activity for sel
 create policy "Users insert their own PSN activity" on public.psn_activity for insert to authenticated with check((select auth.uid())=user_id);
 grant select,insert,update,delete on public.psn_friends,public.psn_settings,public.psn_backups to authenticated;
 grant select,insert on public.psn_activity to authenticated;
-
-
--- Credential records are stored in the exposed public schema only because
--- PostgREST service-role access is used by the Edge Function. RLS is enabled
--- and all browser roles are explicitly denied table privileges.
-create table if not exists public.psn_credentials (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  encrypted_npsso text not null,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-alter table public.psn_credentials enable row level security;
-revoke all on public.psn_credentials from public, anon, authenticated;
-grant select, insert, update, delete on public.psn_credentials to service_role;

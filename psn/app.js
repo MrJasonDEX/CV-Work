@@ -5,7 +5,7 @@
   const FUNCTION_URL = SUPABASE_URL + "/functions/v1/psn-unfriender";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = (id) => document.getElementById(id);
-  const state = { user:null, npsso:null, friends:[], filter:"all", search:"", selected:new Set(), connected:false, settings:{whitelist_patterns:[],theme:"dark"}, backups:[], activity:[], busy:false, stopRequested:false };
+  const state = { user:null, npsso:null, friends:[], filter:"all", search:"", sort:"name", selected:new Set(), connected:false, settings:{whitelist_patterns:[],theme:"dark"}, backups:[], activity:[], busy:false, stopRequested:false };
   const connectModal = new bootstrap.Modal($("connectModal"));
   const friendModal = new bootstrap.Modal($("friendModal"));
   const toast = new bootstrap.Toast($("appToast"), {delay:2600});
@@ -40,7 +40,7 @@
   function applyTheme(theme){document.body.classList.toggle("light",theme==="light");state.settings.theme=theme||"dark";$("themeBtn").innerHTML=theme==="light"?'<i class="bi bi-moon"></i>':'<i class="bi bi-sun"></i>';}
   function updateConnectionUI(){document.querySelectorAll(".state-dot").forEach(n=>n.classList.toggle("online",state.connected));$("connectionLabel").textContent=state.connected?"PlayStation connected":"Not connected to PSN";$("settingsConnection").textContent=state.connected?"Connected · token held in this tab only":"Not connected";$("connectPrompt").classList.toggle("d-none",state.connected);$("connectBtn").innerHTML=state.connected?'<i class="bi bi-arrow-repeat"></i> Sync PSN':'<i class="bi bi-link-45deg"></i> Connect PSN';}
   function renderStats(){const active=state.friends.filter(f=>!f.removed_at);const kept=active.filter(f=>f.is_kept);$("statTotal").textContent=active.length.toLocaleString();$("statKept").textContent=kept.length.toLocaleString();$("statReview").textContent=(active.length-kept.length).toLocaleString();const latest=active.reduce((v,f)=>!v||f.last_seen_at>v?f.last_seen_at:v,null);$("statSynced").textContent=latest?new Date(latest).toLocaleDateString([],{day:"numeric",month:"short"}):"Never";$("navFriendCount").textContent=active.length;$("filterAll").textContent=active.length;$("filterKeep").textContent=kept.length;$("filterReview").textContent=active.length-kept.length;$("filterRemoved").textContent=state.friends.length-active.length;updateConnectionUI();}
-  function visibleFriends(){return state.friends.filter(f=>{if(state.filter==="keep"&&(!f.is_kept||f.removed_at))return false;if(state.filter==="review"&&(f.is_kept||f.removed_at))return false;if(state.filter==="removed"&&!f.removed_at)return false;if(state.filter==="all"&&f.removed_at)return false;const q=state.search.toLowerCase();return !q||[f.online_id,f.display_name,f.note,(f.tags||[]).join(" ")].some(v=>String(v||"").toLowerCase().includes(q));});}
+  function visibleFriends(){const filtered=state.friends.filter(f=>{if(state.filter==="keep"&&(!f.is_kept||f.removed_at))return false;if(state.filter==="review"&&(f.is_kept||f.removed_at))return false;if(state.filter==="removed"&&!f.removed_at)return false;if(state.filter==="all"&&f.removed_at)return false;const q=state.search.toLowerCase();return !q||[f.online_id,f.display_name,f.note,(f.tags||[]).join(" ")].some(v=>String(v||"").toLowerCase().includes(q));});const sorters={name:(x,y)=>String(x.online_id||"").localeCompare(String(y.online_id||""),undefined,{sensitivity:"base"}),"name-desc":(x,y)=>String(y.online_id||"").localeCompare(String(x.online_id||""),undefined,{sensitivity:"base"}),newest:(x,y)=>new Date(y.last_seen_at||0)-new Date(x.last_seen_at||0),oldest:(x,y)=>new Date(x.last_seen_at||0)-new Date(y.last_seen_at||0),notes:(x,y)=>Number(!!(y.note||"").trim())-Number(!!(x.note||"").trim())};return filtered.sort(sorters[state.sort]||sorters.name);}
   function renderFriends(){
     const rows=visibleFriends();$("friendsBody").replaceChildren();
     if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.innerHTML='<div class="empty-state"><div class="empty-icon"><i class="bi bi-search"></i></div><h3>No players found</h3><p>Try another search or change your filter.</p></div>';tr.append(td);$("friendsBody").append(tr);}
@@ -74,7 +74,32 @@
     $("insightActivity").innerHTML=counts.map(([label,count])=>'<div class="activity-bar-row"><span>'+label+'</span><div class="activity-bar-track"><i style="width:'+(count/max*100)+'%"></i></div><b>'+count+'</b></div>').join("")+'<div class="insight-muted">'+recent.length+' recorded actions in the last 30 days.</div>';
   }
   function renderAll(){renderStats();renderFriends();renderBackups();renderActivity();renderInsights();$("whitelistInput").value=(state.settings.whitelist_patterns||[]).join("\n");}
-  function showView(name){document.querySelectorAll(".view-panel").forEach(v=>v.classList.add("d-none"));$("view-"+name).classList.remove("d-none");document.querySelectorAll(".side-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumbCurrent").textContent={friends:"Friends",insights:"Insights",backups:"Backups",activity:"Activity",settings:"Settings"}[name]||"Friends";}
+  function showView(name){if(name==="timeline")renderTimeline().catch(e=>notify("Timeline: "+e.message));document.querySelectorAll(".view-panel").forEach(v=>v.classList.add("d-none"));$("view-"+name).classList.remove("d-none");document.querySelectorAll(".side-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumbCurrent").textContent={friends:"Friends",insights:"Insights",backups:"Backups",activity:"Activity",timeline:"Friend timeline",settings:"Settings"}[name]||"Friends";}
+  async function renderTimeline(){
+    const host=$("timelineContent");host.innerHTML='<div class="empty-card"><span class="spinner-border spinner-border-sm"></span> Loading snapshots…</div>';
+    const {data,error}=await db.from("psn_backups").select("id,name,friend_count,snapshot,created_at").order("created_at",{ascending:true});
+    if(error)throw error;
+    const snapshots=(data||[]).map(b=>({...b,snapshot:Array.isArray(b.snapshot)?b.snapshot:[]}));
+    $("timelineSnapshots").textContent=snapshots.length.toLocaleString();
+    $("timelineLatest").textContent=snapshots.length?new Date(snapshots[snapshots.length-1].created_at).toLocaleDateString([],{day:"numeric",month:"short"}):"Never";
+    if(snapshots.length<2){$("timelineAdded").textContent="—";$("timelineMissing").textContent="—";host.innerHTML='<div class="empty-card"><i class="bi bi-clock-history"></i><h3>Your timeline starts with snapshots</h3><p>Create at least two backups on different dates. The app will then compare them and show additions, missing friends and organisation changes.</p></div>';return;}
+    const changes=snapshots.slice(1).reverse().map((current,idx)=>{
+      const previous=snapshots[snapshots.length-2-idx];
+      const before=new Map(previous.snapshot.map(f=>[f.profile_id,f]));
+      const after=new Map(current.snapshot.map(f=>[f.profile_id,f]));
+      const added=[...after.keys()].filter(id=>!before.has(id));
+      const missing=[...before.keys()].filter(id=>!after.has(id));
+      const updated=[...after.keys()].filter(id=>before.has(id)&&((!!before.get(id).is_kept)!==!!after.get(id).is_kept||(before.get(id).note||"")!==(after.get(id).note||"")||JSON.stringify(before.get(id).tags||[])!==JSON.stringify(after.get(id).tags||[])));
+      const label=(id,map)=>map.get(id)?.online_id||id;
+      return {current,previous,added,missing,updated,label};
+    });
+    $("timelineAdded").textContent=changes[0].added.length.toLocaleString();
+    $("timelineMissing").textContent=changes[0].missing.length.toLocaleString();
+    host.innerHTML=changes.map(change=>{
+      const list=(ids,map,kind)=>ids.length?'<div class="timeline-change-list">'+ids.slice(0,12).map(id=>'<span class="timeline-chip '+kind+'">'+escapeHtml(change.label(id,map))+'</span>').join("")+(ids.length>12?'<span class="timeline-more">+'+(ids.length-12)+' more</span>':"")+'</div>':'<div class="timeline-none">No changes detected</div>';
+      return '<article class="timeline-entry"><div class="timeline-entry-head"><div><b>'+escapeHtml(change.current.name||"Snapshot")+'</b><small>'+dateLabel(change.current.created_at)+' · '+change.current.friend_count+' friends</small></div><span class="timeline-period">Compared with '+escapeHtml(change.previous.name||"previous snapshot")+'</span></div><div class="timeline-change-grid"><section><div class="timeline-change-title added"><i class="bi bi-person-plus"></i> Added · '+change.added.length+'</div>'+list(change.added, new Map(change.current.snapshot.map(f=>[f.profile_id,f])),"added")+'</section><section><div class="timeline-change-title missing"><i class="bi bi-person-dash"></i> Missing · '+change.missing.length+'</div>'+list(change.missing,new Map(change.previous.snapshot.map(f=>[f.profile_id,f])),"missing")+'</section><section><div class="timeline-change-title updated"><i class="bi bi-pencil-square"></i> Organisation changes · '+change.updated.length+'</div>'+list(change.updated,new Map(change.current.snapshot.map(f=>[f.profile_id,f])),"updated")+'</section></div></article>';
+    }).join("");
+  }
   async function saveFriend(f,patch){const {error}=await db.from("psn_friends").update({...patch,updated_at:new Date().toISOString()}).eq("user_id",state.user.id).eq("profile_id",f.profile_id);if(error)throw error;Object.assign(f,patch);renderAll();}
   async function toggleKeep(f){try{await saveFriend(f,{is_kept:!f.is_kept});notify(f.is_kept?"Friend protected":"Moved to review");}catch(e){notify(e.message);}}
   function openFriendEditor(f){$("editProfileId").value=f.profile_id;$("friendModalTitle").textContent="Edit @"+f.online_id;$("noteInput").value=f.note||"";$("tagsInput").value=(f.tags||[]).join(", ");friendModal.show();}
@@ -98,6 +123,8 @@
   $("connectBtn").addEventListener("click",()=>state.connected?syncFriends():connectModal.show());$("connectPromptBtn").addEventListener("click",()=>connectModal.show());$("settingsConnectBtn").addEventListener("click",()=>connectModal.show());$("saveConnectionBtn").addEventListener("click",connect);$("syncBtn").addEventListener("click",syncFriends);
   $("insightsSyncBtn").addEventListener("click",()=>{renderInsights();notify("Insights refreshed from saved workspace data");});
   $("searchInput").addEventListener("input",e=>{state.search=e.target.value;renderFriends();});
+  $("friendSort").addEventListener("change",e=>{state.sort=e.target.value;renderFriends();});
+  $("timelineBackupBtn").addEventListener("click",()=>createBackup("Timeline snapshot · "+new Date().toLocaleString()));
   document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{state.filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));renderFriends();}));
   document.querySelectorAll(".side-link[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
   $("selectAll").addEventListener("change",e=>{visibleFriends().forEach(f=>e.target.checked?state.selected.add(f.profile_id):state.selected.delete(f.profile_id));renderFriends();});

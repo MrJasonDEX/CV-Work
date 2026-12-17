@@ -125,3 +125,26 @@ body:has(> .site-skip) .content a{text-decoration:underline;text-decoration-colo
 @media(prefers-reduced-motion:reduce){
   .portfolio-page .project-card{transition:none!important}
 }
+
+
+/* Non-interactive project metadata should not look like a link */
+.portfolio-page .project-note{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  align-self:flex-start;
+  margin-top:auto;
+  padding-top:8px;
+  color:#aeb3aa;
+  font-size:10px;
+  letter-spacing:.12em;
+  line-height:1.5;
+  text-transform:uppercase;
+  border-bottom:1px solid rgba(255,255,255,.18);
+  padding-bottom:7px;
+}
+.portfolio-page .project-note span{color:var(--lime)}
+.portfolio-page .project-filter .filter:focus-visible{
+  outline:2px solid var(--lime);
+  outline-offset:3px;
+}

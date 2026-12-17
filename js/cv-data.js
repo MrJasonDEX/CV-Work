@@ -58,8 +58,14 @@
       if(!data)return;
       const hero=document.querySelector('.hero-description');
       if(hero)hero.innerHTML='I\'m <strong>'+esc(data.full_name)+'</strong>. '+esc(data.summary);
+      const description=esc(data.full_name)+' — '+esc(data.headline)+'. '+esc(data.location)+'.';
       const title=document.querySelector('meta[name="description"]');
-      if(title)title.content=esc(data.full_name)+' — '+esc(data.headline)+'. '+esc(data.location)+'.';
+      if(title)title.content=description;
+      const ogTitle=document.querySelector('meta[property="og:title"]');
+      if(ogTitle)ogTitle.content=esc(data.full_name)+' — Beyond the Job Title';
+      const ogDescription=document.querySelector('meta[property="og:description"]');
+      if(ogDescription)ogDescription.content=description;
+      document.title=esc(data.full_name)+'® — Beyond the Job Title';
     }catch(error){console.warn('Using the built-in profile while the database is unavailable:',error.message);}
   }
 
@@ -87,7 +93,7 @@
     finally{button.disabled=false;}
   }
 
-  function downloadCv(){
+  function downloadCv(mode='general'){
     if(!window.jspdf?.jsPDF){trackEvent('cv_download');window.print();return;}
     const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
     const margin=18,width=174;
@@ -99,20 +105,24 @@
       doc.text(lines,margin,y);y+=lines.length*(size*.48)+4;
     };
     add('JASON GILLAN',22,'bold',[25,28,32]);
-    add('HOSPITALITY · OPERATIONS · DIGITAL TECHNOLOGY',9,'bold',[100,125,50]);
+    add(mode==='hospitality'?'HOSPITALITY · SERVICE · PUB OPERATIONS':mode==='digital'?'DIGITAL · TECHNOLOGY · IT SUPPORT':'HOSPITALITY · OPERATIONS · DIGITAL TECHNOLOGY',9,'bold',[100,125,50]);
     add('Glasgow, Scotland  |  jasongillam6@gmail.com  |  alljason.co.uk',9);
     y+=3;add('PROFILE',11,'bold',[100,125,50]);
-    add(document.querySelector('.hero-description')?.innerText||'Hospitality professional with a digital mindset.',10);
+    const tailoredSummary=mode==='hospitality'?'Hospitality professional with experience across pubs, stadium events, bar service, kitchens and team support. Confident in customer service, stock routines and fast-paced operations.':mode==='digital'?'Digital-minded professional with experience in digital learning support, IT and platform assistance, independent web development and practical technology projects.':(document.querySelector('.hero-description')?.innerText||'Hospitality professional with a digital mindset.');
+    add(tailoredSummary,10);
     y+=2;add('EXPERIENCE',11,'bold',[100,125,50]);
     document.querySelectorAll('#cvExperienceList .career-row').forEach(row=>{
+      const roleText=(row.innerText||'').toLowerCase();
+      const relevant=mode==='general'||(mode==='hospitality'?/hospitality|bar|cook|chef|kitchen|team leader|cashier|chapmans|centreplate|sodexo|stack & still|arc hospitality|dug & duck/.test(roleText):/digital|creative|articulate|computing|technology|web|it support|founder|cleaning ninja/.test(roleText));
+      if(!relevant)return;
       add(row.querySelector('h3')?.innerText+' — '+row.querySelector('.career-company')?.innerText,10,'bold');
       add(row.querySelector('.career-date')?.innerText+' | '+(row.querySelector('p')?.innerText||''),9);
     });
     y+=2;add('CAPABILITIES',11,'bold',[100,125,50]);
-    document.querySelectorAll('#cvSkillsList .skill-line').forEach(row=>add(row.innerText.replace(/\s+/g,' · '),9));
+    document.querySelectorAll('#cvSkillsList .skill-line').forEach(row=>{const skill=(row.innerText||'').toLowerCase();const relevant=mode==='general'||(mode==='hospitality'?/hospitality|customer|service|stock|food|safety|team|leadership|bar|operations/.test(skill):/digital|technology|web|python|network|it|computer|security|software/.test(skill));if(relevant)add(row.innerText.replace(/\s+/g,' · '),9);});
     y+=2;add('EDUCATION & TRAINING',11,'bold',[100,125,50]);
     document.querySelectorAll('#cvEducationList .edu').forEach(row=>add(row.innerText.replace(/\n+/g,' · '),9));
-    doc.save('Jason-Gillan-CV.pdf');
+    doc.save(mode==='hospitality'?'Jason-Gillan-Hospitality-CV.pdf':mode==='digital'?'Jason-Gillan-Digital-Technology-CV.pdf':'Jason-Gillan-CV.pdf');
     trackEvent('cv_download');
   }
 
@@ -125,6 +135,8 @@
     loadCollection('cv_skills','#cvSkillsList',skillHTML);
     loadCollection('cv_education','#cvEducationList',educationHTML);
     document.getElementById('cvEnquiryForm')?.addEventListener('submit',submitEnquiry);
-    document.getElementById('downloadCv')?.addEventListener('click',downloadCv);
+    document.getElementById('downloadCv')?.addEventListener('click',()=>downloadCv('general'));
+    document.getElementById('downloadHospitalityCv')?.addEventListener('click',()=>downloadCv('hospitality'));
+    document.getElementById('downloadDigitalCv')?.addEventListener('click',()=>downloadCv('digital'));
   });
 })();

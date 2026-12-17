@@ -58,14 +58,18 @@
       if(!data)return;
       const hero=document.querySelector('.hero-description');
       if(hero)hero.innerHTML='I\'m <strong>'+esc(data.full_name)+'</strong>. '+esc(data.summary);
-      const description=esc(data.full_name)+' — '+esc(data.headline)+'. '+esc(data.location)+'.';
+      const description=data.full_name+' — '+data.headline+'. '+data.location+'.';
       const title=document.querySelector('meta[name="description"]');
       if(title)title.content=description;
       const ogTitle=document.querySelector('meta[property="og:title"]');
-      if(ogTitle)ogTitle.content=esc(data.full_name)+' — Beyond the Job Title';
+      if(ogTitle)ogTitle.content=data.full_name+' — Beyond the Job Title';
       const ogDescription=document.querySelector('meta[property="og:description"]');
       if(ogDescription)ogDescription.content=description;
-      document.title=esc(data.full_name)+'® — Beyond the Job Title';
+      const twitterTitle=document.querySelector('meta[name="twitter:title"]');
+      if(twitterTitle)twitterTitle.content=data.full_name+' — Beyond the Job Title';
+      const twitterDescription=document.querySelector('meta[name="twitter:description"]');
+      if(twitterDescription)twitterDescription.content=description;
+      document.title=data.full_name+'® — Beyond the Job Title';
     }catch(error){console.warn('Using the built-in profile while the database is unavailable:',error.message);}
   }
 

@@ -23,6 +23,7 @@ import { renderInvitationPage } from "../pages/team/invitation-page.js";
 import { renderTeamPage } from "../pages/team/team-page.js";
 import { renderWorkspacePage } from "../pages/workspace/workspace-page.js";
 import { renderPlaceholderPage } from "../shared/placeholder-page.js";
+import { clearOfflineStocktakeData } from "../modules/offline/stocktake-offline.js";
 
 const nav = [
   { path: "/dashboard", label: "Overview", icon: "bi-grid-1x2" },
@@ -222,6 +223,10 @@ export async function renderApp(root, context) {
       paint();
     }));
     root.querySelector("#sign-out")?.addEventListener("click", async () => {
+      try { await clearOfflineStocktakeData(); } catch (cacheError) { console.warn("Could not clear offline stocktake cache", cacheError); }
+      localStorage.removeItem("tavernstack.offlineWorkspace");
+      localStorage.removeItem("tavernstack.company");
+      Object.keys(localStorage).filter(key => key.startsWith("tavernstack.venue.")).forEach(key => localStorage.removeItem(key));
       const { error: signOutError } = await client.auth.signOut();
       if (signOutError) console.error(signOutError);
       location.hash = "";

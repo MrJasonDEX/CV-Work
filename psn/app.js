@@ -91,6 +91,6 @@
   $("saveSettingsBtn").addEventListener("click",saveSettings);$("disconnectBtn").addEventListener("click",removeConnection);
   $("exportCsvBtn").addEventListener("click",exportCsv);$("exportJsonBtn").addEventListener("click",exportJson);
   $("themeBtn").addEventListener("click",async()=>{const theme=state.settings.theme==="dark"?"light":"dark";applyTheme(theme);if(state.user){const {error}=await db.from("psn_settings").upsert({user_id:state.user.id,whitelist_patterns:state.settings.whitelist_patterns||[],theme,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)notify(error.message);}});
-  $("saveSettingsBtn").addEventListener("click",saveSettings);
+
   init();
 })();

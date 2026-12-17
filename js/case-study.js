@@ -21,6 +21,8 @@ if(!structured){structured=document.createElement('script');structured.id='caseS
 structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork','name':p.title,'description':p.summary,'url':'https://alljason.co.uk/case-study.html?slug='+encodeURIComponent(p.slug),'author':{'@type':'Person','name':'Jason Gillan'},'keywords':p.technologies||''}).replace(/</g,'\\u003c');
 const canonical='https://alljason.co.uk/case-study.html?slug='+encodeURIComponent(p.slug);
 document.querySelector('link[rel="canonical"]').href=canonical;
+const ogUrl=document.querySelector('meta[property="og:url"]');
+if(ogUrl) ogUrl.content=canonical;
 const tags=String(p.technologies||'').split(',').map(x=>x.trim()).filter(Boolean);
 const links=[['live_url','OPEN PROJECT'],['demo_url','TRY THE DEMO'],['repository_url','VIEW SOURCE']].map(([key,label])=>safeUrl(p[key])?'<a '+(key==='live_url'?'class="primary" ':'')+'href="'+esc(p[key])+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>':'').join('');
 const available=sections.filter(([key])=>p[key]);

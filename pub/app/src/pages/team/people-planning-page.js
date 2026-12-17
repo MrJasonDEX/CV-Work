@@ -40,7 +40,7 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
    client.from("rota_shifts").select("*").eq("company_id",companyId).eq("venue_id",venue.id).gte("starts_at",start.toISOString()).lt("starts_at",end.toISOString()).order("starts_at"),
    client.from("staff_availability").select("*").eq("company_id",companyId).eq("venue_id",venue.id).order("weekday"),
    client.from("leave_requests").select("*").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(30),
-   client.from("shift_swap_requests").select("*,rota_shifts!shift_swap_requests_shift_id_fkey(starts_at,ends_at)").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(30),
+   client.from("shift_swap_requests").select("*").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(30),
    client.from("time_entries").select("*").eq("company_id",companyId).eq("venue_id",venue.id).order("clocked_in_at",{ascending:false}).limit(60)
   ];
   if(canManage) requests.push(
@@ -52,6 +52,7 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
   const results=await Promise.all(requests);
   const labels=["company memberships","staff profiles","job positions","rota shifts","availability","leave requests","shift swaps","attendance","training records","absence records","tip pools","tip allocations"];const failures=results.map((x,i)=>x.error?labels[i]+": "+x.error.message:null).filter(Boolean);if(failures.length){const message="Could not load "+failures.join(" · ");feedback(message);$("#rota-list").textContent="Rota unavailable: "+message;$("#availability-list").textContent="Availability unavailable: "+message;$("#leave-list").textContent="Leave requests unavailable: "+message;$("#clock-status").textContent="Unavailable";$("#clock-panel").textContent="Attendance unavailable: "+message;$("#swap-list").textContent="Shift swaps unavailable: "+message;return;}
   [members,staff,positions,shifts,availability,leaves,swaps,entries]=results.slice(0,8).map(x=>x.data||[]);
+  if(swaps.length){const swapShiftIds=[...new Set(swaps.map(x=>x.shift_id).filter(Boolean))];if(swapShiftIds.length){const {data:swapShifts,error:swapShiftError}=await client.from("rota_shifts").select("id,starts_at,ends_at").in("id",swapShiftIds);if(swapShiftError){feedback("Could not load shifts linked to swap requests: "+swapShiftError.message);swaps=swaps.map(x=>({...x,rota_shifts:null}));}else{const swapShiftMap=new Map((swapShifts||[]).map(x=>[x.id,x]));swaps=swaps.map(x=>({...x,rota_shifts:swapShiftMap.get(x.shift_id)||null}));}}}
   // The signed-in user must always be selectable for their own rota, even if a membership read is temporarily incomplete.
   if(!members.some(m=>m.user_id===currentUser.id)) members=[{user_id:currentUser.id,role,status:"active"},...members];
   const memberIds=members.map(m=>m.user_id);

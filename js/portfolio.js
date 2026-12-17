@@ -43,13 +43,12 @@ $$(".reveal").forEach(el=>revealObserver.observe(el));
 
 // Project filters
 const filters = $$(".filter");
-const cards = $$(".project-card");
 filters.forEach(button=>{
   button.addEventListener("click",()=>{
     filters.forEach(b=>b.classList.remove("active"));
     button.classList.add("active");
     const value=button.dataset.filter;
-    cards.forEach(card=>{
+    document.querySelectorAll(".project-card").forEach(card=>{
       const show=value==="all" || card.dataset.category===value;
       card.hidden=!show;
       if(show){

@@ -452,6 +452,31 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    if (action === "my_profile") {
+      const npsso = String(body.npsso || "").trim();
+      if (npsso.length < 20 || npsso.length > 500) {
+        throw new Error("Reconnect your PlayStation account before loading profile details.");
+      }
+      const jwt = await accessToken(npsso);
+      const url = "https://m.np.playstation.com/api/userProfile/v1/internal/users/me/profiles";
+      const res = await request("GET", url, { headers: psnHeaders(jwt) }, "my_profile");
+      const data = await res.json();
+      const profile = data?.profile || data?.profiles?.[0] || data?.userProfile || data?.publicProfile || data;
+      if (!profile || typeof profile !== "object") {
+        throw new Error("Sony returned an unrecognised profile response.");
+      }
+      const safe = {
+        onlineId: firstString(profile.onlineId, profile.onlineID),
+        accountId: firstString(profile.accountId, profile.accountID),
+        aboutMe: typeof profile.aboutMe === "string" ? profile.aboutMe : "",
+        avatarUrls: Array.isArray(profile.avatarUrls) ? profile.avatarUrls : Array.isArray(profile.avatars) ? profile.avatars : [],
+        plus: profile.plus ?? profile.isPlus ?? false,
+        isOfficiallyVerified: profile.isOfficiallyVerified === true,
+        trophySummary: profile.trophySummary || {},
+      };
+      return response({ profile: safe }, 200, origin);
+    }
+
     if (action === "remove") {
       if (body.confirm !== true) {
         throw new Error("Explicit confirmation is required.");

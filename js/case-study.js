@@ -10,6 +10,15 @@ $('caseYear').textContent=new Date().getFullYear();
 function safeUrl(value){return /^https:\/\//i.test(value||'')?value:''}
 function render(p){
 document.title=p.title+' — Project case study | Jason Gillan';
+const description=document.querySelector('meta[name="description"]');
+if(description) description.content=p.summary||'A technical project case study by Jason Gillan.';
+const ogTitle=document.querySelector('meta[property="og:title"]');
+if(ogTitle) ogTitle.content=p.title+' — Jason Gillan';
+const ogDescription=document.querySelector('meta[property="og:description"]');
+if(ogDescription) ogDescription.content=p.summary||'A technical project case study by Jason Gillan.';
+let structured=document.getElementById('caseStructuredData');
+if(!structured){structured=document.createElement('script');structured.id='caseStructuredData';structured.type='application/ld+json';document.head.appendChild(structured);}
+structured.textContent=JSON.stringify({'@context':'https://schema.org','@type':'CreativeWork','name':p.title,'description':p.summary,'url':'https://alljason.co.uk/case-study.html?slug='+encodeURIComponent(p.slug),'author':{'@type':'Person','name':'Jason Gillan'},'keywords':p.technologies||''}).replace(/</g,'\\u003c');
 const canonical='https://alljason.co.uk/case-study.html?slug='+encodeURIComponent(p.slug);
 document.querySelector('link[rel="canonical"]').href=canonical;
 const tags=String(p.technologies||'').split(',').map(x=>x.trim()).filter(Boolean);

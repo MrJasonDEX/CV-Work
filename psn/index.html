@@ -123,7 +123,7 @@
         </div>
       </section>
       <section id="view-insights" class="view-panel d-none">
-        <div class="page-heading"><div><div class="eyebrow">YOUR PLAYSTATION SNAPSHOT</div><h2>Friend <span>insights.</span></h2><p class="muted">Understand how your saved friends list is organised. Insights use only information already saved in your workspace.</p></div><div class="heading-actions"><button id="insightsSyncBtn" class="btn btn-outline-soft"><i class="bi bi-arrow-repeat"></i> Refresh data</button></div></div>
+        <div class="page-heading"><div><div class="eyebrow">YOUR PLAYSTATION OVERVIEW</div><h2>Friend <span>insights.</span></h2><p class="muted">Understand how your saved friends list is organised. Insights use only information already saved in your workspace.</p></div><div class="heading-actions"><button id="insightsSyncBtn" class="btn btn-outline-soft"><i class="bi bi-arrow-repeat"></i> Refresh data</button></div></div>
         <div class="insight-grid">
           <article class="insight-card insight-feature"><div class="insight-kicker">FRIENDS LIST</div><div class="insight-number" id="insightTotal">0</div><div class="insight-caption">Active saved friends</div><div class="insight-track"><span id="insightKeepBar"></span></div><div class="insight-foot"><span id="insightKeepLabel">0 protected</span><span id="insightReviewLabel">0 to review</span></div></article>
           <article class="insight-card"><div class="insight-icon"><i class="bi bi-journal-text"></i></div><div class="insight-number" id="insightNotes">0</div><div class="insight-caption">Friends with private notes</div></article>
@@ -145,7 +145,6 @@
   <div class="modal fade" id="friendModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content app-modal"><div class="modal-header"><div><div class="eyebrow">FRIEND DETAILS</div><h5 class="modal-title" id="friendModalTitle">Edit friend</h5></div><button class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><input id="editProfileId" type="hidden"><div id="friendMeta" class="friend-meta"></div><label class="form-label" for="noteInput">Private note</label><textarea id="noteInput" class="form-control" rows="3" placeholder="Add a reminder about this player…"></textarea><label class="form-label mt-3" for="tagsInput">Tags</label><input id="tagsInput" class="form-control" placeholder="family, friends, gaming (comma separated)"></div><div class="modal-footer"><button id="friendKeepToggle" class="btn btn-outline-soft">Protect friend</button><span class="flex-grow-1"></span><button class="btn btn-outline-soft" data-bs-dismiss="modal">Close</button><button id="saveFriendBtn" class="btn btn-accent">Save details</button></div></div></div></div>
 
   <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast app-toast" role="status"><div class="toast-body"><i class="bi bi-check-circle"></i><span id="toastText">Saved</span></div></div></div>
-  <input id="backupFileInput" type="file" accept="application/json,.json" class="d-none">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
 </body>

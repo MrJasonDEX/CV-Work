@@ -15,7 +15,7 @@ A separate browser-based implementation of the PSN Unfriender desktop tool.
 - Keep/review classifications and regex whitelist settings
 - Search, filtering, bulk selection and protected-friend checks
 - Notes and tags
-- JSON backups, import/export and CSV export
+- JSON backups, import/export, backup comparison and CSV export
 - Activity log and light/dark theme
 - Encrypted credential storage in the non-exposed `private` schema
 - RLS isolation for each user's friends, settings, backups and activity

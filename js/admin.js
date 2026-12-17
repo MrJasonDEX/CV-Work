@@ -44,13 +44,18 @@ async function renderAnalytics(){
   $('#editorDescription').textContent='Privacy-conscious event totals. No names, email addresses, full referrer URLs, IP addresses or cross-site tracking are stored.';
   $('#editorForm').innerHTML='';
   const [events,enquiries]=await Promise.all([
-    db.from('cv_analytics_events').select('event_name,page_path,created_at').order('created_at',{ascending:false}).limit(5000),
+    db.from('cv_analytics_events').select('event_name,page_path,referrer_domain,created_at').order('created_at',{ascending:false}).limit(5000),
     db.from('cv_enquiries').select('id',{count:'exact',head:true})
   ]);
   if(events.error){$('#editorList').innerHTML='';notice(events.error.message,'error');return;}
   const data=events.data||[],count=name=>data.filter(e=>e.event_name===name).length;
-  const cards=[['Page views',count('page_view')],['CV downloads',count('cv_download')],['Project clicks',count('project_click')],['Contact clicks',count('contact_click')],['Enquiries',enquiries.count??0]];
-  $('#editorList').innerHTML='<div class="analytics-cards">'+cards.map(([label,value])=>'<div class="analytics-card"><small>'+esc(label)+'</small><strong>'+value.toLocaleString()+'</strong></div>').join('')+'</div><div class="admin-panel"><h3>Recent activity</h3><p>Latest recorded events, up to 5,000 entries.</p><div class="admin-list">'+(data.slice(0,35).map(e=>'<div class="admin-row"><div><strong>'+esc(e.event_name.replaceAll('_',' '))+'</strong><small>'+esc(e.page_path)+' · '+new Date(e.created_at).toLocaleString()+'</small></div></div>').join('')||'<div class="admin-notice">No website events recorded yet. Visit the public website to start collecting anonymous totals.</div>')+'</div></div>';
+  const cards=[['Page views',count('page_view')],['Section views',count('section_view')],['Project views',count('project_view')],['CV downloads',count('cv_download')],['Project clicks',count('project_click')],['Contact clicks',count('contact_click')],['Enquiries',enquiries.count??0]];
+  const topCounts=key=>{const map=new Map();data.forEach(row=>{const value=row[key];if(value)map.set(value,(map.get(value)||0)+1);});return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);};
+  const sections=topCounts('page_path').filter(([path])=>path.includes('#')&&!path.includes('#project:'));
+  const projects=topCounts('page_path').filter(([path])=>path.includes('#project:'));
+  const referrers=topCounts('referrer_domain');
+  const list=(items,empty)=>items.length?items.map(([label,total])=>'<div class="admin-row"><div><strong>'+esc(label.split('#').pop().replace('project:','').replaceAll('-',' '))+'</strong></div><strong>'+total+'</strong></div>').join(''):'<div class="admin-notice">'+empty+'</div>';
+  $('#editorList').innerHTML='<div class="analytics-cards">'+cards.map(([label,value])=>'<div class="analytics-card"><small>'+esc(label)+'</small><strong>'+value.toLocaleString()+'</strong></div>').join('')+'</div><div class="admin-grid"><div class="admin-panel"><h3>Most viewed sections</h3><div class="admin-list">'+list(sections,'Section view data will appear as visitors explore the site.')+'</div></div><div class="admin-panel"><h3>Most viewed projects</h3><div class="admin-list">'+list(projects,'Project view data will appear as visitors explore the work.')+'</div></div><div class="admin-panel"><h3>Referring domains</h3><div class="admin-list">'+(referrers.map(([domain,total])=>'<div class="admin-row"><strong>'+esc(domain)+'</strong><strong>'+total+'</strong></div>').join('')||'<div class="admin-notice">No referrer domains recorded yet.</div>')+'</div></div></div><div class="admin-panel"><h3>Recent activity</h3><p>Latest recorded events, up to 5,000 entries.</p><div class="admin-list">'+(data.slice(0,35).map(e=>'<div class="admin-row"><div><strong>'+esc(e.event_name.replaceAll('_',' '))+'</strong><small>'+esc(e.page_path)+' · '+new Date(e.created_at).toLocaleString()+'</small></div></div>').join('')||'<div class="admin-notice">No website events recorded yet. Visit the public website to start collecting anonymous totals.</div>')+'</div></div>';
   notice('Analytics loaded. Event history is limited to the latest 5,000 records.','success');
 }
 

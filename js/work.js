@@ -9,6 +9,7 @@
 
   function projectCard(project,index){
     const points=String(project.description||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const tech=String(project.technologies||'').split(',').map(x=>x.trim()).filter(Boolean);
     const links=['<a href="case-study.html?slug='+encodeURIComponent(project.slug)+'">READ CASE STUDY ↗</a>'];
     const live=project.live_url && /^https:\/\//i.test(project.live_url) ? project.live_url : '';
     const repo=project.repository_url && /^https:\/\//i.test(project.repository_url) ? project.repository_url : '';

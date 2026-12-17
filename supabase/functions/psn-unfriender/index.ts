@@ -187,24 +187,47 @@ function psnHeaders(jwt: string) {
 }
 
 function firstString(...values: unknown[]): string | null {
-  for (const value of values) if (typeof value === 'string' && value.trim()) return value.trim();
+  for (const value of values) if (typeof value === "string" && value.trim()) return value.trim();
+  return null;
+}
+function deepString(entry: any, keys: string[], depth = 0): string | null {
+  if (!entry || typeof entry !== "object" || depth > 5) return null;
+  for (const key of keys) {
+    const value = entry[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  for (const value of Object.values(entry)) {
+    if (value && typeof value === "object") {
+      const found = deepString(value, keys, depth + 1);
+      if (found) return found;
+    }
+  }
   return null;
 }
 function profilePayload(entry: any): any {
   return entry?.profile || entry?.publicProfile || entry?.userProfile || entry?.basicProfile || entry;
 }
 function accountIdOf(entry: any): string | null {
-  const p = profilePayload(entry);
-  return firstString(entry?.accountId, entry?.accountID, entry?.profileId, entry?.id, p?.accountId, p?.accountID, p?.profileId, p?.id);
+  return deepString(entry, ["accountId", "accountID", "account_id", "profileId", "profileID"]);
 }
 function onlineIdOf(entry: any): string | null {
-  const p = profilePayload(entry);
-  return firstString(entry?.onlineId, entry?.onlineID, entry?.online_id, entry?.onlineName, p?.onlineId, p?.onlineID, p?.online_id, p?.onlineName);
+  return deepString(entry, ["onlineId", "onlineID", "online_id", "onlineName", "online_name"]);
+}
+function avatarOf(entry: any): string | null {
+  const url = deepString(entry, ["avatarUrl", "avatarURL", "avatar_url"]);
+  if (url && /^https:\/\//i.test(url)) return url;
+  for (const list of [entry?.avatars, entry?.avatarUrls, entry?.profile?.avatars, entry?.profile?.avatarUrls]) {
+    if (Array.isArray(list)) {
+      const found = list.map((item: any) => item?.url).find((value: any) => typeof value === "string" && /^https:\/\//i.test(value));
+      if (found) return found;
+    }
+  }
+  return null;
 }
 async function getFriends(jwt: string) {
   const res = await request('GET', 'https://m.np.playstation.com/api/userProfile/v1/internal/users/me/friends?limit=1000', { headers: psnHeaders(jwt) }, 'friends_list');
   const data = await res.json();
-  const friendsKey = Array.isArray(data.friends) ? "friends" : Array.isArray(data.friendList) ? "friendList" : null;
+  const friendsKey = ["friends", "friendList", "friendsList", "items"].find((key) => Array.isArray(data?.[key])) || null;
   const entries = friendsKey ? data[friendsKey] : [];
   console.info("PSN friends response shape", JSON.stringify({
     topLevelKeys: Object.keys(data || {}),
@@ -221,7 +244,7 @@ async function getProfiles(jwt: string, ids: string[]) {
     const query = encodeURIComponent(ids.slice(i, i + 100).join(','));
     const res = await request('GET', 'https://m.np.playstation.com/api/userProfile/v1/internal/users/profiles?accountIds=' + query, { headers: psnHeaders(jwt) }, 'profile_lookup');
     const data = await res.json();
-    const arrayKey = Array.isArray(data.profiles) ? "profiles" : Array.isArray(data.profileList) ? "profileList" : Array.isArray(data.users) ? "users" : null;
+    const arrayKey = ["profiles", "profileList", "users", "items"].find((key) => Array.isArray(data?.[key])) || null;
     const entries = arrayKey ? data[arrayKey] : [];
     console.info("PSN profile response shape", JSON.stringify({
       topLevelKeys: Object.keys(data || {}),
@@ -270,21 +293,30 @@ async function sync(userId: string, npsso: string) {
     profileIdKeySamples: profiles.slice(0, 3).map((entry: any) => accountIdOf(entry) ? "account-id-present" : "account-id-missing"),
   }));
 
+  const { data: existingRows, error: existingError } = await admin
+    .from("psn_friends")
+    .select("profile_id,online_id,display_name,avatar_url")
+    .eq("user_id", userId);
+  if (existingError) throw existingError;
+  const existingById = new Map((existingRows || []).map((row: any) => [row.profile_id, row]));
   const rows = friends.map((friend: any) => {
     const id = friend.accountId;
     const profile = byId.get(id) || {};
-    const onlineId = onlineIdOf(profile) || onlineIdOf(friend) || id;
-    if (onlineId !== id) usernamesFound++;
-    const avatar = profile.avatars?.[0]?.url ||
-      profile.avatarUrls?.[0]?.url || profile.avatarUrl || null;
+    const resolvedOnlineId = onlineIdOf(profile) || onlineIdOf(friend);
+    const existing = existingById.get(id);
+    const savedOnlineId = existing?.online_id && !/^\d{12,}$/.test(existing.online_id)
+      ? existing.online_id
+      : null;
+    const onlineId = resolvedOnlineId || savedOnlineId || id;
+    if (resolvedOnlineId || savedOnlineId) usernamesFound++;
+    const avatar = avatarOf(profile) || avatarOf(friend) || existing?.avatar_url || null;
     return {
       user_id: userId,
       profile_id: id,
       online_id: onlineId,
-      display_name: onlineId,
+      display_name: resolvedOnlineId || savedOnlineId || existing?.display_name || onlineId,
       avatar_url: avatar,
       last_seen_at: now,
-      removed_at: null,
       updated_at: now,
     };
   });

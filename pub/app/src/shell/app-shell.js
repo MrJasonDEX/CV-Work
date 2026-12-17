@@ -22,7 +22,6 @@ import { renderOnboardingPage } from "../pages/onboarding/onboarding-page.js";
 import { renderInvitationPage } from "../pages/team/invitation-page.js";
 import { renderTeamPage } from "../pages/team/team-page.js";
 import { renderWorkspacePage } from "../pages/workspace/workspace-page.js";
-import { renderPlaceholderPage } from "../shared/placeholder-page.js";
 import { clearOfflineStocktakeData } from "../modules/offline/stocktake-offline.js";
 
 const nav = [

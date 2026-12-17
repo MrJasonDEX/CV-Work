@@ -39,9 +39,7 @@
       <div class="side-label">WORKSPACE</div>
       <button class="side-link active" data-view="friends"><i class="bi bi-people"></i> Friends <span id="navFriendCount" class="side-count">0</span></button>
       <button class="side-link" data-view="insights"><i class="bi bi-graph-up-arrow"></i> Insights</button>
-      <button class="side-link" data-view="backups"><i class="bi bi-archive"></i> Backups</button>
       <button class="side-link" data-view="activity"><i class="bi bi-clock-history"></i> Activity</button>
-      <button class="side-link" data-view="timeline"><i class="bi bi-clock-history"></i> Friend timeline</button>
       <div class="side-label side-label-bottom">PREFERENCES</div>
       <button class="side-link" data-view="settings"><i class="bi bi-sliders"></i> Settings</button>
       <div class="sidebar-bottom">
@@ -60,7 +58,7 @@
       <section id="view-friends" class="view-panel">
         <div class="page-heading">
           <div><div class="eyebrow">FRIEND MANAGEMENT</div><h2>Your friends, <span>your call.</span></h2><p class="muted">Review your list, protect the people who matter and clear out the rest.</p></div>
-          <div class="heading-actions"><button id="backupQuickBtn" class="btn btn-outline-soft"><i class="bi bi-download"></i> Backup</button><button id="connectBtn" class="btn btn-accent"><i class="bi bi-link-45deg"></i> Connect PSN</button></div>
+          <div class="heading-actions"><button id="connectBtn" class="btn btn-accent"><i class="bi bi-link-45deg"></i> Connect PSN</button></div>
         </div>
         <div class="stats-grid">
           <article class="stat-card"><div class="stat-top"><span>Total friends</span><i class="bi bi-people"></i></div><strong id="statTotal">—</strong><small>Latest synced list</small></article>
@@ -81,27 +79,8 @@
         <div class="fine-print"><i class="bi bi-info-circle"></i> Removing a friend is permanent unless you send them a new friend request. Always review your selection before confirming.</div>
       </section>
 
-      <section id="view-backups" class="view-panel d-none">
-        <div class="page-heading"><div><div class="eyebrow">DATA & RECOVERY</div><h2>Your <span>backups.</span></h2><p class="muted">Save snapshots of your list and restore your notes, tags and keep rules.</p></div><div class="heading-actions"><button id="importBackupBtn" class="btn btn-outline-soft"><i class="bi bi-upload"></i> Import JSON</button><button id="createBackupBtn" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Create backup</button></div></div>
-        <div class="backup-management">
-          <div id="backupSummary" class="backup-summary">Loading backup details…</div>
-          <div class="backup-retention"><label for="backupRetention">Keep newest</label><select id="backupRetention" class="form-select form-select-sm"><option value="10">10 backups</option><option value="25" selected>25 backups</option><option value="50">50 backups</option><option value="0">All backups</option></select><button id="applyBackupRetention" class="btn btn-sm btn-outline-soft">Clean up older backups</button></div>
-        </div>
-        <div class="backup-compare-panel">
-          <div class="backup-compare-heading"><div><b>Compare two snapshots</b><small>Choose any two saved backups to see what changed between them.</small></div><button id="compareSnapshotsBtn" class="btn btn-sm btn-accent">Compare snapshots <i class="bi bi-arrow-left-right"></i></button></div>
-          <div class="backup-compare-selects"><label>Older snapshot<select id="backupCompareFrom" class="form-select form-select-sm"></select></label><label>Newer snapshot<select id="backupCompareTo" class="form-select form-select-sm"></select></label></div>
-          <div id="backupCompareResult" class="backup-compare-result"><span>Select two backups to compare.</span></div>
-        </div>
-        <div id="backupList" class="backup-grid"><div class="empty-card">No backups yet. Create one before making changes to your list.</div></div>
-      </section>
-
-      <section id="view-timeline" class="view-panel d-none">
-        <div class="page-heading"><div><div class="eyebrow">ACCOUNT TIME MACHINE</div><h2>Friend <span>timeline.</span></h2><p class="muted">Compare saved snapshots to see which friends appeared, disappeared or changed organisation details. This uses backups you create; it cannot reconstruct events from before your first backup.</p></div><div class="heading-actions"><button id="timelineBackupBtn" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Save snapshot now</button></div></div>
-        <div class="stats-grid timeline-stats"><article class="stat-card"><div class="stat-top"><span>Snapshots saved</span><i class="bi bi-archive"></i></div><strong id="timelineSnapshots">0</strong><small>Available recovery points</small></article><article class="stat-card"><div class="stat-top"><span>Latest snapshot</span><i class="bi bi-calendar-check"></i></div><strong id="timelineLatest" class="stat-date">Never</strong><small>Most recent backup</small></article><article class="stat-card"><div class="stat-top"><span>Latest additions</span><i class="bi bi-person-plus"></i></div><strong id="timelineAdded">—</strong><small>Since previous snapshot</small></article><article class="stat-card"><div class="stat-top"><span>Latest missing</span><i class="bi bi-person-dash"></i></div><strong id="timelineMissing">—</strong><small>Since previous snapshot</small></article></div>
-        <div id="timelineContent" class="timeline-content"><div class="empty-card">Loading your snapshot history…</div></div>
-      </section>
       <section id="view-activity" class="view-panel d-none">
-        <div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h2>Recent <span>activity.</span></h2><p class="muted">A record of syncs, backups and changes made in your workspace.</p></div></div>
+        <div class="page-heading"><div><div class="eyebrow">AUDIT TRAIL</div><h2>Recent <span>activity.</span></h2><p class="muted">A record of syncs and changes made in your workspace.</p></div></div>
         <div class="activity-card" id="activityList"><div class="empty-card">Activity will appear here as you use the app.</div></div>
       </section>
 
@@ -119,12 +98,10 @@
           <article class="insight-card insight-feature"><div class="insight-kicker">FRIENDS LIST</div><div class="insight-number" id="insightTotal">0</div><div class="insight-caption">Active saved friends</div><div class="insight-track"><span id="insightKeepBar"></span></div><div class="insight-foot"><span id="insightKeepLabel">0 protected</span><span id="insightReviewLabel">0 to review</span></div></article>
           <article class="insight-card"><div class="insight-icon"><i class="bi bi-journal-text"></i></div><div class="insight-number" id="insightNotes">0</div><div class="insight-caption">Friends with private notes</div></article>
           <article class="insight-card"><div class="insight-icon"><i class="bi bi-tags"></i></div><div class="insight-number" id="insightTags">0</div><div class="insight-caption">Unique tags in use</div></article>
-          <article class="insight-card"><div class="insight-icon"><i class="bi bi-archive"></i></div><div class="insight-number" id="insightBackups">0</div><div class="insight-caption">Saved backups</div></article>
         </div>
         <div class="insight-columns">
           <article class="insight-panel"><div class="panel-heading"><div><b>Organisation overview</b><small>How your active list is currently arranged</small></div><i class="bi bi-pie-chart"></i></div><div id="insightBreakdown" class="insight-breakdown"></div></article>
           <article class="insight-panel"><div class="panel-heading"><div><b>Tags you use</b><small>Most common labels across your friends</small></div><i class="bi bi-hash"></i></div><div id="insightTagList" class="insight-tag-list"></div></article>
-          <article class="insight-panel"><div class="panel-heading"><div><b>Backup health</b><small>Local recovery points in this workspace</small></div><i class="bi bi-shield-check"></i></div><div id="insightBackupHealth" class="insight-backup-health"></div></article>
           <article class="insight-panel"><div class="panel-heading"><div><b>Recent workspace activity</b><small>Recorded actions from the last 30 days</small></div><i class="bi bi-activity"></i></div><div id="insightActivity" class="insight-activity"></div></article>
         </div>
         <div class="insight-disclaimer"><i class="bi bi-info-circle"></i> This is a workspace summary, not a Sony account security score. It cannot see private online status, playtime or activity that Sony does not provide to this app.</div>

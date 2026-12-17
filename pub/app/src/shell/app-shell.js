@@ -45,8 +45,16 @@ const nav = [
 export async function renderApp(root, context) {
   const client = await getSupabase(context.config);
   if (!client) throw new Error("Supabase configuration is missing.");
+  let recoveryMode = new URLSearchParams(location.search).get("type") === "recovery" || new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";
+  client.auth.onAuthStateChange(event => {
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryMode = true;
+      renderAuthPage(root, client, { recovery: true });
+    }
+  });
   const { data: { session }, error } = await client.auth.getSession();
   if (error) throw error;
+  if (recoveryMode) { renderAuthPage(root, client, { recovery: true }); return; }
 
   const inviteMatch = location.hash.match(/^#\/invite\/([a-f0-9]{64})$/i);
   const inviteToken = new URLSearchParams(location.search).get("invite") || inviteMatch?.[1];

@@ -52,6 +52,8 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
   const results=await Promise.all(requests);
   const error=results.find(x=>x.error);if(error){feedback("Some people data could not be loaded: "+error.error.message);return;}
   [members,staff,positions,shifts,availability,leaves,swaps,entries]=results.slice(0,8).map(x=>x.data||[]);
+  // The signed-in user must always be selectable for their own rota, even if a membership read is temporarily incomplete.
+  if(!members.some(m=>m.user_id===currentUser.id)) members=[{user_id:currentUser.id,role,status:"active"},...members];
   const memberIds=members.map(m=>m.user_id);
   const profileResult=memberIds.length?await client.from("profiles").select("id,display_name,email").in("id",memberIds):{data:[],error:null};
   profiles=profileResult.data||[];
@@ -59,7 +61,8 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
   if(canManage)[training,absences,pools,allocations]=results.slice(8).map(x=>x.data||[]);
   const profileMap=new Map(profiles.map(x=>[x.id,x]));
   const assignedIds=new Set([currentUser.id,...members.filter(m=>["owner","admin"].includes(m.role)).map(m=>m.user_id)]);
-  const {data:venueAssignments}=await client.from("venue_memberships").select("user_id").eq("company_id",companyId).eq("venue_id",venue.id);
+  const {data:venueAssignments,error:venueAssignmentError}=await client.from("venue_memberships").select("user_id").eq("company_id",companyId).eq("venue_id",venue.id);
+  if(venueAssignmentError) feedback("Venue assignments could not be checked: "+venueAssignmentError.message);
   (venueAssignments||[]).forEach(x=>assignedIds.add(x.user_id));
   const eligible=members.filter(m=>assignedIds.has(m.user_id));
   const people=eligible.map(m=>({id:m.user_id,name:staff.find(s=>s.user_id===m.user_id)?.display_name||profileMap.get(m.user_id)?.display_name||profileMap.get(m.user_id)?.email||"Team member",role:m.role,rate:Number(staff.find(s=>s.user_id===m.user_id)?.hourly_rate||0)}));

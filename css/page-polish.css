@@ -24,3 +24,104 @@ body:has(> .site-skip) .content>section p{line-height:1.85}
 body:has(> .site-skip) .content a{text-decoration:underline;text-decoration-color:rgba(215,255,100,.45);text-underline-offset:3px}
 @media(max-width:600px){.portfolio-page .career-row:hover,.work-page .work-project:hover{transform:none}body:has(> .site-skip) .content>section{padding:20px 18px}body:has(> .site-skip) .content>section h2{display:block}}
 @media(prefers-reduced-motion:reduce){.portfolio-page .career-row,.portfolio-page .project-card,.portfolio-page .arcade-card,.work-page .work-project,.updates-page .updates-entry,body:has(> .site-skip) .content>section{transition:none!important;transform:none!important}}
+
+
+/* Portfolio project grid — consistent rhythm and card alignment */
+.portfolio-page .project-grid{
+  align-items:stretch;
+  grid-auto-rows:1fr;
+  gap:22px;
+}
+.portfolio-page .project-card{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  height:100%;
+  border-radius:5px;
+}
+.portfolio-page .project-visual{
+  flex:0 0 auto;
+  height:clamp(170px,19vw,215px);
+  min-height:0;
+  padding:28px 20px 42px;
+}
+.portfolio-page .project-visual .visual-word{
+  font-size:clamp(48px,7vw,82px);
+  line-height:1;
+  letter-spacing:-.075em;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.portfolio-page .project-visual .visual-number{
+  top:15px;
+  right:17px;
+  left:17px;
+  max-width:none;
+  text-align:right;
+  letter-spacing:.13em;
+}
+.portfolio-page .project-visual .visual-small{
+  left:16px;
+  right:16px;
+  bottom:15px;
+  text-align:center;
+  font-size:8px;
+  line-height:1.4;
+  letter-spacing:.14em;
+}
+.portfolio-page .project-body{
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  min-width:0;
+  padding:25px;
+}
+.portfolio-page .project-topline{
+  min-height:26px;
+  justify-content:space-between;
+  gap:6px 12px;
+}
+.portfolio-page .project-topline span{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.portfolio-page .project-body h3{
+  margin:15px 0 10px;
+  font-size:clamp(21px,2vw,25px);
+  line-height:1.2;
+}
+.portfolio-page .project-body>p{
+  font-size:13px;
+  line-height:1.75;
+}
+.portfolio-page .project-points{
+  margin:14px 0 22px;
+  line-height:1.8;
+}
+.portfolio-page .project-link{
+  align-self:flex-start;
+  margin-top:auto;
+  padding-top:8px;
+}
+@media(max-width:760px){
+  .portfolio-page .project-grid{gap:16px}
+  .portfolio-page .project-visual{height:175px;padding:25px 14px 40px}
+  .portfolio-page .project-visual .visual-word{font-size:clamp(43px,12vw,65px)}
+  .portfolio-page .project-body{padding:20px}
+  .portfolio-page .project-topline{font-size:8px;letter-spacing:.07em}
+  .portfolio-page .project-body h3{font-size:21px}
+  .portfolio-page .project-body>p{font-size:12px}
+}
+@media(max-width:600px){
+  .portfolio-page .project-grid{grid-template-columns:1fr;grid-auto-rows:auto;gap:17px}
+  .portfolio-page .project-card{height:auto}
+  .portfolio-page .project-visual{height:185px}
+  .portfolio-page .project-visual .visual-word{font-size:clamp(52px,16vw,76px)}
+  .portfolio-page .project-body{padding:22px}
+  .portfolio-page .project-topline{min-height:0;font-size:8px}
+  .portfolio-page .project-body h3{font-size:23px}
+  .portfolio-page .project-points{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .portfolio-page .project-card{transition:none!important}
+}

@@ -26,3 +26,7 @@
 #downloadCv{font-family:var(--font)}
 @media(max-width:650px){.cv-form-grid{grid-template-columns:1fr}.cv-form-bottom{align-items:flex-start}.cv-enquiry-form{margin-top:28px}}
 @media print{.cv-enquiry-form,#downloadCv{display:none!important}}
+
+.cv-project-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
+.cv-db-project .project-visual{min-height:190px}
+.cv-db-project .project-body>p{line-height:1.75}

@@ -269,7 +269,8 @@
   $("adminNav").addEventListener("click",()=>{if(["owner","admin","staff"].includes(state.role))renderAdmin();});
   $("adminRefresh").addEventListener("click",renderAdmin);
   $("communityRefresh").addEventListener("click",loadCommunityStats);
-  document.querySelectorAll("[data-go-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.goView)));\n  document.querySelectorAll("[data-connect-psn]").forEach(button=>button.addEventListener("click",()=>connectModal.show()));
+  document.querySelectorAll("[data-go-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.goView)));
+  document.querySelectorAll("[data-connect-psn]").forEach(button=>button.addEventListener("click",()=>connectModal.show()));
   $("adminMemberSearch").addEventListener("input",renderAdminRows);
   $("adminRoleFilter").addEventListener("change",renderAdminRows);
   $("adminMembers").addEventListener("click",async e=>{const button=e.target.closest("[data-save-role]");if(!button)return;const userId=button.dataset.saveRole;const select=$("adminMembers").querySelector('[data-user="'+CSS.escape(userId)+'"]');if(!select)return;button.disabled=true;try{await adminApi("set_role",{user_id:userId,role:select.value});notify("Member role updated");await renderAdmin();}catch(error){notify(error.message);}finally{button.disabled=false;}});

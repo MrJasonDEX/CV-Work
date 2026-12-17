@@ -214,3 +214,58 @@ body:has(> .site-skip) .content a{text-decoration:underline;text-decoration-colo
   .portfolio-page .project-visual{height:165px}
   .portfolio-page .project-visual .visual-word{font-size:42px}
 }
+
+
+/* Portfolio reading comfort and touch targets */
+.portfolio-page .section-head p{
+  max-width:430px;
+  color:#b5b8b5;
+  font-size:15px;
+  line-height:1.9;
+}
+.portfolio-page .career-content p{
+  color:#b9bcb8;
+  font-size:13px;
+  line-height:1.9;
+  max-width:720px;
+}
+.portfolio-page .career-company{
+  color:#c0c2bd;
+  font-size:13px;
+  line-height:1.6;
+}
+.portfolio-page .project-filter .filter{
+  min-height:44px;
+  padding:11px 17px;
+  font-size:11px;
+  letter-spacing:.08em;
+}
+.portfolio-page .arcade-card-head p{
+  color:#b9bcb8;
+  font-size:13px;
+  line-height:1.8;
+  max-width:390px;
+}
+.portfolio-page .arcade-message{
+  color:#b9bcb8;
+  font-size:12px;
+  line-height:1.75;
+}
+.portfolio-page .achievement p{
+  color:#b9bcb8;
+  font-size:12px;
+  line-height:1.7;
+}
+.portfolio-page a:focus-visible,
+.portfolio-page button:focus-visible,
+.portfolio-page textarea:focus-visible{
+  outline:2px solid var(--lime);
+  outline-offset:4px;
+}
+@media(max-width:760px){
+  .portfolio-page .section-head p{font-size:14px;line-height:1.85}
+  .portfolio-page .career-content p{font-size:13px}
+  .portfolio-page .arcade-card-head p{font-size:13px}
+  .portfolio-page .project-filter{gap:8px;margin-bottom:24px}
+  .portfolio-page .project-filter .filter{min-height:44px;padding:10px 13px}
+}

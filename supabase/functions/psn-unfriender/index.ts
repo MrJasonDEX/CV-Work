@@ -195,12 +195,13 @@ async function getFriends(jwt: string) {
   );
   const data = await res.json();
   return (data.friends || [])
-    .map((friend: any) =>
-      typeof friend === "string"
-        ? friend
-        : (friend.accountId || friend.profileId || friend.id)
-    )
-    .filter(Boolean) as string[];
+    .map((friend: any) => typeof friend === "string"
+      ? { accountId: friend, onlineId: null }
+      : {
+          accountId: String(friend.accountId || friend.profileId || friend.id || ""),
+          onlineId: friend.onlineId || friend.onlineID || friend.online_id || null,
+        })
+    .filter((friend: any) => friend.accountId);
 }
 
 async function getProfiles(jwt: string, ids: string[]) {

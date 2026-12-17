@@ -28,7 +28,7 @@ The function uses Supabase's built-in `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `S
 ## Deployment
 1. Deploy `supabase/functions/psn-unfriender/index.ts` as Edge Function `psn-unfriender` with JWT verification enabled.
 2. Set `PSN_CREDENTIALS_KEY` in Edge Function secrets.
-3. Ensure Supabase Auth email-link redirects allow `https://alljason.co.uk/psn/`.
+3. Ensure Supabase Auth → URL Configuration → Redirect URLs includes `https://alljason.co.uk/psn/` (the exact path).
 4. Open `https://alljason.co.uk/psn/`, sign in, then connect your own PSN account.
 
 ## Security notes

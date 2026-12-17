@@ -13,7 +13,7 @@
 <script>
 (async()=>{
  const out=document.getElementById("menu-content"),params=new URLSearchParams(location.search),slug=params.get("slug");
- const cfg={url:"https://nrueqeftisjayvfdnqgo.supabase.co",key:"sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_JKqu6P6p"};
+ const cfg={url:"https://nrueqeftisjayvfdnqgo.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ydWVxZWZ0aXNqYXl2ZmRucWdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTMwNDksImV4cCI6MjExMjgyOTA0OX0.6z_Iiv-uCRNsqoFTLKalNwSXEX4r5HTH6I0eSCEVLCY"};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const gbp=v=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(Number(v||0));
  if(!slug){out.textContent="This menu link is incomplete. Please scan the venue QR code again.";return;}

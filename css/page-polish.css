@@ -1,0 +1,26 @@
+/* Page-specific finishing details for the AllJason portfolio */
+.portfolio-page .career-row{border-radius:3px;transition:background .25s,border-color .25s,transform .25s}
+.portfolio-page .career-row:hover{background:linear-gradient(90deg,rgba(215,255,100,.055),transparent 75%);transform:translateX(5px)}
+.portfolio-page .project-card,.portfolio-page .arcade-card{transform:translateZ(0);transition:border-color .25s,box-shadow .25s,background .25s}
+.portfolio-page .project-card:hover,.portfolio-page .arcade-card:hover{border-color:rgba(215,255,100,.48);box-shadow:0 22px 70px rgba(0,0,0,.24),0 0 34px rgba(215,255,100,.045)}
+.portfolio-page .project-link,.portfolio-page .hero-cta{transition:gap .2s,background .2s,border-color .2s,transform .2s}
+.portfolio-page .project-link:hover{gap:14px}
+.work-page .work-project{transition:transform .28s,border-color .28s,box-shadow .28s}
+.work-page .work-project:hover{transform:translateY(-6px);border-color:rgba(215,255,100,.45);box-shadow:0 24px 65px rgba(0,0,0,.25)}
+.work-page .demo-panel{box-shadow:0 30px 90px rgba(0,0,0,.22)}
+.work-page .demo-calculate{transition:transform .2s,filter .2s}
+.work-page .demo-calculate:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.updates-page .updates-entry{transition:background .22s,padding .22s,border-color .22s}
+.updates-page .updates-entry:hover{background:linear-gradient(90deg,rgba(215,255,100,.045),transparent);padding-left:14px}
+.updates-page .updates-entry h3{transition:color .2s}
+.updates-page .updates-entry:hover h3{color:#d7ff64}
+.updates-page .updates-entry details summary{cursor:pointer;color:#d7ff64;letter-spacing:.13em;font-size:8px;margin-top:16px}
+.updates-page .updates-empty{padding:30px 0;color:#a5a8aa;border-bottom:1px solid rgba(255,255,255,.12)}
+body:has(> .site-skip) .top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(9,10,12,.9)}
+body:has(> .site-skip) .content>section{padding:26px 28px;margin:0 0 12px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(135deg,rgba(255,255,255,.025),rgba(255,255,255,.008));transition:border-color .2s,transform .2s}
+body:has(> .site-skip) .content>section:hover{border-color:rgba(215,255,100,.28);transform:translateY(-2px)}
+body:has(> .site-skip) .content>section h2{display:flex;align-items:baseline;gap:12px}
+body:has(> .site-skip) .content>section p{line-height:1.85}
+body:has(> .site-skip) .content a{text-decoration:underline;text-decoration-color:rgba(215,255,100,.45);text-underline-offset:3px}
+@media(max-width:600px){.portfolio-page .career-row:hover,.work-page .work-project:hover{transform:none}body:has(> .site-skip) .content>section{padding:20px 18px}body:has(> .site-skip) .content>section h2{display:block}}
+@media(prefers-reduced-motion:reduce){.portfolio-page .career-row,.portfolio-page .project-card,.portfolio-page .arcade-card,.work-page .work-project,.updates-page .updates-entry,body:has(> .site-skip) .content>section{transition:none!important;transform:none!important}}

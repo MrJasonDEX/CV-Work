@@ -31,7 +31,9 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
  const weekInput=$("#rota-week");const now=new Date();weekInput.value=localDate(weekStart(localDate(now)));
  let members=[],profiles=[],staff=[],positions=[],shifts=[],availability=[],leaves=[],swaps=[],entries=[],training=[],absences=[],pools=[],allocations=[];
  const managerQueries=canManage;
+ const safeQuery=(query,label)=>new Promise(resolve=>{const timer=setTimeout(()=>resolve({data:null,error:{message:label+" timed out after 15 seconds. Check the connection and database response."}}),15000);Promise.resolve(query).then(result=>{clearTimeout(timer);resolve(result);},error=>{clearTimeout(timer);resolve({data:null,error:{message:error?.message||String(error)}});});});
  async function load(){
+  try{
   const start=weekStart(weekInput.value),end=new Date(start);end.setDate(end.getDate()+7);
   const requests=[
    client.from("company_memberships").select("user_id,role,status").eq("company_id",companyId).eq("status","active"),
@@ -49,20 +51,20 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
    client.from("tip_pools").select("*").eq("company_id",companyId).eq("venue_id",venue.id).order("service_date",{ascending:false}).limit(30),
    client.from("tip_allocations").select("*").eq("company_id",companyId).eq("venue_id",venue.id).order("created_at",{ascending:false}).limit(50)
   );
-  const results=await Promise.all(requests);
-  const labels=["company memberships","staff profiles","job positions","rota shifts","availability","leave requests","shift swaps","attendance","training records","absence records","tip pools","tip allocations"];const failures=results.map((x,i)=>x.error?labels[i]+": "+x.error.message:null).filter(Boolean);if(failures.length){const message="Could not load "+failures.join(" · ");feedback(message);$("#rota-list").textContent="Rota unavailable: "+message;$("#availability-list").textContent="Availability unavailable: "+message;$("#leave-list").textContent="Leave requests unavailable: "+message;$("#clock-status").textContent="Unavailable";$("#clock-panel").textContent="Attendance unavailable: "+message;$("#swap-list").textContent="Shift swaps unavailable: "+message;return;}
+  const labels=["company memberships","staff profiles","job positions","rota shifts","availability","leave requests","shift swaps","attendance","training records","absence records","tip pools","tip allocations"];
+  const results=await Promise.all(requests.map((request,index)=>safeQuery(request,labels[index]||"Database request")));const failures=results.map((x,i)=>x.error?labels[i]+": "+x.error.message:null).filter(Boolean);if(failures.length){const message="Could not load "+failures.join(" · ");feedback(message);$("#rota-list").textContent="Rota unavailable: "+message;$("#availability-list").textContent="Availability unavailable: "+message;$("#leave-list").textContent="Leave requests unavailable: "+message;$("#clock-status").textContent="Unavailable";$("#clock-panel").textContent="Attendance unavailable: "+message;$("#swap-list").textContent="Shift swaps unavailable: "+message;return;}
   [members,staff,positions,shifts,availability,leaves,swaps,entries]=results.slice(0,8).map(x=>x.data||[]);
-  if(swaps.length){const swapShiftIds=[...new Set(swaps.map(x=>x.shift_id).filter(Boolean))];if(swapShiftIds.length){const {data:swapShifts,error:swapShiftError}=await client.from("rota_shifts").select("id,starts_at,ends_at").in("id",swapShiftIds);if(swapShiftError){feedback("Could not load shifts linked to swap requests: "+swapShiftError.message);swaps=swaps.map(x=>({...x,rota_shifts:null}));}else{const swapShiftMap=new Map((swapShifts||[]).map(x=>[x.id,x]));swaps=swaps.map(x=>({...x,rota_shifts:swapShiftMap.get(x.shift_id)||null}));}}}
+  if(swaps.length){const swapShiftIds=[...new Set(swaps.map(x=>x.shift_id).filter(Boolean))];if(swapShiftIds.length){const {data:swapShifts,error:swapShiftError}=await safeQuery(client.from("rota_shifts").select("id,starts_at,ends_at").in("id",swapShiftIds),"linked shift lookup");if(swapShiftError){feedback("Could not load shifts linked to swap requests: "+swapShiftError.message);swaps=swaps.map(x=>({...x,rota_shifts:null}));}else{const swapShiftMap=new Map((swapShifts||[]).map(x=>[x.id,x]));swaps=swaps.map(x=>({...x,rota_shifts:swapShiftMap.get(x.shift_id)||null}));}}}
   // The signed-in user must always be selectable for their own rota, even if a membership read is temporarily incomplete.
   if(!members.some(m=>m.user_id===currentUser.id)) members=[{user_id:currentUser.id,role,status:"active"},...members];
   const memberIds=members.map(m=>m.user_id);
-  const profileResult=memberIds.length?await client.from("profiles").select("id,display_name,email").in("id",memberIds):{data:[],error:null};
+  const profileResult=memberIds.length?await safeQuery(client.from("profiles").select("id,display_name,email").in("id",memberIds),"team profile lookup"):{data:[],error:null};
   profiles=profileResult.data||[];
   if(profileResult.error) feedback("Some team names could not be loaded: "+profileResult.error.message);
   if(canManage)[training,absences,pools,allocations]=results.slice(8).map(x=>x.data||[]);
   const profileMap=new Map(profiles.map(x=>[x.id,x]));
   const assignedIds=new Set([currentUser.id,...members.filter(m=>["owner","admin"].includes(m.role)).map(m=>m.user_id)]);
-  const {data:venueAssignments,error:venueAssignmentError}=await client.from("venue_memberships").select("user_id").eq("company_id",companyId).eq("venue_id",venue.id);
+  const {data:venueAssignments,error:venueAssignmentError}=await safeQuery(client.from("venue_memberships").select("user_id").eq("company_id",companyId).eq("venue_id",venue.id),"venue assignment lookup");
   if(venueAssignmentError) feedback("Venue assignments could not be checked: "+venueAssignmentError.message);
   (venueAssignments||[]).forEach(x=>assignedIds.add(x.user_id));
   const eligible=members.filter(m=>assignedIds.has(m.user_id));
@@ -77,6 +79,7 @@ export async function renderPeoplePlanningPage(root,client,companyId,venue,role,
   $("#people-summary").innerHTML='<article><span>Scheduled hours</span><strong>'+total.toFixed(1)+'h</strong></article><article><span>Estimated labour</span><strong>'+ (canManage?gbp(labour):"Managers only")+'</strong></article><article><span>Pending requests</span><strong>'+leaves.filter(x=>x.status==="pending").length+swaps.filter(x=>x.status==="pending").length+'</strong></article><article><span>Training due</span><strong>'+training.filter(x=>x.expires_on&&new Date(x.expires_on)<new Date(Date.now()+30*86400000)).length+'</strong></article>';
   renderRota(people);renderAvailability(people);renderLeave(people);renderClock();renderSwaps(people);
   if(canManage){renderProfiles(people);renderPositions();renderTraining(people);renderAbsences(people);renderTips(people);}
+  }catch(error){const message="Rota data could not finish loading: "+(error?.message||String(error));feedback(message);$("#rota-list").textContent=message;$("#availability-list").textContent=message;$("#leave-list").textContent=message;$("#clock-status").textContent="Unavailable";$("#clock-panel").textContent=message;$("#swap-list").textContent=message;}
  }
  function renderRota(people){
   const host=$("#rota-list");if(!shifts.length){host.innerHTML='<div class="people-empty">No shifts scheduled for this week.</div>';return;}

@@ -52,6 +52,7 @@
       <div class="side-label">WORKSPACE</div>
       <button class="side-link active" data-view="friends"><i class="bi bi-people"></i> Friends <span id="navFriendCount" class="side-count">0</span></button>
       <button class="side-link" data-view="profile"><i class="bi bi-person-badge"></i> Profile Studio</button>
+      <button class="side-link" data-view="games"><i class="bi bi-controller"></i> Game Library</button>
       <button class="side-link" data-view="insights"><i class="bi bi-graph-up-arrow"></i> Insights</button>
       <button class="side-link" data-view="activity"><i class="bi bi-clock-history"></i> Activity</button>
       <div class="side-label side-label-bottom">PREFERENCES</div>
@@ -98,6 +99,14 @@
             <div id="profileTrophySummary" class="profile-trophy-summary"><div class="profile-empty">Trophy information will appear after your profile loads.</div></div>
           </article>
         </div>
+      </section>
+      <section id="view-games" class="view-panel d-none">
+        <div class="page-heading"><div><div class="eyebrow">YOUR PLAYSTATION COLLECTION</div><h2>Your game <span>library.</span></h2><p class="muted">Explore your recently played PS4 and PS5 games, playtime and activity.</p></div><div class="heading-actions"><button id="loadGamesBtn" class="btn btn-accent"><i class="bi bi-arrow-repeat"></i> Load game library</button></div></div>
+        <div id="gamesConnectPrompt" class="connect-banner"><div class="connect-symbol"><i class="bi bi-controller"></i></div><div><b>Connect your PlayStation account</b><p>Load your PSN game activity and build your personal library view.</p></div><button class="btn btn-accent" id="gamesConnectBtn">Connect PSN</button></div>
+        <div id="gameStats" class="game-stats d-none"><article><small>GAMES FOUND</small><b id="gameCount">0</b></article><article><small>TOTAL PLAYTIME</small><b id="gameHours">—</b></article><article><small>RECENTLY PLAYED</small><b id="gameRecent">—</b></article><article><small>PLATFORMS</small><b id="gamePlatforms">—</b></article></div>
+        <div class="game-toolbar"><div class="search-wrap"><i class="bi bi-search"></i><input id="gameSearch" type="search" placeholder="Search your games…" aria-label="Search games"></div><select id="gamePlatformFilter" class="form-select form-select-sm"><option value="all">All platforms</option><option value="ps5_native_game">PS5</option><option value="ps4_game">PS4</option><option value="pspc_game">PC</option></select><select id="gameSort" class="form-select form-select-sm"><option value="recent">Recently played</option><option value="hours">Most played</option><option value="name">Name A–Z</option><option value="first">First played</option></select></div>
+        <div id="gameLibraryGrid" class="game-library-grid"><div class="profile-empty">Your game library will appear here after loading.</div></div>
+        <div class="profile-tool-note"><i class="bi bi-info-circle"></i> Playtime and game visibility depend on the data Sony makes available to your account. This is your played-games list, not a guaranteed complete purchase entitlement history.</div>
       </section>
       <section id="view-friends" class="view-panel">
         <div class="page-heading">

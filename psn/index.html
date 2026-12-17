@@ -53,6 +53,7 @@
       <button class="side-link active" data-view="friends"><i class="bi bi-people"></i> Friends <span id="navFriendCount" class="side-count">0</span></button>
       <button class="side-link" data-view="profile"><i class="bi bi-person-badge"></i> Profile Studio</button>
       <button class="side-link" data-view="games"><i class="bi bi-controller"></i> Game Library</button>
+      <button class="side-link" data-view="explorer"><i class="bi bi-search"></i> Player Explorer</button>
       <button class="side-link" data-view="insights"><i class="bi bi-graph-up-arrow"></i> Insights</button>
       <button class="side-link" data-view="activity"><i class="bi bi-clock-history"></i> Activity</button>
       <div class="side-label side-label-bottom">PREFERENCES</div>
@@ -107,6 +108,12 @@
         <div class="game-toolbar"><div class="search-wrap"><i class="bi bi-search"></i><input id="gameSearch" type="search" placeholder="Search your games…" aria-label="Search games"></div><select id="gamePlatformFilter" class="form-select form-select-sm"><option value="all">All platforms</option><option value="ps5_native_game">PS5</option><option value="ps4_game">PS4</option><option value="pspc_game">PC</option></select><select id="gameSort" class="form-select form-select-sm"><option value="recent">Recently played</option><option value="hours">Most played</option><option value="name">Name A–Z</option><option value="first">First played</option></select></div>
         <div id="gameLibraryGrid" class="game-library-grid"><div class="profile-empty">Your game library will appear here after loading.</div></div>
         <div class="profile-tool-note"><i class="bi bi-info-circle"></i> Playtime and game visibility depend on the data Sony makes available to your account. This is your played-games list, not a guaranteed complete purchase entitlement history.</div>
+      </section>
+      <section id="view-explorer" class="view-panel d-none">
+        <div class="page-heading"><div><div class="eyebrow">PLAYSTATION NETWORK SEARCH</div><h2>Player <span>explorer.</span></h2><p class="muted">Look up public PlayStation profiles and explore the details they share.</p></div></div>
+        <form id="playerLookupForm" class="player-search-card"><div class="search-wrap"><i class="bi bi-search"></i><input id="playerLookupInput" type="search" maxlength="32" placeholder="Enter a PlayStation Online ID…" autocomplete="off" required></div><button id="playerLookupBtn" class="btn btn-accent" type="submit">Find player <i class="bi bi-arrow-right"></i></button></form>
+        <div class="profile-tool-note mb-3"><i class="bi bi-shield-check"></i> Searches use your connected PlayStation session and only show information Sony makes available. Private profile details stay private.</div>
+        <div id="playerLookupResult" class="player-lookup-result"><div class="profile-empty">Search for a PlayStation Online ID to explore its public profile.</div></div>
       </section>
       <section id="view-friends" class="view-panel">
         <div class="page-heading">

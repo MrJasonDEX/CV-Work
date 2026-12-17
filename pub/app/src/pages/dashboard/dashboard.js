@@ -24,14 +24,16 @@ export function renderDashboard(container,client,companyId,venue,company) {
       venue?client.from("keg_sessions").select("id",{count:"exact",head:true}).eq("company_id",companyId).eq("venue_id",venue.id).eq("status","active"):Promise.resolve({count:0,error:null}),
       venue?client.from("line_cleaning_schedules").select("id",{count:"exact",head:true}).eq("company_id",companyId).eq("venue_id",venue.id).eq("is_active",true).lt("next_due_at",new Date().toISOString()):Promise.resolve({count:0,error:null})
     ]);
-    const marginNode=container.querySelector("#dashboard-margin-alerts");if(marginNode)marginNode.textContent=marginAlerts.count||0;
-    const kegNode=container.querySelector("#dashboard-active-kegs");if(kegNode)kegNode.textContent=activeKegs.count||0;
-    const cleanNode=container.querySelector("#dashboard-overdue-cleaning");if(cleanNode)cleanNode.textContent=overdueCleaning.count||0;
-    const status={venue:!!venue,stock:(products.count||0)>0,team:(members.count||0)>1,stocktake:(stocktakes.count||0)>0};
+    const checks=[products,members,stocktakes,marginAlerts,activeKegs,overdueCleaning];
+    const hasQueryErrors=checks.some(result=>result?.error);
+    const marginNode=container.querySelector("#dashboard-margin-alerts");if(marginNode)marginNode.textContent=marginAlerts.error?"—":(marginAlerts.count||0);
+    const kegNode=container.querySelector("#dashboard-active-kegs");if(kegNode)kegNode.textContent=activeKegs.error?"—":(activeKegs.count||0);
+    const cleanNode=container.querySelector("#dashboard-overdue-cleaning");if(cleanNode)cleanNode.textContent=overdueCleaning.error?"—":(overdueCleaning.count||0);
+    const status={venue:!!venue,stock:!products.error&&(products.count||0)>0,team:!members.error&&(members.count||0)>1,stocktake:!stocktakes.error&&(stocktakes.count||0)>0};
     let done=0;
-    for(const step of steps){const complete=status[step.key];if(complete)done++;const node=container.querySelector('[data-setup-status="'+step.key+'"]');if(node){node.textContent=complete?"Complete":"Not started";node.classList.toggle("is-complete",complete);node.closest(".setup-card").classList.toggle("is-complete",complete);}}
+    for(const step of steps){const complete=status[step.key];if(complete)done++;const node=container.querySelector('[data-setup-status="'+step.key+'"]');if(node){node.textContent=complete?"Complete":(hasQueryErrors?"Could not verify":"Not started");node.classList.toggle("is-complete",complete);node.closest(".setup-card").classList.toggle("is-complete",complete);}}
     const label=container.querySelector("#setup-progress-label"),text=container.querySelector("#setup-progress-text"),percent=container.querySelector("#setup-progress-percent"),bar=container.querySelector("#setup-progress-bar");
-    if(label)label.textContent=done===4?"Workspace ready":done+" of 4 complete";if(text)text.textContent=done+" of 4 complete";if(percent)percent.textContent=Math.round(done/4*100)+"%";if(bar)bar.value=done;
+    if(label)label.textContent=hasQueryErrors?"Some setup details couldn't be checked":(done===4?"Workspace ready":done+" of 4 complete");if(text)text.textContent=done+" of 4 complete";if(percent)percent.textContent=Math.round(done/4*100)+"%";if(bar)bar.value=done;
   }
   loadChecklist().catch(error=>{const label=container.querySelector("#setup-progress-label");if(label)label.textContent="Checklist temporarily unavailable";console.error(error);});
   container.querySelector("#start-guided-tour")?.addEventListener("click",()=>{

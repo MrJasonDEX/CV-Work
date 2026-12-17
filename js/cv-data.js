@@ -28,10 +28,10 @@
     }
   }
 
-  function trackEvent(eventName){
+  function trackEvent(eventName,pathOverride){
     if(!client)return;
     const referrer=(()=>{try{return document.referrer?new URL(document.referrer).hostname:null;}catch(_){return null;}})();
-    client.from('cv_analytics_events').insert({event_name:eventName,page_path:location.pathname.slice(0,240)||'/',referrer_domain:referrer}).then(({error})=>{if(error)console.debug('Analytics event was not recorded:',error.message);});
+    client.from('cv_analytics_events').insert({event_name:eventName,page_path:String(pathOverride||location.pathname||'/').slice(0,240),referrer_domain:referrer}).then(({error})=>{if(error)console.debug('Analytics event was not recorded:',error.message);});
   }
 
   async function loadProjects(){
@@ -44,10 +44,26 @@
       const cards=data.map(row=>{
         const points=(row.description||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
         const visualClass=row.is_featured?'green':row.category==='technology'?'purple':'';
-        return '<article class="project-card reveal show cv-db-project" data-category="'+esc(row.category||'software')+'"><div class="project-visual '+visualClass+'"><span class="visual-number">'+(row.is_featured?'FEATURED PROJECT':'INDEPENDENT PROJECT')+'</span><span class="visual-word">'+esc(row.title.toUpperCase())+'<span class="lime">.</span></span><span class="visual-small">'+esc((row.category||'PROJECT').toUpperCase())+'</span></div><div class="project-body"><div class="project-topline"><span>Independent project</span><span>'+esc(row.status_label||'PROJECT')+'</span></div><h3>'+esc(row.title)+'</h3><p>'+esc(row.summary)+'</p>'+(points.length?'<ul class="project-points">'+points.map(point=>'<li>'+esc(point)+'</li>').join('')+'</ul>':'')+'<div class="cv-project-links">'+(row.live_url?'<a class="project-link" data-project-link href="'+esc(row.live_url)+'" target="_blank" rel="noopener noreferrer">VIEW PROJECT <span>↗</span></a>':'')+(row.repository_url?'<a class="project-link" data-project-link href="'+esc(row.repository_url)+'" target="_blank" rel="noopener noreferrer">VIEW SOURCE <span>↗</span></a>':'')+'</div></div></article>';
+        return '<article class="project-card reveal show cv-db-project" data-category="'+esc(row.category||'software')+'" data-project-slug="'+esc(row.slug)+'"><div class="project-visual '+visualClass+'"><span class="visual-number">'+(row.is_featured?'FEATURED PROJECT':'INDEPENDENT PROJECT')+'</span><span class="visual-word">'+esc(row.title.toUpperCase())+'<span class="lime">.</span></span><span class="visual-small">'+esc((row.category||'PROJECT').toUpperCase())+'</span></div><div class="project-body"><div class="project-topline"><span>Independent project</span><span>'+esc(row.status_label||'PROJECT')+'</span></div><h3>'+esc(row.title)+'</h3><p>'+esc(row.summary)+'</p>'+(points.length?'<ul class="project-points">'+points.map(point=>'<li>'+esc(point)+'</li>').join('')+'</ul>':'')+'<div class="cv-project-links">'+(row.live_url?'<a class="project-link" data-project-link href="'+esc(row.live_url)+'" target="_blank" rel="noopener noreferrer">VIEW PROJECT <span>↗</span></a>':'')+(row.repository_url?'<a class="project-link" data-project-link href="'+esc(row.repository_url)+'" target="_blank" rel="noopener noreferrer">VIEW SOURCE <span>↗</span></a>':'')+'</div></div></article>';
       }).join('');
       grid.innerHTML=cards;
+      observeProjectViews();
     }catch(error){console.warn('Using the built-in project showcase:',error.message);}
+  }
+
+  function observeSections(){
+    if(!('IntersectionObserver' in window))return;
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting){const section=entry.target;observer.unobserve(section);trackEvent('section_view',location.pathname+'#'+section.id);}
+    }),{threshold:0.35});
+    document.querySelectorAll('main section[id]').forEach(section=>observer.observe(section));
+  }
+  function observeProjectViews(){
+    if(!('IntersectionObserver' in window))return;
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting){const card=entry.target;observer.unobserve(card);trackEvent('project_view',location.pathname+'#project:'+card.dataset.projectSlug);}
+    }),{threshold:0.45});
+    document.querySelectorAll('.project-card[data-project-slug]').forEach(card=>observer.observe(card));
   }
 
   async function loadProfile(){
@@ -133,8 +149,9 @@
   document.addEventListener('DOMContentLoaded',()=>{
     loadProfile();
     loadProjects();
+    observeSections();
     if(!sessionStorage.getItem('cv_page_view_recorded')){trackEvent('page_view');sessionStorage.setItem('cv_page_view_recorded','1');}
-    document.addEventListener('click',event=>{const link=event.target.closest('a');if(!link)return;if(link.matches('[data-project-link],.project-link'))trackEvent('project_click');else if(link.href?.startsWith('mailto:'))trackEvent('contact_click');});
+    document.addEventListener('click',event=>{const link=event.target.closest('a');if(!link)return;if(link.matches('[data-project-link],.project-link')){const card=link.closest('.project-card');trackEvent('project_click',card?.dataset.projectSlug?location.pathname+'#project:'+card.dataset.projectSlug:location.pathname);}else if(link.href?.startsWith('mailto:'))trackEvent('contact_click');});
     loadCollection('cv_experience','#cvExperienceList',experienceHTML);
     loadCollection('cv_skills','#cvSkillsList',skillHTML);
     loadCollection('cv_education','#cvEducationList',educationHTML);

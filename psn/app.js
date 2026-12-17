@@ -62,7 +62,12 @@
   function updateDashboardProgress(){
     const steps=[!!state.psnProfile,state.connected,state.games.length>0,state.xboxCardCreated];
     const ids=["stepProfile","stepPsn","stepGames","stepXbox"];
-    steps.forEach((done,i)=>{const el=$(ids[i]);if(!el)return;el.classList.toggle("complete",done);el.innerHTML=done?'<i class="bi bi-check-lg"></i>':["<i class=\\"bi bi-person\\"></i>","<i class=\\"bi bi-playstation\\"></i>","<i class=\\"bi bi-controller\\"></i>","<i class=\\"bi bi-xbox\\"></i>"][i];});
+    const icons=["person","playstation","controller","xbox"];
+    steps.forEach((done,i)=>{
+      const el=$(ids[i]);if(!el)return;
+      el.classList.toggle("complete",done);
+      el.innerHTML=done?'<i class="bi bi-check-lg"></i>':'<i class="bi bi-'+icons[i]+'"></i>';
+    });
     $("onboardingProgress").textContent=steps.filter(Boolean).length+" / 4";
     $("dashboardUsername").textContent=($("userEmail").textContent||"Player").split("@")[0]||"Player";
   }

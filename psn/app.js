@@ -5,7 +5,7 @@
   const FUNCTION_URL = SUPABASE_URL + "/functions/v1/psn-unfriender";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = (id) => document.getElementById(id);
-  const state = { user:null, role:"customer", plan:"free", subscriptionStatus:"free", npsso:null, friends:[], filter:"all", search:"", sort:"name", tagFilter:"", selected:new Set(), connected:false, settings:{whitelist_patterns:[],theme:"dark"}, activity:[], busy:false, stopRequested:false };
+  const state = { user:null, role:"customer", plan:"free", subscriptionStatus:"free", npsso:null, friends:[], filter:"all", search:"", sort:"name", tagFilter:"", selected:new Set(), connected:false, settings:{whitelist_patterns:[],theme:"dark"}, activity:[], psnProfile:null, busy:false, stopRequested:false };
   const connectModal = new bootstrap.Modal($("connectModal"));
   const friendModal = new bootstrap.Modal($("friendModal"));
   const toast = new bootstrap.Toast($("appToast"), {delay:2600});
@@ -72,9 +72,47 @@
     const max=Math.max(1,...counts.map(x=>x[1]));
     $("insightActivity").innerHTML=counts.map(([label,count])=>'<div class="activity-bar-row"><span>'+label+'</span><div class="activity-bar-track"><i style="width:'+(count/max*100)+'%"></i></div><b>'+count+'</b></div>').join("")+'<div class="insight-muted">'+recent.length+' recorded actions in the last 30 days.</div>';
   }
+  function renderPsnProfile(profile){
+    state.psnProfile=profile||{};
+    const name=profile.onlineId||profile.onlineID||"PlayStation player";
+    const about=profile.aboutMe||"";
+    const avatarList=Array.isArray(profile.avatarUrls)?profile.avatarUrls:Array.isArray(profile.avatars)?profile.avatars:[];
+    const avatars=avatarList.map(a=>typeof a==="string"?a:(a.url||a.avatarUrl)).filter(u=>typeof u==="string"&&/^https:\/\//i.test(u));
+    const uniqueAvatars=[...new Set(avatars)];
+    $("profileConnectPrompt").classList.add("d-none");$("psnProfileCard").classList.remove("d-none");
+    $("psnProfileName").textContent=name;$("psnProfileAbout").textContent=about||"No About Me text is currently visible.";
+    $("psnProfileAvatar").innerHTML=uniqueAvatars[0]?'<img src="'+escapeHtml(uniqueAvatars[0])+'" alt="PlayStation avatar">':'<i class="bi bi-person"></i>';
+    const plus=profile.plus===1||profile.plus===true||profile.isPlus===true;
+    const trophy=profile.trophySummary||profile.trophySummary?.earnedTrophies||{};
+    const meta=[profile.accountId?"Account ID available":null,plus?"PlayStation Plus":null,profile.isOfficiallyVerified?"Verified profile":null].filter(Boolean);
+    $("psnProfileMeta").innerHTML=meta.map(x=>'<span>'+escapeHtml(x)+'</span>').join("")||'<span>Profile details loaded</span>';
+    $("profileLoadedAt").textContent="Loaded "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    if(!$("aboutMeEditor").dataset.edited){$("aboutMeEditor").value=about;$("aboutMeEditor").dataset.current=about;}
+    updateBioPreview();
+    $("avatarGallery").innerHTML=uniqueAvatars.length?uniqueAvatars.map((url,i)=>'<button type="button" class="avatar-tile" data-avatar-index="'+i+'" title="Copy avatar image URL"><img src="'+escapeHtml(url)+'" alt="PSN avatar '+(i+1)+'" loading="lazy"><span>Copy image URL</span></button>').join(""):'<div class="profile-empty">Sony did not return avatar images for this profile.</div>';
+    $("avatarGallery").querySelectorAll("[data-avatar-index]").forEach((button,i)=>button.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(uniqueAvatars[i]);notify("Avatar image URL copied");}catch(e){notify("Clipboard unavailable");}}));
+    const earned=profile.trophySummary?.earnedTrophies||profile.trophySummary||{};
+    const totals=[["Platinum",earned.platinum??earned.earnedTrophies?.platinum??0,"platinum"],["Gold",earned.gold??earned.earnedTrophies?.gold??0,"gold"],["Silver",earned.silver??earned.earnedTrophies?.silver??0,"silver"],["Bronze",earned.bronze??earned.earnedTrophies?.bronze??0,"bronze"]];
+    const level=profile.trophySummary?.level??profile.trophySummary?.levelProgress??null;
+    $("profileTrophySummary").innerHTML='<div class="trophy-level"><b>'+escapeHtml(level??"—")+'</b><span>Trophy level</span></div><div class="trophy-count-grid">'+totals.map(([label,count,kind])=>'<div class="trophy-count '+kind+'"><b>'+Number(count||0).toLocaleString()+'</b><span>'+label+'</span></div>').join("")+'</div>';
+  }
+  function updateBioPreview(){
+    const value=$("aboutMeEditor").value||"";
+    $("aboutMeCount").textContent=value.length+" / 140";
+    $("aboutMePreview").textContent=value||"Your introduction will appear here.";
+    $("aboutMeEditor").dataset.edited="true";
+    try{sessionStorage.setItem("psn-about-me-draft",value);}catch(e){}
+  }
+  async function loadPsnProfile(){
+    if(!state.npsso){$("profileConnectPrompt").classList.remove("d-none");notify("Connect your PlayStation account first.");return;}
+    const button=$("loadProfileBtn");button.disabled=true;button.innerHTML='<span class="spinner-border spinner-border-sm"></span> Loading…';
+    try{const result=await api("my_profile",{npsso:state.npsso});renderPsnProfile(result.profile||result);notify("PlayStation profile loaded");}
+    catch(error){notify(error.message);}
+    finally{button.disabled=false;button.innerHTML='<i class="bi bi-arrow-repeat"></i> Load PSN profile';}
+  }
   function renderTagFilter(){const select=$("tagFilter");if(!select)return;const tags=[...new Set(state.friends.flatMap(f=>f.tags||[]).map(t=>String(t||"").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,undefined,{sensitivity:"base"}));select.innerHTML='<option value="">All tags</option>'+tags.map(tag=>'<option value="'+escapeHtml(tag)+'">'+escapeHtml(tag)+'</option>').join("");if(tags.includes(state.tagFilter))select.value=state.tagFilter;else{state.tagFilter="";select.value="";}}
   function renderAll(){renderTagFilter();renderStats();renderFriends();renderActivity();renderInsights();$("whitelistInput").value=(state.settings.whitelist_patterns||[]).join("\n");}
-  function showView(name){document.querySelectorAll(".view-panel").forEach(v=>v.classList.add("d-none"));$("view-"+name).classList.remove("d-none");document.querySelectorAll(".side-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumbCurrent").textContent={friends:"Friends",insights:"Insights",activity:"Activity",settings:"Settings",admin:"Administration"}[name]||"Friends";}
+  function showView(name){document.querySelectorAll(".view-panel").forEach(v=>v.classList.add("d-none"));$("view-"+name).classList.remove("d-none");document.querySelectorAll(".side-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumbCurrent").textContent={friends:"Friends",profile:"Profile Studio",insights:"Insights",activity:"Activity",settings:"Settings",admin:"Administration"}[name]||"Friends";if(name==="profile"&&state.connected&&!state.psnProfile)loadPsnProfile();}
   async function saveFriend(f,patch){const {error}=await db.from("psn_friends").update({...patch,updated_at:new Date().toISOString()}).eq("user_id",state.user.id).eq("profile_id",f.profile_id);if(error)throw error;Object.assign(f,patch);renderAll();}
   async function toggleKeep(f){try{await saveFriend(f,{is_kept:!f.is_kept});notify(f.is_kept?"Friend protected":"Moved to review");}catch(e){notify(e.message);}}
   function openFriendEditor(f){
@@ -138,6 +176,13 @@
   $("signOutBtn").addEventListener("click",async()=>{state.npsso=null;state.connected=false;state.selected.clear();await db.auth.signOut();});
   $("connectBtn").addEventListener("click",()=>state.connected?syncFriends():connectModal.show());$("connectPromptBtn").addEventListener("click",()=>connectModal.show());$("settingsConnectBtn").addEventListener("click",()=>connectModal.show());$("saveConnectionBtn").addEventListener("click",connect);$("syncBtn").addEventListener("click",syncFriends);
   $("insightsSyncBtn").addEventListener("click",()=>{renderInsights();notify("Insights refreshed from saved workspace data");});
+  $("loadProfileBtn").addEventListener("click",loadPsnProfile);$("profileConnectBtn").addEventListener("click",()=>connectModal.show());
+  $("aboutMeEditor").addEventListener("input",updateBioPreview);
+  $("copyAboutMeBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("aboutMeEditor").value);notify("About Me bio copied. Paste it into your PlayStation profile settings.");}catch(e){notify("Clipboard access unavailable");}});
+  $("useCurrentBioBtn").addEventListener("click",()=>{$("aboutMeEditor").value=state.psnProfile?.aboutMe||$("aboutMeEditor").dataset.current||"";updateBioPreview();notify("Current PSN bio restored");});
+  $("clearAboutMeBtn").addEventListener("click",()=>{$("aboutMeEditor").value="";updateBioPreview();});
+  try{const savedDraft=sessionStorage.getItem("psn-about-me-draft");if(savedDraft!==null){$("aboutMeEditor").value=savedDraft;updateBioPreview();}}catch(e){}
+  
   $("searchInput").addEventListener("input",e=>{state.search=e.target.value;renderFriends();});
   document.addEventListener("keydown",e=>{const target=e.target;const typing=target&&(target.isContentEditable||["INPUT","TEXTAREA","SELECT"].includes(target.tagName));if((e.key==="k"&&(e.ctrlKey||e.metaKey)||e.key==="/")&&!typing){e.preventDefault();showView("friends");$("searchInput").focus();}if(e.key==="Escape"&&target===$("searchInput")&&$("searchInput").value){$("searchInput").value="";state.search="";renderFriends();}});
   $("showNeedsIdBtn").addEventListener("click",()=>{state.filter="needs-id";document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x.dataset.filter==="needs-id"));renderFriends();});

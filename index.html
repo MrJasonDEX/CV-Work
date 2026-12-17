@@ -56,63 +56,6 @@
   </div>
 </div>
 
-<!-- =========================================================
-     JG LAB — 40-FEATURE EXPANSION
-     Paste everything below immediately before </body>.
-     Designed to work alongside the existing portfolio.
-========================================================= -->
-
-
-
-<button id="jgLabLauncher" aria-label="Open JG Lab">
-  <span>⌘</span> JG LAB
-</button>
-
-<div id="jgLab" aria-modal="true" role="dialog" aria-label="JG Lab">
-  <div class="jgl-shell">
-    <div class="jgl-top">
-      <div class="jgl-brand">JG® / EXPANSION SYSTEM 02</div>
-      <button class="jgl-close" id="jglClose">CLOSE ×</button>
-    </div>
-
-    <div class="kicker">BEYOND THE PORTFOLIO</div>
-    <h2 class="jgl-heading">THE JG<br><span>CONTROL ROOM.</span></h2>
-    <p class="jgl-description">
-      Forty additional ways to explore the work, understand the experience
-      and interact with the portfolio. A little more than a CV.
-    </p>
-
-    <div class="jgl-controls">
-      <input class="jgl-search" id="jglSearch" placeholder="Search the 40 features..." aria-label="Search features">
-      <button class="jgl-filter active" data-jgl-filter="all">All features</button>
-      <button class="jgl-filter" data-jgl-filter="career">Career</button>
-      <button class="jgl-filter" data-jgl-filter="tools">Tools</button>
-      <button class="jgl-filter" data-jgl-filter="play">Play</button>
-      <button class="jgl-filter" data-jgl-filter="design">Design</button>
-    </div>
-
-    <div class="jgl-count" id="jglCount">40 FEATURES / READY</div>
-    <div class="jgl-grid" id="jglGrid"></div>
-    <div class="jgl-detail" id="jglDetail" aria-live="polite"></div>
-
-    <div class="jgl-footer">
-      JG LAB · BUILT INTO THE PORTFOLIO · LOCAL INTERACTIONS · NO ACCOUNT REQUIRED
-    </div>
-  </div>
-</div>
-
-<div id="jglPalette" role="dialog" aria-modal="true" aria-label="Command palette">
-  <div class="jgl-palette-box">
-    <div class="jgl-brand" style="margin-bottom:15px">JG® / QUICK COMMAND</div>
-    <input id="jglPaletteInput" placeholder="Type a command or search..." autocomplete="off">
-    <div class="jgl-palette-results" id="jglPaletteResults"></div>
-    <p class="muted" style="font-size:9px;margin-top:15px">ESC TO CLOSE · CTRL / ⌘ + K TO OPEN</p>
-  </div>
-</div>
-<div class="jgl-toast" id="jglToast" role="status"></div>
-
-
-
 <div class="intro waiting" aria-hidden="true">
   <div class="intro-inner">
     <div class="intro-logo">JG®</div>
@@ -134,6 +77,7 @@
       <a href="#about">About</a>
       <a href="#experience">Experience</a>
       <a href="#projects">Selected work</a>
+      <a href="work.html">Case studies ↗</a>
       <a href="#arcade">JG Arcade</a>
       <a href="#skills">Capabilities</a>
       <a href="#contact" class="nav-contact">Get in touch ↗</a>
@@ -377,6 +321,7 @@
         </div>
       </article>
     </div>
+    <div class="project-showcase-cta"><p>Want to see how the ideas become working systems?</p><a class="project-link" href="work.html">EXPLORE PROJECT CASE STUDIES <span>↗</span></a></div>
   </div>
 </section>
 
@@ -723,7 +668,6 @@ Type <span class="terminal-blue">help</span> to see available commands.</div>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="js/cv-data.js"></script>
 <script src="js/welcome.js"></script>
-<script src="js/jg-lab.js"></script>
 <script src="js/portfolio.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>

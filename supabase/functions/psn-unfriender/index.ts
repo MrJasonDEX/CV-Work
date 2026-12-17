@@ -477,6 +477,32 @@ Deno.serve(async (req: Request) => {
       return response({ profile: safe }, 200, origin);
     }
 
+    if (action === "my_games") {
+      const npsso = String(body.npsso || "").trim();
+      if (npsso.length < 20 || npsso.length > 500) {
+        throw new Error("Reconnect your PlayStation account before loading game activity.");
+      }
+      const jwt = await accessToken(npsso);
+      const url = "https://m.np.playstation.com/api/gamelist/v2/users/me/titles?categories=ps4_game,ps5_native_game,pspc_game&limit=250&offset=0";
+      const res = await request("GET", url, { headers: psnHeaders(jwt) }, "my_games");
+      const data = await res.json();
+      const entries = Array.isArray(data?.titles) ? data.titles
+        : Array.isArray(data?.gameLibraryTitlesRetrieve?.games) ? data.gameLibraryTitlesRetrieve.games
+        : Array.isArray(data?.games) ? data.games : [];
+      const games = entries.map((game: any) => ({
+        titleId: firstString(game.titleId, game.npTitleId),
+        name: firstString(game.localizedName, game.name, game.titleName) || "Unknown game",
+        imageUrl: firstString(game.localizedImageUrl, game.imageUrl, game.npTitleIconUrl),
+        category: firstString(game.category, game.platform),
+        playCount: Number(game.playCount || 0),
+        playDuration: firstString(game.playDuration, game.playTime) || "PT0S",
+        firstPlayedDateTime: firstString(game.firstPlayedDateTime, game.firstPlayedDate),
+        lastPlayedDateTime: firstString(game.lastPlayedDateTime, game.lastPlayedDate),
+        service: firstString(game.service),
+      }));
+      return response({ games, total: Number(data?.totalItemCount ?? games.length) }, 200, origin);
+    }
+
     if (action === "remove") {
       if (body.confirm !== true) {
         throw new Error("Explicit confirmation is required.");

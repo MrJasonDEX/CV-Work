@@ -60,3 +60,6 @@ body.light .backup-retention{background:#fff}
 .profile-health-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:rgba(226,177,74,.13);color:#e7bd68;font-size:1.2rem;}
 .profile-health-copy{min-width:0;flex:1}.profile-health-copy b{display:block;color:var(--text-primary,#f4f5f7);font-weight:700}.profile-health-copy p{margin:4px 0 0;color:var(--text-muted,#a1a6b2);font-size:.84rem;line-height:1.5;}
 .profile-health .btn{white-space:nowrap}@media(max-width:700px){.profile-health{align-items:flex-start;flex-wrap:wrap}.profile-health-copy{flex:1 1 calc(100% - 60px)}.profile-health .btn{margin-left:56px}}
+
+/* Expanded friend detail panel */
+.friend-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.friend-meta .meta-wide{grid-column:1/-1}.friend-meta .meta-warning{color:#e7bd68}.friend-meta .meta-good{color:#8bcf9d}@media(max-width:480px){.friend-meta{grid-template-columns:1fr 1fr}.friend-meta .meta-wide{grid-column:1/-1}.app-modal .modal-footer{display:flex;flex-wrap:wrap;gap:8px}.app-modal .modal-footer .flex-grow-1{display:none}.app-modal .modal-footer #friendKeepToggle{width:100%}.app-modal .modal-footer #saveFriendBtn{flex:1}}

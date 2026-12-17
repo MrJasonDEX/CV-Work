@@ -17,7 +17,7 @@ A separate browser-based implementation of the PSN Unfriender desktop tool.
 - Notes and tags
 - JSON backups, import/export, backup comparison and CSV export
 - Activity log and light/dark theme
-- Encrypted credential storage in the non-exposed `private` schema
+- Encrypted credential storage in a server-only table inaccessible to browser roles
 - RLS isolation for each user's friends, settings, backups and activity
 
 ## Required one-time deployment setting
@@ -27,7 +27,7 @@ The function uses Supabase's built-in `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `S
 
 ## Deployment
 1. Deploy `supabase/functions/psn-unfriender/index.ts` as Edge Function `psn-unfriender` with JWT verification enabled.
-2. Set `PSN_CREDENTIALS_KEY` in Edge Function secrets.
+2. In Supabase Dashboard → Edge Functions → Secrets, add `PSN_CREDENTIALS_KEY` with a unique random value of at least 32 characters (for example, generate one locally with `openssl rand -hex 32`).
 3. Ensure Supabase Auth → URL Configuration → Redirect URLs includes `https://alljason.co.uk/psn/` (the exact path).
 4. Open `https://alljason.co.uk/psn/`, sign in, then connect your own PSN account.
 

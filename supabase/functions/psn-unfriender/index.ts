@@ -204,7 +204,15 @@ function onlineIdOf(entry: any): string | null {
 async function getFriends(jwt: string) {
   const res = await request('GET', 'https://m.np.playstation.com/api/userProfile/v1/internal/users/me/friends?limit=1000', { headers: psnHeaders(jwt) }, 'friends_list');
   const data = await res.json();
-  const entries = Array.isArray(data.friends) ? data.friends : Array.isArray(data.friendList) ? data.friendList : [];
+  const friendsKey = Array.isArray(data.friends) ? "friends" : Array.isArray(data.friendList) ? "friendList" : null;
+  const entries = friendsKey ? data[friendsKey] : [];
+  console.info("PSN friends response shape", JSON.stringify({
+    topLevelKeys: Object.keys(data || {}),
+    arrayKey: friendsKey,
+    entryCount: entries.length,
+    firstEntryType: entries.length ? typeof entries[0] : "none",
+    firstEntryKeys: entries.length && typeof entries[0] === "object" && entries[0] ? Object.keys(entries[0]) : [],
+  }));
   return entries.map((entry: any) => typeof entry === 'string' ? { accountId: entry, onlineId: null } : { accountId: accountIdOf(entry), onlineId: onlineIdOf(entry) }).filter((friend: any) => Boolean(friend.accountId));
 }
 async function getProfiles(jwt: string, ids: string[]) {
@@ -213,7 +221,15 @@ async function getProfiles(jwt: string, ids: string[]) {
     const query = encodeURIComponent(ids.slice(i, i + 100).join(','));
     const res = await request('GET', 'https://m.np.playstation.com/api/userProfile/v1/internal/users/profiles?accountIds=' + query, { headers: psnHeaders(jwt) }, 'profile_lookup');
     const data = await res.json();
-    const entries = Array.isArray(data.profiles) ? data.profiles : Array.isArray(data.profileList) ? data.profileList : Array.isArray(data.users) ? data.users : [];
+    const arrayKey = Array.isArray(data.profiles) ? "profiles" : Array.isArray(data.profileList) ? "profileList" : Array.isArray(data.users) ? "users" : null;
+    const entries = arrayKey ? data[arrayKey] : [];
+    console.info("PSN profile response shape", JSON.stringify({
+      topLevelKeys: Object.keys(data || {}),
+      arrayKey,
+      profileCount: entries.length,
+      firstProfileKeys: entries.length && typeof entries[0] === "object" && entries[0] ? Object.keys(entries[0]) : [],
+      firstNestedProfileKeys: entries.length && entries[0]?.profile && typeof entries[0].profile === "object" ? Object.keys(entries[0].profile) : [],
+    }));
     profiles.push(...entries);
   }
   return profiles;
@@ -245,6 +261,14 @@ async function sync(userId: string, npsso: string) {
   }
   const now = new Date().toISOString();
   let usernamesFound = 0;
+  console.info("PSN profile matching summary", JSON.stringify({
+    friendCount: friends.length,
+    profileCount: profiles.length,
+    matchedProfileCount: friends.filter((friend: any) => byId.has(friend.accountId)).length,
+    friendOnlineIdCount: friends.filter((friend: any) => Boolean(friend.onlineId)).length,
+    profileOnlineIdCount: profiles.filter((entry: any) => Boolean(onlineIdOf(entry))).length,
+    profileIdKeySamples: profiles.slice(0, 3).map((entry: any) => accountIdOf(entry) ? "account-id-present" : "account-id-missing"),
+  }));
 
   const rows = friends.map((friend: any) => {
     const id = friend.accountId;

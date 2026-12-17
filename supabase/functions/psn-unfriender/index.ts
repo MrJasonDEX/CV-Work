@@ -64,7 +64,7 @@ class PsnUpstreamError extends Error {
 
 async function currentUser(req: Request) {
   const header = req.headers.get("Authorization") || "";
-  const jwt = header.replace(/^Bearer\\s+/i, "");
+  const jwt = header.replace(/^Bearer\s+/i, "");
   if (!jwt) throw new Error("Sign in before using PSN Unfriender.");
 
   const client = createClient(SUPABASE_URL, ANON_KEY, {

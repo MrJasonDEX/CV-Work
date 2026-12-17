@@ -15,13 +15,13 @@
     if(live) links.push('<a href="'+esc(live)+'" target="_blank" rel="noopener noreferrer">EXPLORE PROJECT ↗</a>');
     if(repo) links.push('<a href="'+esc(repo)+'" target="_blank" rel="noopener noreferrer">SOURCE REPOSITORY ↗</a>');
     const featured=project.is_featured?' featured':'';
-    return '<article class="work-project'+featured+'"><div class="work-project-top"><span class="work-project-category">'+esc(String(project.category||'Project').replace(/[-_]/g,' '))+' / '+String(index+1).padStart(2,'0')+'</span><span class="work-project-status">'+esc(project.status_label||'Project')+'</span></div><h3>'+esc(project.title)+'</h3><p>'+esc(project.summary)+'</p>'+(points.length?'<ul>'+points.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'<div class="work-project-actions">'+(links.join('')||'<span class="work-project-status">Further details available on request</span>')+'</div></article>';
+    return '<article class="work-project'+featured+'"><div class="work-project-top"><span class="work-project-category">'+esc(String(project.category||'Project').replace(/[-_]/g,' '))+' / '+String(index+1).padStart(2,'0')+'</span><span class="work-project-status">'+esc(project.status_label||'Project')+'</span></div><h3>'+esc(project.title)+'</h3><p>'+esc(project.summary)+'</p>'+(points.length?'<ul>'+points.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+(tech.length?'<div class="work-project-tech">'+tech.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+'<div class="work-project-actions">'+(links.join('')||'<span class="work-project-status">Further details available on request</span>')+'</div></article>';
   }
 
   async function loadProjects(){
     if(!db){$('dataStatus').textContent='OFFLINE';$('workProjects').innerHTML='<p class="work-loading">PROJECT DATABASE COULD NOT BE INITIALISED. Please try again later.</p>';return;}
     try{
-      const {data,error}=await db.from('cv_projects').select('title,slug,category,summary,description,status_label,live_url,repository_url,is_featured,sort_order').eq('is_published',true).order('sort_order',{ascending:true});
+      const {data,error}=await db.from('cv_projects').select('title,slug,category,summary,description,status_label,live_url,repository_url,technologies,is_featured,sort_order').eq('is_published',true).order('sort_order',{ascending:true});
       if(error) throw error;
       $('projectCount').textContent=String(data?.length||0).padStart(2,'0');
       $('dataStatus').textContent='LIVE';

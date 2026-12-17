@@ -5,7 +5,7 @@
   const FUNCTION_URL = SUPABASE_URL + "/functions/v1/psn-unfriender";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = (id) => document.getElementById(id);
-  const state = { user:null, role:"customer", plan:"free", subscriptionStatus:"free", npsso:null, friends:[], filter:"all", search:"", sort:"name", tagFilter:"", selected:new Set(), connected:false, settings:{whitelist_patterns:[],theme:"dark"}, activity:[], psnProfile:null, games:[], busy:false, stopRequested:false };
+  const state = { user:null, role:"customer", plan:"free", subscriptionStatus:"free", npsso:null, friends:[], filter:"all", search:"", sort:"name", tagFilter:"", selected:new Set(), connected:false, settings:{whitelist_patterns:[],theme:"dark"}, activity:[], psnProfile:null, games:[], xboxCardCreated:false, communityStats:null, busy:false, stopRequested:false };
   const connectModal = new bootstrap.Modal($("connectModal"));
   const friendModal = new bootstrap.Modal($("friendModal"));
   const toast = new bootstrap.Toast($("appToast"), {delay:2600});
@@ -40,6 +40,33 @@
       renderAdminRows();
     }catch(e){$("adminMembers").innerHTML='<tr><td colspan="5">'+escapeHtml(e.message)+'</td></tr>';notify(e.message);}
   }
+  async function loadCommunityStats(){
+    try{
+      const stats=await adminApi("community_overview");
+      state.communityStats=stats;
+      $("communityMemberCount").textContent=Number(stats.total_members||0).toLocaleString();
+      $("communityToolCount").textContent=Number(stats.tools_available||6).toLocaleString();
+      $("communityPlatformCount").textContent=Number(stats.platforms||2).toLocaleString();
+      const total=Number(stats.total_members||0);
+      $("communityMemberMessage").textContent=total===1?"You're the first player in the Playerbase community.":total<10?"You're one of the first "+total+" players to join Playerbase.":total<100?"You're part of a growing community of "+total+" players.":total.toLocaleString()+" players have joined the Playerbase community.";
+      $("communityGrowthBar").style.width=Math.max(2,Math.min(100,total))+"%";
+      $("communityGrowthLabel").textContent=Number(stats.joined_this_month||0).toLocaleString()+" joined this month · "+Number(stats.active_30d||0).toLocaleString()+" active in the last 30 days";
+    }catch(error){
+      $("communityMemberCount").textContent="—";
+      $("communityMemberMessage").textContent="Community count is temporarily unavailable.";
+      $("communityGrowthLabel").textContent="Please refresh in a moment.";
+      console.warn("Community stats:",error.message);
+    }
+    updateDashboardProgress();
+  }
+  function updateDashboardProgress(){
+    const steps=[!!state.psnProfile,state.connected,state.games.length>0,state.xboxCardCreated];
+    const ids=["stepProfile","stepPsn","stepGames","stepXbox"];
+    steps.forEach((done,i)=>{const el=$(ids[i]);if(!el)return;el.classList.toggle("complete",done);el.innerHTML=done?'<i class="bi bi-check-lg"></i>':["<i class=\\"bi bi-person\\"></i>","<i class=\\"bi bi-playstation\\"></i>","<i class=\\"bi bi-controller\\"></i>","<i class=\\"bi bi-xbox\\"></i>"][i];});
+    $("onboardingProgress").textContent=steps.filter(Boolean).length+" / 4";
+    $("dashboardUsername").textContent=($("userEmail").textContent||"Player").split("@")[0]||"Player";
+  }
+  function renderDashboard(){updateDashboardProgress();}
   async function logActivity(event_type,message,metadata={}) {
     const {error}=await db.from("psn_activity").insert({user_id:state.user.id,event_type,message,metadata});
     if(error) console.warn("Activity log:",error.message);
@@ -176,7 +203,7 @@
   }
   function renderTagFilter(){const select=$("tagFilter");if(!select)return;const tags=[...new Set(state.friends.flatMap(f=>f.tags||[]).map(t=>String(t||"").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,undefined,{sensitivity:"base"}));select.innerHTML='<option value="">All tags</option>'+tags.map(tag=>'<option value="'+escapeHtml(tag)+'">'+escapeHtml(tag)+'</option>').join("");if(tags.includes(state.tagFilter))select.value=state.tagFilter;else{state.tagFilter="";select.value="";}}
   function renderAll(){renderTagFilter();renderStats();renderFriends();renderActivity();renderInsights();$("whitelistInput").value=(state.settings.whitelist_patterns||[]).join("\n");}
-  function showView(name){document.querySelectorAll(".view-panel").forEach(v=>v.classList.add("d-none"));$("view-"+name).classList.remove("d-none");document.querySelectorAll(".side-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumbCurrent").textContent={friends:"Friends",profile:"Profile Studio",games:"Game Library",explorer:"Player Explorer",xbox:"Xbox Studio",insights:"Insights",activity:"Activity",settings:"Settings",admin:"Administration"}[name]||"Friends";if(name==="profile"&&state.connected&&!state.psnProfile)loadPsnProfile();if(name==="games"&&state.connected&&!state.games.length)loadGames();}
+  function showView(name){document.querySelectorAll(".view-panel").forEach(v=>v.classList.add("d-none"));$("view-"+name).classList.remove("d-none");document.querySelectorAll(".side-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumbCurrent").textContent={dashboard:"Dashboard",friends:"Friends",profile:"Profile Studio",games:"Game Library",explorer:"Player Explorer",xbox:"Xbox Studio",insights:"Insights",activity:"Activity",settings:"Settings",admin:"Administration"}[name]||"Friends";if(name==="profile"&&state.connected&&!state.psnProfile)loadPsnProfile();if(name==="games"&&state.connected&&!state.games.length)loadGames();if(name==="dashboard")renderDashboard();}
   async function saveFriend(f,patch){const {error}=await db.from("psn_friends").update({...patch,updated_at:new Date().toISOString()}).eq("user_id",state.user.id).eq("profile_id",f.profile_id);if(error)throw error;Object.assign(f,patch);renderAll();}
   async function toggleKeep(f){try{await saveFriend(f,{is_kept:!f.is_kept});notify(f.is_kept?"Friend protected":"Moved to review");}catch(e){notify(e.message);}}
   function openFriendEditor(f){
@@ -200,7 +227,7 @@
       for(let i=0;i<selected.length;i+=10){if(state.stopRequested)break;const batch=selected.slice(i,i+10);const r=await api("remove",{profile_ids:batch.map(f=>f.profile_id),confirm:true,npsso:state.npsso});removed+=r.removed.length;failed.push(...r.failures);}state.selected.clear();await loadWorkspace();notify((state.stopRequested?"Stopped · ":"")+"Removed "+removed+" · "+failed.length+" failed");}catch(e){notify(e.message);}finally{$("stopRemoveBtn").classList.add("d-none");setBusy(false,"bulkRemoveBtn");}}
   async function saveSettings(){const patterns=$("whitelistInput").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);try{for(const p of patterns)new RegExp(p);const {error}=await db.from("psn_settings").upsert({user_id:state.user.id,whitelist_patterns:patterns,theme:state.settings.theme,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;state.settings.whitelist_patterns=patterns;await logActivity("settings_updated","Updated whitelist protection",{pattern_count:patterns.length});notify("Whitelist saved");}catch(e){notify("Invalid regex or save error: "+e.message);}}
   async function removeConnection(){if(!confirm("Disconnect PlayStation? The temporary token held in this tab will be cleared. Your saved friend notes and tags will remain."))return;state.npsso=null;state.connected=false;await logActivity("disconnected","Disconnected PlayStation Network");await loadWorkspace();notify("PlayStation disconnected");}
-  async function showApp(){ $("authScreen").classList.add("d-none");$("appShell").classList.remove("d-none");$("userEmail").textContent=state.user.email||"Signed in";try{const [p,r,s]=await Promise.all([db.from("psn_profiles").select("username").eq("user_id",state.user.id).maybeSingle(),db.from("psn_user_roles").select("role").eq("user_id",state.user.id).maybeSingle(),db.from("psn_subscriptions").select("plan_key,status").eq("user_id",state.user.id).maybeSingle()]);if(p.data?.username)$("userEmail").textContent=p.data.username;state.role=r.data?.role||"customer";state.plan=s.data?.plan_key||"free";state.subscriptionStatus=s.data?.status||"free";if($("userRank"))$("userRank").textContent=state.role.toUpperCase();if($("userPlan"))$("userPlan").textContent=state.plan.toUpperCase()+" · "+state.subscriptionStatus.toUpperCase();if(["owner","admin","staff"].includes(state.role))$("adminNav").classList.remove("d-none");else $("adminNav").classList.add("d-none");await loadWorkspace();}catch(e){notify(e.message);}}
+  async function showApp(){ $("authScreen").classList.add("d-none");$("appShell").classList.remove("d-none");$("userEmail").textContent=state.user.email||"Signed in";try{const [p,r,s]=await Promise.all([db.from("psn_profiles").select("username").eq("user_id",state.user.id).maybeSingle(),db.from("psn_user_roles").select("role").eq("user_id",state.user.id).maybeSingle(),db.from("psn_subscriptions").select("plan_key,status").eq("user_id",state.user.id).maybeSingle()]);if(p.data?.username)$("userEmail").textContent=p.data.username;state.role=r.data?.role||"customer";state.plan=s.data?.plan_key||"free";state.subscriptionStatus=s.data?.status||"free";if($("userRank"))$("userRank").textContent=state.role.toUpperCase();if($("userPlan"))$("userPlan").textContent=state.plan.toUpperCase()+" · "+state.subscriptionStatus.toUpperCase();if(["owner","admin","staff"].includes(state.role))$("adminNav").classList.remove("d-none");else $("adminNav").classList.add("d-none");await loadWorkspace();await loadCommunityStats();showView("dashboard");}catch(e){notify(e.message);}}
   async function init(){
     if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
     // Subscribe before reading the session so the PASSWORD_RECOVERY event is not missed.
@@ -234,13 +261,13 @@
   $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("emailInput").value.trim();if(!email.includes("@")){$("authMessage").textContent="Enter the email address on your account first. Password reset cannot be sent to a username.";return;}const button=$("forgotPasswordBtn");button.disabled=true;$("authMessage").textContent="Sending password reset email…";try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;$("authMessage").textContent="If an account exists for that address, a password reset email has been sent.";}catch(error){$("authMessage").textContent=error.message||"Could not send the reset email.";}finally{button.disabled=false;}});
 
   $("adminNav").addEventListener("click",()=>{if(["owner","admin","staff"].includes(state.role))renderAdmin();});
-  $("adminRefresh").addEventListener("click",renderAdmin);
+  $("adminRefresh").addEventListener("click",renderAdmin);\n  document.querySelectorAll("[data-go-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.goView)));\n  document.querySelectorAll("[data-connect-psn]").forEach(button=>button.addEventListener("click",()=>connectModal.show()));
   $("adminMemberSearch").addEventListener("input",renderAdminRows);
   $("adminRoleFilter").addEventListener("change",renderAdminRows);
   $("adminMembers").addEventListener("click",async e=>{const button=e.target.closest("[data-save-role]");if(!button)return;const userId=button.dataset.saveRole;const select=$("adminMembers").querySelector('[data-user="'+CSS.escape(userId)+'"]');if(!select)return;button.disabled=true;try{await adminApi("set_role",{user_id:userId,role:select.value});notify("Member role updated");await renderAdmin();}catch(error){notify(error.message);}finally{button.disabled=false;}});
   $("xboxGamertag").addEventListener("input",()=>{$("xboxPreviewName").textContent=$("xboxGamertag").value.trim()||"YourGamertag";});
   $("xboxBio").addEventListener("input",()=>{$("xboxPreviewBio").textContent=$("xboxBio").value.trim()||"Your gaming bio appears here.";});
-  $("copyXboxCard").addEventListener("click",async()=>{const tag=$("xboxGamertag").value.trim();if(!tag){notify("Add your Xbox gamertag first.");$("xboxGamertag").focus();return;}const card="XBOX PLAYER CARD\n"+tag+"\n"+$("xboxBio").value.trim()+"\nPLAYERBASE MEMBER";try{await navigator.clipboard.writeText(card);notify("Gamer card copied.");}catch(e){notify("Clipboard access unavailable in this browser.");}});
+  $("copyXboxCard").addEventListener("click",async()=>{const tag=$("xboxGamertag").value.trim();if(!tag){notify("Add your Xbox gamertag first.");$("xboxGamertag").focus();return;}const card="XBOX PLAYER CARD\n"+tag+"\n"+$("xboxBio").value.trim()+"\nPLAYERBASE MEMBER";try{await navigator.clipboard.writeText(card);state.xboxCardCreated=true;updateDashboardProgress();notify("Gamer card copied.");}catch(e){notify("Clipboard access unavailable in this browser.");}});
   $("deleteAccountBtn").addEventListener("click",async()=>{if(!confirm("Permanently delete your Playerbase account and all saved workspace data? This cannot be undone."))return;const typed=prompt('Type DELETE to confirm permanent account deletion:');if(typed!=="DELETE")return;const button=$("deleteAccountBtn");button.disabled=true;button.textContent="Deleting account…";try{const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error("Please sign in again before deleting your account.");const response=await fetch(SUPABASE_URL+"/functions/v1/psn-account",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":SUPABASE_KEY},body:JSON.stringify({confirm:"DELETE"})});const result=await response.json().catch(()=>({error:"Unreadable response"}));if(!response.ok)throw new Error(result.error||"Account deletion failed.");notify("Account and saved workspace data deleted.");await db.auth.signOut({scope:"local"});}catch(error){notify(error.message||"Account deletion failed.");button.disabled=false;button.innerHTML='<i class="bi bi-trash3"></i> Delete my account';}});
   $("signOutBtn").addEventListener("click",async()=>{state.npsso=null;state.connected=false;state.selected.clear();await db.auth.signOut();});
   $("connectBtn").addEventListener("click",()=>state.connected?syncFriends():connectModal.show());$("connectPromptBtn").addEventListener("click",()=>connectModal.show());$("settingsConnectBtn").addEventListener("click",()=>connectModal.show());$("saveConnectionBtn").addEventListener("click",connect);$("syncBtn").addEventListener("click",syncFriends);

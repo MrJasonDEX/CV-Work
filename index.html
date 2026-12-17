@@ -16,10 +16,36 @@
 <title>Jason Gillan® — Beyond the Job Title</title>
 
 <link rel="stylesheet" href="css/portfolio.css">
+<link rel="stylesheet" href="css/welcome.css">
 <link rel="stylesheet" href="css/jg-lab.css">
 </head>
 
 <body>
+
+<div class="destination-gate" id="destinationGate" aria-labelledby="destinationTitle">
+  <div class="destination-inner">
+    <div class="destination-brand"><span>JG®</span><i></i> ALLJASON.CO.UK</div>
+    <p class="destination-kicker">A PLACE FOR PEOPLE & IDEAS</p>
+    <h1 id="destinationTitle">What brings<br>you <span>here?</span></h1>
+    <p class="destination-intro">Choose where you would like to go.</p>
+
+    <div class="destination-options">
+      <a class="destination-option destination-portfolio" href="#home" id="enterPortfolio">
+        <span class="destination-option-index">01 / PERSONAL</span>
+        <span class="destination-option-title">Portfolio <em>& CV</em></span>
+        <span class="destination-option-description">My experience, skills, work and professional background.</span>
+        <span class="destination-option-action">EXPLORE PORTFOLIO <b>↗</b></span>
+      </a>
+      <a class="destination-option destination-tavern" href="pub/app/">
+        <span class="destination-option-index">02 / PRODUCT</span>
+        <span class="destination-option-title">Tavern<span>Stack</span></span>
+        <span class="destination-option-description">The pub management platform built for hospitality operations.</span>
+        <span class="destination-option-action">DISCOVER TAVERNSTACK <b>↗</b></span>
+      </a>
+    </div>
+    <div class="destination-footer"><span>JASON GILLAN®</span><span>GLASGOW, SCOTLAND</span></div>
+  </div>
+</div>
 
 <!-- =========================================================
      JG LAB — 40-FEATURE EXPANSION
@@ -78,7 +104,7 @@
 
 
 
-<div class="intro" aria-hidden="true">
+<div class="intro waiting" aria-hidden="true">
   <div class="intro-inner">
     <div class="intro-logo">JG®</div>
     <div class="intro-caption">A different perspective</div>
@@ -660,6 +686,7 @@ Type <span class="terminal-blue">help</span> to see available commands.</div>
   <strong id="achievementToastName">Player One</strong>
 </div>
 
+<script src="js/welcome.js"></script>
 <script src="js/jg-lab.js"></script>
 <script src="js/portfolio.js"></script>
 </body>

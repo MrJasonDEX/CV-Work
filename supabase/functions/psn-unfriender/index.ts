@@ -236,7 +236,14 @@ async function getFriends(jwt: string) {
     firstEntryType: entries.length ? typeof entries[0] : "none",
     firstEntryKeys: entries.length && typeof entries[0] === "object" && entries[0] ? Object.keys(entries[0]) : [],
   }));
-  return entries.map((entry: any) => typeof entry === 'string' ? { accountId: entry, onlineId: null } : { accountId: accountIdOf(entry), onlineId: onlineIdOf(entry) }).filter((friend: any) => Boolean(friend.accountId));
+  if (!friendsKey) {
+    throw new Error("Sony's friends response format was not recognised. Your saved friend list was left unchanged; try again later.");
+  }
+  const friends = entries.map((entry: any) => typeof entry === "string" ? { accountId: entry, onlineId: null } : { accountId: accountIdOf(entry), onlineId: onlineIdOf(entry) }).filter((friend: any) => Boolean(friend.accountId));
+  if (entries.length > 0 && friends.length === 0) {
+    throw new Error("Sony returned friend records, but no account references could be read. Your saved friend list was left unchanged.");
+  }
+  return friends;
 }
 async function getProfiles(jwt: string, ids: string[]) {
   const profiles: any[] = [];
@@ -276,22 +283,29 @@ async function sync(userId: string, npsso: string) {
   const jwt = await accessToken(npsso);
   const friends = await getFriends(jwt);
   const ids = friends.map((friend: any) => friend.accountId);
-  const profiles = await getProfiles(jwt, ids);
+  const profiles = ids.length ? await getProfiles(jwt, ids) : [];
   const byId = new Map<string, any>();
   for (const entry of profiles) {
     const id = accountIdOf(entry);
     if (id) byId.set(id, profilePayload(entry));
   }
-  const now = new Date().toISOString();
-  let usernamesFound = 0;
+  const matchedProfileCount = friends.filter((friend: any) => byId.has(friend.accountId)).length;
   console.info("PSN profile matching summary", JSON.stringify({
     friendCount: friends.length,
     profileCount: profiles.length,
-    matchedProfileCount: friends.filter((friend: any) => byId.has(friend.accountId)).length,
+    matchedProfileCount,
     friendOnlineIdCount: friends.filter((friend: any) => Boolean(friend.onlineId)).length,
     profileOnlineIdCount: profiles.filter((entry: any) => Boolean(onlineIdOf(entry))).length,
     profileIdKeySamples: profiles.slice(0, 3).map((entry: any) => accountIdOf(entry) ? "account-id-present" : "account-id-missing"),
   }));
+  if (friends.length > 0 && profiles.length === 0) {
+    throw new Error("Sony returned your friends but no profile records. Your existing saved list was left unchanged; the response needs diagnosis.");
+  }
+  if (friends.length > 0 && matchedProfileCount === 0 && !friends.some((friend: any) => friend.onlineId)) {
+    throw new Error("Sony returned profile data, but none of it could be matched to your friends. Your existing saved list was left unchanged.");
+  }
+  const now = new Date().toISOString();
+  let usernamesFound = 0;
 
   const { data: existingRows, error: existingError } = await admin
     .from("psn_friends")
@@ -302,19 +316,25 @@ async function sync(userId: string, npsso: string) {
   const rows = friends.map((friend: any) => {
     const id = friend.accountId;
     const profile = byId.get(id) || {};
-    const resolvedOnlineId = onlineIdOf(profile) || onlineIdOf(friend);
+    const candidateOnlineId = onlineIdOf(profile) || onlineIdOf(friend);
+    const resolvedOnlineId = candidateOnlineId && !/^\d{12,}$/.test(candidateOnlineId) && candidateOnlineId !== id
+      ? candidateOnlineId
+      : null;
     const existing = existingById.get(id);
-    const savedOnlineId = existing?.online_id && !/^\d{12,}$/.test(existing.online_id)
+    const savedOnlineId = existing?.online_id && !/^\d{12,}$/.test(existing.online_id) && existing.online_id !== id
       ? existing.online_id
       : null;
-    const onlineId = resolvedOnlineId || savedOnlineId || id;
+    const savedDisplayName = existing?.display_name && !/^\d{12,}$/.test(existing.display_name) && existing.display_name !== id
+      ? existing.display_name
+      : null;
+    const onlineId = resolvedOnlineId || savedOnlineId || "Username unavailable";
     if (resolvedOnlineId || savedOnlineId) usernamesFound++;
     const avatar = avatarOf(profile) || avatarOf(friend) || existing?.avatar_url || null;
     return {
       user_id: userId,
       profile_id: id,
       online_id: onlineId,
-      display_name: resolvedOnlineId || savedOnlineId || existing?.display_name || onlineId,
+      display_name: resolvedOnlineId || savedDisplayName || onlineId,
       avatar_url: avatar,
       last_seen_at: now,
       updated_at: now,

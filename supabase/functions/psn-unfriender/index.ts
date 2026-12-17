@@ -115,7 +115,7 @@ async function request(
 }
 
 async function authCode(npsso: string) {
-  const url = new URL(sonyAuth + "/v3/oauth/authorize");
+  const url = new URL(sonyAuth + "/authorize");
   url.search = new URLSearchParams({
     access_type: "offline",
     client_id: clientId,
@@ -160,7 +160,7 @@ async function accessToken(npsso: string) {
   });
   const res = await request(
     "POST",
-    sonyAuth + "/v3/oauth/token",
+    sonyAuth + "/token",
     {
       headers: {
         Authorization: basic,

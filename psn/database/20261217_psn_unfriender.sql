@@ -1,16 +1,5 @@
--- PSN Unfriender v1: isolated tables and private credential storage.
+-- PSN Unfriender v1: isolated, per-user browser app data.
 -- Apply to the personal AllJason Supabase project only.
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to service_role;
-create table if not exists private.psn_credentials (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  encrypted_npsso text not null,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-revoke all on private.psn_credentials from public, anon, authenticated;
-grant select, insert, update, delete on private.psn_credentials to service_role;
 create table if not exists public.psn_friends (
   user_id uuid not null references auth.users(id) on delete cascade,
   profile_id text not null, online_id text not null, display_name text, avatar_url text,

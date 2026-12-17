@@ -34,6 +34,6 @@ The function uses Supabase's built-in `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `S
 ## Security notes
 - The NPSSO credential is sent only to the authenticated Edge Function over HTTPS.
 - The raw NPSSO value is encrypted with AES-GCM before it is stored.
-- Credential storage is in the private schema, not exposed through the Data API.
+- Credential ciphertext is stored in a table with RLS enabled and all browser-role privileges revoked; only the Edge Function service role can access it.
 - Removal requires explicit confirmation, is limited to ten per request, and rejects friends marked Keep.
 - PlayStation endpoints used by the original Python tool are undocumented internal endpoints and may change or be restricted by Sony. This is an independent community tool and is not affiliated with Sony or PlayStation.

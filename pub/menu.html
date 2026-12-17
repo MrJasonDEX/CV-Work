@@ -18,7 +18,7 @@
  const gbp=v=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(Number(v||0));
  if(!slug){out.textContent="This menu link is incomplete. Please scan the venue QR code again.";return;}
  try{
-  const client=window.supabase.createClient(cfg.url,cfg.key);
+  const client=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   const {data:menu,error}=await client.from("venue_public_menus").select("id,title,introduction,show_prices").eq("slug",slug).eq("is_published",true).maybeSingle();
   if(error)throw error;if(!menu){out.textContent="This menu is not currently available. Please ask a member of staff.";return;}
   document.title=menu.title+" | Venue menu";document.getElementById("menu-title").textContent=menu.title;document.getElementById("menu-intro").textContent=menu.introduction||"Food and drink served at this venue.";

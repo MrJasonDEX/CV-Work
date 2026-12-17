@@ -38,6 +38,7 @@
       <a class="brand" href="./"><span class="brand-icon"><i class="bi bi-controller"></i></span><span><b>PSN</b><small>UNFRIENDER</small></span></a>
       <div class="side-label">WORKSPACE</div>
       <button class="side-link active" data-view="friends"><i class="bi bi-people"></i> Friends <span id="navFriendCount" class="side-count">0</span></button>
+      <button class="side-link" data-view="insights"><i class="bi bi-graph-up-arrow"></i> Insights</button>
       <button class="side-link" data-view="backups"><i class="bi bi-archive"></i> Backups</button>
       <button class="side-link" data-view="activity"><i class="bi bi-clock-history"></i> Activity</button>
       <div class="side-label side-label-bottom">PREFERENCES</div>
@@ -95,6 +96,22 @@
           <article class="settings-card"><div class="settings-title"><i class="bi bi-key"></i><div><b>PlayStation connection</b><small>Your PSN token is held temporarily in this tab only.</small></div></div><div class="connection-detail"><span class="state-dot"></span><span id="settingsConnection">Not connected</span></div><button id="settingsConnectBtn" class="btn btn-outline-soft w-100">Update connection</button><button id="disconnectBtn" class="btn btn-danger-soft w-100 mt-2">Disconnect and clear temporary token</button><div class="form-hint mt-3">Disconnecting clears the token from this tab. Your friend notes and backups remain.</div></article>
           <article class="settings-card"><div class="settings-title"><i class="bi bi-file-earmark-arrow-down"></i><div><b>Your data</b><small>Export a copy of your friend metadata at any time.</small></div></div><button id="exportCsvBtn" class="btn btn-outline-soft w-100 mt-4">Export friends as CSV</button><button id="exportJsonBtn" class="btn btn-outline-soft w-100 mt-2">Export workspace JSON</button><div class="form-hint mt-3">Exports contain PSN IDs, notes and tags. Keep downloaded files private.</div></article>
         </div>
+      </section>
+      <section id="view-insights" class="view-panel d-none">
+        <div class="page-heading"><div><div class="eyebrow">YOUR PLAYSTATION SNAPSHOT</div><h2>Friend <span>insights.</span></h2><p class="muted">Understand how your saved friends list is organised. Insights use only information already saved in your workspace.</p></div><div class="heading-actions"><button id="insightsSyncBtn" class="btn btn-outline-soft"><i class="bi bi-arrow-repeat"></i> Refresh data</button></div></div>
+        <div class="insight-grid">
+          <article class="insight-card insight-feature"><div class="insight-kicker">FRIENDS LIST</div><div class="insight-number" id="insightTotal">0</div><div class="insight-caption">Active saved friends</div><div class="insight-track"><span id="insightKeepBar"></span></div><div class="insight-foot"><span id="insightKeepLabel">0 protected</span><span id="insightReviewLabel">0 to review</span></div></article>
+          <article class="insight-card"><div class="insight-icon"><i class="bi bi-journal-text"></i></div><div class="insight-number" id="insightNotes">0</div><div class="insight-caption">Friends with private notes</div></article>
+          <article class="insight-card"><div class="insight-icon"><i class="bi bi-tags"></i></div><div class="insight-number" id="insightTags">0</div><div class="insight-caption">Unique tags in use</div></article>
+          <article class="insight-card"><div class="insight-icon"><i class="bi bi-archive"></i></div><div class="insight-number" id="insightBackups">0</div><div class="insight-caption">Saved backups</div></article>
+        </div>
+        <div class="insight-columns">
+          <article class="insight-panel"><div class="panel-heading"><div><b>Organisation overview</b><small>How your active list is currently arranged</small></div><i class="bi bi-pie-chart"></i></div><div id="insightBreakdown" class="insight-breakdown"></div></article>
+          <article class="insight-panel"><div class="panel-heading"><div><b>Tags you use</b><small>Most common labels across your friends</small></div><i class="bi bi-hash"></i></div><div id="insightTagList" class="insight-tag-list"></div></article>
+          <article class="insight-panel"><div class="panel-heading"><div><b>Backup health</b><small>Local recovery points in this workspace</small></div><i class="bi bi-shield-check"></i></div><div id="insightBackupHealth" class="insight-backup-health"></div></article>
+          <article class="insight-panel"><div class="panel-heading"><div><b>Recent workspace activity</b><small>Recorded actions from the last 30 days</small></div><i class="bi bi-activity"></i></div><div id="insightActivity" class="insight-activity"></div></article>
+        </div>
+        <div class="insight-disclaimer"><i class="bi bi-info-circle"></i> This is a workspace summary, not a Sony account security score. It cannot see private online status, playtime or activity that Sony does not provide to this app.</div>
       </section>
       <footer class="app-footer">PSN UNFRIENDER <span>·</span> PRIVATE BY DESIGN <span>·</span> NOT AN OFFICIAL PLAYSTATION PRODUCT</footer>
     </main>

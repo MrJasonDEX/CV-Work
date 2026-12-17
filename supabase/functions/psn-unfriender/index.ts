@@ -246,22 +246,47 @@ async function getFriends(jwt: string) {
   return friends;
 }
 async function getProfiles(jwt: string, ids: string[]) {
-  const profiles: any[] = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const query = encodeURIComponent(ids.slice(i, i + 100).join(','));
-    const res = await request('GET', 'https://m.np.playstation.com/api/userProfile/v1/internal/users/profiles?accountIds=' + query, { headers: psnHeaders(jwt) }, 'profile_lookup');
-    const data = await res.json();
-    const arrayKey = ["profiles", "profileList", "users", "items"].find((key) => Array.isArray(data?.[key])) || null;
-    const entries = arrayKey ? data[arrayKey] : [];
-    console.info("PSN profile response shape", JSON.stringify({
-      topLevelKeys: Object.keys(data || {}),
-      arrayKey,
-      profileCount: entries.length,
-      firstProfileKeys: entries.length && typeof entries[0] === "object" && entries[0] ? Object.keys(entries[0]) : [],
-      firstNestedProfileKeys: entries.length && entries[0]?.profile && typeof entries[0].profile === "object" ? Object.keys(entries[0].profile) : [],
-    }));
-    profiles.push(...entries);
-  }
+  // The batch endpoint returns profile objects without accountId. That makes
+  // it impossible to safely associate a returned username with a friend.
+  // Use the account-specific endpoint so every profile is tied to the ID
+  // used in its request; never infer identity from array ordering.
+  const results: any[] = new Array(ids.length);
+  let nextIndex = 0;
+  let failedLookups = 0;
+  const worker = async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= ids.length) return;
+      const accountId = ids[index];
+      try {
+        const url = "https://m.np.playstation.com/api/userProfile/v1/internal/users/" +
+          encodeURIComponent(accountId) + "/profiles";
+        const res = await request(
+          "GET",
+          url,
+          { headers: psnHeaders(jwt) },
+          "profile_lookup",
+        );
+        const data = await res.json();
+        if (data && typeof data === "object" && !Array.isArray(data)) {
+          const profile = data.profile || data.publicProfile || data.userProfile || data.basicProfile || data;
+          results[index] = { accountId, profile };
+        } else {
+          failedLookups++;
+        }
+      } catch {
+        failedLookups++;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(6, ids.length) }, () => worker()));
+  const profiles = results.filter(Boolean);
+  console.info("PSN account-specific profile lookup", JSON.stringify({
+    requestedCount: ids.length,
+    resolvedCount: profiles.length,
+    failedCount: failedLookups,
+    concurrency: Math.min(6, ids.length),
+  }));
   return profiles;
 }
 async function record(

@@ -334,6 +334,8 @@ Deno.serve(async (req: Request) => {
       if (action === "connect") {
         await record(user.id, "connected", "Connected a PlayStation Network account", {
           friend_count: result.count,
+          usernames_found: result.usernames_found,
+          usernames_missing: result.usernames_missing,
         });
       } else {
         await record(user.id, "synced", "Synced " + result.count + " PlayStation friends", {
@@ -342,7 +344,7 @@ Deno.serve(async (req: Request) => {
       }
       return response(
         action === "connect"
-          ? { connected: true, friend_count: result.count }
+          ? { connected: true, friend_count: result.count, usernames_found: result.usernames_found, usernames_missing: result.usernames_missing }
           : result,
         200,
         origin,

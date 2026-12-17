@@ -30,3 +30,9 @@
 .cv-project-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
 .cv-db-project .project-visual{min-height:190px}
 .cv-db-project .project-body>p{line-height:1.75}
+
+.cv-tailored-downloads{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.cv-tailored-downloads>span{font-size:8px;letter-spacing:.16em;color:var(--muted);font-weight:700}
+.cv-tailored-downloads button{border:0;border-bottom:1px solid rgba(215,255,100,.35);background:transparent;color:var(--lime);padding:5px 0;font:600 9px var(--font);letter-spacing:.08em;cursor:pointer}
+.cv-tailored-downloads button:hover{border-color:var(--lime);color:#fff}
+@media(max-width:650px){.cv-tailored-downloads{gap:12px}.cv-tailored-downloads>span{width:100%}}

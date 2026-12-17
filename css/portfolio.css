@@ -413,3 +413,73 @@ button{font-family:inherit}
 .project-card:first-child .project-body>p:not(.project-status){max-width:580px;font-size:13px}
 @media(max-width:760px){.project-visual.tavern-visual{height:205px}.project-visual.tavern-visual .visual-word{font-size:100px}.project-card:first-child .project-body{padding:24px}.project-card:first-child .project-body h3{font-size:28px}}
 @media(max-width:380px){.project-visual.tavern-visual{height:180px}.project-visual.tavern-visual .visual-word{font-size:82px}.project-card:first-child .project-topline{font-size:8px;letter-spacing:.07em}}
+
+
+/* Consistent project artwork across EVERY portfolio card */
+.portfolio-page .project-visual{
+  height:clamp(150px,22vw,220px);
+  min-height:150px;
+  padding:26px 18px 42px;
+  box-sizing:border-box;
+  overflow:hidden;
+}
+.portfolio-page .project-visual .visual-word{
+  display:block;
+  width:100%;
+  max-width:100%;
+  padding:0 8px;
+  box-sizing:border-box;
+  text-align:center;
+  font-size:clamp(48px,7.5vw,92px);
+  line-height:.98;
+  letter-spacing:-.075em;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.portfolio-page .project-visual .visual-number{
+  top:14px;
+  right:16px;
+  max-width:calc(100% - 32px);
+  font-size:9px;
+  letter-spacing:.12em;
+  text-align:right;
+}
+.portfolio-page .project-visual .visual-small{
+  left:12px;
+  right:12px;
+  bottom:15px;
+  max-width:none;
+  text-align:center;
+  font-size:8px;
+  line-height:1.4;
+  letter-spacing:.14em;
+  overflow-wrap:anywhere;
+}
+.portfolio-page .project-topline{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:7px 14px;
+  line-height:1.5;
+}
+.portfolio-page .project-body h3{
+  font-size:clamp(21px,2.2vw,27px);
+  line-height:1.2;
+  letter-spacing:-.04em;
+  overflow-wrap:anywhere;
+}
+@media(max-width:600px){
+  .portfolio-page .project-visual{height:175px;min-height:175px;padding:24px 14px 40px}
+  .portfolio-page .project-visual .visual-word{font-size:clamp(44px,13vw,68px);letter-spacing:-.065em}
+  .portfolio-page .project-visual .visual-number{font-size:8px;top:12px;right:13px}
+  .portfolio-page .project-visual .visual-small{font-size:7px;letter-spacing:.11em;bottom:13px}
+  .portfolio-page .project-body{padding:22px}
+  .portfolio-page .project-body h3{font-size:23px;margin:14px 0 10px}
+  .portfolio-page .project-topline{font-size:8px;letter-spacing:.08em}
+}
+@media(max-width:380px){
+  .portfolio-page .project-visual{height:155px;min-height:155px}
+  .portfolio-page .project-visual .visual-word{font-size:46px}
+  .portfolio-page .project-body{padding:18px}
+}

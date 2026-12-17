@@ -85,7 +85,7 @@
     for(const result of [friends,settings,activity]) if(result.error) throw result.error;
     state.friends=friends.data||[]; state.settings=settings.data||{whitelist_patterns:[],theme:"dark"};
     state.activity=activity.data||[]; state.connected=!!state.npsso;
-    applyTheme(state.settings.theme); renderAll();
+    applyTheme(state.settings.theme); renderAll(); updateDashboardProgress();
   }
   function applyTheme(theme){document.body.classList.toggle("light",theme==="light");state.settings.theme=theme||"dark";$("themeBtn").innerHTML=theme==="light"?'<i class="bi bi-moon"></i>':'<i class="bi bi-sun"></i>';}
   function updateConnectionUI(){document.querySelectorAll(".state-dot").forEach(n=>n.classList.toggle("online",state.connected));$("connectionLabel").textContent=state.connected?"PlayStation connected":"Not connected to PSN";$("settingsConnection").textContent=state.connected?"Connected · token held in this tab only":"Not connected";$("connectPrompt").classList.toggle("d-none",state.connected);$("connectBtn").innerHTML=state.connected?'<i class="bi bi-arrow-repeat"></i> Sync PSN':'<i class="bi bi-link-45deg"></i> Connect PSN';}
@@ -268,6 +268,7 @@
 
   $("adminNav").addEventListener("click",()=>{if(["owner","admin","staff"].includes(state.role))renderAdmin();});
   $("adminRefresh").addEventListener("click",renderAdmin);
+  $("communityRefresh").addEventListener("click",loadCommunityStats);
   document.querySelectorAll("[data-go-view]").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.goView)));\n  document.querySelectorAll("[data-connect-psn]").forEach(button=>button.addEventListener("click",()=>connectModal.show()));
   $("adminMemberSearch").addEventListener("input",renderAdminRows);
   $("adminRoleFilter").addEventListener("change",renderAdminRows);

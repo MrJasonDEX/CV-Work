@@ -148,3 +148,69 @@ body:has(> .site-skip) .content a{text-decoration:underline;text-decoration-colo
   outline:2px solid var(--lime);
   outline-offset:3px;
 }
+
+
+/* Readability correction: keep project artwork as a quiet visual accent */
+.portfolio-page .project-visual{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  padding:24px 28px 42px;
+}
+.portfolio-page .project-visual .visual-word{
+  display:block;
+  width:auto;
+  max-width:100%;
+  margin:0;
+  font-size:clamp(38px,5vw,56px);
+  line-height:1.05;
+  letter-spacing:-.07em;
+  text-align:left;
+  overflow-wrap:normal;
+}
+.portfolio-page .project-visual .visual-small{
+  left:22px;
+  right:22px;
+  bottom:17px;
+  text-align:left;
+  font-size:9px;
+  letter-spacing:.12em;
+  line-height:1.5;
+}
+.portfolio-page .project-visual .visual-number{
+  text-align:right;
+  font-size:9px;
+  letter-spacing:.1em;
+}
+.portfolio-page .project-body>p{
+  font-size:14px;
+  line-height:1.8;
+  color:#c3c6c2;
+}
+.portfolio-page .project-points{
+  font-size:12px;
+  line-height:1.85;
+  color:#c3c6c2;
+}
+@media(max-width:760px){
+  .portfolio-page .project-visual{
+    padding:22px 22px 42px;
+    height:175px;
+  }
+  .portfolio-page .project-visual .visual-word{
+    font-size:44px;
+    text-align:left;
+  }
+  .portfolio-page .project-visual .visual-small{
+    left:20px;
+    right:20px;
+    text-align:left;
+    font-size:8px;
+  }
+  .portfolio-page .project-body>p{font-size:14px}
+  .portfolio-page .project-points{font-size:12px}
+}
+@media(max-width:600px){
+  .portfolio-page .project-visual{height:165px}
+  .portfolio-page .project-visual .visual-word{font-size:42px}
+}

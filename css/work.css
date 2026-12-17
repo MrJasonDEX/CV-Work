@@ -22,3 +22,17 @@
 @media(prefers-reduced-motion:reduce){.work-project,.work-project *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 .work-project-tech{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.work-project-tech span{font-size:8px;letter-spacing:.04em;color:#d7ff64;background:rgba(215,255,100,.06);border:1px solid rgba(215,255,100,.16);padding:6px 9px}
+
+
+/* Mobile navigation: smooth horizontal access without hiding destinations */
+@media(max-width:620px){
+  .work-nav nav{
+    scrollbar-width:thin;
+    scrollbar-color:rgba(215,255,100,.45) transparent;
+    scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+  }
+  .work-nav nav a{scroll-snap-align:start;padding:8px 0}
+  .work-nav nav a:focus-visible{outline:2px solid #d7ff64;outline-offset:4px}
+}

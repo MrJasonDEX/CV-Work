@@ -72,6 +72,25 @@
     const max=Math.max(1,...counts.map(x=>x[1]));
     $("insightActivity").innerHTML=counts.map(([label,count])=>'<div class="activity-bar-row"><span>'+label+'</span><div class="activity-bar-track"><i style="width:'+(count/max*100)+'%"></i></div><b>'+count+'</b></div>').join("")+'<div class="insight-muted">'+recent.length+' recorded actions in the last 30 days.</div>';
   }
+  async function lookupPlayer(event){
+    event.preventDefault();
+    if(!state.npsso){notify("Connect your PlayStation account first.");connectModal.show();return;}
+    const query=$("playerLookupInput").value.trim();if(!query)return;
+    const button=$("playerLookupBtn"),result=$("playerLookupResult");
+    button.disabled=true;button.innerHTML='<span class="spinner-border spinner-border-sm"></span> Searching…';
+    result.innerHTML='<div class="profile-empty"><span class="spinner-border spinner-border-sm"></span> Searching PlayStation Network…</div>';
+    try{
+      const data=await api("lookup_player",{npsso:state.npsso,online_id:query});
+      const p=data.profile||{},t=p.trophySummary?.earnedTrophies||{};
+      const avatars=Array.isArray(p.avatarUrls)?p.avatarUrls:[];
+      const avatar=avatars.map(a=>typeof a==="string"?a:(a.avatarUrl||a.url)).find(u=>typeof u==="string"&&/^https:\/\//i.test(u));
+      const status=p.primaryOnlineStatus||p.presences?.[0]?.onlineStatus||"Unknown";
+      const game=p.presences?.[0]?.titleInfo?.[0]?.titleName||p.presences?.[0]?.gameStatus||"";
+      result.innerHTML='<article class="player-result-card"><div class="player-result-top">'+(avatar?'<img class="player-result-avatar" src="'+escapeHtml(avatar)+'" alt="">':'<div class="player-result-avatar-fallback"><i class="bi bi-person"></i></div>')+'<div class="player-result-name"><div class="eyebrow">PLAYSTATION PLAYER</div><h3>'+escapeHtml(p.onlineId||query)+'</h3><span class="player-presence '+(String(status).toLowerCase()==="online"?"is-online":"")+'">'+escapeHtml(status)+'</span></div><a class="btn btn-outline-soft btn-sm" href="https://psnprofiles.com/'+encodeURIComponent(p.onlineId||query)+'" target="_blank" rel="noopener">View trophy profile <i class="bi bi-box-arrow-up-right"></i></a></div><p class="player-result-bio">'+escapeHtml(p.aboutMe||"No public About Me text.")+'</p><div class="player-result-stats"><div><b>'+escapeHtml(p.trophySummary?.level??"—")+'</b><span>Trophy level</span></div><div><b>'+Number(t.platinum||0)+'</b><span>Platinum</span></div><div><b>'+Number(t.gold||0)+'</b><span>Gold</span></div><div><b>'+Number(t.silver||0)+'</b><span>Silver</span></div><div><b>'+Number(t.bronze||0)+'</b><span>Bronze</span></div></div>'+(game?'<div class="player-current-game"><i class="bi bi-controller"></i><span>Currently playing</span><b>'+escapeHtml(game)+'</b></div>':'')+'<div class="player-result-foot">Account reference: '+escapeHtml(p.accountId||"Not supplied")+'</div></article>';
+      notify("Player profile loaded");
+    }catch(error){result.innerHTML='<div class="profile-empty">'+escapeHtml(error.message)+'</div>';notify(error.message);}
+    finally{button.disabled=false;button.innerHTML='Find player <i class="bi bi-arrow-right"></i>';}
+  }
   function durationHours(value){
     if(typeof value==="number")return value/3600;
     const match=String(value||"").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/i);
@@ -140,7 +159,7 @@
   }
   function renderTagFilter(){const select=$("tagFilter");if(!select)return;const tags=[...new Set(state.friends.flatMap(f=>f.tags||[]).map(t=>String(t||"").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,undefined,{sensitivity:"base"}));select.innerHTML='<option value="">All tags</option>'+tags.map(tag=>'<option value="'+escapeHtml(tag)+'">'+escapeHtml(tag)+'</option>').join("");if(tags.includes(state.tagFilter))select.value=state.tagFilter;else{state.tagFilter="";select.value="";}}
   function renderAll(){renderTagFilter();renderStats();renderFriends();renderActivity();renderInsights();$("whitelistInput").value=(state.settings.whitelist_patterns||[]).join("\n");}
-  function showView(name){document.querySelectorAll(".view-panel").forEach(v=>v.classList.add("d-none"));$("view-"+name).classList.remove("d-none");document.querySelectorAll(".side-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumbCurrent").textContent={friends:"Friends",profile:"Profile Studio",games:"Game Library",insights:"Insights",activity:"Activity",settings:"Settings",admin:"Administration"}[name]||"Friends";if(name==="profile"&&state.connected&&!state.psnProfile)loadPsnProfile();if(name==="games"&&state.connected&&!state.games.length)loadGames();}
+  function showView(name){document.querySelectorAll(".view-panel").forEach(v=>v.classList.add("d-none"));$("view-"+name).classList.remove("d-none");document.querySelectorAll(".side-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumbCurrent").textContent={friends:"Friends",profile:"Profile Studio",games:"Game Library",explorer:"Player Explorer",insights:"Insights",activity:"Activity",settings:"Settings",admin:"Administration"}[name]||"Friends";if(name==="profile"&&state.connected&&!state.psnProfile)loadPsnProfile();if(name==="games"&&state.connected&&!state.games.length)loadGames();}
   async function saveFriend(f,patch){const {error}=await db.from("psn_friends").update({...patch,updated_at:new Date().toISOString()}).eq("user_id",state.user.id).eq("profile_id",f.profile_id);if(error)throw error;Object.assign(f,patch);renderAll();}
   async function toggleKeep(f){try{await saveFriend(f,{is_kept:!f.is_kept});notify(f.is_kept?"Friend protected":"Moved to review");}catch(e){notify(e.message);}}
   function openFriendEditor(f){
@@ -205,7 +224,8 @@
   $("connectBtn").addEventListener("click",()=>state.connected?syncFriends():connectModal.show());$("connectPromptBtn").addEventListener("click",()=>connectModal.show());$("settingsConnectBtn").addEventListener("click",()=>connectModal.show());$("saveConnectionBtn").addEventListener("click",connect);$("syncBtn").addEventListener("click",syncFriends);
   $("insightsSyncBtn").addEventListener("click",()=>{renderInsights();notify("Insights refreshed from saved workspace data");});
   $("loadProfileBtn").addEventListener("click",loadPsnProfile);$("profileConnectBtn").addEventListener("click",()=>connectModal.show());
-  $("loadGamesBtn").addEventListener("click",loadGames);$("gamesConnectBtn").addEventListener("click",()=>connectModal.show());
+  $("playerLookupForm").addEventListener("submit",lookupPlayer);
+    $("loadGamesBtn").addEventListener("click",loadGames);$("gamesConnectBtn").addEventListener("click",()=>connectModal.show());
   $("gameSearch").addEventListener("input",renderGames);$("gamePlatformFilter").addEventListener("change",renderGames);$("gameSort").addEventListener("change",renderGames);
 
   $("aboutMeEditor").addEventListener("input",updateBioPreview);

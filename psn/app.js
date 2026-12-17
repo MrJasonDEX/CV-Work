@@ -31,7 +31,7 @@
       db.from("psn_settings").select("*").maybeSingle(),
       db.from("psn_activity").select("*").order("created_at",{ascending:false}).limit(40)
     ]);
-    for(const result of [friends,settings,backups,activity]) if(result.error) throw result.error;
+    for(const result of [friends,settings,activity]) if(result.error) throw result.error;
     state.friends=friends.data||[]; state.settings=settings.data||{whitelist_patterns:[],theme:"dark"};
     state.activity=activity.data||[]; state.connected=!!state.npsso;
     applyTheme(state.settings.theme); renderAll();
@@ -53,29 +53,6 @@
     $("tableSummary").textContent=rows.length+" of "+state.friends.length+" saved friends";renderSelection();
   }
   function renderSelection(){const visible=visibleFriends();const n=state.selected.size;$("selectedCount").textContent=n+" selected";["bulkKeepBtn","bulkReviewBtn","bulkRemoveBtn"].forEach(id=>$(id).disabled=!n||state.busy);$("selectAll").checked=visible.length>0&&visible.every(f=>state.selected.has(f.profile_id));$("selectAll").indeterminate=visible.some(f=>state.selected.has(f.profile_id))&&!$("selectAll").checked;}
-  function renderBackups(){
-    const host=$("backupList");host.replaceChildren();
-    const backups=state.backups||[];
-    const totalFriends=backups.reduce((sum,b)=>sum+(Number(b.friend_count)||0),0);
-    const oldest=backups.length?backups[backups.length-1]:null;
-    const latest=backups[0]||null;
-    $("backupSummary").innerHTML=backups.length
-      ? '<div class="backup-summary-grid"><div class="backup-summary-stat"><span>Saved snapshots</span><strong>'+backups.length.toLocaleString()+'</strong></div><div class="backup-summary-stat"><span>Friend records saved</span><strong>'+totalFriends.toLocaleString()+'</strong></div><div class="backup-summary-stat"><span>Latest recovery point</span><strong class="backup-summary-date">'+escapeHtml(dateLabel(latest.created_at))+'</strong><small>'+escapeHtml(latest.name||"Untitled backup")+'</small></div><div class="backup-summary-stat"><span>History since</span><strong class="backup-summary-date">'+escapeHtml(dateLabel(oldest.created_at))+'</strong><small>Oldest saved snapshot</small></div></div>'
-      : '<div class="backup-empty-summary"><i class="bi bi-shield-check"></i><div><b>Your recovery history starts here</b><span>Create a snapshot before making significant changes. Backups preserve your saved friend details, notes, tags and Keep/Review choices.</span></div></div>';
-    const retention=$("backupRetention"),keep=Number(retention.value||25);
-    $("applyBackupRetention").disabled=!backups.length||keep===0||backups.length<=keep;
-    if(!backups.length){host.innerHTML='<div class="empty-card"><i class="bi bi-archive"></i><br>No backups yet. Create your first snapshot to give your workspace a recovery point.</div>';return;}
-    backups.forEach((b,index)=>{
-      const el=document.createElement("article");el.className="backup-card";
-      const when=dateLabel(b.created_at);
-      el.innerHTML='<div class="backup-icon"><i class="bi bi-archive"></i></div><div class="backup-info"><div class="backup-name-line"><b>'+escapeHtml(b.name||"Untitled backup")+'</b>'+(index===0?'<span class="backup-latest">LATEST</span>':'')+'</div><small><span>'+Number(b.friend_count||0).toLocaleString()+' friends</span><span class="backup-dot">·</span><span>'+escapeHtml(when)+'</span></small><span class="backup-subline">Saved recovery point · '+escapeHtml(new Date(b.created_at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))+'</span></div><div class="backup-actions"><button class="btn btn-sm btn-outline-soft compare-btn"><i class="bi bi-arrows"></i><span>Compare</span></button><button class="btn btn-sm btn-outline-soft restore-btn"><i class="bi bi-arrow-counterclockwise"></i><span>Restore details</span></button><button class="btn btn-sm btn-outline-soft export-btn" title="Export" aria-label="Export backup"><i class="bi bi-download"></i></button><button class="btn btn-sm btn-danger-soft delete-btn" title="Delete backup" aria-label="Delete backup"><i class="bi bi-trash3"></i></button></div>';
-      el.querySelector(".compare-btn").addEventListener("click",()=>compareBackup(b.id).catch(e=>notify("Compare failed: "+e.message)));
-      el.querySelector(".restore-btn").addEventListener("click",()=>restoreBackup(b.id).catch(e=>notify("Restore failed: "+e.message)));
-      el.querySelector(".export-btn").addEventListener("click",()=>exportBackup(b.id).catch(e=>notify("Export failed: "+e.message)));
-      el.querySelector(".delete-btn").addEventListener("click",()=>deleteBackup(b.id).catch(e=>notify("Delete failed: "+e.message)));
-      host.append(el);
-    });
-  }
   function renderActivity(){$("activityList").replaceChildren();if(!state.activity.length){$("activityList").innerHTML='<div class="empty-card">Activity will appear here as you use the app.</div>';return;}state.activity.forEach(a=>{const el=document.createElement("div");el.className="activity-item";const icon={connected:"bi-link-45deg",synced:"bi-arrow-repeat",friend_removed:"bi-person-dash",backup_created:"bi-archive",backup_restored:"bi-arrow-counterclockwise",settings_updated:"bi-sliders",disconnected:"bi-unlink"}[a.event_type]||"bi-dot";el.innerHTML='<div class="activity-icon"><i class="bi '+icon+'"></i></div><div class="activity-copy"><b>'+escapeHtml(a.message)+'</b><p>'+escapeHtml(a.metadata?.detail||"")+'</p><time>'+dateLabel(a.created_at)+'</time></div>';$("activityList").append(el);});}
   function renderInsights(){
     const active=state.friends.filter(f=>!f.removed_at),kept=active.filter(f=>f.is_kept),review=active.length-kept.length;
@@ -96,31 +73,6 @@
   function renderTagFilter(){const select=$("tagFilter");if(!select)return;const tags=[...new Set(state.friends.flatMap(f=>f.tags||[]).map(t=>String(t||"").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,undefined,{sensitivity:"base"}));select.innerHTML='<option value="">All tags</option>'+tags.map(tag=>'<option value="'+escapeHtml(tag)+'">'+escapeHtml(tag)+'</option>').join("");if(tags.includes(state.tagFilter))select.value=state.tagFilter;else{state.tagFilter="";select.value="";}}
   function renderAll(){renderTagFilter();renderStats();renderFriends();renderActivity();renderInsights();$("whitelistInput").value=(state.settings.whitelist_patterns||[]).join("\n");}
   function showView(name){if(name==="timeline")renderTimeline().catch(e=>notify("Timeline: "+e.message));document.querySelectorAll(".view-panel").forEach(v=>v.classList.add("d-none"));$("view-"+name).classList.remove("d-none");document.querySelectorAll(".side-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("crumbCurrent").textContent={friends:"Friends",insights:"Insights",backups:"Backups",activity:"Activity",timeline:"Friend timeline",settings:"Settings"}[name]||"Friends";}
-  async function renderTimeline(){
-    const host=$("timelineContent");host.innerHTML='<div class="empty-card"><span class="spinner-border spinner-border-sm"></span> Loading snapshots…</div>';
-    const {data,error}=await db.from("psn_backups").select("id,name,friend_count,snapshot,created_at").order("created_at",{ascending:true});
-    if(error)throw error;
-    const snapshots=(data||[]).map(b=>({...b,snapshot:Array.isArray(b.snapshot)?b.snapshot:[]}));
-    $("timelineSnapshots").textContent=snapshots.length.toLocaleString();
-    $("timelineLatest").textContent=snapshots.length?new Date(snapshots[snapshots.length-1].created_at).toLocaleDateString([],{day:"numeric",month:"short"}):"Never";
-    if(snapshots.length<2){$("timelineAdded").textContent="—";$("timelineMissing").textContent="—";host.innerHTML='<div class="empty-card"><i class="bi bi-clock-history"></i><h3>Your timeline starts with snapshots</h3><p>Create at least two backups on different dates. The app will then compare them and show additions, missing friends and organisation changes.</p></div>';return;}
-    const changes=snapshots.slice(1).reverse().map((current,idx)=>{
-      const previous=snapshots[snapshots.length-2-idx];
-      const before=new Map(previous.snapshot.map(f=>[f.profile_id,f]));
-      const after=new Map(current.snapshot.map(f=>[f.profile_id,f]));
-      const added=[...after.keys()].filter(id=>!before.has(id));
-      const missing=[...before.keys()].filter(id=>!after.has(id));
-      const updated=[...after.keys()].filter(id=>before.has(id)&&((!!before.get(id).is_kept)!==!!after.get(id).is_kept||(before.get(id).note||"")!==(after.get(id).note||"")||JSON.stringify(before.get(id).tags||[])!==JSON.stringify(after.get(id).tags||[])));
-      const label=(id,map)=>map.get(id)?.online_id||id;
-      return {current,previous,added,missing,updated,label};
-    });
-    $("timelineAdded").textContent=changes[0].added.length.toLocaleString();
-    $("timelineMissing").textContent=changes[0].missing.length.toLocaleString();
-    host.innerHTML=changes.map(change=>{
-      const list=(ids,map,kind)=>ids.length?'<div class="timeline-change-list">'+ids.slice(0,12).map(id=>'<span class="timeline-chip '+kind+'">'+escapeHtml(change.label(id,map))+'</span>').join("")+(ids.length>12?'<span class="timeline-more">+'+(ids.length-12)+' more</span>':"")+'</div>':'<div class="timeline-none">No changes detected</div>';
-      return '<article class="timeline-entry"><div class="timeline-entry-head"><div><b>'+escapeHtml(change.current.name||"Snapshot")+'</b><small>'+dateLabel(change.current.created_at)+' · '+change.current.friend_count+' friends</small></div><span class="timeline-period">Compared with '+escapeHtml(change.previous.name||"previous snapshot")+'</span></div><div class="timeline-change-grid"><section><div class="timeline-change-title added"><i class="bi bi-person-plus"></i> Added · '+change.added.length+'</div>'+list(change.added, new Map(change.current.snapshot.map(f=>[f.profile_id,f])),"added")+'</section><section><div class="timeline-change-title missing"><i class="bi bi-person-dash"></i> Missing · '+change.missing.length+'</div>'+list(change.missing,new Map(change.previous.snapshot.map(f=>[f.profile_id,f])),"missing")+'</section><section><div class="timeline-change-title updated"><i class="bi bi-pencil-square"></i> Organisation changes · '+change.updated.length+'</div>'+list(change.updated,new Map(change.current.snapshot.map(f=>[f.profile_id,f])),"updated")+'</section></div></article>';
-    }).join("");
-  }
   async function saveFriend(f,patch){const {error}=await db.from("psn_friends").update({...patch,updated_at:new Date().toISOString()}).eq("user_id",state.user.id).eq("profile_id",f.profile_id);if(error)throw error;Object.assign(f,patch);renderAll();}
   async function toggleKeep(f){try{await saveFriend(f,{is_kept:!f.is_kept});notify(f.is_kept?"Friend protected":"Moved to review");}catch(e){notify(e.message);}}
   function openFriendEditor(f){
@@ -134,75 +86,15 @@
     $("friendKeepToggle").className=f.is_kept?"btn btn-outline-soft":"btn btn-accent";
     friendModal.show();
   }
-  async function createBackup(name="Manual backup"){const snapshot=state.friends.map(f=>({profile_id:f.profile_id,online_id:f.online_id,display_name:f.display_name,avatar_url:f.avatar_url,is_kept:f.is_kept,note:f.note,tags:f.tags,removed_at:f.removed_at}));const {error}=await db.from("psn_backups").insert({user_id:state.user.id,name,friend_count:snapshot.length,snapshot});if(error)throw error;await logActivity("backup_created","Created backup: "+name,{friend_count:snapshot.length});await loadWorkspace();notify("Backup created");}
-  async function restoreBackup(id){if(!confirm("Restore organisation details from this backup? This restores notes, tags and Keep/Review status for friends who are still active in your saved list. It will NOT re-add anyone on PlayStation or undo a removal."))return;const {data,error}=await db.from("psn_backups").select("name,snapshot").eq("id",id).single();if(error)throw error;const snapshot=data.snapshot||[];let restored=0,skipped=0;for(const f of snapshot){const current=state.friends.find(x=>x.profile_id===f.profile_id);if(!current||current.removed_at){skipped++;continue;}const {error:updateError}=await db.from("psn_friends").update({is_kept:!!f.is_kept,note:f.note||"",tags:Array.isArray(f.tags)?f.tags:[],updated_at:new Date().toISOString()}).eq("user_id",state.user.id).eq("profile_id",f.profile_id);if(updateError)throw updateError;restored++;}await logActivity("backup_restored","Restored organisation details from: "+data.name,{restored,skipped});await loadWorkspace();notify("Restored "+restored+" · skipped "+skipped+" (no PSN changes made)");}
-  async function compareBackup(id){const {data,error}=await db.from("psn_backups").select("name,snapshot").eq("id",id).single();if(error)throw error;const before=new Map((data.snapshot||[]).map(f=>[f.profile_id,f]));const now=new Map(state.friends.map(f=>[f.profile_id,f]));const added=[...now.keys()].filter(k=>!before.has(k));const missing=[...before.keys()].filter(k=>!now.has(k));const changed=[...before.keys()].filter(k=>now.has(k)&&((!!before.get(k).is_kept)!==!!now.get(k).is_kept||(before.get(k).note||"")!==(now.get(k).note||"")));const names=(ids,map)=>ids.slice(0,8).map(id=>map.get(id)?.online_id||id).join(", ");alert("Compared: "+data.name+" → current workspace\n\nAdded since backup ("+added.length+"): "+(names(added,now)||"None") +"\nMissing from current ("+missing.length+"): "+(names(missing,before)||"None")+"\nChanged keep status or notes ("+changed.length+"): "+(names(changed,now)||"None"));}
-  function renderBackupCompareOptions(){
-    const from=$("backupCompareFrom"),to=$("backupCompareTo"),button=$("compareSnapshotsBtn");
-    const previousFrom=from.value,previousTo=to.value;
-    const options=state.backups.map(b=>'<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.name)+' · '+dateLabel(b.created_at)+'</option>').join("");
-    from.innerHTML=options;to.innerHTML=options;
-    if(state.backups.some(b=>b.id===previousFrom))from.value=previousFrom;
-    else if(state.backups.length)from.value=state.backups[state.backups.length-1].id;
-    if(state.backups.some(b=>b.id===previousTo))to.value=previousTo;
-    else if(state.backups.length>1)to.value=state.backups[0].id;
-    if(from.value===to.value&&state.backups.length>1)to.value=state.backups.find(b=>b.id!==from.value)?.id||"";
-    button.disabled=state.backups.length<2;
-    if(state.backups.length<2)$("backupCompareResult").textContent="Create at least two backups to compare snapshots.";
-  }
-  async function compareSnapshots(){
-    const fromId=$("backupCompareFrom").value,toId=$("backupCompareTo").value;
-    if(!fromId||!toId||fromId===toId){notify("Choose two different backups to compare");return;}
-    const {data,error}=await db.from("psn_backups").select("id,name,snapshot,created_at").eq("user_id",state.user.id).in("id",[fromId,toId]);
-    if(error)throw error;
-    if(!data||data.length!==2)throw new Error("One or both backups could not be loaded.");
-    const ordered=[...data].sort((x,y)=>new Date(x.created_at)-new Date(y.created_at));
-    const older=ordered[0],newer=ordered[1];
-    const beforeRows=Array.isArray(older.snapshot)?older.snapshot:[],afterRows=Array.isArray(newer.snapshot)?newer.snapshot:[];
-    const before=new Map(beforeRows.map(f=>[f.profile_id,f])),after=new Map(afterRows.map(f=>[f.profile_id,f]));
-    const added=[...after.keys()].filter(id=>!before.has(id));
-    const missing=[...before.keys()].filter(id=>!after.has(id));
-    const changed=[...before.keys()].filter(id=>{
-      if(!after.has(id))return false;
-      const a=before.get(id),b=after.get(id);
-      return (!!a.is_kept)!==!!b.is_kept||(a.note||"")!==(b.note||"")||JSON.stringify([...(a.tags||[])].sort())!==JSON.stringify([...(b.tags||[])].sort())||!!a.removed_at!==!!b.removed_at;
-    });
-    const label=f=>{const value=f?.online_id||f?.display_name||"";return /^\d{12,}$/.test(String(value))?"Username unavailable":String(value||"Unknown player");};
-    const list=(ids,map,kind)=>ids.length?'<ul class="backup-diff-list '+kind+'">'+ids.slice(0,30).map(id=>'<li>'+escapeHtml(label(map.get(id)))+'</li>').join("")+'</ul>'+(ids.length>30?'<small class="backup-diff-more">And '+(ids.length-30)+' more…</small>':""):'<p class="backup-diff-none">No changes</p>';
-    $("backupCompareResult").innerHTML='<div class="backup-diff-summary"><b>'+escapeHtml(older.name)+' → '+escapeHtml(newer.name)+'</b><span>'+dateLabel(older.created_at)+' to '+dateLabel(newer.created_at)+'</span></div><div class="backup-diff-grid"><section><b class="added-text">Added · '+added.length+'</b>'+list(added,after,"added")+'</section><section><b class="missing-text">Missing · '+missing.length+'</b>'+list(missing,before,"missing")+'</section><section><b class="changed-text">Organisation changed · '+changed.length+'</b>'+list(changed,after,"changed")+'</section></div>';
-  }
-  async function deleteBackup(id){
-    const backup=state.backups.find(b=>b.id===id);if(!backup)return;
-    if(!confirm("Permanently delete the backup “"+backup.name+"”? This only deletes this saved snapshot. It does not change your PlayStation friends list."))return;
-    const {data,error}=await db.from("psn_backups").delete().eq("user_id",state.user.id).eq("id",id).select("id");
-    if(error)throw error;
-    if(!data||data.length!==1)throw new Error("The backup was not deleted. Refresh and check your backup list.");
-    await logActivity("backup_deleted","Deleted backup: "+backup.name,{backup_id:id});
-    await loadWorkspace();notify("Backup deleted");
-  }
-  async function applyBackupRetention(){
-    const keep=Number($("backupRetention").value||25);
-    if(keep===0){notify("Retention is set to keep all backups");return;}
-    const candidates=state.backups.slice(keep);
-    if(!candidates.length){notify("No older backups need cleaning up");return;}
-    const oldest=candidates[candidates.length-1];
-    if(!confirm("Delete "+candidates.length+" older backup(s), keeping the newest "+keep+"?\n\nOldest backup to delete: "+oldest.name+" · "+dateLabel(oldest.created_at)+"\n\nThis cannot be undone. Export any snapshot you want to keep first."))return;
-    const ids=candidates.map(b=>b.id);
-    const {data,error}=await db.from("psn_backups").delete().eq("user_id",state.user.id).in("id",ids).select("id");
-    if(error)throw error;
-    if(!data||data.length!==ids.length)throw new Error("Only "+(data?.length||0)+" of "+ids.length+" backups were deleted. Refresh the list and review what remains.");
-    await logActivity("backups_pruned","Cleaned up "+data.length+" older backups",{deleted_count:data.length,retained_count:keep});
-    await loadWorkspace();notify("Removed "+data.length+" older backups · kept "+keep);
-  }
-  async function exportBackup(id){const {data,error}=await db.from("psn_backups").select("*").eq("id",id).single();if(error)throw error;downloadFile("psn-backup-"+id+".json",JSON.stringify(data,null,2),"application/json");}
   function downloadFile(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
   function exportCsv(){const head=["Online ID","Display name","Status","Note","Tags","Removed"];const lines=[head,...state.friends.map(f=>[f.online_id,f.display_name,f.removed_at?"Removed":f.is_kept?"Keep":"Review",f.note,(f.tags||[]).join("; "),f.removed_at||""])];const csv=lines.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");downloadFile("psn-friends.csv",csv,"text/csv");}
   function exportJson(){downloadFile("psn-friends.json",JSON.stringify({format:"psn-unfriender-friends",version:1,exported_at:new Date().toISOString(),friends:state.friends,settings:state.settings},null,2),"application/json");notify("Friends data export created");}
   async function syncFriends(){if(!state.npsso){connectModal.show();notify("Reconnect your PlayStation account to sync.");return;}setBusy(true,"syncBtn");try{const result=await api("load",{npsso:state.npsso});state.connected=true;await loadWorkspace();notify("Synced "+result.count+" friends · "+(result.usernames_found??0)+" profiles resolved · "+(result.usernames_missing??0)+" unresolved");}catch(e){notify(e.message);}finally{setBusy(false,"syncBtn");}}
   async function connect(){const token=$("npssoInput").value.trim();if(!token){$("connectError").textContent="Paste your NPSSO token first."; $("connectError").classList.remove("d-none");return;}const btn=$("saveConnectionBtn");btn.disabled=true;btn.innerHTML='<span class="spinner-border spinner-border-sm"></span> Verifying…';$("connectError").classList.add("d-none");try{const result=await api("connect",{npsso:token});state.npsso=token;state.connected=true;$("npssoInput").value="";connectModal.hide();await loadWorkspace();notify("PlayStation connected · "+(result.friend_count??"")+" friends · "+(result.usernames_found??0)+" profiles resolved · "+(result.usernames_missing??0)+" unresolved");}catch(e){$("connectError").textContent=e.message;$("connectError").classList.remove("d-none");}finally{btn.disabled=false;btn.innerHTML='Verify & connect <i class="bi bi-arrow-right"></i>';}}
-  async function removeSelected(){const ids=[...state.selected];if(!ids.length)return;if(!state.npsso){connectModal.show();notify("Reconnect your PlayStation account before removing friends.");return;}const selected=state.friends.filter(f=>ids.includes(f.profile_id)&&!f.is_kept&&!f.removed_at);if(!selected.length){notify("Protected friends cannot be removed. Move them to Review first.");return;}const preview=selected.slice(0,8).map(f=>"@"+f.online_id).join(", ")+(selected.length>8?" and "+(selected.length-8)+" more":"");if(!confirm("Permanently remove "+selected.length+" friend(s) from PlayStation?\n\n"+preview+"\n\nThis cannot be undone. A local backup cannot re-add them."))return;setBusy(true,"bulkRemoveBtn");state.stopRequested=false;$("stopRemoveBtn").disabled=false;$("stopRemoveBtn").textContent="Stop";$("stopRemoveBtn").classList.remove("d-none");let removed=0,failed=[];try{// No backup step: removal still requires explicit review and confirmation.for(let i=0;i<selected.length;i+=10){if(state.stopRequested)break;const batch=selected.slice(i,i+10);const r=await api("remove",{profile_ids:batch.map(f=>f.profile_id),confirm:true,npsso:state.npsso});removed+=r.removed.length;failed.push(...r.failures);}state.selected.clear();await loadWorkspace();notify((state.stopRequested?"Stopped · ":"")+"Removed "+removed+" · "+failed.length+" failed");}catch(e){notify(e.message);}finally{$("stopRemoveBtn").classList.add("d-none");setBusy(false,"bulkRemoveBtn");}}
+  async function removeSelected(){const ids=[...state.selected];if(!ids.length)return;if(!state.npsso){connectModal.show();notify("Reconnect your PlayStation account before removing friends.");return;}const selected=state.friends.filter(f=>ids.includes(f.profile_id)&&!f.is_kept&&!f.removed_at);if(!selected.length){notify("Protected friends cannot be removed. Move them to Review first.");return;}const preview=selected.slice(0,8).map(f=>"@"+f.online_id).join(", ")+(selected.length>8?" and "+(selected.length-8)+" more":"");if(!confirm("Permanently remove "+selected.length+" friend(s) from PlayStation?\n\n"+preview+"\n\nThis cannot be undone. You would need to send a new friend request to reconnect."))return;setBusy(true,"bulkRemoveBtn");state.stopRequested=false;$("stopRemoveBtn").disabled=false;$("stopRemoveBtn").textContent="Stop";$("stopRemoveBtn").classList.remove("d-none");let removed=0,failed=[];try{
+      // No backup step: removal still requires explicit review and confirmation.
+      for(let i=0;i<selected.length;i+=10){if(state.stopRequested)break;const batch=selected.slice(i,i+10);const r=await api("remove",{profile_ids:batch.map(f=>f.profile_id),confirm:true,npsso:state.npsso});removed+=r.removed.length;failed.push(...r.failures);}state.selected.clear();await loadWorkspace();notify((state.stopRequested?"Stopped · ":"")+"Removed "+removed+" · "+failed.length+" failed");}catch(e){notify(e.message);}finally{$("stopRemoveBtn").classList.add("d-none");setBusy(false,"bulkRemoveBtn");}}
   async function saveSettings(){const patterns=$("whitelistInput").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);try{for(const p of patterns)new RegExp(p);const {error}=await db.from("psn_settings").upsert({user_id:state.user.id,whitelist_patterns:patterns,theme:state.settings.theme,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;state.settings.whitelist_patterns=patterns;await logActivity("settings_updated","Updated whitelist protection",{pattern_count:patterns.length});notify("Whitelist saved");}catch(e){notify("Invalid regex or save error: "+e.message);}}
-  async function handleBackupImport(file){try{const parsed=JSON.parse(await file.text());const raw=Array.isArray(parsed)?parsed:parsed.snapshot||parsed.friends;if(!Array.isArray(raw))throw new Error("This file does not contain a friend snapshot.");if(raw.length>5000)throw new Error("This backup is larger than the supported 5,000 records.");const snapshot=raw.filter(f=>f&&typeof f==="object"&&typeof f.profile_id==="string"&&f.profile_id.length>0&&f.profile_id.length<=128).map(f=>({profile_id:f.profile_id,online_id:String(f.online_id||f.profile_id).slice(0,64),display_name:String(f.display_name||f.online_id||f.profile_id).slice(0,100),avatar_url:typeof f.avatar_url==="string"&&/^https:\/\//i.test(f.avatar_url)?f.avatar_url:null,is_kept:f.is_kept===true,note:String(f.note||"").slice(0,2000),tags:Array.isArray(f.tags)?f.tags.filter(t=>typeof t==="string").slice(0,20).map(t=>t.slice(0,40)):[],removed_at:f.removed_at||null}));if(!snapshot.length)throw new Error("No valid friend records were found in this file.");const name=prompt("Name this imported backup","Imported backup");if(!name)return;const {error}=await db.from("psn_backups").insert({user_id:state.user.id,name:name.slice(0,100),friend_count:snapshot.length,snapshot});if(error)throw error;await loadWorkspace();notify("Backup imported");}catch(e){notify(e.message);}}
   async function removeConnection(){if(!confirm("Disconnect PlayStation? The temporary token held in this tab will be cleared. Your saved friend notes and tags will remain."))return;state.npsso=null;state.connected=false;await logActivity("disconnected","Disconnected PlayStation Network");await loadWorkspace();notify("PlayStation disconnected");}
   async function showApp(){ $("authScreen").classList.add("d-none");$("appShell").classList.remove("d-none");$("userEmail").textContent=state.user.email||"Signed in";try{await loadWorkspace();}catch(e){notify(e.message);}}
   async function init(){if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(()=>{});const {data:{session}}=await db.auth.getSession();if(session){state.user=session.user;await showApp();}db.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session){state.user=session.user;await showApp();}if(event==="SIGNED_OUT"){state.user=null;state.npsso=null;state.connected=false;state.friends=[];$("appShell").classList.add("d-none");$("authScreen").classList.remove("d-none");}});}

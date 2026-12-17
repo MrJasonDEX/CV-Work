@@ -19,10 +19,10 @@
  if(!slug){out.textContent="This menu link is incomplete. Please scan the venue QR code again.";return;}
  try{
   const client=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-  const {data:menu,error}=await client.from("venue_public_menus").select("id,title,introduction,show_prices").eq("slug",slug).eq("is_published",true).maybeSingle();
+  const {data:menu,error}=await client.from("guest_published_menus").select("id,title,introduction,show_prices").eq("slug",slug).eq("is_published",true).maybeSingle();
   if(error)throw error;if(!menu){out.textContent="This menu is not currently available. Please ask a member of staff.";return;}
   document.title=menu.title+" | Venue menu";document.getElementById("menu-title").textContent=menu.title;document.getElementById("menu-intro").textContent=menu.introduction||"Food and drink served at this venue.";
-  const {data:items,error:itemError}=await client.from("venue_public_menu_items").select("id,name,description,category,price_inc_vat,allergens,dietary_tags,display_order").eq("menu_id",menu.id).eq("is_published",true).eq("is_available",true).order("display_order").order("name");
+  const {data:items,error:itemError}=await client.from("guest_published_menu_items").select("id,name,description,category,price_inc_vat,allergens,dietary_tags,display_order").eq("menu_id",menu.id).eq("is_published",true).eq("is_available",true).order("display_order").order("name");
   if(itemError)throw itemError;
   if(!items?.length){out.textContent="The venue has not published any menu items yet.";return;}
   const groups=items.reduce((acc,x)=>{(acc[x.category||"Menu"]??=[]).push(x);return acc;},{});

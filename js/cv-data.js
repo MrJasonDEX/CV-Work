@@ -28,6 +28,24 @@
     }
   }
 
+  function trackEvent(eventName){
+    if(!client)return;
+    const referrer=(()=>{try{return document.referrer?new URL(document.referrer).hostname:null;}catch(_){return null;}})();
+    client.from('cv_analytics_events').insert({event_name:eventName,page_path:location.pathname.slice(0,240)||'/',referrer_domain:referrer}).then(({error})=>{if(error)console.debug('Analytics event was not recorded:',error.message);});
+  }
+
+  async function loadProjects(){
+    if(!client)return;
+    try{
+      const {data,error}=await client.from('cv_projects').select('*').eq('is_published',true).order('sort_order',{ascending:true});
+      if(error)throw error;
+      const grid=document.querySelector('.project-grid');
+      if(!grid||!data?.length)return;
+      const cards=data.map(row=>'<article class="project-card reveal show cv-db-project" data-category="'+esc(row.category||'software')+'"><div class="project-visual"><span class="visual-number">'+(row.is_featured?'FEATURED PROJECT':'INDEPENDENT PROJECT')+'</span><span class="visual-word">'+esc(row.title.toUpperCase())+'<span class="lime">.</span></span><span class="visual-small">'+esc((row.category||'PROJECT').toUpperCase())+'</span></div><div class="project-body"><div class="project-topline"><span>Independent project</span><span>'+esc(row.status_label||'PROJECT')+'</span></div><h3>'+esc(row.title)+'</h3><p>'+esc(row.summary)+'</p>'+(row.description?'<p>'+esc(row.description)+'</p>':'')+'<div class="cv-project-links">'+(row.live_url?'<a class="project-link" data-project-link href="'+esc(row.live_url)+'" target="_blank" rel="noopener noreferrer">VIEW PROJECT <span>↗</span></a>':'')+(row.repository_url?'<a class="project-link" data-project-link href="'+esc(row.repository_url)+'" target="_blank" rel="noopener noreferrer">VIEW SOURCE <span>↗</span></a>':'')+'</div></div></article>').join('');
+      grid.insertAdjacentHTML('beforeend',cards);
+    }catch(error){console.warn('Using the built-in project showcase:',error.message);}
+  }
+
   async function loadProfile(){
     if(!client)return;
     try{
@@ -66,7 +84,7 @@
   }
 
   function downloadCv(){
-    if(!window.jspdf?.jsPDF){window.print();return;}
+    if(!window.jspdf?.jsPDF){trackEvent('cv_download');window.print();return;}
     const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
     const margin=18,width=174;
     let y=22;
@@ -91,10 +109,14 @@
     y+=2;add('EDUCATION & TRAINING',11,'bold',[100,125,50]);
     document.querySelectorAll('#cvEducationList .edu').forEach(row=>add(row.innerText.replace(/\n+/g,' · '),9));
     doc.save('Jason-Gillan-CV.pdf');
+    trackEvent('cv_download');
   }
 
   document.addEventListener('DOMContentLoaded',()=>{
     loadProfile();
+    loadProjects();
+    if(!sessionStorage.getItem('cv_page_view_recorded')){trackEvent('page_view');sessionStorage.setItem('cv_page_view_recorded','1');}
+    document.addEventListener('click',event=>{const link=event.target.closest('a');if(!link)return;if(link.matches('[data-project-link],.project-link'))trackEvent('project_click');else if(link.href?.startsWith('mailto:'))trackEvent('contact_click');});
     loadCollection('cv_experience','#cvExperienceList',experienceHTML);
     loadCollection('cv_skills','#cvSkillsList',skillHTML);
     loadCollection('cv_education','#cvEducationList',educationHTML);

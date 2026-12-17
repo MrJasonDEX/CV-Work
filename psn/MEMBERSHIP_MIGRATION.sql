@@ -1,0 +1,5 @@
+-- Membership schema migration (applied to Supabase project jtuujmfivkmwezwsckxm on 2026-12-17).
+-- Full schema creates psn_profiles, psn_user_roles, psn_plans, psn_subscriptions;
+-- creates auth-user bootstrap trigger; enables RLS; grants users read-only access
+-- to their own role/subscription; and seeds Jason's account as owner.
+-- Passwords remain exclusively in Supabase Auth.

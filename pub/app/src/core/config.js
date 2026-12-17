@@ -1,6 +1,6 @@
 const DEFAULT_CONFIG = Object.freeze({
   supabaseUrl: "https://nrueqeftisjayvfdnqgo.supabase.co",
-  supabaseAnonKey: "sb_publishable_4BmGeuTr4RgoQGj8O-kNxw_Jkqu6P6p",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ydWVxZWZ0aXNqYXl2ZmRucWdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTMwNDksImV4cCI6MjExMjgyOTA0OX0.6z_Iiv-uCRNsqoFTLKalNwSXEX4r5HTH6I0eSCEVLCY",
   appName: "TavernStack",
   environment: "production"
 });

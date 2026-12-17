@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p33-legacy-anon-key";
+const CACHE_NAME = "tavernstack-shell-p34-design-dashboard-stocktake";
 const APP_ROOT = new URL("./", self.location.href);
 const DEXIE_URL = "https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/dexie.min.js";
 const SUPABASE_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js";
@@ -32,6 +32,7 @@ const CORE_FILES = [
   "../assets/css/tokens.css",
   "../assets/css/transfers.css",
   "../assets/css/workspace.css",
+  "../assets/css/shared.css",
   "./src/core/config.js",
   "./src/core/events.js",
   "./src/core/permissions.js",

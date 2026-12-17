@@ -97,3 +97,16 @@ body.light .backup-retention{background:#fff}
 
 .plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:auto}.plan-card{padding:28px;background:linear-gradient(145deg,#171f28,#11161d);border:1px solid #38434e;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}.plan-card h3{font:600 22px "Space Grotesk";margin:0}.plan-card p{font-size:11px;color:#929eac;line-height:1.7;min-height:38px}.plan-card .pricing-price{text-align:left;font-size:26px}.plan-card .pricing-price small{font-size:10px}.plan-card>.btn{width:100%;margin-top:auto}.plan-featured{border-color:#9dbf59;box-shadow:0 0 35px #c8f36a0c}.plan-card .pricing-note{color:#778394;font-size:9px}@media(max-width:560px){.plan-grid{grid-template-columns:1fr;margin:0 17px}.plan-card{padding:23px}}
 .role-pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#c8f36a18;color:var(--accent);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.7px}.admin-role-select{min-width:110px;max-width:140px;background:#0e141c;color:var(--text);border-color:var(--line)}#view-admin .table td{vertical-align:middle}
+
+/* Focused sign-in experience: open directly on the member access panel. */
+#authScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+#authScreen>header,#authScreen>footer,#authScreen>main>section:not(.signup-section){display:none!important}
+#authScreen>main{width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center}
+#authScreen .signup-section{width:100%;max-width:none;min-height:100vh;margin:0;padding:28px 18px;border:0;display:flex;align-items:center;justify-content:center}
+#authScreen .signup-copy{display:none}
+#authScreen .signup-card{width:min(100%,440px);margin:0;padding:34px;box-shadow:0 28px 90px #0008}
+#authScreen .signup-card .brand-mark{margin-bottom:20px}
+#authScreen .signup-card h2{font-size:27px;letter-spacing:-1px}
+#authScreen .signup-card .auth-mode-switch{margin-top:24px}
+#authScreen .signup-card .security-note{margin-top:22px;padding-top:16px;border-top:1px solid #ffffff12;color:#8591a1;line-height:1.65}
+@media(max-width:520px){#authScreen .signup-section{padding:18px}#authScreen .signup-card{padding:27px 22px;border-radius:19px}}

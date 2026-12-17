@@ -12,3 +12,9 @@ export async function getPendingCounts(stocktakeId){const db=await offlineStockt
 export async function clearPendingCount(stocktakeId,productId){const db=await offlineStocktakeDb();return db.pending_counts.delete([stocktakeId,productId]);}
 
 export async function listCachedStocktakes(companyId,venueId){const db=await offlineStocktakeDb();const rows=await db.snapshots.toArray();return rows.filter(x=>x.head?.company_id===companyId&&x.head?.venue_id===venueId).map(x=>({...x.head,offline_cached:true})).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));}
+
+export async function clearOfflineStocktakeData(){
+ if(!window.Dexie)return;
+ await window.Dexie.delete(DB_NAME);
+ dbPromise=undefined;
+}

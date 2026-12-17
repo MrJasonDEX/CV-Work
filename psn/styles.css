@@ -54,3 +54,9 @@ body.light .backup-summary{background:#fff}
 body.light .backup-retention{background:#fff}
 @media(max-width:1050px){.backup-management{grid-template-columns:1fr}.backup-retention{justify-content:flex-start;flex-wrap:wrap}}
 @media(max-width:760px){.backup-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.backup-retention{display:grid;grid-template-columns:auto 1fr;width:100%}.backup-retention select{max-width:none;width:100%}.backup-retention .btn{grid-column:1/-1;width:100%}.backup-card{align-items:flex-start;flex-wrap:wrap}.backup-icon{width:38px;height:38px}.backup-info{flex:1 1 calc(100% - 54px);padding-top:2px}.backup-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}.backup-actions .btn{justify-content:center;padding:8px 9px}.backup-actions .btn span{font-size:10px}}
+
+/* Profile-resolution health notice */
+.profile-health{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:16px 18px;border:1px solid rgba(226,177,74,.28);border-radius:16px;background:linear-gradient(110deg,rgba(226,177,74,.09),rgba(18,21,29,.8));}
+.profile-health-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:rgba(226,177,74,.13);color:#e7bd68;font-size:1.2rem;}
+.profile-health-copy{min-width:0;flex:1}.profile-health-copy b{display:block;color:var(--text-primary,#f4f5f7);font-weight:700}.profile-health-copy p{margin:4px 0 0;color:var(--text-muted,#a1a6b2);font-size:.84rem;line-height:1.5;}
+.profile-health .btn{white-space:nowrap}@media(max-width:700px){.profile-health{align-items:flex-start;flex-wrap:wrap}.profile-health-copy{flex:1 1 calc(100% - 60px)}.profile-health .btn{margin-left:56px}}

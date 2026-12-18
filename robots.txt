@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin.html
-Disallow: /update.html
-
-Sitemap: https://alljason.co.uk/sitemap.xml

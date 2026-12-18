@@ -123,7 +123,7 @@ export async function renderApp(root, context) {
   if (["owner","admin","manager"].includes(membership.role)) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
   const pages = [
     ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: container => renderDashboard(container, client, membership.company_id, venue, company, membership.role, session.user) }],
-    ["/business-hub", { title: "Business hub", description: "Manage contacts, jobs and tasks across your business.", render: container => renderBusinessHubPage(container, client, membership.company_id, venue, membership.role, session.user) }],
+    ["/business-hub", { title: "Business hub", description: "Manage contacts, jobs and tasks across your business.", render: container => renderBusinessHubPage(container, client, membership.company_id, venue, membership.role, session.user, company?.industry_key || "hospitality") }],
     ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderStockPage(container, client, membership.company_id, venue, membership.role) }],
     ["/recipes", { title: "Menu & costing", description: "Recipes, ingredient costs and gross profit.", render: container => renderRecipesPage(container, client, membership.company_id, venue, membership.role) }],
     ["/invoices-waste", { title: "Invoices & waste", description: "Supplier invoice matching and stock wastage.", render: container => renderInvoicesWastePage(container, client, membership.company_id, venue, membership.role) }],

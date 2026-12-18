@@ -221,6 +221,7 @@ async function loadDashboard() {
   byId("roleLabel").textContent = activeWorkspace.role.toUpperCase();
   const isManager = ["owner","admin","manager"].includes(activeWorkspace.role);
   if (byId("smartStockImport")) byId("smartStockImport").classList.toggle("hidden", !isManager);
+  if (byId("catalogueImporter")) byId("catalogueImporter").classList.toggle("hidden", !isManager);
   document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"],[data-bs-target="#templateModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
   byId("shiftForm").classList.toggle("hidden", !isManager);
 
@@ -911,7 +912,7 @@ function parseCatalogueCsv(text) {
     if(ch==='"'&&quoted&&text[i+1]==='"'){field+='"';i++;}
     else if(ch==='"') quoted=!quoted;
     else if(ch===","&&!quoted){row.push(field.trim());field="";}
-    else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&text[i+1]==="\\n")i++;row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);row=[];field="";}
+    else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);row=[];field="";}
     else field+=ch;
   }
   row.push(field.trim()); if(row.some(v=>v!==""))rows.push(row);

@@ -9,7 +9,7 @@ export function renderSidebar(items, activePath, companyName = "Your company", v
   const links = items.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="nav-link ' + (activePath === item.path ? "is-active" : "") + '"' + (activePath === item.path ? ' aria-current="page"' : "") + '><i class="bi ' + item.icon + '"></i><span>' + item.label + '</span></a>').join("");
   return [
     '<aside class="sidebar" aria-label="Main navigation">',
-    '<a class="brand-lockup" href="#/dashboard" aria-label="TavernStack home"><span class="brand-symbol">T</span><span><strong>TavernStack</strong><small>VENUE MANAGEMENT</small></span></a>',
+    '<a class="brand-lockup" href="#/dashboard" aria-label="BusinessOS home"><span class="brand-symbol">T</span><span><strong>BusinessOS</strong><small>BUSINESS MANAGEMENT</small></span></a>',
     '<div class="sidebar-workspace"><span class="workspace-avatar">' + escapeHtml(initial) + '</span><span class="workspace-company-name"><strong>' + safeCompany + '</strong></span><i class="bi bi-buildings"></i></div>',
     venueControl,
     '<p class="nav-caption">WORKSPACE</p><nav class="primary-nav">' + links + '</nav>',

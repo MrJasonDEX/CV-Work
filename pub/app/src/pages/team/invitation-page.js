@@ -8,7 +8,7 @@ async function sha256(value) {
 export async function renderInvitationPage(container, client, user, token) {
   container.innerHTML = `
     <main class="onboarding-layout">
-      <header class="onboarding-header"><a class="brand-lockup" href="../"><span class="brand-symbol">B</span><span><strong>BusinessOS</strong><small>BUSINESS MANAGEMENT</small></span></a></header>
+      <header class="onboarding-header"><a class="brand-lockup" href="../"><span class="brand-symbol">T</span><span><strong>TavernStack</strong><small>PUB MANAGEMENT</small></span></a></header>
       <section class="onboarding-content">
         <span class="section-kicker">TEAM INVITATION</span>
         <h1>Join your team</h1>

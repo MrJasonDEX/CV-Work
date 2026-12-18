@@ -74,6 +74,7 @@ insert into storage.objects(bucket_id,name,owner_id,metadata) values
  ('tavernstack-delivery-evidence','f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/delivery.jpg','f3000000-0000-4000-8000-000000000001','{}');
 
 grant insert,select on table pg_temp.phase1_results to authenticated,anon;
+grant select on table pg_temp.phase1_actors to authenticated,anon;
 
 -- Full 73-table × four-operation catalogue matrix for each authenticated actor.
 set local role authenticated;

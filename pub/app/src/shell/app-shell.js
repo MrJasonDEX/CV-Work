@@ -146,9 +146,9 @@ export async function renderApp(root, context) {
     ["/calendar", { title: "Events & briefings", description: "Plan events, supplier deliveries and public holidays.", render: container => renderCalendarPage(container, client, membership.company_id, venue, session.user) }],
     ["/notifications", { title: "Notifications", description: "Your venue alerts and personal preferences.", render: container => renderNotificationsPage(container, client, membership.company_id, venue, session.user) }],
     ["/menu-admin", { title: "QR menu", description: "Publish your guest-facing menu.", render: container => renderPublicMenuAdminPage(container, client, membership.company_id, venue, session.user, membership.role) }],
-    ["/platform", { title: "Platform admin", description: "Manage TavernStack companies and access requests.", render: container => {
+    ["/platform", { title: "Platform admin", description: "Manage BusinessOS companies and access requests.", render: container => {
       if (!platformAdmin) {
-        container.innerHTML = '<section class="ts-access-denied" role="alert"><h2>Access restricted</h2><p>This area is only available to authorised TavernStack platform administrators.</p></section>';
+        container.innerHTML = '<section class="ts-access-denied" role="alert"><h2>Access restricted</h2><p>This area is only available to authorised BusinessOS platform administrators.</p></section>';
         return;
       }
       renderPlatformAdminPage(container, client, session.user);
@@ -178,7 +178,7 @@ export async function renderApp(root, context) {
       dialog = document.createElement("dialog");
       dialog.id = "command-palette";
       dialog.className = "command-palette";
-      dialog.innerHTML = '<form method="dialog" class="command-palette__panel"><div class="command-palette__search"><i class="bi bi-search"></i><input id="command-search" type="search" placeholder="Search pages and actions…" autocomplete="off"><kbd>ESC</kbd></div><div id="command-results" class="command-palette__results"></div><p class="command-palette__hint">Navigate TavernStack · Ctrl K</p></form>';
+      dialog.innerHTML = '<form method="dialog" class="command-palette__panel"><div class="command-palette__search"><i class="bi bi-search"></i><input id="command-search" type="search" placeholder="Search pages and actions…" autocomplete="off"><kbd>ESC</kbd></div><div id="command-results" class="command-palette__results"></div><p class="command-palette__hint">Navigate BusinessOS · Ctrl K</p></form>';
       root.append(dialog);
       dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
     }

@@ -1,4 +1,4 @@
-name: BusinessOS application validation
+name: TavernStack application validation
 
 on:
   pull_request:
@@ -36,7 +36,7 @@ jobs:
           import fs from 'node:fs';
           const html = fs.readFileSync('pub/app/index.html', 'utf8');
           const checks = [
-            ['Management panel document', /<title>BusinessOS \| Management<\/title>/.test(html)],
+            ['Management panel document', /<title>BusinessOS \|TavernStack \\| Management<\/title>/.test(html)],
             ['Responsive viewport', /name="viewport"/.test(html)],
             ['ES module entry point', /type="module" src="\.\/src\/main\.js(?:\?[^"]*)?"/.test(html)],
             ['Design tokens loaded', /assets\/css\/tokens\.css/.test(html)],

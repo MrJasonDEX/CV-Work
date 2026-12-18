@@ -267,6 +267,40 @@ begin
  insert into pg_temp.phase1_results values('other_company_staff','storage.tavernstack-documents','DELETE',
   'Venue-scoped DELETE policy exists','matching_policies='||n::text,n=1,
   'policy metadata; Storage API DELETE not executable from SQL Editor');
+
+ -- Existing delivery-evidence bucket: test its venue-scoped read and upload policies.
+ uid:='f3000000-0000-4000-8000-000000000003';
+ perform set_config('request.jwt.claim.sub',uid::text,true);
+ select count(*) into n from storage.objects where bucket_id='tavernstack-delivery-evidence'
+  and name='f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/delivery.jpg';
+ insert into pg_temp.phase1_results values('manager_a','storage.tavernstack-delivery-evidence','SELECT','Own venue evidence readable','rows='||n::text,n=1,'existing delivery evidence SELECT policy');
+ begin
+  insert into storage.objects(bucket_id,name,owner_id,metadata) values('tavernstack-delivery-evidence',
+   'f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/new-delivery.jpg',uid::text,'{}');
+  insert into pg_temp.phase1_results values('manager_a','storage.tavernstack-delivery-evidence','INSERT','Own venue evidence upload allowed','INSERTED',true,'existing delivery evidence INSERT policy');
+ exception when others then
+  insert into pg_temp.phase1_results values('manager_a','storage.tavernstack-delivery-evidence','INSERT','Own venue evidence upload allowed','DENIED:'||sqlstate,false,'existing delivery evidence INSERT policy');
+ end;
+
+ uid:='f3000000-0000-4000-8000-000000000004';
+ perform set_config('request.jwt.claim.sub',uid::text,true);
+ select count(*) into n from storage.objects where bucket_id='tavernstack-delivery-evidence'
+  and name='f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/delivery.jpg';
+ insert into pg_temp.phase1_results values('manager_b','storage.tavernstack-delivery-evidence','SELECT','Other venue evidence hidden','rows='||n::text,n=0,'existing delivery evidence SELECT policy');
+ begin
+  insert into storage.objects(bucket_id,name,owner_id,metadata) values('tavernstack-delivery-evidence',
+   'f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/manager-b.jpg',uid::text,'{}');
+  insert into pg_temp.phase1_results values('manager_b','storage.tavernstack-delivery-evidence','INSERT','Cross-venue evidence upload denied','INSERTED',false,'existing delivery evidence INSERT policy');
+ exception when others then
+  insert into pg_temp.phase1_results values('manager_b','storage.tavernstack-delivery-evidence','INSERT','Cross-venue evidence upload denied','DENIED:'||sqlstate,true,'existing delivery evidence INSERT policy');
+ end;
+ update storage.objects set metadata='{"overwrite":true}'::jsonb where bucket_id='tavernstack-delivery-evidence'
+  and name='f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/delivery.jpg';
+ get diagnostics affected=row_count;
+ insert into pg_temp.phase1_results values('manager_b','storage.tavernstack-delivery-evidence','UPDATE','Cross-venue overwrite denied','rows='||affected::text,affected=0,'no update policy on evidence bucket');
+ select count(*) into n from pg_policies where schemaname='storage' and tablename='objects'
+  and cmd='DELETE' and coalesce(qual,'') ilike '%tavernstack-delivery-evidence%';
+ insert into pg_temp.phase1_results values('manager_b','storage.tavernstack-delivery-evidence','DELETE','No evidence DELETE policy','matching_policies='||n::text,n=0,'Storage API DELETE still requires API-level test');
 end
 $storage_tests$;
 reset role;

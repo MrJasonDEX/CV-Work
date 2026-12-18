@@ -1129,6 +1129,10 @@ byId("saveLabourSettingsButton").addEventListener("click",async()=>{
 });
 byId("exportPayrollButton").addEventListener("click",()=>{
  if(!["owner","admin","manager"].includes(activeWorkspace?.role))return;
+ const openEntries=payrollExportRows.reduce((sum,row)=>sum+Number(row.open||0),0);
+ const missingRates=payrollExportRows.filter(row=>row.rate===null).length;
+ if(openEntries&&!confirm(openEntries+" shift(s) are still clocked in. Their hours are estimated up to now. Export anyway?"))return;
+ if(missingRates&&!confirm(missingRates+" team member(s) have no pay rate configured. Their estimated costs will be blank. Export anyway?"))return;
  const rows=[["Team member","Hours","Overtime hours","Hourly rate GBP","Estimated cost GBP"],...payrollExportRows.map(r=>[r.name,r.hours.toFixed(2),r.overtime.toFixed(2),r.rate===null?"":r.rate.toFixed(2),r.cost===null?"":r.cost.toFixed(2)])];
  const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");

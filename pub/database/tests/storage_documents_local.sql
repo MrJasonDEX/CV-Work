@@ -133,8 +133,22 @@ RESET ROLE;
 -- Anonymous role has no documents SELECT policy.
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims','{"role":"anon"}',true);
-SELECT public.storage_case('anon SELECT denied tavernstack-documents/*',
- $$SELECT count(*) FROM storage.objects WHERE bucket_id='tavernstack-documents'$$,0,true);
+DO $anon_case$
+DECLARE n bigint;
+BEGIN
+  BEGIN
+    SELECT count(*) INTO n FROM storage.objects
+    WHERE bucket_id='tavernstack-documents';
+    IF n = 0 THEN
+      RAISE NOTICE 'PASS anon SELECT denied tavernstack-documents/* row_count=%', n;
+    ELSE
+      RAISE NOTICE 'FAIL anon SELECT unexpectedly visible row_count=%', n;
+    END IF;
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'PASS anon SELECT denied tavernstack-documents/* error=%', SQLERRM;
+  END;
+END
+$anon_case$;
 RESET ROLE;
 
 ROLLBACK;

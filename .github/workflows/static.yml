@@ -32,13 +32,13 @@ jobs:
           grep -q 'TavernStack | Management' pub/app/index.html
       - name: Check portfolio JavaScript
         run: |
-          find js -maxdepth 1 -name '*.js' -print0 | while IFS= read -r -d ''; do
+          find js -maxdepth 1 -name '*.js' -print0 | while IFS= read -r -d '' file; do
             echo "Checking $file"
             node --check "$file"
           done
       - name: Check every application module
         run: |
-          find pub/app/src -name '*.js' -print0 | while IFS= read -r -d ''; do
+          find pub/app/src -name '*.js' -print0 | while IFS= read -r -d '' file; do
             echo "Checking $file"
             node --check "$file"
           done

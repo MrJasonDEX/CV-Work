@@ -50,7 +50,7 @@ async function loadDashboard() {
   byId("footerVenue").textContent = workspace.name;
   byId("roleLabel").textContent = activeWorkspace.role.toUpperCase();
   const isManager = ["owner","admin","manager"].includes(activeWorkspace.role);
-  document.querySelectorAll('[data-bs-target="#stockModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
+  document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
 
   const wid = activeWorkspace.workspace_id;
   const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders] = await Promise.all([
@@ -77,7 +77,7 @@ async function loadDashboard() {
   byId("orderRows").innerHTML = orders.data.length ? orders.data.map((order) => {
     const statuses = ["draft","submitted","part_received","received","cancelled"];
     const linesText = (order.purchase_order_lines || []).map((line) => escapeHtml(line.item_name) + " × " + Number(line.quantity).toLocaleString() + " " + escapeHtml(line.unit)).join(" · ");
-    return '<tr><td><div class="fw-semibold">' + escapeHtml(order.order_number) + '</div><div class="small text-secondary">' + (order.purchase_order_lines || []).length + ' line(s)</div></td><td>' + escapeHtml(order.supplier_name) + '<div class="small text-secondary text-truncate" style="max-width:260px">' + linesText + '</div></td><td class="text-secondary text-nowrap">' + new Date(order.created_at).toLocaleDateString() + '</td><td class="text-end fw-semibold">£' + Number(order.subtotal).toFixed(2) + '</td><td><select class="form-select form-select-sm order-status" data-order-id="' + escapeHtml(order.id) + '" style="min-width:125px">' + statuses.map((status) => '<option value="' + status + '" ' + (order.status === status ? "selected" : "") + '>' + status.replace("_"," ") + '</option>').join("") + '</select></td></tr>';
+    return '<tr><td><div class="fw-semibold">' + escapeHtml(order.order_number) + '</div><div class="small text-secondary">' + (order.purchase_order_lines || []).length + ' line(s)</div></td><td>' + escapeHtml(order.supplier_name) + '<div class="small text-secondary text-truncate" style="max-width:260px">' + linesText + '</div></td><td class="text-secondary text-nowrap">' + new Date(order.created_at).toLocaleDateString() + '</td><td class="text-end fw-semibold">£' + Number(order.subtotal).toFixed(2) + '</td><td><select class="form-select form-select-sm order-status" data-order-id="' + escapeHtml(order.id) + '" style="min-width:125px" disabled-if-not-manager>' + statuses.map((status) => '<option value="' + status + '" ' + (order.status === status ? "selected" : "") + '>' + status.replace("_"," ") + '</option>').join("") + '</select></td></tr>';
   }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-receipt"></i>No purchase orders yet. Create your first supplier order.</div></td></tr>';
 
   byId("stockRows").innerHTML = stock.data.length ? stock.data.map((item) => {
@@ -258,7 +258,7 @@ byId("orderForm").addEventListener("submit", async (event) => {
 });
 byId("orderRows").addEventListener("change", async (event) => {
   const select = event.target.closest(".order-status");
-  if (!select) return;
+  if (!select || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
   select.disabled = true;
   const status = select.value;
   const updates = { status };

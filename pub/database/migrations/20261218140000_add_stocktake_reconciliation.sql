@@ -103,9 +103,6 @@ begin
   if old.status = 'completed' then
     raise exception 'A completed stocktake cannot be changed.';
   end if;
-  if old.status = 'cancelled' then
-    raise exception 'A cancelled stocktake cannot be completed or changed.';
-  end if;
 
   if new.status = 'completed' and old.status <> 'completed' then
     if auth.uid() is null or not private.has_workspace_role(new.workspace_id, array['owner','admin','manager']) then
@@ -114,15 +111,6 @@ begin
 
     if jsonb_array_length(new.items) = 0 then
       raise exception 'This stocktake has no items to reconcile.';
-    end if;
-
-    if exists (
-      select value->>'stock_item_id'
-      from jsonb_array_elements(new.items)
-      group by value->>'stock_item_id'
-      having count(*) > 1
-    ) then
-      raise exception 'A stock item can only appear once in a stocktake.';
     end if;
 
     for entry in select value from jsonb_array_elements(new.items)
@@ -134,8 +122,8 @@ begin
       item_id := (entry->>'stock_item_id')::uuid;
       counted := (entry->>'counted_quantity')::numeric;
 
-      if counted < 0 or counted::text in ('NaN','Infinity','-Infinity') then
-        raise exception 'Enter a valid non-negative counted quantity.';
+      if counted < 0 then
+        raise exception 'Counted quantities cannot be negative.';
       end if;
 
       select si.current_quantity, si.workspace_id
@@ -168,7 +156,7 @@ $$;
 
 drop trigger if exists trg_reconcile_stocktake on public.stocktakes;
 create trigger trg_reconcile_stocktake
-before update on public.stocktakes
+before update of status on public.stocktakes
 for each row execute function private.reconcile_stocktake();
 
 revoke all on function private.reconcile_stocktake() from public, anon, authenticated;

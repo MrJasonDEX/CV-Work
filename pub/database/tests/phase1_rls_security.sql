@@ -46,7 +46,8 @@ insert into public.company_memberships(company_id,user_id,role,status) values
 insert into public.venues(id,company_id,name) values
  ('f3000000-0000-4000-8000-00000000000a','f3000000-0000-4000-8000-000000000100','Phase1 Venue A'),
  ('f3000000-0000-4000-8000-00000000000b','f3000000-0000-4000-8000-000000000100','Phase1 Venue B'),
- ('f3000000-0000-4000-8000-00000000000c','f3000000-0000-4000-8000-000000000200','Phase1 Company B Venue');
+ ('f3000000-0000-4000-8000-00000000000c','f3000000-0000-4000-8000-000000000200','Phase1 Company B Venue'),
+ ('f3000000-0000-4000-8000-00000000000d','f3000000-0000-4000-8000-000000000100','Phase1 Unassigned Venue');
 
 insert into public.venue_memberships(company_id,venue_id,user_id) values
  ('f3000000-0000-4000-8000-000000000100','f3000000-0000-4000-8000-00000000000a','f3000000-0000-4000-8000-000000000003'),
@@ -320,7 +321,7 @@ do $immutable$
 begin
  begin
   update public.venues set company_id='f3000000-0000-4000-8000-000000000200'
-  where id='f3000000-0000-4000-8000-00000000000a';
+  where id='f3000000-0000-4000-8000-00000000000d';
   insert into pg_temp.phase1_results values('postgres','public.venues','UPDATE company_id','Immutable','SUCCEEDED',false,'trigger guard');
  exception when check_violation then
   insert into pg_temp.phase1_results values('postgres','public.venues','UPDATE company_id','Immutable','REJECTED:23514',true,'trigger guard');

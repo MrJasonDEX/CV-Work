@@ -1442,6 +1442,101 @@ byId("accessRequestRows").addEventListener("click", async (event) => {
   }
 });
 
+
+// Smart Stock Import — deterministic parsing with a mandatory human review before writes.
+let smartStockImportRows = [];
+const normaliseStockName = (value) => String(value || "").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function parseStockImportLine(line) {
+  let parts = line.includes("\\t") ? line.split("\\t") : (line.includes(",") ? line.split(",") : null);
+  let name="", quantity="", unit="", category="";
+  if (parts && parts.length >= 2) {
+    name = (parts[0] || "").trim().replace(/^["']|["']$/g,"");
+    quantity = (parts[1] || "").trim().replace(/,/g,"");
+    unit = (parts[2] || "").trim();
+    category = (parts[3] || "").trim();
+  } else {
+    let match = line.trim().match(/^(\\d+(?:\\.\\d+)?)\\s*[x×]?\\s+(.+)$/i);
+    if (match) { quantity = match[1]; name = match[2].trim(); }
+    else {
+      match = line.trim().match(/^(.+?)\\s+(\\d+(?:\\.\\d+)?)\\s*([a-zA-Z][a-zA-Z-]*)?$/);
+      if (match) { name = match[1].trim(); quantity = match[2]; unit = match[3] || ""; }
+      else throw new Error("Could not read a quantity from: " + line);
+    }
+  }
+  const parsedQuantity = Number(quantity);
+  if (!name || !Number.isFinite(parsedQuantity) || parsedQuantity <= 0) throw new Error("Check the item name and positive quantity on: " + line);
+  const matchItem = stockItemsForOrders.find(item => normaliseStockName(item.name) === normaliseStockName(name));
+  return { name, quantity: parsedQuantity, unit: unit || matchItem?.unit || "each", category: category || matchItem?.category || "Uncategorised" };
+}
+function renderStockImportReview() {
+  const body = byId("stockImportRows");
+  if (!body) return;
+  body.innerHTML = smartStockImportRows.map((row,index) => '<tr><td><input class="form-control form-control-sm stock-import-field" data-index="'+index+'" data-field="name" value="'+escapeHtml(row.name)+'" aria-label="Item name"></td><td><input class="form-control form-control-sm stock-import-field" data-index="'+index+'" data-field="quantity" type="number" min="0.001" step="0.001" value="'+escapeHtml(row.quantity)+'" aria-label="Quantity"></td><td><input class="form-control form-control-sm stock-import-field" data-index="'+index+'" data-field="unit" value="'+escapeHtml(row.unit)+'" aria-label="Unit"></td><td><input class="form-control form-control-sm stock-import-field" data-index="'+index+'" data-field="category" value="'+escapeHtml(row.category)+'" aria-label="Category"></td><td><button type="button" class="btn btn-sm btn-light border remove-stock-import" data-index="'+index+'" aria-label="Remove line"><i class="bi bi-x-lg"></i></button></td></tr>').join("");
+  byId("stockImportCount").textContent = smartStockImportRows.length + " line(s) ready for review";
+  byId("stockImportReview").classList.toggle("hidden", smartStockImportRows.length === 0);
+  byId("approveStockImport").disabled = smartStockImportRows.length === 0;
+}
+byId("processStockImport").addEventListener("click", () => {
+  if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
+  const lines = byId("stockImportInput").value.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+  if (!lines.length) { byId("stockImportStatus").textContent = "Paste a delivery list first."; return; }
+  try {
+    smartStockImportRows = lines.map(parseStockImportLine);
+    renderStockImportReview();
+    byId("stockImportStatus").textContent = "Ready to review. No stock has changed.";
+  } catch(error) {
+    smartStockImportRows = [];
+    renderStockImportReview();
+    byId("stockImportStatus").textContent = error.message;
+  }
+});
+byId("stockImportRows").addEventListener("input", event => {
+  const field=event.target.closest(".stock-import-field"); if(!field) return;
+  const row=smartStockImportRows[Number(field.dataset.index)]; if(!row) return;
+  row[field.dataset.field]=field.dataset.field==="quantity"?Number(field.value):field.value;
+});
+byId("stockImportRows").addEventListener("click", event => {
+  const button=event.target.closest(".remove-stock-import"); if(!button) return;
+  smartStockImportRows.splice(Number(button.dataset.index),1); renderStockImportReview();
+});
+byId("clearStockImport").addEventListener("click", () => {
+  smartStockImportRows=[]; byId("stockImportInput").value=""; byId("stockImportStatus").textContent="Cleared. Nothing was saved."; renderStockImportReview();
+});
+byId("approveStockImport").addEventListener("click", async () => {
+  if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role)||!smartStockImportRows.length) return;
+  const invalid=smartStockImportRows.find(row=>!row.name.trim()||!Number.isFinite(Number(row.quantity))||Number(row.quantity)<=0||!row.unit.trim());
+  if(invalid){showAppMessage("Correct every item name, positive quantity and unit before saving.",true);return;}
+  if(!window.confirm("Approve "+smartStockImportRows.length+" delivery line(s) and update live stock?")) return;
+  const button=byId("approveStockImport"); button.disabled=true;
+  let saved=0;
+  try {
+    for(const row of smartStockImportRows) {
+      let item=stockItemsForOrders.find(existing=>normaliseStockName(existing.name)===normaliseStockName(row.name));
+      if(!item) {
+        const {data,error}=await supa.from("stock_items").insert({
+          workspace_id:activeWorkspace.workspace_id,name:row.name.trim(),category:row.category.trim()||"Uncategorised",
+          unit:row.unit.trim(),par_level:0,current_quantity:0,created_by:currentUser.id
+        }).select("id,name,category,unit,current_quantity,par_level,unit_cost,barcode,notes").single();
+        if(error) throw error;
+        item=data; stockItemsForOrders.push(item);
+      }
+      const {error}=await supa.from("stock_movements").insert({
+        workspace_id:activeWorkspace.workspace_id,stock_item_id:item.id,movement_type:"delivery",
+        quantity:Number(row.quantity),reason:"Smart stock import",created_by:currentUser.id
+      });
+      if(error) throw error;
+      saved++;
+    }
+    smartStockImportRows=[]; byId("stockImportInput").value=""; renderStockImportReview();
+    byId("stockImportStatus").textContent=saved+" delivery line(s) saved.";
+    showAppMessage(saved+" delivery line(s) approved and recorded. Inventory has been refreshed.");
+    await loadDashboard();
+  } catch(error) {
+    showAppMessage(saved+" line(s) saved before an error: "+(error.message||"Could not complete import."),true);
+    await loadDashboard();
+  } finally { button.disabled=false; }
+});
+
 byId("signOutButton").addEventListener("click", async () => {
   await supa.auth.signOut();
   window.location.replace("../login.html");

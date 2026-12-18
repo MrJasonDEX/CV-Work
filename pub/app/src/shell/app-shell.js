@@ -92,7 +92,7 @@ export async function renderApp(root, context) {
 
   if (navigator.onLine) {
     const companyIds = [...new Set(memberships.map(item => item.company_id))];
-    const companyResult = await client.from("companies").select("id,name,lifecycle_status").in("id", companyIds).order("name");
+    const companyResult = await client.from("companies").select("id,name,lifecycle_status,industry_key").in("id", companyIds).order("name");
     if (companyResult.error) throw companyResult.error;
     companies=companyResult.data||[];
   }

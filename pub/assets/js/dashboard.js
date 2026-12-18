@@ -222,6 +222,7 @@ async function loadDashboard() {
   const isManager = ["owner","admin","manager"].includes(activeWorkspace.role);
   if (byId("smartStockImport")) byId("smartStockImport").classList.toggle("hidden", !isManager);
   if (byId("catalogueImporter")) byId("catalogueImporter").classList.toggle("hidden", !isManager);
+  if (byId("rotaImporter")) byId("rotaImporter").classList.toggle("hidden", !isManager);
   document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"],[data-bs-target="#templateModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
   byId("shiftForm").classList.toggle("hidden", !isManager);
 

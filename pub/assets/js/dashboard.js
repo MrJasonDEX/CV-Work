@@ -83,7 +83,7 @@ async function loadDashboard() {
   byId("shiftForm").classList.toggle("hidden", !isManager);
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks, shifts, leaveRequests] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks, shifts, leaveRequests, availability, swapRequests] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
@@ -102,9 +102,11 @@ async function loadDashboard() {
     supa.from("stock_movements").select("movement_type,quantity,unit_cost,stock_item_id,created_at,stock_items(name,unit,unit_cost)").eq("workspace_id", wid).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", {ascending:false}).limit(5000),
     supa.from("compliance_checks").select("id,category,check_name,result,measured_value,notes,checked_at,due_at").eq("workspace_id", wid).order("checked_at", {ascending:false}).limit(30),
     supa.from("staff_shifts").select("id,staff_user_id,starts_at,ends_at,role_label,notes,status").eq("workspace_id", wid).gte("ends_at", new Date(Date.now() - 86400000).toISOString()).order("starts_at").limit(100),
-    supa.from("staff_leave_requests").select("id,user_id,starts_on,ends_on,reason,status,created_at,reviewed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(100)
+    supa.from("staff_leave_requests").select("id,user_id,starts_on,ends_on,reason,status,created_at,reviewed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(100),
+    supa.from("staff_availability").select("id,user_id,day_of_week,starts_at,ends_at").eq("workspace_id",wid).order("day_of_week").order("starts_at"),
+    supa.from("staff_shift_swap_requests").select("id,shift_id,requester_user_id,target_user_id,message,status,created_at").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(100)
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements,complianceChecks,shifts,leaveRequests].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements,complianceChecks,shifts,leaveRequests,availability,swapRequests].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -146,7 +148,7 @@ async function loadDashboard() {
     return '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2 mb-3"><div><div class="fw-semibold small">' + escapeHtml(session.title) + '</div><div class="small text-secondary mt-1">' + counted + ' / ' + items.length + ' items counted · ' + new Date(session.created_at).toLocaleString() + '</div></div><span class="status text-capitalize">' + escapeHtml(session.status.replace("_"," ")) + '</span></div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Item</th><th class="text-end">Expected</th><th class="text-end">Counted</th></tr></thead><tbody>' + items.map((item,index) => '<tr><td>' + escapeHtml(item.item_name) + '<div class="small text-secondary">' + escapeHtml(item.unit) + '</div></td><td class="text-end text-secondary">' + Number(item.expected_quantity).toLocaleString() + '</td><td class="text-end">' + (complete ? Number(item.counted_quantity).toLocaleString() : session.status === "in_progress" ? '<input class="form-control form-control-sm stocktake-count text-end" type="number" min="0" step="0.001" value="' + (item.counted_quantity ?? '') + '" data-stocktake-id="' + escapeHtml(session.id) + '" data-item-index="' + index + '" aria-label="Count for ' + escapeHtml(item.item_name) + '" style="width:110px;margin-left:auto">' : '—') + '</td></tr>').join("") + '</tbody></table></div>' + (session.status === "in_progress" && canComplete ? '<div class="d-flex justify-content-end mt-3"><button class="btn btn-sm btn-brand complete-stocktake" data-stocktake-id="' + escapeHtml(session.id) + '" ' + (counted !== items.length || !items.length ? 'disabled' : '') + '>Reconcile & complete</button></div>' : '') + '</article>';
   }).join("") : '<div class="empty border rounded-3"><i class="bi bi-clipboard-check"></i>No stocktakes yet. Start a count to reconcile your inventory.</div>';
 
-  const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id), ...maintenance.data.map((task) => task.assigned_to).filter(Boolean), ...shifts.data.map((shift) => shift.staff_user_id), ...leaveRequests.data.map((request) => request.user_id)])];
+  const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id), ...maintenance.data.map((task) => task.assigned_to).filter(Boolean), ...shifts.data.map((shift) => shift.staff_user_id), ...leaveRequests.data.map((request) => request.user_id), ...availability.data.map((entry) => entry.user_id), ...swapRequests.data.flatMap((request) => [request.requester_user_id,request.target_user_id]).filter(Boolean)])];
   let profileMap = {};
   if (profileIds.length) {
     const { data: profiles, error: profileError } = await supa.from("profiles").select("id,display_name").in("id", profileIds);
@@ -157,13 +159,36 @@ async function loadDashboard() {
   accessRequestsForUI = requests.data || [];
   const canManageTeam = ["owner","admin"].includes(activeWorkspace.role);
   const shiftRows = shifts.data || [];
-  const shiftStaffOptions = teamMembersForUI = members.data || [];
+  const shiftStaffOptions = members.data || [];
   byId("shiftStaff").innerHTML = '<option value="">Choose staff member</option>' + shiftStaffOptions.map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
   byId("shiftRows").innerHTML = shiftRows.length ? shiftRows.map((shift) => {
     const start = new Date(shift.starts_at), end = new Date(shift.ends_at);
     const managerCanEdit = ["owner","admin","manager"].includes(activeWorkspace.role);
     return '<tr><td class="text-nowrap"><div class="fw-semibold">' + start.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}) + '</div><div class="small text-secondary">' + start.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) + '–' + end.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) + '</div></td><td>' + escapeHtml(profileMap[shift.staff_user_id] || "Team member") + '</td><td>' + escapeHtml(shift.role_label || "—") + '</td><td><span class="status text-capitalize">' + escapeHtml(shift.status) + '</span></td><td class="text-end">' + (managerCanEdit ? '<button class="btn btn-sm btn-light border cancel-shift" data-shift-id="' + escapeHtml(shift.id) + '">Cancel</button>' : '—') + '</td></tr>';
   }).join("") : '<tr><td colspan="5" class="text-center text-secondary py-4">No upcoming shifts scheduled.</td></tr>';
+  const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const availabilityRows = availability.data || [];
+  byId("availabilityRows").innerHTML = availabilityRows.length ? availabilityRows.map((entry) => {
+    const own = entry.user_id === currentUser.id;
+    const manager = ["owner","admin","manager"].includes(activeWorkspace.role);
+    return '<tr><td>' + escapeHtml(profileMap[entry.user_id] || "Team member") + '</td><td>' + dayNames[entry.day_of_week] + '</td><td class="text-nowrap">' + escapeHtml(String(entry.starts_at).slice(0,5)) + '–' + escapeHtml(String(entry.ends_at).slice(0,5)) + '</td><td class="text-end">' + (own || manager ? '<button class="btn btn-sm btn-light border text-danger delete-availability" data-id="' + escapeHtml(entry.id) + '">Remove</button>' : '—') + '</td></tr>';
+  }).join("") : '<tr><td colspan="4" class="text-center text-secondary py-3">No availability submitted yet.</td></tr>';
+  const ownShifts = shiftRows.filter((shift) => shift.staff_user_id === currentUser.id && shift.status === "scheduled");
+  byId("swapShiftSelect").innerHTML = '<option value="">Choose your shift</option>' + ownShifts.map((shift) => '<option value="' + escapeHtml(shift.id) + '">' + new Date(shift.starts_at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) + '</option>').join("");
+  byId("swapTargetSelect").innerHTML = '<option value="">Anyone available</option>' + teamMembersForUI.filter((member) => member.user_id !== currentUser.id).map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
+  const swapRows = swapRequests.data || [];
+  byId("shiftSwapRows").innerHTML = swapRows.length ? swapRows.map((request) => {
+    const shift = shiftRows.find((item) => item.id === request.shift_id);
+    const requester = profileMap[request.requester_user_id] || "Team member";
+    const target = request.target_user_id ? (profileMap[request.target_user_id] || "Team member") : "Open to team";
+    const manager = ["owner","admin","manager"].includes(activeWorkspace.role);
+    let action = "—";
+    if (request.status === "pending" && request.target_user_id === currentUser.id) action = '<button class="btn btn-sm btn-light border accept-swap" data-id="' + escapeHtml(request.id) + '">Accept</button>';
+    else if (request.status === "accepted" && manager) action = '<button class="btn btn-sm btn-brand approve-swap" data-id="' + escapeHtml(request.id) + '">Approve</button>';
+    else if (request.status === "pending" && manager) action = '<button class="btn btn-sm btn-light border reject-swap" data-id="' + escapeHtml(request.id) + '">Decline</button>';
+    else if (request.status === "pending" && request.requester_user_id === currentUser.id) action = '<button class="btn btn-sm btn-light border cancel-swap" data-id="' + escapeHtml(request.id) + '">Cancel</button>';
+    return '<tr><td><div class="fw-semibold">' + (shift ? new Date(shift.starts_at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "Scheduled shift") + '</div><div class="small text-secondary">' + escapeHtml(requester) + (request.message ? ' · ' + escapeHtml(request.message) : '') + '</div></td><td>' + escapeHtml(target) + '</td><td><span class="status text-capitalize">' + escapeHtml(request.status) + '</span></td><td class="text-end">' + action + '</td></tr>';
+  }).join("") : '<tr><td colspan="4" class="text-center text-secondary py-3">No shift cover requests yet.</td></tr>';
   const leaveRows = leaveRequests.data || [];
   const canReviewLeave = ["owner","admin","manager"].includes(activeWorkspace.role);
   byId("leaveRequestRows").innerHTML = leaveRows.length ? leaveRows.map((request) => {
@@ -710,6 +735,39 @@ byId("receiveOrderForm").addEventListener("submit", async (event) => {
   } catch (error) {
     showAppMessage(error.message || "Could not record this delivery.", true);
   } finally { button.disabled = false; }
+});
+
+
+byId("availabilityForm").addEventListener("submit", async (event) => {
+ event.preventDefault(); const form=event.currentTarget, button=byId("saveAvailabilityButton"); button.disabled=true;
+ try {
+  if(form.elements.ends_at.value<=form.elements.starts_at.value) throw new Error("Finish time must be after start time.");
+  const {error}=await supa.from("staff_availability").insert({workspace_id:activeWorkspace.workspace_id,user_id:currentUser.id,day_of_week:Number(form.elements.day_of_week.value),starts_at:form.elements.starts_at.value,ends_at:form.elements.ends_at.value});
+  if(error) throw error; form.reset(); showAppMessage("Availability added."); await loadDashboard();
+ } catch(error){showAppMessage(error.message||"Could not save availability.",true);} finally{button.disabled=false;}
+});
+byId("availabilityRows").addEventListener("click",async(event)=>{
+ const button=event.target.closest(".delete-availability"); if(!button)return; button.disabled=true;
+ try{const {error}=await supa.from("staff_availability").delete().eq("id",button.dataset.id).eq("workspace_id",activeWorkspace.workspace_id);if(error)throw error;showAppMessage("Availability removed.");await loadDashboard();}
+ catch(error){showAppMessage(error.message||"Could not remove availability.",true);button.disabled=false;}
+});
+byId("shiftSwapForm").addEventListener("submit",async(event)=>{
+ event.preventDefault();const form=event.currentTarget,button=byId("submitSwapButton");button.disabled=true;
+ try{const {error}=await supa.from("staff_shift_swap_requests").insert({workspace_id:activeWorkspace.workspace_id,shift_id:form.elements.shift_id.value,requester_user_id:currentUser.id,target_user_id:form.elements.target_user_id.value||null,message:form.elements.message.value.trim()||null});if(error)throw error;form.reset();showAppMessage("Shift cover request sent. A manager must approve any change to the rota.");await loadDashboard();}
+ catch(error){showAppMessage(error.message||"Could not submit shift cover request.",true);}finally{button.disabled=false;}
+});
+byId("shiftSwapRows").addEventListener("click",async(event)=>{
+ const button=event.target.closest(".accept-swap,.approve-swap,.reject-swap,.cancel-swap");if(!button)return;button.disabled=true;
+ try{
+  const decision=button.classList.contains("accept-swap")?"accepted":button.classList.contains("approve-swap")?"approved":button.classList.contains("reject-swap")?"rejected":"cancelled";
+  const updates={status:decision};
+  if(["approved","rejected"].includes(decision)){updates.reviewed_by=currentUser.id;updates.reviewed_at=new Date().toISOString();}
+  let query=supa.from("staff_shift_swap_requests").update(updates).eq("id",button.dataset.id).eq("workspace_id",activeWorkspace.workspace_id);
+  if(decision==="accepted"||decision==="cancelled")query=query.eq("status","pending");
+  if(decision==="approved")query=query.eq("status","accepted");
+  if(decision==="rejected")query=query.eq("status","pending");
+  const {error}=await query;if(error)throw error;showAppMessage(decision==="approved"?"Shift swap approved. Please update the rota assignment to reflect the agreed cover.":"Shift cover request "+decision+".");await loadDashboard();
+ }catch(error){showAppMessage(error.message||"Could not update shift cover request.",true);button.disabled=false;}
 });
 
 byId("shiftForm").addEventListener("submit", async (event) => {

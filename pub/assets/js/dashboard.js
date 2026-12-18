@@ -220,6 +220,7 @@ async function loadDashboard() {
   byId("footerVenue").textContent = workspace.name;
   byId("roleLabel").textContent = activeWorkspace.role.toUpperCase();
   const isManager = ["owner","admin","manager"].includes(activeWorkspace.role);
+  if (byId("smartStockImport")) byId("smartStockImport").classList.toggle("hidden", !isManager);
   document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"],[data-bs-target="#templateModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
   byId("shiftForm").classList.toggle("hidden", !isManager);
 
@@ -1445,9 +1446,9 @@ byId("accessRequestRows").addEventListener("click", async (event) => {
 
 // Smart Stock Import — deterministic parsing with a mandatory human review before writes.
 let smartStockImportRows = [];
-const normaliseStockName = (value) => String(value || "").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const normaliseStockName = (value) => String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 function parseStockImportLine(line) {
-  let parts = line.includes("\\t") ? line.split("\\t") : (line.includes(",") ? line.split(",") : null);
+  let parts = line.includes("\t") ? line.split("\t") : (line.includes(",") ? line.split(",") : null);
   let name="", quantity="", unit="", category="";
   if (parts && parts.length >= 2) {
     name = (parts[0] || "").trim().replace(/^["']|["']$/g,"");
@@ -1455,10 +1456,10 @@ function parseStockImportLine(line) {
     unit = (parts[2] || "").trim();
     category = (parts[3] || "").trim();
   } else {
-    let match = line.trim().match(/^(\\d+(?:\\.\\d+)?)\\s*[x×]?\\s+(.+)$/i);
+    let match = line.trim().match(/^(\d+(?:\.\d+)?)\s*[x×]?\s+(.+)$/i);
     if (match) { quantity = match[1]; name = match[2].trim(); }
     else {
-      match = line.trim().match(/^(.+?)\\s+(\\d+(?:\\.\\d+)?)\\s*([a-zA-Z][a-zA-Z-]*)?$/);
+      match = line.trim().match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*([a-zA-Z][a-zA-Z-]*)?$/);
       if (match) { name = match[1].trim(); quantity = match[2]; unit = match[3] || ""; }
       else throw new Error("Could not read a quantity from: " + line);
     }
@@ -1478,7 +1479,7 @@ function renderStockImportReview() {
 }
 byId("processStockImport").addEventListener("click", () => {
   if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
-  const lines = byId("stockImportInput").value.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+  const lines = byId("stockImportInput").value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
   if (!lines.length) { byId("stockImportStatus").textContent = "Paste a delivery list first."; return; }
   try {
     smartStockImportRows = lines.map(parseStockImportLine);

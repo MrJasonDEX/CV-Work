@@ -175,16 +175,31 @@ byId("stockForm").addEventListener("submit", async (event) => {
   const button = byId("saveStockButton");
   button.disabled = true;
   try {
-    const { error } = await supa.from("stock_items").insert({
+    const initialQuantity = Number(form.elements.quantity.value || 0);
+    const { data: item, error } = await supa.from("stock_items").insert({
       workspace_id: activeWorkspace.workspace_id,
       name: form.elements.name.value.trim(),
       category: form.elements.category.value.trim() || "Uncategorised",
       unit: form.elements.unit.value.trim() || "each",
-      current_quantity: Number(form.elements.quantity.value || 0),
+      current_quantity: 0,
       par_level: Number(form.elements.par.value || 0),
       created_by: currentUser.id
-    });
+    }).select("id").single();
     if (error) throw error;
+    if (initialQuantity > 0) {
+      const { error: openingMovementError } = await supa.from("stock_movements").insert({
+        workspace_id: activeWorkspace.workspace_id,
+        stock_item_id: item.id,
+        movement_type: "adjustment",
+        quantity: initialQuantity,
+        reason: "Opening stock balance",
+        created_by: currentUser.id
+      });
+      if (openingMovementError) {
+        await supa.from("stock_items").delete().eq("id", item.id);
+        throw openingMovementError;
+      }
+    }
     bootstrap.Modal.getOrCreateInstance(byId("stockModal")).hide();
     form.reset();
     form.elements.unit.value = "each";

@@ -82,7 +82,7 @@ SELECT pg_temp.storage_case('owner SELECT companyA/venueA/file.pdf',
 SELECT pg_temp.storage_case('owner UPDATE companyA/venueA/file.pdf',
  $$UPDATE storage.objects SET metadata='{"updated_by":"owner"}'::jsonb WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1);
 SELECT pg_temp.storage_case('owner DELETE cleanup companyA/venueA/file.pdf',
- $DELETE FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$,1);
+ $$DELETE FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1);
 RESET ROLE;
 
 -- Manager A: all three operations succeed on the assigned venue.

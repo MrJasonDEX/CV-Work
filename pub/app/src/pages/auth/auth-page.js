@@ -5,13 +5,13 @@ export function renderAuthPage(container, client, options = {}) {
   container.innerHTML = `
     <main class="auth-layout">
       <section class="auth-brand">
-        <a class="brand-lockup" href="../" aria-label="TavernStack"><span class="brand-symbol">T</span><span><strong>TavernStack</strong><small>VENUE MANAGEMENT</small></span></a>
-        <div class="auth-brand__message"><span class="welcome-tag">RUN YOUR VENUE WITH CLARITY</span><h1>Everything behind a better shift.</h1><p>Stock, people and daily operations, brought together in one organised workspace.</p></div>
-        <span class="auth-brand__foot">TAVERNSTACK · PUB OPERATIONS</span>
+        <a class="brand-lockup" href="../" aria-label="BusinessOS"><span class="brand-symbol">T</span><span><strong>BusinessOS</strong><small>BUSINESS MANAGEMENT</small></span></a>
+        <div class="auth-brand__message"><span class="welcome-tag">RUN YOUR BUSINESS WITH CLARITY</span><h1>Everything behind a better business.</h1><p>Customers, jobs, stock, people and daily operations, brought together in one organised workspace.</p></div>
+        <span class="auth-brand__foot">BUSINESSOS · PUB OPERATIONS</span>
       </section>
       <section class="auth-panel"><div class="auth-panel__inner">
-        <div class="auth-mobile-brand"><span class="brand-symbol">T</span><strong>TavernStack</strong></div>
-        <div class="auth-heading"><span class="section-kicker">YOUR WORKSPACE</span><h2 id="auth-title">${recovery ? "Choose a new password" : "Welcome back"}</h2><p id="auth-description">${recovery ? "Set a new password to secure your TavernStack account." : "Sign in to continue to your venue."}</p></div>
+        <div class="auth-mobile-brand"><span class="brand-symbol">T</span><strong>BusinessOS</strong></div>
+        <div class="auth-heading"><span class="section-kicker">YOUR WORKSPACE</span><h2 id="auth-title">${recovery ? "Choose a new password" : "Welcome back"}</h2><p id="auth-description">${recovery ? "Set a new password to secure your BusinessOS account." : "Sign in to continue to your venue."}</p></div>
         <form id="auth-form" class="auth-form">
           <div class="auth-field" id="name-field" hidden><label for="auth-name">Your name</label><input id="auth-name" name="name" autocomplete="name" placeholder="Full name"></div>
           <div class="auth-field" id="email-field"><label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@yourpub.co.uk"></div>
@@ -22,7 +22,7 @@ export function renderAuthPage(container, client, options = {}) {
         </form>
         <div class="auth-links" id="auth-links"><button type="button" id="auth-toggle">Create an account</button><button type="button" id="auth-reset">Forgot password?</button></div>
         <div class="auth-join" id="auth-join"><button type="button" id="show-venue-code"><i class="bi bi-qr-code-scan"></i> Join with a venue code</button><div id="venue-code-panel" hidden><label for="venue-code-input">Venue access code</label><input id="venue-code-input" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="Enter your code"><p>Sign in or create an account, and we'll add you to the invited venue.</p></div></div>
-        <p class="auth-terms">By continuing, you agree to use TavernStack in accordance with your organisation's access policies.</p>
+        <p class="auth-terms">By continuing, you agree to use BusinessOS in accordance with your organisation's access policies.</p>
       </div></section>
     </main>`;
 

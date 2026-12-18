@@ -71,11 +71,11 @@ function setupPortalNavigation(){
  const show=(key,updateHash=true)=>{
   if(!views[key])key="overview";
   Object.entries(views).forEach(([name,view])=>view.classList.toggle("active",name===key));
-  document.querySelectorAll(".sidebar .navitem[data-view]").forEach(link=>link.classList.toggle("active",link.dataset.view===key));
+  document.querySelectorAll(".portal-bottom-nav .navitem[data-view]").forEach(link=>link.classList.toggle("active",link.dataset.view===key));
   if(updateHash&&location.hash!=="#view-"+key)history.replaceState(null,"","#view-"+key);
-  content.scrollIntoView({block:"start",behavior:"instant"});
+  window.scrollTo({top:0,behavior:"instant"});
  };
- document.querySelectorAll(".sidebar .navitem[data-view]").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();show(link.dataset.view);}));
+ document.querySelectorAll(".portal-bottom-nav .navitem[data-view]").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();show(link.dataset.view);}));
  window.addEventListener("hashchange",()=>{const key=location.hash.replace("#view-","");if(views[key])show(key,false);});
  const initial=location.hash.startsWith("#view-")?location.hash.slice(6):"overview";
  show(initial,false);

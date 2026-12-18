@@ -1143,6 +1143,9 @@ byId("leaveRequestForm").addEventListener("submit", async (event) => {
   }
   button.disabled = true;
   try {
+    const {data:overlaps,error:overlapError}=await supa.from("staff_leave_requests").select("id,status").eq("workspace_id",activeWorkspace.workspace_id).eq("user_id",currentUser.id).in("status",["pending","approved"]).lte("starts_on",endsOn).gte("ends_on",startsOn).limit(1);
+    if(overlapError)throw overlapError;
+    if(overlaps?.length)throw new Error("You already have a pending or approved request covering some of those dates.");
     const { error } = await supa.from("staff_leave_requests").insert({
       workspace_id: activeWorkspace.workspace_id,
       user_id: currentUser.id,

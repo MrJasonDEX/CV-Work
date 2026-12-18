@@ -252,7 +252,8 @@ async function loadDashboard() {
   const dateLabel=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
   byId("rotaWeekLabel").textContent=dateLabel(monday)+" – "+dateLabel(weekEndInclusive);
   const weekShifts=shiftRows.filter(s=>{const d=new Date(s.starts_at);return d>=monday&&d<weekEnd;});
-  byId("rotaWeekSummary").textContent=weekShifts.length+" shift"+(weekShifts.length===1?"":"s")+" scheduled this week";
+  const weekHours=weekShifts.reduce((sum,s)=>sum+Math.max(0,new Date(s.ends_at)-new Date(s.starts_at))/3600000,0);const teamCount=new Set(weekShifts.map(s=>s.staff_user_id)).size;
+  byId("rotaWeekSummary").textContent=weekShifts.length+" shift"+(weekShifts.length===1?"":"s")+" · "+weekHours.toFixed(1)+" scheduled hours · "+teamCount+" team member"+(teamCount===1?"":"s");
   if(weekShifts.length){
     const managerCanEdit=["owner","admin","manager"].includes(activeWorkspace.role);
     const days=new Map();

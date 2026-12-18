@@ -38,6 +38,9 @@ jobs:
         with:
           path: .
 
+      - name: Allow Pages artifact to become available
+        run: sleep 10
+
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4

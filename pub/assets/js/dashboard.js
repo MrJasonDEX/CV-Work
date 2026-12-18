@@ -12,6 +12,8 @@ let editingStockItemId = null;
 let maintenanceTasksForUI = [];
 let editingMaintenanceTaskId = null;
 let payrollExportRows = [];
+let timeEntriesForUI = [];
+let editingTimeEntryId = null;
 let rotaWeekOffset = 0;
 
 function showAppMessage(text, isError = false) {
@@ -262,6 +264,7 @@ async function loadDashboard() {
     byId("shiftRows").innerHTML='<tr><td colspan="5" class="text-center py-5"><div class="fw-semibold mb-1">No shifts this week</div><div class="small text-secondary">Try another week, or add a shift if you manage the rota.</div></td></tr>';
   }
   const timeRows = timeEntries.data || [];
+  timeEntriesForUI = timeRows;
   const ownOpenEntry = timeRows.find((entry) => entry.user_id === currentUser.id && !entry.clocked_out_at);
   byId("timeClockStatus").textContent = ownOpenEntry ? (ownOpenEntry.status === "on_break" ? "You're on a break" : "You're clocked in") : "Not clocked in";
   byId("timeClockDetail").textContent = ownOpenEntry ? "Started " + new Date(ownOpenEntry.clocked_in_at).toLocaleString("en-GB") : "Clock in when you start work.";
@@ -961,23 +964,51 @@ byId("clockOutButton").addEventListener("click",async()=>{
   showAppMessage("Clocked out. Your hours have been recorded.");await loadDashboard();
  }catch(error){showAppMessage(error.message||"Could not clock out.",true);button.disabled=false;}
 });
-byId("timeEntryRows").addEventListener("click",async(event)=>{
- const button=event.target.closest(".edit-time-entry");if(!button)return;
- const entry=(timeEntries.data||[]).find((item)=>item.id===button.dataset.id);if(!entry)return;
- const startValue=new Date(entry.clocked_in_at).toISOString().slice(0,16);
- const endValue=entry.clocked_out_at?new Date(entry.clocked_out_at).toISOString().slice(0,16):"";
- const start=prompt("Correct clock-in time (YYYY-MM-DDTHH:MM)",startValue);if(start===null)return;
- const end=prompt("Correct clock-out time (leave blank if still working)",endValue);if(end===null)return;
- const breakMins=prompt("Total break minutes",String(minsForEntry(entry)));if(breakMins===null)return;
- const note=prompt("Reason for correction (required)","");if(note===null)return;
- if(!note.trim()){showAppMessage("A reason is required for timesheet corrections.",true);return;}
- const startsAt=new Date(start),endsAt=end?new Date(end):null;
- if(!Number.isFinite(startsAt.getTime())||(endsAt&&(!Number.isFinite(endsAt.getTime())||endsAt<=startsAt))||!Number.isInteger(Number(breakMins))||Number(breakMins)<0){showAppMessage("Check the corrected times and break minutes.",true);return;}
- button.disabled=true;
- try{const {error}=await supa.from("staff_time_entries").update({clocked_in_at:startsAt.toISOString(),clocked_out_at:endsAt?.toISOString()||null,break_minutes:Number(breakMins),status:endsAt?"corrected":"clocked_in",manager_note:note.trim(),corrected_by:currentUser.id,corrected_at:new Date().toISOString()}).eq("id",entry.id).eq("workspace_id",activeWorkspace.workspace_id);if(error)throw error;showAppMessage("Timesheet correction saved with an audit note.");await loadDashboard();}
- catch(error){showAppMessage(error.message||"Could not correct this entry.",true);button.disabled=false;}
+const toLocalDateTime=value=>{const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
+byId("timeEntryRows").addEventListener("click",event=>{
+ const button=event.target.closest(".edit-time-entry");if(!button||!["owner","admin","manager"].includes(activeWorkspace?.role))return;
+ const entry=timeEntriesForUI.find(item=>item.id===button.dataset.id);if(!entry)return;
+ editingTimeEntryId=entry.id;
+ const breakMinutes=entry.status==="corrected"?Number(entry.break_minutes||0):(entry.staff_time_entry_breaks||[]).reduce((sum,br)=>{
+  const stop=br.ended_at?new Date(br.ended_at).getTime():(entry.status==="on_break"?Date.now():0);
+  return sum+(stop>new Date(br.started_at).getTime()?Math.floor((stop-new Date(br.started_at).getTime())/60000):0);
+ },Number(entry.break_minutes||0));
+ const form=byId("timeEntryCorrectionForm");
+ form.elements.clocked_in_at.value=toLocalDateTime(entry.clocked_in_at);
+ form.elements.clocked_out_at.value=entry.clocked_out_at?toLocalDateTime(entry.clocked_out_at):"";
+ form.elements.break_minutes.value=String(breakMinutes);
+ form.elements.manager_note.value=entry.manager_note||"";
+ bootstrap.Modal.getOrCreateInstance(byId("timeEntryCorrectionModal")).show();
 });
-
+byId("timeEntryCorrectionForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!editingTimeEntryId||!["owner","admin","manager"].includes(activeWorkspace?.role))return;
+ const form=event.currentTarget,button=byId("saveTimeCorrectionButton");button.disabled=true;
+ try{
+  const startsAt=new Date(form.elements.clocked_in_at.value);
+  const endsValue=form.elements.clocked_out_at.value;
+  const endsAt=endsValue?new Date(endsValue):null;
+  const breakMinutes=Number(form.elements.break_minutes.value);
+  const reason=form.elements.manager_note.value.trim();
+  if(!Number.isFinite(startsAt.getTime())||(endsAt&&(!Number.isFinite(endsAt.getTime())||endsAt<=startsAt)))throw new Error("Check that the clock-out time is after clock-in.");
+  if(!Number.isInteger(breakMinutes)||breakMinutes<0)throw new Error("Break minutes must be a whole number of zero or more.");
+  if(endsAt&&breakMinutes>(endsAt-startsAt)/60000)throw new Error("Break time cannot exceed the total shift length.");
+  if(!reason)throw new Error("Please provide a reason for this correction.");
+  const {error}=await supa.from("staff_time_entries").update({
+   clocked_in_at:startsAt.toISOString(),clocked_out_at:endsAt?.toISOString()||null,
+   break_minutes:breakMinutes,status:endsAt?"corrected":"clocked_in",
+   manager_note:reason,corrected_by:currentUser.id,corrected_at:new Date().toISOString()
+  }).eq("id",editingTimeEntryId).eq("workspace_id",activeWorkspace.workspace_id);
+  if(error)throw error;
+  bootstrap.Modal.getOrCreateInstance(byId("timeEntryCorrectionModal")).hide();
+  editingTimeEntryId=null;form.reset();
+  showAppMessage("Timesheet correction saved with its audit reason.");await loadDashboard();
+ }catch(error){showAppMessage(error.message||"Could not correct this entry.",true);}
+ finally{button.disabled=false;}
+});
+byId("timeEntryCorrectionModal").addEventListener("hidden.bs.modal",()=>{
+ editingTimeEntryId=null;byId("timeEntryCorrectionForm").reset();
+});
 byId("availabilityForm").addEventListener("submit", async (event) => {
  event.preventDefault(); const form=event.currentTarget, button=byId("saveAvailabilityButton"); button.disabled=true;
  try {

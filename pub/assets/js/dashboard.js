@@ -53,16 +53,18 @@ async function loadDashboard() {
   document.querySelectorAll('[data-bs-target="#stockModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
     supa.from("purchase_orders").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["draft","submitted","part_received"]),
     supa.from("stock_items").select("id,name,category,current_quantity,par_level,unit").eq("workspace_id", wid).eq("is_active", true).order("name").limit(8),
     supa.from("handover_notes").select("id,title,body,priority,status,created_at").eq("workspace_id", wid).in("status", ["open","in_progress"]).order("created_at", {ascending:false}).limit(5),
-    supa.from("maintenance_tasks").select("id,title,location,priority,status,due_at").eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]).order("created_at", {ascending:false}).limit(4)
+    supa.from("maintenance_tasks").select("id,title,location,priority,status,due_at").eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]).order("created_at", {ascending:false}).limit(4),
+    supa.from("stock_items").select("id,name,unit").eq("workspace_id", wid).eq("is_active", true).order("name"),
+    supa.from("stock_movements").select("id,movement_type,quantity,reason,reference,created_at,stock_items(name,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(12)
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -80,6 +82,14 @@ async function loadDashboard() {
   byId("handoverRows").innerHTML = handovers.data.length ? handovers.data.map((note) =>
     '<article class="py-3 border-bottom"><div class="d-flex justify-content-between gap-2"><div class="fw-semibold small">' + escapeHtml(note.title) + '</div><span class="status">' + escapeHtml(note.priority) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(note.body.length > 130 ? note.body.slice(0,127) + "…" : note.body) + '</div><div class="small text-secondary mt-2">' + new Date(note.created_at).toLocaleString() + '</div></article>'
   ).join("") : '<div class="empty"><i class="bi bi-arrow-left-right"></i>No handover notes yet.</div>';
+
+  byId("movementStockItem").innerHTML = '<option value="">Choose an item…</option>' + movementStock.data.map((item) => '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) + ' · ' + escapeHtml(item.unit) + '</option>').join("");
+  byId("movementRows").innerHTML = movements.data.length ? movements.data.map((movement) => {
+    const incoming = ["delivery","transfer_in"].includes(movement.movement_type);
+    const direction = incoming ? "+" : "−";
+    const label = movement.movement_type.replace("_"," ");
+    return '<tr><td class="fw-semibold">' + escapeHtml(movement.stock_items?.name || "Stock item") + '</td><td class="text-capitalize">' + escapeHtml(label) + '</td><td class="text-end fw-semibold ' + (incoming ? 'text-success' : 'text-danger') + '">' + direction + Number(movement.quantity).toLocaleString() + ' ' + escapeHtml(movement.stock_items?.unit || "") + '</td><td class="text-secondary">' + escapeHtml(movement.reason || movement.reference || "—") + '</td><td class="text-secondary text-nowrap">' + new Date(movement.created_at).toLocaleDateString() + '</td></tr>';
+  }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-arrow-down-up"></i>No stock movements recorded yet.</div></td></tr>';
 
   byId("maintenanceRows").innerHTML = maintenance.data.length ? maintenance.data.map((task) =>
     '<div class="col-md-6"><div class="p-3 rounded-3 border"><div class="d-flex justify-content-between gap-2"><span class="fw-semibold small">' + escapeHtml(task.title) + '</span><span class="status">' + escapeHtml(task.priority) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(task.location || "Venue") + ' · ' + escapeHtml(task.status.replace("_"," ")) + '</div></div></div>'
@@ -137,6 +147,31 @@ byId("stockForm").addEventListener("submit", async (event) => {
     await loadDashboard();
   } catch (error) {
     showAppMessage(error.message || "Could not save the stock item.", true);
+  } finally { button.disabled = false; }
+});
+
+byId("movementForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeWorkspace) return;
+  const form = event.currentTarget;
+  const button = byId("saveMovementButton");
+  button.disabled = true;
+  try {
+    const { error } = await supa.from("stock_movements").insert({
+      workspace_id: activeWorkspace.workspace_id,
+      stock_item_id: form.elements.stock_item_id.value,
+      movement_type: form.elements.movement_type.value,
+      quantity: Number(form.elements.quantity.value),
+      reason: form.elements.reason.value.trim() || null,
+      created_by: currentUser.id
+    });
+    if (error) throw error;
+    bootstrap.Modal.getOrCreateInstance(byId("movementModal")).hide();
+    form.reset();
+    showAppMessage("Stock movement recorded and inventory updated.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not record the stock movement.", true);
   } finally { button.disabled = false; }
 });
 

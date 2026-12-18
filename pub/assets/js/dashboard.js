@@ -1037,13 +1037,13 @@ byId("timeEntryCorrectionForm").addEventListener("submit",async event=>{
   const endsAt=endsValue?new Date(endsValue):null;
   const breakMinutes=Number(form.elements.break_minutes.value);
   const reason=form.elements.manager_note.value.trim();
-  if(!Number.isFinite(startsAt.getTime())||(endsAt&&(!Number.isFinite(endsAt.getTime())||endsAt<=startsAt)))throw new Error("Check that the clock-out time is after clock-in.");
+  if(!Number.isFinite(startsAt.getTime())||!endsAt||!Number.isFinite(endsAt.getTime())||endsAt<=startsAt)throw new Error("Enter a valid clock-out time after clock-in. Corrected entries must be closed.");
   if(!Number.isInteger(breakMinutes)||breakMinutes<0)throw new Error("Break minutes must be a whole number of zero or more.");
   if(endsAt&&breakMinutes>(endsAt-startsAt)/60000)throw new Error("Break time cannot exceed the total shift length.");
   if(!reason)throw new Error("Please provide a reason for this correction.");
   const {error}=await supa.from("staff_time_entries").update({
    clocked_in_at:startsAt.toISOString(),clocked_out_at:endsAt?.toISOString()||null,
-   break_minutes:breakMinutes,status:endsAt?"corrected":"clocked_in",
+   break_minutes:breakMinutes,status:"corrected",
    manager_note:reason,corrected_by:currentUser.id,corrected_at:new Date().toISOString()
   }).eq("id",editingTimeEntryId).eq("workspace_id",activeWorkspace.workspace_id);
   if(error)throw error;

@@ -184,7 +184,7 @@ begin
  insert into pg_temp.phase1_results values('owner','public.save_company_venue','UPDATE','Owner update allowed','SUCCEEDED',true,'company-wide role');
  perform set_config('request.jwt.claim.sub','f3000000-0000-4000-8000-000000000002',true);
  perform public.save_company_venue('f3000000-0000-4000-8000-000000000100','f3000000-0000-4000-8000-00000000000b','P1_ADMIN_UPDATED',null,'Europe/London','active');
- insert into pg_temp.phase1_rls_results values('admin','public.save_company_venue','UPDATE','Admin update allowed','SUCCEEDED',true,'company-wide role');
+ insert into pg_temp.phase1_results values('admin','public.save_company_venue','UPDATE','Admin update allowed','SUCCEEDED',true,'company-wide role');
 end
 $venue_tests$;
 reset role;

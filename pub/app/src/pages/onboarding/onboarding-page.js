@@ -1,7 +1,7 @@
 export function renderOnboardingPage(container, client, user) {
   container.innerHTML = `
     <main class="onboarding-layout">
-      <header class="onboarding-header"><a class="brand-lockup" href="#"><span class="brand-symbol">T</span><span><strong>BusinessOS</strong><small>BUSINESS MANAGEMENT</small></span></a><button class="onboarding-signout" type="button" id="onboarding-signout">Sign out</button></header>
+      <header class="onboarding-header"><a class="brand-lockup" href="#"><span class="brand-symbol">B</span><span><strong>BusinessOS</strong><small>BUSINESS MANAGEMENT</small></span></a><button class="onboarding-signout" type="button" id="onboarding-signout">Sign out</button></header>
       <section class="onboarding-content">
         <span class="section-kicker">LET'S GET YOU SET UP</span>
         <h1>Create your workspace</h1>

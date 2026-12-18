@@ -17,6 +17,7 @@ drop table if exists public.checklist_runs cascade;
 drop table if exists public.checklist_templates cascade;
 drop table if exists public.maintenance_tasks cascade;
 drop table if exists public.handover_notes cascade;
+drop table if exists public.stocktakes cascade;
 drop table if exists public.stock_movements cascade;
 drop table if exists public.stock_items cascade;
 drop table if exists public.access_requests cascade;

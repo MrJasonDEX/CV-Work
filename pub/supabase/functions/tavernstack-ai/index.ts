@@ -1,0 +1,129 @@
+import { withSupabase } from "npm:@supabase/server";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json"
+};
+
+const TASKS: Record<string, string> = {
+  stock_delivery: "Extract delivered stock lines. Return {items:[{name,quantity,unit,category}],warnings:[]}. Quantities must be numbers. Do not invent missing values.",
+  product_catalogue: "Extract catalogue products. Return {items:[{name,category,unit,par_level,unit_cost}],warnings:[]}. Use null when a value is absent.",
+  supplier_invoice: "Extract invoice details and line items. Return {supplier_name,invoice_number,invoice_date,items:[{name,quantity,unit,unit_cost,line_total}],subtotal,tax,total,warnings:[]}. Do not infer missing values.",
+  rota: "Extract scheduled shifts. Return {shifts:[{staff_name,role,starts_at,ends_at,notes}],warnings:[]}. Preserve source date/time and timezone information; never invent a staff member.",
+  compliance_schedule: "Extract planned checks and due dates. Return {checks:[{category,check_name,due_at,notes}],warnings:[]}. Do not claim that a document proves a check was completed.",
+  maintenance_incident: "Structure the reported fault or incident. Return {title,description,location,priority,recommended_actions:[],due_at,warnings:[]}. Distinguish reported facts from suggested actions.",
+  management_report: "Summarise the supplied venue data only. Return {headline,summary,highlights:[],risks:[],actions:[]}. Do not invent metrics.",
+  customer_feedback: "Analyse supplied customer feedback. Return {themes:[],positive:[],issues:[],suggested_actions:[]}. Do not identify individual customers."
+};
+
+function reply(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+}
+
+const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
+  if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
+  let runId: string | null = null;
+  try {
+    const body = await req.json();
+    const workspaceId = String(body.workspace_id || "");
+    const taskType = String(body.task_type || "");
+    const inputText = String(body.input_text || "").trim();
+    const userId = String(ctx.userClaims?.sub || "");
+    if (!workspaceId || !userId || !TASKS[taskType]) return reply({ error: "A valid workspace and supported task are required." }, 400);
+    if (!inputText || inputText.length > 30000) return reply({ error: "Provide source text between 1 and 30,000 characters." }, 400);
+
+    const { data: membership, error: memberError } = await ctx.supabase
+      .from("workspace_members").select("role,status")
+      .eq("workspace_id", workspaceId).eq("user_id", userId).maybeSingle();
+    if (memberError || !membership || membership.status !== "active") return reply({ error: "You do not have active access to this venue." }, 403);
+
+    const { data: settings, error: settingsError } = await ctx.supabase
+      .from("workspace_ai_settings").select("enabled,provider,model,daily_task_limit")
+      .eq("workspace_id", workspaceId).maybeSingle();
+    if (settingsError) throw settingsError;
+    if (!settings?.enabled) return reply({ error: "AI tools have not been enabled for this venue yet." }, 403);
+
+    const limit = Math.max(1, Math.min(200, Number(settings.daily_task_limit || 30)));
+    const since = new Date(Date.now() - 86400000).toISOString();
+    const { count, error: countError } = await ctx.supabaseAdmin
+      .from("workspace_ai_task_runs").select("id", { count: "exact", head: true })
+      .eq("workspace_id", workspaceId).eq("user_id", userId).gte("created_at", since);
+    if (countError) throw countError;
+    if ((count || 0) >= limit) return reply({ error: "Your venue's daily AI task limit has been reached." }, 429);
+
+    const provider = settings.provider === "gemini" ? "gemini" : "openai";
+    const model = String(settings.model || (provider === "gemini"
+      ? Deno.env.get("TAVERNSTACK_GEMINI_MODEL") || "gemini-2.5-flash"
+      : Deno.env.get("TAVERNSTACK_OPENAI_MODEL") || "gpt-4.1-mini"));
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(inputText));
+    const inputHash = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+    const { data: run, error: insertError } = await ctx.supabaseAdmin
+      .from("workspace_ai_task_runs").insert({
+        workspace_id: workspaceId, user_id: userId, task_type: taskType,
+        provider, model, status: "processing", input_hash: inputHash
+      }).select("id").single();
+    if (insertError) throw insertError;
+    runId = run.id;
+
+    const systemPrompt = [
+      "You are TavernStack's specialist pub operations extraction engine.",
+      "Perform only the named task. Return valid JSON only, with no markdown.",
+      "Never create or update venue records. Your output is a draft for a human to review.",
+      "Do not invent missing facts, quantities, dates, prices, staff identities or compliance outcomes.",
+      "Include uncertainty and missing information in warnings.",
+      TASKS[taskType]
+    ].join("\n");
+
+    let result: any;
+    if (provider === "openai") {
+      const key = Deno.env.get("OPENAI_API_KEY");
+      if (!key) throw new Error("The OpenAI provider key is not configured in Edge Function secrets.");
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model, temperature: 0.1, response_format: { type: "json_object" },
+          messages: [{ role: "system", content: systemPrompt }, { role: "user", content: inputText }]
+        })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error?.message || "AI provider request failed.");
+      result = JSON.parse(payload.choices?.[0]?.message?.content || "{}");
+    } else {
+      const key = Deno.env.get("GEMINI_API_KEY");
+      if (!key) throw new Error("The Gemini provider key is not configured in Edge Function secrets.");
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: systemPrompt + "\n\nSOURCE TEXT:\n" + inputText }] }],
+          generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
+        })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error?.message || "AI provider request failed.");
+      result = JSON.parse(payload.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+    }
+    if (!result || typeof result !== "object" || Array.isArray(result)) throw new Error("The AI provider returned an invalid structured result.");
+    const { error: updateError } = await ctx.supabaseAdmin.from("workspace_ai_task_runs").update({
+      status: "ready_for_review", result_json: result, completed_at: new Date().toISOString()
+    }).eq("id", runId);
+    if (updateError) throw updateError;
+    return reply({ run_id: runId, task_type: taskType, status: "ready_for_review", result });
+  } catch (error) {
+    if (runId) {
+      await ctx.supabaseAdmin.from("workspace_ai_task_runs").update({
+        status: "failed", error_message: String(error?.message || "Task failed").slice(0, 500),
+        completed_at: new Date().toISOString()
+      }).eq("id", runId);
+    }
+    return reply({ error: String(error?.message || "AI task failed."), run_id: runId }, 500);
+  }
+});
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  return handler(req);
+});

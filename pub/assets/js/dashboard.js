@@ -3,6 +3,7 @@ const byId = (id) => document.getElementById(id);
 let currentUser = null;
 let memberships = [];
 let activeWorkspace = null;
+let templatesForStart = [];
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -50,10 +51,10 @@ async function loadDashboard() {
   byId("footerVenue").textContent = workspace.name;
   byId("roleLabel").textContent = activeWorkspace.role.toUpperCase();
   const isManager = ["owner","admin","manager"].includes(activeWorkspace.role);
-  document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
+  document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"],[data-bs-target="#templateModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
@@ -63,9 +64,11 @@ async function loadDashboard() {
     supa.from("maintenance_tasks").select("id,title,location,priority,status,due_at").eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]).order("created_at", {ascending:false}).limit(4),
     supa.from("stock_items").select("id,name,unit").eq("workspace_id", wid).eq("is_active", true).order("name"),
     supa.from("stock_movements").select("id,movement_type,quantity,reason,reference,created_at,stock_items(name,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(12),
-    supa.from("purchase_orders").select("id,order_number,supplier_name,status,subtotal,created_at,purchase_order_lines(item_name,quantity,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(15)
+    supa.from("purchase_orders").select("id,order_number,supplier_name,status,subtotal,created_at,purchase_order_lines(item_name,quantity,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(15),
+    supa.from("checklist_templates").select("id,name,description,frequency,items").eq("workspace_id", wid).eq("is_active", true).order("name"),
+    supa.from("checklist_runs").select("id,template_name,items,status,started_at,completed_at").eq("workspace_id", wid).order("started_at", {ascending:false}).limit(8)
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -74,6 +77,17 @@ async function loadDashboard() {
   byId("handoverCount").textContent = handoverCount.count ?? 0;
   byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
   byId("orderCount").textContent = orderCount.count ?? 0;
+  templatesForStart = templates.data || [];
+  byId("templateRows").innerHTML = templates.data.length ? templates.data.map((template) =>
+    '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="fw-semibold small">' + escapeHtml(template.name) + '</div><div class="small text-secondary text-capitalize mt-1">' + escapeHtml(template.frequency) + ' · ' + (template.items || []).length + ' tasks</div></div><button class="btn btn-sm btn-light border start-checklist" data-template-id="' + escapeHtml(template.id) + '">Start</button></div>' + (template.description ? '<div class="small text-secondary mt-2">' + escapeHtml(template.description) + '</div>' : '') + '</article>'
+  ).join("") : '<div class="empty border rounded-3"><i class="bi bi-check2-square"></i>No templates yet. Create your first shift checklist.</div>';
+  byId("checklistRunRows").innerHTML = checklistRuns.data.length ? checklistRuns.data.map((run) => {
+    const items = Array.isArray(run.items) ? run.items : [];
+    const done = items.filter((item) => item.done).length;
+    const isComplete = run.status === "completed";
+    return '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="fw-semibold small">' + escapeHtml(run.template_name) + '</div><div class="small text-secondary mt-1">' + done + ' of ' + items.length + ' complete · ' + new Date(run.started_at).toLocaleString() + '</div></div><span class="status text-capitalize">' + (isComplete ? 'completed' : 'in progress') + '</span></div>' + (isComplete ? '' : '<div class="d-grid gap-2 mt-3">' + items.map((item,index) => '<label class="d-flex gap-2 align-items-start small"><input class="form-check-input mt-1 checklist-item-toggle" type="checkbox" data-run-id="' + escapeHtml(run.id) + '" data-item-index="' + index + '" ' + (item.done ? 'checked' : '') + '><span>' + escapeHtml(item.label || item.name || 'Checklist item') + '</span></label>').join("") + '</div><button class="btn btn-sm btn-brand mt-3 complete-checklist" data-run-id="' + escapeHtml(run.id) + '" ' + (done !== items.length || !items.length ? 'disabled' : '') + '>Complete checklist</button>') + '</article>';
+  }).join("") : '<div class="empty border rounded-3"><i class="bi bi-list-check"></i>No checklists started yet.</div>';
+
   byId("orderRows").innerHTML = orders.data.length ? orders.data.map((order) => {
     const statuses = ["draft","submitted","part_received","received","cancelled"];
     const linesText = (order.purchase_order_lines || []).map((line) => escapeHtml(line.item_name) + " × " + Number(line.quantity).toLocaleString() + " " + escapeHtml(line.unit)).join(" · ");
@@ -202,6 +216,96 @@ byId("handoverForm").addEventListener("submit", async (event) => {
   } catch (error) {
     showAppMessage(error.message || "Could not save the handover note.", true);
   } finally { button.disabled = false; }
+});
+
+byId("templateForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
+  const form = event.currentTarget;
+  const labels = form.elements.items.value.split("\n").map((item) => item.trim()).filter(Boolean);
+  if (!labels.length) return showAppMessage("Add at least one checklist task.", true);
+  const button = byId("saveTemplateButton");
+  button.disabled = true;
+  try {
+    const items = labels.map((label) => ({ id: crypto.randomUUID(), label, done: false }));
+    const { error } = await supa.from("checklist_templates").insert({
+      workspace_id: activeWorkspace.workspace_id,
+      name: form.elements.name.value.trim(),
+      description: form.elements.description.value.trim() || null,
+      frequency: form.elements.frequency.value,
+      items,
+      created_by: currentUser.id
+    });
+    if (error) throw error;
+    bootstrap.Modal.getOrCreateInstance(byId("templateModal")).hide();
+    form.reset();
+    showAppMessage("Checklist template created.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not create the checklist template.", true);
+  } finally { button.disabled = false; }
+});
+
+byId("templateRows").addEventListener("click", async (event) => {
+  const button = event.target.closest(".start-checklist");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const template = templatesForStart.find((item) => item.id === button.dataset.templateId);
+    if (!template) throw new Error("Checklist template not found. Refresh and try again.");
+    const items = (template.items || []).map((item) => ({ id: item.id || crypto.randomUUID(), label: item.label || item.name || String(item), done: false }));
+    const { error } = await supa.from("checklist_runs").insert({
+      workspace_id: activeWorkspace.workspace_id,
+      template_id: template.id,
+      template_name: template.name,
+      items,
+      status: "in_progress"
+    });
+    if (error) throw error;
+    showAppMessage("Checklist started.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not start the checklist.", true);
+  } finally { button.disabled = false; }
+});
+
+byId("checklistRunRows").addEventListener("change", async (event) => {
+  const checkbox = event.target.closest(".checklist-item-toggle");
+  if (!checkbox) return;
+  checkbox.disabled = true;
+  try {
+    const { data: run, error: readError } = await supa.from("checklist_runs").select("items").eq("id", checkbox.dataset.runId).eq("workspace_id", activeWorkspace.workspace_id).single();
+    if (readError) throw readError;
+    const items = Array.isArray(run.items) ? run.items : [];
+    const index = Number(checkbox.dataset.itemIndex);
+    if (!items[index]) throw new Error("Checklist item no longer exists.");
+    items[index] = { ...items[index], done: checkbox.checked };
+    const { error } = await supa.from("checklist_runs").update({ items }).eq("id", checkbox.dataset.runId).eq("workspace_id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not update the checklist.", true);
+    await loadDashboard();
+  }
+});
+
+byId("checklistRunRows").addEventListener("click", async (event) => {
+  const button = event.target.closest(".complete-checklist");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const { data: run, error: readError } = await supa.from("checklist_runs").select("items").eq("id", button.dataset.runId).eq("workspace_id", activeWorkspace.workspace_id).single();
+    if (readError) throw readError;
+    const items = Array.isArray(run.items) ? run.items : [];
+    if (!items.length || items.some((item) => !item.done)) throw new Error("Complete every task before closing this checklist.");
+    const { error } = await supa.from("checklist_runs").update({ status: "completed", completed_by: currentUser.id, completed_at: new Date().toISOString() }).eq("id", button.dataset.runId).eq("workspace_id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    showAppMessage("Checklist completed and recorded.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not complete the checklist.", true);
+    await loadDashboard();
+  }
 });
 
 function addOrderLineRow() {

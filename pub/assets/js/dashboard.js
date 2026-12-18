@@ -269,12 +269,29 @@ async function loadDashboard() {
   byId("breakButton").disabled = !ownOpenEntry;
   byId("clockOutButton").disabled = !ownOpenEntry;
   byId("breakButton").textContent = ownOpenEntry?.status === "on_break" ? "End break" : "Start break";
+  if(!byId("timesheetFrom").value||!byId("timesheetTo").value){
+    const now=new Date(),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(now.getDate()-((now.getDay()+6)%7));
+    const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
+    const dateKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    byId("timesheetFrom").value=dateKey(monday);byId("timesheetTo").value=dateKey(sunday);
+  }
+  const timeFrom=byId("timesheetFrom").value,timeTo=byId("timesheetTo").value;
+  const timeRangeStart=new Date(timeFrom+"T00:00:00"),timeRangeEnd=new Date(timeTo+"T23:59:59.999");
+  const visibleTimeRows=timeRows.filter(e=>{const stamp=new Date(e.clocked_in_at);return stamp>=timeRangeStart&&stamp<=timeRangeEnd;});
   const managerTime = ["owner","admin","manager"].includes(activeWorkspace.role);
+  const attentionRows=visibleTimeRows.filter(e=>!e.clocked_out_at||(managerTime&&e.status==="corrected"));
   const minsForEntry = (entry) => entry.status === "corrected" ? Number(entry.break_minutes||0) : (entry.staff_time_entry_breaks||[]).reduce((sum,br) => {
     const end=br.ended_at?new Date(br.ended_at).getTime():(entry.status==="on_break"?Date.now():0);
     return sum+(end>new Date(br.started_at).getTime()?Math.floor((end-new Date(br.started_at).getTime())/60000):0);
   },Number(entry.break_minutes||0));
-  byId("timeEntryRows").innerHTML = timeRows.length ? timeRows.map((entry) => {
+  const periodHours=visibleTimeRows.reduce((sum,entry)=>{
+    const end=entry.clocked_out_at?new Date(entry.clocked_out_at).getTime():Date.now();
+    return sum+Math.max(0,end-new Date(entry.clocked_in_at).getTime()-minsForEntry(entry)*60000)/3600000;
+  },0);
+  byId("timesheetPeriodHours").textContent=periodHours.toFixed(2);
+  byId("timesheetOpenCount").textContent=String(visibleTimeRows.filter(e=>!e.clocked_out_at).length);
+  byId("timesheetAttentionCount").textContent=String(attentionRows.length);
+  byId("timeEntryRows").innerHTML = visibleTimeRows.length ? visibleTimeRows.map((entry) => {
     const breaks=minsForEntry(entry), end=entry.clocked_out_at?new Date(entry.clocked_out_at).getTime():Date.now();
     const gross=Math.max(0,end-new Date(entry.clocked_in_at).getTime());
     const net=Math.max(0,gross-breaks*60000);
@@ -1004,6 +1021,15 @@ byId("shiftSwapRows").addEventListener("click",async(event)=>{
  }catch(error){showAppMessage(error.message||"Could not update shift cover request.",true);button.disabled=false;}
 });
 
+const applyTimesheetDates=()=>{if(byId("timesheetTo").value<byId("timesheetFrom").value){showAppMessage("The end date must be on or after the start date.",true);return;}loadDashboard();};
+byId("timesheetApplyFilter").addEventListener("click",applyTimesheetDates);
+byId("timesheetFrom").addEventListener("change",()=>{if(byId("timesheetTo").value<byId("timesheetFrom").value)byId("timesheetTo").value=byId("timesheetFrom").value;});
+byId("timesheetThisWeek").addEventListener("click",()=>{
+ const now=new Date(),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(now.getDate()-((now.getDay()+6)%7));
+ const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
+ const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ byId("timesheetFrom").value=key(monday);byId("timesheetTo").value=key(sunday);loadDashboard();
+});
 byId("refreshPayrollButton").addEventListener("click",()=>loadDashboard());
 byId("payrollStart").addEventListener("change",()=>{if(byId("payrollEnd").value<byId("payrollStart").value)byId("payrollEnd").value=byId("payrollStart").value;});
 byId("payRateForm").addEventListener("submit",async event=>{

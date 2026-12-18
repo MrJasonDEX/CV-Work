@@ -8,6 +8,7 @@ let teamMembersForUI = [];
 let accessRequestsForUI = [];
 let stocktakesForUI = [];
 let stockItemsForOrders = [];
+let editingStockItemId = null;
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -63,7 +64,7 @@ async function loadDashboard() {
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
     supa.from("purchase_orders").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["draft","submitted","part_received"]),
-    supa.from("stock_items").select("id,name,category,current_quantity,par_level,unit").eq("workspace_id", wid).eq("is_active", true).order("name").limit(8),
+    supa.from("stock_items").select("id,name,category,current_quantity,par_level,unit,unit_cost,barcode,notes").eq("workspace_id", wid).eq("is_active", true).order("name").limit(8),
     supa.from("handover_notes").select("id,title,body,priority,status,created_at").eq("workspace_id", wid).in("status", ["open","in_progress"]).order("created_at", {ascending:false}).limit(5),
     supa.from("maintenance_tasks").select("id,title,description,location,priority,status,due_at,assigned_to,created_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(10),
     supa.from("stock_items").select("id,name,unit").eq("workspace_id", wid).eq("is_active", true).order("name"),
@@ -137,7 +138,7 @@ async function loadDashboard() {
 
   byId("stockRows").innerHTML = stock.data.length ? stock.data.map((item) => {
     const low = Number(item.current_quantity) <= Number(item.par_level);
-    return '<tr><td class="fw-semibold">' + escapeHtml(item.name) + (low ? ' <span class="status ms-1">Low</span>' : '') + '</td><td class="text-secondary">' + escapeHtml(item.category) + '</td><td class="text-end">' + Number(item.current_quantity).toLocaleString() + ' ' + escapeHtml(item.unit) + '</td><td class="text-end text-secondary">' + Number(item.par_level).toLocaleString() + '</td></tr>';
+    return '<tr><td class="fw-semibold">' + escapeHtml(item.name) + (low ? ' <span class="status ms-1">Low</span>' : '') + '</td><td class="text-secondary">' + escapeHtml(item.category) + '</td><td class="text-end">' + Number(item.current_quantity).toLocaleString() + ' ' + escapeHtml(item.unit) + '</td><td class="text-end text-secondary">' + Number(item.par_level).toLocaleString() + '</td><td class="text-end text-nowrap"><button class="btn btn-sm btn-light border edit-stock" data-item-id="' + escapeHtml(item.id) + '" title="Edit item"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-light border archive-stock" data-item-id="' + escapeHtml(item.id) + '" title="Archive item"><i class="bi bi-archive"></i></button></td></tr>';
   }).join("") : '<tr><td colspan="4"><div class="empty"><i class="bi bi-box-seam"></i>No stock items yet. Add your first item to get started.</div></td></tr>';
 
   byId("handoverRows").innerHTML = handovers.data.length ? handovers.data.map((note) =>
@@ -190,45 +191,81 @@ byId("workspaceForm").addEventListener("submit", async (event) => {
 byId("stockForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
-  const form = event.currentTarget;
-  const button = byId("saveStockButton");
+  const form = event.currentTarget, button = byId("saveStockButton");
   button.disabled = true;
   try {
-    const initialQuantity = Number(form.elements.quantity.value || 0);
-    const { data: item, error } = await supa.from("stock_items").insert({
-      workspace_id: activeWorkspace.workspace_id,
+    const values = {
       name: form.elements.name.value.trim(),
       category: form.elements.category.value.trim() || "Uncategorised",
       unit: form.elements.unit.value.trim() || "each",
-      current_quantity: 0,
       par_level: Number(form.elements.par.value || 0),
-      created_by: currentUser.id
-    }).select("id").single();
-    if (error) throw error;
-    if (initialQuantity > 0) {
-      const { error: openingMovementError } = await supa.from("stock_movements").insert({
-        workspace_id: activeWorkspace.workspace_id,
-        stock_item_id: item.id,
-        movement_type: "adjustment",
-        quantity: initialQuantity,
-        reason: "Opening stock balance",
-        created_by: currentUser.id
-      });
-      if (openingMovementError) {
-        await supa.from("stock_items").delete().eq("id", item.id);
-        throw openingMovementError;
+      unit_cost: form.elements.unit_cost.value === "" ? null : Number(form.elements.unit_cost.value),
+      barcode: form.elements.barcode.value.trim() || null,
+      notes: form.elements.notes.value.trim() || null
+    };
+    if (editingStockItemId) {
+      const { error } = await supa.from("stock_items").update(values).eq("id", editingStockItemId).eq("workspace_id", activeWorkspace.workspace_id);
+      if (error) throw error;
+      showAppMessage("Inventory item updated. Use stock movements to change its on-hand quantity.");
+    } else {
+      const initialQuantity = Number(form.elements.quantity.value || 0);
+      const { data: item, error } = await supa.from("stock_items").insert({
+        workspace_id: activeWorkspace.workspace_id, ...values, current_quantity: 0, created_by: currentUser.id
+      }).select("id").single();
+      if (error) throw error;
+      if (initialQuantity > 0) {
+        const { error: movementError } = await supa.from("stock_movements").insert({
+          workspace_id: activeWorkspace.workspace_id, stock_item_id: item.id,
+          movement_type: "adjustment", quantity: initialQuantity,
+          reason: "Opening stock balance", created_by: currentUser.id
+        });
+        if (movementError) { await supa.from("stock_items").delete().eq("id", item.id); throw movementError; }
       }
+      showAppMessage("Stock item added.");
     }
     bootstrap.Modal.getOrCreateInstance(byId("stockModal")).hide();
-    form.reset();
-    form.elements.unit.value = "each";
-    form.elements.quantity.value = "0";
-    form.elements.par.value = "0";
-    showAppMessage("Stock item added.");
+    form.reset(); editingStockItemId = null;
+    byId("stockModalTitle").textContent = "Add stock item";
+    byId("stockQuantityField").classList.remove("hidden");
+    form.elements.unit.value = "each"; form.elements.quantity.value = "0"; form.elements.par.value = "0";
     await loadDashboard();
-  } catch (error) {
-    showAppMessage(error.message || "Could not save the stock item.", true);
-  } finally { button.disabled = false; }
+  } catch (error) { showAppMessage(error.message || "Could not save the stock item.", true); }
+  finally { button.disabled = false; }
+});
+byId("stockRows").addEventListener("click", async (event) => {
+  const edit = event.target.closest(".edit-stock"), archive = event.target.closest(".archive-stock");
+  if (!edit && !archive) return;
+  if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
+  const item = stockItemsForOrders.find((entry) => entry.id === (edit || archive).dataset.itemId);
+  if (archive) {
+    if (!window.confirm("Archive this item? It will leave active inventory but its movement history will remain.")) return;
+    archive.disabled = true;
+    try {
+      const { error } = await supa.from("stock_items").update({is_active:false}).eq("id", archive.dataset.itemId).eq("workspace_id", activeWorkspace.workspace_id);
+      if (error) throw error;
+      showAppMessage("Inventory item archived."); await loadDashboard();
+    } catch (error) { showAppMessage(error.message || "Could not archive this item.", true); }
+    return;
+  }
+  if (!item) return;
+  editingStockItemId = item.id;
+  const form = byId("stockForm");
+  form.elements.name.value = item.name;
+  form.elements.category.value = item.category || "";
+  form.elements.unit.value = item.unit || "each";
+  form.elements.par.value = item.par_level ?? 0;
+  form.elements.unit_cost.value = item.unit_cost ?? "";
+  form.elements.barcode.value = item.barcode || "";
+  form.elements.notes.value = item.notes || "";
+  byId("stockQuantityField").classList.add("hidden");
+  byId("stockModalTitle").textContent = "Edit inventory item";
+  bootstrap.Modal.getOrCreateInstance(byId("stockModal")).show();
+});
+byId("stockModal").addEventListener("hidden.bs.modal", () => {
+  if (!editingStockItemId) return;
+  editingStockItemId = null; byId("stockForm").reset();
+  byId("stockQuantityField").classList.remove("hidden");
+  byId("stockModalTitle").textContent = "Add stock item";
 });
 
 byId("movementForm").addEventListener("submit", async (event) => {

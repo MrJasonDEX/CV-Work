@@ -178,7 +178,7 @@ async function loadDashboard() {
     supa.from("staff_leave_requests").select("id,user_id,starts_on,ends_on,reason,status,created_at,reviewed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(100),
     supa.from("staff_availability").select("id,user_id,day_of_week,starts_at,ends_at").eq("workspace_id",wid).order("day_of_week").order("starts_at"),
     supa.from("staff_shift_swap_requests").select("id,shift_id,requester_user_id,target_user_id,message,status,created_at").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(100),
-    supa.from("staff_time_entries").select("id,user_id,shift_id,clocked_in_at,clocked_out_at,status,break_minutes,manager_note,corrected_at,staff_time_entry_breaks(id,started_at,ended_at)").eq("workspace_id",wid).order("clocked_in_at",{ascending:false}).limit(150),
+    supa.from("staff_time_entries").select("id,user_id,shift_id,clocked_in_at,clocked_out_at,status,break_minutes,manager_note,corrected_at,staff_time_entry_breaks(id,started_at,ended_at)").eq("workspace_id",wid).order("clocked_in_at",{ascending:false}).limit(500),
     supa.from("staff_pay_rates").select("id,user_id,hourly_rate,effective_from").eq("workspace_id",wid).order("effective_from",{ascending:false}),
     supa.from("workspace_labour_settings").select("weekly_overtime_after_hours,overtime_multiplier").eq("workspace_id",wid).maybeSingle()
   ]);
@@ -297,7 +297,7 @@ async function loadDashboard() {
     const net=Math.max(0,gross-breaks*60000);
     const hours=(net/3600000).toFixed(2);
     const editable=managerTime;
-    return '<tr><td class="fw-semibold">' + escapeHtml(profileMap[entry.user_id]||"Team member") + '</td><td class="text-nowrap">' + new Date(entry.clocked_in_at).toLocaleString("en-GB") + '</td><td class="text-nowrap">' + (entry.clocked_out_at?new Date(entry.clocked_out_at).toLocaleString("en-GB"):"—") + '</td><td>' + breaks + ' min</td><td class="fw-semibold">' + hours + '</td><td><span class="status text-capitalize">' + escapeHtml(entry.status.replace("_"," ")) + '</span></td><td>' + (editable ? '<button class="btn btn-sm btn-light border edit-time-entry" data-id="' + escapeHtml(entry.id) + '">Correct</button>' : (entry.manager_note?escapeHtml(entry.manager_note):"—")) + '</td></tr>';
+    return '<tr><td data-label="Team member" class="fw-semibold">' + escapeHtml(profileMap[entry.user_id]||"Team member") + '</td><td data-label="Clocked in" class="text-nowrap">' + new Date(entry.clocked_in_at).toLocaleString("en-GB") + '</td><td data-label="Clocked out" class="text-nowrap">' + (entry.clocked_out_at?new Date(entry.clocked_out_at).toLocaleString("en-GB"):"Not clocked out") + '</td><td data-label="Break">' + breaks + ' min</td><td data-label="Net hours" class="fw-semibold">' + hours + '</td><td data-label="Status"><span class="status text-capitalize">' + escapeHtml(entry.status.replace("_"," ")) + '</span></td><td data-label="Manager action">' + (editable ? '<button class="btn btn-sm btn-light border edit-time-entry" data-id="' + escapeHtml(entry.id) + '">Correct</button>' : (entry.manager_note?escapeHtml(entry.manager_note):"—")) + '</td></tr>';
   }).join("") : '<tr><td colspan="7" class="text-center text-secondary py-3">No time entries recorded yet.</td></tr>';
   // Payroll report: manager-only pay rates are returned by RLS; staff receive no wage data.
   const isPayrollManager = ["owner","admin","manager"].includes(activeWorkspace.role);

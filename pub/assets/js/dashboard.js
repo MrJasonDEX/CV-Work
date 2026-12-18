@@ -82,7 +82,7 @@ async function loadDashboard() {
   document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"],[data-bs-target="#templateModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
@@ -98,9 +98,10 @@ async function loadDashboard() {
     supa.from("workspace_members").select("id,user_id,role,status,joined_at").eq("workspace_id", wid).order("joined_at"),
     supa.from("access_requests").select("id,user_id,message,created_at").eq("workspace_id", wid).eq("status", "pending").order("created_at"),
     supa.from("stocktakes").select("id,title,items,status,created_at,completed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(6),
-    supa.from("stock_movements").select("movement_type,quantity,unit_cost,stock_item_id,created_at,stock_items(name,unit,unit_cost)").eq("workspace_id", wid).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", {ascending:false}).limit(5000)
+    supa.from("stock_movements").select("movement_type,quantity,unit_cost,stock_item_id,created_at,stock_items(name,unit,unit_cost)").eq("workspace_id", wid).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", {ascending:false}).limit(5000),
+    supa.from("compliance_checks").select("id,category,check_name,result,measured_value,notes,checked_at,due_at").eq("workspace_id", wid).order("checked_at", {ascending:false}).limit(30)
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements,complianceChecks].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -200,6 +201,10 @@ async function loadDashboard() {
     return '<tr><td class="fw-semibold">' + escapeHtml(movement.stock_items?.name || "Stock item") + '</td><td class="text-capitalize">' + escapeHtml(label) + '</td><td class="text-end fw-semibold ' + (incoming ? 'text-success' : 'text-danger') + '">' + direction + Number(movement.quantity).toLocaleString() + ' ' + escapeHtml(movement.stock_items?.unit || "") + '</td><td class="text-secondary">' + escapeHtml(movement.reason || movement.reference || "—") + '</td><td class="text-secondary text-nowrap">' + new Date(movement.created_at).toLocaleDateString() + '</td></tr>';
   }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-arrow-down-up"></i>No stock movements recorded yet.</div></td></tr>';
 
+  const complianceRows = complianceChecks.data || [];
+  const resultLabels = {pass:"Pass",fail:"Fail",action_required:"Action required",not_applicable:"N/A"};
+  const categoryLabels = {food_safety:"Food safety",cellar:"Cellar",fire_safety:"Fire safety",cleaning:"Cleaning",licensing:"Licensing",general:"General"};
+  byId("complianceRows").innerHTML = complianceRows.length ? complianceRows.map((record) => '<tr><td class="text-nowrap">' + new Date(record.checked_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}) + '</td><td><div class="fw-semibold">' + escapeHtml(record.check_name) + '</div><div class="small text-secondary">' + escapeHtml(categoryLabels[record.category] || record.category) + '</div></td><td>' + escapeHtml(record.measured_value || "—") + '</td><td><span class="status ' + (record.result === "fail" || record.result === "action_required" ? "text-danger" : "") + '">' + escapeHtml(resultLabels[record.result] || record.result) + '</span></td><td class="text-nowrap">' + (record.due_at ? new Date(record.due_at + "T12:00:00").toLocaleDateString("en-GB") : "—") + '</td><td class="small text-secondary">' + escapeHtml(record.notes || "—") + '</td></tr>').join("") : '<tr><td colspan="6" class="text-center text-secondary py-4">No compliance records yet. Add your first check above.</td></tr>';
   byId("maintenanceAssignee").innerHTML = '<option value="">Unassigned</option>' + teamMembersForUI.filter((member) => member.status === "active").map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
   maintenanceTasksForUI = maintenance.data || [];
   byId("maintenanceRows").innerHTML = maintenanceTasksForUI.length ? maintenanceTasksForUI.map((task) =>
@@ -684,6 +689,27 @@ byId("receiveOrderForm").addEventListener("submit", async (event) => {
   } catch (error) {
     showAppMessage(error.message || "Could not record this delivery.", true);
   } finally { button.disabled = false; }
+});
+
+byId("complianceForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeWorkspace) return;
+  const form = event.currentTarget;
+  const button = byId("saveComplianceButton");
+  button.disabled = true;
+  try {
+    const due = form.elements.due_at.value;
+    const { error } = await supa.from("compliance_checks").insert({
+      workspace_id: activeWorkspace.workspace_id, category: form.elements.category.value,
+      check_name: form.elements.check_name.value.trim(), result: form.elements.result.value,
+      measured_value: form.elements.measured_value.value.trim() || null,
+      notes: form.elements.notes.value.trim() || null,
+      due_at: due ? new Date(due + "T12:00:00").toISOString() : null, checked_by: currentUser.id
+    });
+    if (error) throw error;
+    form.reset(); showAppMessage("Compliance record saved to the venue audit log."); await loadDashboard();
+  } catch (error) { showAppMessage(error.message || "Could not save the compliance record.", true); }
+  finally { button.disabled = false; }
 });
 
 byId("maintenanceForm").addEventListener("submit", async (event) => {

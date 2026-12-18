@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "TavernStack | Pub Management",
-  "short_name": "TavernStack",
-  "description": "Pub and venue management for stock, people and daily operations.",
+  "name": "BusinessOS | Pub Management",
+  "short_name": "BusinessOS",
+  "description": "Business management for customers, stock, jobs, teams and daily operations.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

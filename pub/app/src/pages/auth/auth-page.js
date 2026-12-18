@@ -5,12 +5,12 @@ export function renderAuthPage(container, client, options = {}) {
   container.innerHTML = `
     <main class="auth-layout">
       <section class="auth-brand">
-        <a class="brand-lockup" href="../" aria-label="BusinessOS"><span class="brand-symbol">T</span><span><strong>BusinessOS</strong><small>BUSINESS MANAGEMENT</small></span></a>
+        <a class="brand-lockup" href="../" aria-label="BusinessOS"><span class="brand-symbol">B</span><span><strong>BusinessOS</strong><small>BUSINESS MANAGEMENT</small></span></a>
         <div class="auth-brand__message"><span class="welcome-tag">RUN YOUR BUSINESS WITH CLARITY</span><h1>Everything behind a better business.</h1><p>Customers, jobs, stock, people and daily operations, brought together in one organised workspace.</p></div>
         <span class="auth-brand__foot">BUSINESSOS · PUB OPERATIONS</span>
       </section>
       <section class="auth-panel"><div class="auth-panel__inner">
-        <div class="auth-mobile-brand"><span class="brand-symbol">T</span><strong>BusinessOS</strong></div>
+        <div class="auth-mobile-brand"><span class="brand-symbol">B</span><strong>BusinessOS</strong></div>
         <div class="auth-heading"><span class="section-kicker">YOUR WORKSPACE</span><h2 id="auth-title">${recovery ? "Choose a new password" : "Welcome back"}</h2><p id="auth-description">${recovery ? "Set a new password to secure your BusinessOS account." : "Sign in to continue to your venue."}</p></div>
         <form id="auth-form" class="auth-form">
           <div class="auth-field" id="name-field" hidden><label for="auth-name">Your name</label><input id="auth-name" name="name" autocomplete="name" placeholder="Full name"></div>

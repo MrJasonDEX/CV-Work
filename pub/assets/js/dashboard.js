@@ -39,7 +39,7 @@ function setupPortalNavigation(){
   orders:{title:"Orders",subtitle:"Create and track venue orders.",ids:["orders"]},
   operations:{title:"Operations",subtitle:"Run shifts, record handovers and keep the venue safe and maintained.",ids:["checklists","handovers","maintenance","compliance"]},
   people:{title:"People & rota",subtitle:"Manage your team, schedules, availability, leave and working hours.",ids:["rota","availability","shift-swaps","leave","timesheets","team"]},
-  reports:{title:"Reports",subtitle:"Understand activity and performance across your venue.",ids:["reports"]},
+  reports:{title:"Reports",subtitle:"Understand labour, stock activity and venue performance.",ids:["payroll","reports"]},
   settings:{title:"Settings",subtitle:"Manage venue and personal workspace settings.",ids:["settings"]}
  };
  const originalNodes=[...content.children];

@@ -341,6 +341,17 @@ async function loadDashboard() {
   // Payroll report: manager-only pay rates are returned by RLS; staff receive no wage data.
   const isPayrollManager = ["owner","admin","manager"].includes(activeWorkspace.role);
   byId("payroll").classList.toggle("hidden", !isPayrollManager);
+  const payrollPanel=byId("payroll").closest(".portal-subview");
+  const payrollTab=payrollPanel?byId(payrollPanel.getAttribute("aria-labelledby")):null;
+  if(payrollTab){
+    payrollTab.classList.toggle("hidden",!isPayrollManager);
+    payrollPanel.hidden=!isPayrollManager;
+    if(!isPayrollManager){
+      const reportsView=byId("reports").closest(".portal-view");
+      const firstVisibleTab=[...reportsView.querySelectorAll('[role="tab"]')].find(tab=>!tab.classList.contains("hidden"));
+      if(firstVisibleTab)firstVisibleTab.click();
+    }
+  }
   byId("payrollManagerTools").classList.toggle("hidden", !isPayrollManager);
   byId("exportPayrollButton").classList.toggle("hidden", !isPayrollManager);
   if (!byId("payrollStart").value || !byId("payrollEnd").value) {

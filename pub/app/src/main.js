@@ -3,7 +3,7 @@ import { getRuntimeConfig } from "./core/config.js";
 
 window.__BUSINESSOS_STARTED__ = true;
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=ts-p44").catch(error => console.warn("BusinessOS offline shell registration failed:", error)));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=businessos-p1").catch(error => console.warn("BusinessOS offline shell registration failed:", error)));
 }
 const root = document.querySelector("#app");
 

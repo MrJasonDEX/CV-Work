@@ -15,7 +15,7 @@ export function renderTopbar(config, user, role, companies = [], selectedCompany
         ${companyControl}
         <span class="topbar-role">${roleLabel}</span>
         <div class="profile-menu">
-          <span class="profile-avatar">${escapeHtml(initials || "T")}</span>
+          <span class="profile-avatar">${escapeHtml(initials || "B")}</span>
           <span class="profile-identity"><strong>${escapeHtml(label)}</strong><small>${escapeHtml(user?.email || "")}</small></span>
           <button class="icon-button" id="sign-out" type="button" aria-label="Sign out" title="Sign out"><i class="bi bi-box-arrow-right"></i></button>
         </div>

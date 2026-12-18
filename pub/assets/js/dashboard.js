@@ -6,6 +6,7 @@ let activeWorkspace = null;
 let templatesForStart = [];
 let teamMembersForUI = [];
 let accessRequestsForUI = [];
+let stocktakesForUI = [];
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -56,7 +57,7 @@ async function loadDashboard() {
   document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"],[data-bs-target="#templateModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
@@ -70,9 +71,10 @@ async function loadDashboard() {
     supa.from("checklist_templates").select("id,name,description,frequency,items").eq("workspace_id", wid).eq("is_active", true).order("name"),
     supa.from("checklist_runs").select("id,template_name,items,status,started_at,completed_at").eq("workspace_id", wid).order("started_at", {ascending:false}).limit(8),
     supa.from("workspace_members").select("id,user_id,role,status,joined_at").eq("workspace_id", wid).order("joined_at"),
-    supa.from("access_requests").select("id,user_id,message,created_at").eq("workspace_id", wid).eq("status", "pending").order("created_at")
+    supa.from("access_requests").select("id,user_id,message,created_at").eq("workspace_id", wid).eq("status", "pending").order("created_at"),
+    supa.from("stocktakes").select("id,title,items,status,created_at,completed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(6)
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -81,6 +83,15 @@ async function loadDashboard() {
   byId("handoverCount").textContent = handoverCount.count ?? 0;
   byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
   byId("orderCount").textContent = orderCount.count ?? 0;
+  stocktakesForUI = stocktakes.data || [];
+  byId("stocktakeRows").innerHTML = stocktakesForUI.length ? stocktakesForUI.map((session) => {
+    const items = Array.isArray(session.items) ? session.items : [];
+    const complete = session.status === "completed";
+    const counted = items.filter((item) => item.counted_quantity !== null && item.counted_quantity !== undefined && item.counted_quantity !== "").length;
+    const canComplete = ["owner","admin","manager"].includes(activeWorkspace.role);
+    return '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2 mb-3"><div><div class="fw-semibold small">' + escapeHtml(session.title) + '</div><div class="small text-secondary mt-1">' + counted + ' / ' + items.length + ' items counted · ' + new Date(session.created_at).toLocaleString() + '</div></div><span class="status text-capitalize">' + escapeHtml(session.status.replace("_"," ")) + '</span></div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Item</th><th class="text-end">Expected</th><th class="text-end">Counted</th></tr></thead><tbody>' + items.map((item,index) => '<tr><td>' + escapeHtml(item.item_name) + '<div class="small text-secondary">' + escapeHtml(item.unit) + '</div></td><td class="text-end text-secondary">' + Number(item.expected_quantity).toLocaleString() + '</td><td class="text-end">' + (complete ? Number(item.counted_quantity).toLocaleString() : session.status === "in_progress" ? '<input class="form-control form-control-sm stocktake-count text-end" type="number" min="0" step="0.001" value="' + (item.counted_quantity ?? '') + '" data-stocktake-id="' + escapeHtml(session.id) + '" data-item-index="' + index + '" aria-label="Count for ' + escapeHtml(item.item_name) + '" style="width:110px;margin-left:auto">' : '—') + '</td></tr>').join("") + '</tbody></table></div>' + (session.status === "in_progress" && canComplete ? '<div class="d-flex justify-content-end mt-3"><button class="btn btn-sm btn-brand complete-stocktake" data-stocktake-id="' + escapeHtml(session.id) + '" ' + (counted !== items.length || !items.length ? 'disabled' : '') + '>Reconcile & complete</button></div>' : '') + '</article>';
+  }).join("") : '<div class="empty border rounded-3"><i class="bi bi-clipboard-check"></i>No stocktakes yet. Start a count to reconcile your inventory.</div>';
+
   const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id)])];
   let profileMap = {};
   if (profileIds.length) {
@@ -346,6 +357,82 @@ byId("checklistRunRows").addEventListener("click", async (event) => {
     await loadDashboard();
   } catch (error) {
     showAppMessage(error.message || "Could not complete the checklist.", true);
+    await loadDashboard();
+  }
+});
+
+byId("startStocktakeButton").addEventListener("click", async () => {
+  const button = byId("startStocktakeButton");
+  button.disabled = true;
+  try {
+    const { data: items, error: stockError } = await supa.from("stock_items").select("id,name,unit,current_quantity").eq("workspace_id", activeWorkspace.workspace_id).eq("is_active", true).order("name");
+    if (stockError) throw stockError;
+    if (!items.length) throw new Error("Add stock items before starting a stocktake.");
+    const snapshot = items.map((item) => ({
+      stock_item_id: item.id,
+      item_name: item.name,
+      unit: item.unit,
+      expected_quantity: Number(item.current_quantity),
+      counted_quantity: null
+    }));
+    const title = "Stocktake · " + new Date().toLocaleString();
+    const { error } = await supa.from("stocktakes").insert({
+      workspace_id: activeWorkspace.workspace_id,
+      title,
+      items: snapshot,
+      created_by: currentUser.id
+    });
+    if (error) throw error;
+    showAppMessage("Stocktake started. Enter the physical count for each item.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not start a stocktake.", true);
+  } finally { button.disabled = false; }
+});
+
+byId("stocktakeRows").addEventListener("change", async (event) => {
+  const input = event.target.closest(".stocktake-count");
+  if (!input) return;
+  const session = stocktakesForUI.find((item) => item.id === input.dataset.stocktakeId);
+  if (!session) return;
+  const value = input.value === "" ? null : Number(input.value);
+  if (value !== null && (!Number.isFinite(value) || value < 0)) {
+    showAppMessage("Enter a valid non-negative count.", true);
+    return;
+  }
+  input.disabled = true;
+  try {
+    const items = [...session.items];
+    const index = Number(input.dataset.itemIndex);
+    items[index] = { ...items[index], counted_quantity: value };
+    const { error } = await supa.from("stocktakes").update({ items }).eq("id", session.id).eq("workspace_id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    showAppMessage("Stock count saved.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not save this stock count.", true);
+    await loadDashboard();
+  }
+});
+
+byId("stocktakeRows").addEventListener("click", async (event) => {
+  const button = event.target.closest(".complete-stocktake");
+  if (!button || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
+  const session = stocktakesForUI.find((item) => item.id === button.dataset.stocktakeId);
+  if (!session) return;
+  const items = Array.isArray(session.items) ? session.items : [];
+  if (!items.length || items.some((item) => item.counted_quantity === null || item.counted_quantity === undefined || item.counted_quantity === "")) {
+    showAppMessage("Count every item before completing the stocktake.", true);
+    return;
+  }
+  button.disabled = true;
+  try {
+    const { error } = await supa.from("stocktakes").update({ status: "completed" }).eq("id", session.id).eq("workspace_id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    showAppMessage("Stocktake reconciled. Inventory and movement history have been updated.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not complete this stocktake.", true);
     await loadDashboard();
   }
 });

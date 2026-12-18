@@ -194,6 +194,8 @@ async function loadDashboard() {
   byId("handoverCount").textContent = handoverCount.count ?? 0;
   byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
   byId("orderCount").textContent = orderCount.count ?? 0;
+  byId("lowStockCount").textContent = (movementStock.data||[]).filter(item=>Number(item.current_quantity||0)<=Number(item.par_level||0)).length;
+  byId("pendingLeaveCount").textContent = (leaveRequests.data||[]).filter(request=>request.status==="pending").length;
   const movementStats = reportMovements.data || [];
   const stockRows = movementStock.data || [];
   const money = (value) => "£" + Number(value || 0).toLocaleString("en-GB", {minimumFractionDigits:2,maximumFractionDigits:2});

@@ -2,7 +2,7 @@ import { renderSidebar } from "./sidebar.js";
 import { renderTopbar } from "./topbar.js";
 import { registerRoute, getRoute } from "../core/router.js";
 import { renderDashboard } from "../pages/dashboard/dashboard.js";
-import { renderBusinessHubPage } from "../pages/business-hub/business-hub-page.js";
+import { renderBusinessHubPage, renderBusinessOverviewPage } from "../pages/business-hub/business-hub-page.js";
 import { renderStockPage } from "../pages/stock/stock-page.js";
 import { renderRecipesPage } from "../pages/recipes/recipes-page.js";
 import { renderInvoicesWastePage } from "../pages/intelligence/invoices-waste-page.js";
@@ -118,11 +118,18 @@ export async function renderApp(root, context) {
 
   const { data: platformAdmin, error: platformAdminError } = await client.from("platform_admins").select("user_id").eq("user_id",session.user.id).eq("active",true).maybeSingle();
   if (platformAdminError) throw platformAdminError;
-  const visibleNav = [...nav];
+  const isHospitality = !company?.industry_key || company.industry_key === "hospitality";
+  const visibleNav = isHospitality ? [...nav] : [
+    { path: "/dashboard", label: "Overview", icon: "bi-grid-1x2" },
+    { path: "/business-hub", label: "Business hub", icon: "bi-briefcase" },
+    { path: "/team", label: "People & access", icon: "bi-people" },
+    { path: "/workspace", label: "Company & locations", icon: "bi-buildings" },
+    { path: "/notifications", label: "Notifications", icon: "bi-bell" }
+  ];
   if (platformAdmin) visibleNav.push({ path: "/platform", label: "Platform admin", icon: "bi-shield-lock" });
-  if (["owner","admin","manager"].includes(membership.role)) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
+  if (["owner","admin","manager"].includes(membership.role) && !visibleNav.some(item => item.path === "/workspace")) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
   const pages = [
-    ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: container => renderDashboard(container, client, membership.company_id, venue, company, membership.role, session.user) }],
+    ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: container => isHospitality ? renderDashboard(container, client, membership.company_id, venue, company, membership.role, session.user) : renderBusinessOverviewPage(container, client, membership.company_id, company, venue) }],
     ["/business-hub", { title: "Business hub", description: "Manage contacts, jobs and tasks across your business.", render: container => renderBusinessHubPage(container, client, membership.company_id, venue, membership.role, session.user, company?.industry_key || "hospitality") }],
     ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderStockPage(container, client, membership.company_id, venue, membership.role) }],
     ["/recipes", { title: "Menu & costing", description: "Recipes, ingredient costs and gross profit.", render: container => renderRecipesPage(container, client, membership.company_id, venue, membership.role) }],
@@ -147,12 +154,13 @@ export async function renderApp(root, context) {
       renderPlatformAdminPage(container, client, session.user);
     } }]
   ];
-  pages.forEach(([path, definition]) => registerRoute(path, definition));
+  const sharedPaths = new Set(["/dashboard","/business-hub","/team","/workspace","/notifications","/platform"]);
+  (isHospitality ? pages : pages.filter(([path]) => sharedPaths.has(path))).forEach(([path, definition]) => registerRoute(path, definition));
   let currentPath = location.hash.slice(1) || "/dashboard";
   if (!getRoute(currentPath)) currentPath = "/dashboard";
 
   function mobileTabbar() {
-    const primaryPaths = ["/dashboard", "/stock", "/recipes", "/rota"];
+    const primaryPaths = isHospitality ? ["/dashboard", "/stock", "/recipes", "/rota"] : ["/dashboard", "/business-hub"];
     const primary = visibleNav.filter(item => primaryPaths.includes(item.path));
     const secondary = visibleNav.filter(item => !primaryPaths.includes(item.path));
     const moreActive = secondary.some(item => item.path === currentPath);

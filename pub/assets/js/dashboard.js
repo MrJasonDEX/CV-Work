@@ -1397,9 +1397,9 @@ byId("leaveRequestRows").addEventListener("click", async (event) => {
         .lt("starts_at", leaveEnd.toISOString()).gt("ends_at", leaveStart.toISOString());
       if (conflictError) throw conflictError;
       if (conflicts?.length) {
-        const detail = conflicts.slice(0, 3).map(shift => new Date(shift.starts_at).toLocaleString("en-GB")).join("\\n");
-        const more = conflicts.length > 3 ? "\\n…and " + (conflicts.length - 3) + " more." : "";
-        if (!window.confirm("This leave overlaps "+conflicts.length+" scheduled shift(s):\\n"+detail+more+"\\n\\nApprove leave anyway? The rota will not be changed automatically.")) return;
+        const detail = conflicts.slice(0, 3).map(shift => new Date(shift.starts_at).toLocaleString("en-GB")).join("\n");
+        const more = conflicts.length > 3 ? "\n…and " + (conflicts.length - 3) + " more." : "";
+        if (!window.confirm("This leave overlaps "+conflicts.length+" scheduled shift(s):\n"+detail+more+"\n\nApprove leave anyway? The rota will not be changed automatically.")) return;
       }
     }
     const { error } = await supa.from("staff_leave_requests").update({

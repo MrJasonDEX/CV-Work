@@ -1,5 +1,14 @@
 const supa = window.tavernstack;
 const byId = (id) => document.getElementById(id);
+function setHTML(id, value) {
+  const element = byId(id);
+  if (!element) {
+    console.error("TavernStack UI is missing #" + id + "; skipped rendering this section.");
+    return false;
+  }
+  element.innerHTML = value;
+  return true;
+}
 let currentUser = null;
 let memberships = [];
 let activeWorkspace = null;
@@ -144,7 +153,7 @@ async function loadMemberships() {
   byId("workspaceSetup").classList.add("hidden");
   byId("appShell").classList.remove("hidden");
   const select = byId("workspaceSelect");
-  select.innerHTML = memberships.map((m) => '<option value="' + escapeHtml(m.workspace_id) + '">' + escapeHtml(m.workspaces.name) + '</option>').join("");
+  if (select) select.innerHTML = memberships.map((m) => '<option value="' + escapeHtml(m.workspace_id) + '">' + escapeHtml(m.workspaces.name) + '</option>').join("");
   select.onchange = () => {
     activeWorkspace = memberships.find((m) => m.workspace_id === select.value);
     loadDashboard();
@@ -163,7 +172,7 @@ function renderStockTable(items) {
     return (!query || (item.name + " " + (item.barcode || "")).toLowerCase().includes(query)) &&
       (!category || item.category === category) && (level !== "low" || low);
   });
-  byId("stockRows").innerHTML = filtered.length ? filtered.map((item) => {
+  setHTML("stockRows", filtered.length ? filtered.map((item) => {
     const low = Number(item.current_quantity) <= Number(item.par_level);
     return '<tr><td class="fw-semibold">' + escapeHtml(item.name) + (low ? ' <span class="status ms-1">Low</span>' : '') + '</td><td class="text-secondary">' + escapeHtml(item.category) + '</td><td class="text-end">' + Number(item.current_quantity).toLocaleString() + ' ' + escapeHtml(item.unit) + '</td><td class="text-end text-secondary">' + Number(item.par_level).toLocaleString() + '</td><td class="text-end text-nowrap"><button class="btn btn-sm btn-light border edit-stock" data-item-id="' + escapeHtml(item.id) + '" title="Edit item"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-light border archive-stock" data-item-id="' + escapeHtml(item.id) + '" title="Archive item"><i class="bi bi-archive"></i></button></td></tr>';
   }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-box-seam"></i>No matching stock items.</div></td></tr>';
@@ -244,11 +253,11 @@ async function loadDashboard() {
     wasteByItem.set(key,current);
   });
   const topWaste = [...wasteByItem.values()].sort((a,b) => b.value-a.value).slice(0,5);
-  byId("reportWasteRows").innerHTML = topWaste.length ? topWaste.map((item) => '<tr><td>' + escapeHtml(item.name) + '</td><td class="text-end">' + item.quantity.toLocaleString("en-GB",{maximumFractionDigits:3}) + ' ' + escapeHtml(item.unit) + '</td><td class="text-end fw-semibold">' + money(item.value) + '</td></tr>').join("") : '<tr><td colspan="3" class="text-center text-secondary py-3">No waste recorded in this period.</td></tr>';
+  setHTML("reportWasteRows", topWaste.length ? topWaste.map((item) => '<tr><td>' + escapeHtml(item.name) + '</td><td class="text-end">' + item.quantity.toLocaleString("en-GB",{maximumFractionDigits:3}) + ' ' + escapeHtml(item.unit) + '</td><td class="text-end fw-semibold">' + money(item.value) + '</td></tr>').join("") : '<tr><td colspan="3" class="text-center text-secondary py-3">No waste recorded in this period.</td></tr>';
 
   stocktakesForUI = stocktakes.data || [];
   stockItemsForOrders = movementStock.data || [];
-  byId("stocktakeRows").innerHTML = stocktakesForUI.length ? stocktakesForUI.map((session) => {
+  setHTML("stocktakeRows", stocktakesForUI.length ? stocktakesForUI.map((session) => {
     const items = Array.isArray(session.items) ? session.items : [];
     const complete = session.status === "completed";
     const counted = items.filter((item) => item.counted_quantity !== null && item.counted_quantity !== undefined && item.counted_quantity !== "").length;
@@ -273,7 +282,7 @@ async function loadDashboard() {
    : "No upcoming shifts assigned to you.";
 
   const shiftStaffOptions = members.data || [];
-  byId("shiftStaff").innerHTML = '<option value="">Choose staff member</option>' + shiftStaffOptions.map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
+  setHTML("shiftStaff", '<option value="">Choose staff member</option>' + shiftStaffOptions.map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
   const today=new Date();today.setHours(0,0,0,0);
   const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7)+rotaWeekOffset*7);
   const weekEnd=new Date(monday);weekEnd.setDate(monday.getDate()+7);
@@ -287,7 +296,7 @@ async function loadDashboard() {
     const managerCanEdit=["owner","admin","manager"].includes(activeWorkspace.role);
     const days=new Map();
     weekShifts.forEach(s=>{const d=new Date(s.starts_at);d.setHours(0,0,0,0);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(!days.has(key))days.set(key,[]);days.get(key).push(s);});
-    byId("shiftRows").innerHTML=[...days.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,items])=>{
+    setHTML("shiftRows",[...days.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,items])=>{
       const day=new Date(key+"T12:00:00");
       const dayHeader='<tr class="table-light rota-day-header"><th colspan="5" class="py-2">'+day.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+'</th></tr>';
       const rows=items.sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).map(shift=>{
@@ -297,7 +306,7 @@ async function loadDashboard() {
       return dayHeader+rows;
     }).join("");
   }else{
-    byId("shiftRows").innerHTML='<tr><td colspan="5" class="text-center py-5"><div class="fw-semibold mb-1">No shifts this week</div><div class="small text-secondary">Try another week, or add a shift if you manage the rota.</div></td></tr>';
+    setHTML("shiftRows",'<tr><td colspan="5" class="text-center py-5"><div class="fw-semibold mb-1">No shifts this week</div><div class="small text-secondary">Try another week, or add a shift if you manage the rota.</div></td></tr>';
   }
   const timeRows = timeEntries.data || [];
   timeEntriesForUI = timeRows;
@@ -330,7 +339,7 @@ async function loadDashboard() {
   byId("timesheetPeriodHours").textContent=periodHours.toFixed(2);
   byId("timesheetOpenCount").textContent=String(visibleTimeRows.filter(e=>!e.clocked_out_at).length);
   byId("timesheetAttentionCount").textContent=String(attentionRows.length);
-  byId("timeEntryRows").innerHTML = visibleTimeRows.length ? visibleTimeRows.map((entry) => {
+  setHTML("timeEntryRows", visibleTimeRows.length ? visibleTimeRows.map((entry) => {
     const breaks=minsForEntry(entry), end=entry.clocked_out_at?new Date(entry.clocked_out_at).getTime():Date.now();
     const gross=Math.max(0,end-new Date(entry.clocked_in_at).getTime());
     const net=Math.max(0,gross-breaks*60000);
@@ -366,8 +375,8 @@ async function loadDashboard() {
   const multiplier=Number(labourSettings.data?.overtime_multiplier ?? 1.5);
   if(isPayrollManager){
     byId("overtimeThreshold").value=String(threshold); byId("overtimeMultiplier").value=String(multiplier);
-    byId("payRateStaff").innerHTML='<option value="">Choose team member</option>'+teamMembersForUI.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(profileMap[m.user_id]||"Team member")+'</option>').join("");
-    byId("payRateRows").innerHTML=(payRates.data||[]).length?(payRates.data||[]).map(rate=>'<tr><td>'+escapeHtml(profileMap[rate.user_id]||"Team member")+'</td><td>£'+Number(rate.hourly_rate).toFixed(2)+'</td><td>'+new Date(rate.effective_from+"T12:00:00").toLocaleDateString("en-GB")+'</td></tr>').join(""):'<tr><td colspan="3" class="text-center text-secondary py-3">No pay rates configured. Add a rate to estimate labour cost.</td></tr>';
+    setHTML("payRateStaff",'<option value="">Choose team member</option>'+teamMembersForUI.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(profileMap[m.user_id]||"Team member")+'</option>').join("");
+    setHTML("payRateRows",(payRates.data||[]).length?(payRates.data||[]).map(rate=>'<tr><td>'+escapeHtml(profileMap[rate.user_id]||"Team member")+'</td><td>£'+Number(rate.hourly_rate).toFixed(2)+'</td><td>'+new Date(rate.effective_from+"T12:00:00").toLocaleDateString("en-GB")+'</td></tr>').join(""):'<tr><td colspan="3" class="text-center text-secondary py-3">No pay rates configured. Add a rate to estimate labour cost.</td></tr>';
     byId("payRateForm").elements.effective_from.value ||= new Date().toISOString().slice(0,10);
   }
   if(endValue<startValue){
@@ -399,20 +408,20 @@ async function loadDashboard() {
     byId("payrollOvertime").textContent=totalOvertime.toFixed(2);
     byId("payrollCost").textContent=payrollExportRows.some(r=>r.rate===null)?"Rates missing":"£"+totalCost.toFixed(2);
     byId("payrollOpenEntries").textContent=String(periodEntries.filter(e=>!e.clocked_out_at).length);
-    byId("payrollRows").innerHTML=payrollExportRows.length?payrollExportRows.map(r=>'<tr><td class="fw-semibold">'+escapeHtml(r.name)+'</td><td class="text-end">'+r.hours.toFixed(2)+'</td><td class="text-end">'+r.overtime.toFixed(2)+'</td><td class="text-end">'+(r.rate===null?"Not set":"£"+r.rate.toFixed(2))+'</td><td class="text-end fw-semibold">'+(r.cost===null?"—":"£"+r.cost.toFixed(2))+'</td></tr>').join(""):'<tr><td colspan="5" class="text-center text-secondary py-4">No clocking entries in this period.</td></tr>';
+    setHTML("payrollRows",payrollExportRows.length?payrollExportRows.map(r=>'<tr><td class="fw-semibold">'+escapeHtml(r.name)+'</td><td class="text-end">'+r.hours.toFixed(2)+'</td><td class="text-end">'+r.overtime.toFixed(2)+'</td><td class="text-end">'+(r.rate===null?"Not set":"£"+r.rate.toFixed(2))+'</td><td class="text-end fw-semibold">'+(r.cost===null?"—":"£"+r.cost.toFixed(2))+'</td></tr>').join(""):'<tr><td colspan="5" class="text-center text-secondary py-4">No clocking entries in this period.</td></tr>';
   }
   const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   const availabilityRows = availability.data || [];
-  byId("availabilityRows").innerHTML = availabilityRows.length ? availabilityRows.map((entry) => {
+  setHTML("availabilityRows", availabilityRows.length ? availabilityRows.map((entry) => {
     const own = entry.user_id === currentUser.id;
     const manager = ["owner","admin","manager"].includes(activeWorkspace.role);
     return '<tr><td>' + escapeHtml(profileMap[entry.user_id] || "Team member") + '</td><td>' + dayNames[entry.day_of_week] + '</td><td class="text-nowrap">' + escapeHtml(String(entry.starts_at).slice(0,5)) + '–' + escapeHtml(String(entry.ends_at).slice(0,5)) + '</td><td class="text-end">' + (own || manager ? '<button class="btn btn-sm btn-light border text-danger delete-availability" data-id="' + escapeHtml(entry.id) + '">Remove</button>' : '—') + '</td></tr>';
   }).join("") : '<tr><td colspan="4" class="text-center text-secondary py-3">No availability submitted yet.</td></tr>';
   const ownShifts = shiftRows.filter((shift) => shift.staff_user_id === currentUser.id && shift.status === "scheduled");
-  byId("swapShiftSelect").innerHTML = '<option value="">Choose your shift</option>' + ownShifts.map((shift) => '<option value="' + escapeHtml(shift.id) + '">' + new Date(shift.starts_at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) + '</option>').join("");
-  byId("swapTargetSelect").innerHTML = '<option value="">Anyone available</option>' + teamMembersForUI.filter((member) => member.user_id !== currentUser.id).map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
+  setHTML("swapShiftSelect", '<option value="">Choose your shift</option>' + ownShifts.map((shift) => '<option value="' + escapeHtml(shift.id) + '">' + new Date(shift.starts_at).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) + '</option>').join("");
+  setHTML("swapTargetSelect", '<option value="">Anyone available</option>' + teamMembersForUI.filter((member) => member.user_id !== currentUser.id).map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
   const swapRows = swapRequests.data || [];
-  byId("shiftSwapRows").innerHTML = swapRows.length ? swapRows.map((request) => {
+  setHTML("shiftSwapRows", swapRows.length ? swapRows.map((request) => {
     const shift = shiftRows.find((item) => item.id === request.shift_id);
     const requester = profileMap[request.requester_user_id] || "Team member";
     const target = request.target_user_id ? (profileMap[request.target_user_id] || "Team member") : "Open to team";
@@ -426,7 +435,7 @@ async function loadDashboard() {
   }).join("") : '<tr><td colspan="4" class="text-center text-secondary py-3">No shift cover requests yet.</td></tr>';
   const leaveRows = leaveRequests.data || [];
   const canReviewLeave = ["owner","admin","manager"].includes(activeWorkspace.role);
-  byId("leaveRequestRows").innerHTML = leaveRows.length ? leaveRows.map((request) => {
+  setHTML("leaveRequestRows", leaveRows.length ? leaveRows.map((request) => {
     const startDate = new Date(request.starts_on + "T12:00:00");
     const endDate = new Date(request.ends_on + "T12:00:00");
     const actions = canReviewLeave && request.status === "pending"
@@ -434,7 +443,7 @@ async function loadDashboard() {
       : '<span class="small text-secondary">' + (request.reviewed_at ? "Reviewed" : "—") + '</span>';
     return '<tr><td><div class="fw-semibold">' + escapeHtml(profileMap[request.user_id] || "Team member") + '</div><div class="small text-secondary">' + escapeHtml(request.reason || "No reason supplied") + '</div></td><td class="text-nowrap">' + startDate.toLocaleDateString("en-GB") + (request.ends_on !== request.starts_on ? " – " + endDate.toLocaleDateString("en-GB") : "") + '</td><td><span class="status text-capitalize">' + escapeHtml(request.status) + '</span></td><td class="text-end">' + actions + '</td></tr>';
   }).join("") : '<tr><td colspan="4" class="text-center text-secondary py-4">No leave requests yet.</td></tr>';
-  byId("teamRows").innerHTML = teamMembersForUI.length ? teamMembersForUI.map((member) => {
+  setHTML("teamRows", teamMembersForUI.length ? teamMembersForUI.map((member) => {
     const isSelf = member.user_id === currentUser.id;
     const protectedTarget = activeWorkspace.role === "admin" && ["owner","admin"].includes(member.role);
     const canEdit = canManageTeam && !isSelf && !protectedTarget;
@@ -443,22 +452,22 @@ async function loadDashboard() {
     const removeControl = canEdit ? '<button class="btn btn-sm btn-light border text-danger remove-member" data-member-id="' + escapeHtml(member.id) + '" aria-label="Remove team member"><i class="bi bi-person-x"></i></button>' : '<span class="small text-secondary">' + (isSelf ? "You" : "—") + '</span>';
     return '<tr><td><div class="fw-semibold">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</div><div class="small text-secondary">' + escapeHtml(member.user_id.slice(0,8)) + '…</div></td><td>' + roleControl + '</td><td class="text-end">' + removeControl + '</td></tr>';
   }).join("") : '<tr><td colspan="3" class="text-center text-secondary py-4">No team members yet.</td></tr>';
-  byId("accessRequestRows").innerHTML = accessRequestsForUI.length ? accessRequestsForUI.map((request) =>
+  setHTML("accessRequestRows", accessRequestsForUI.length ? accessRequestsForUI.map((request) =>
     '<article class="border rounded-3 p-3"><div class="fw-semibold small">' + escapeHtml(profileMap[request.user_id] || "New team member") + '</div><div class="small text-secondary mt-1">' + escapeHtml(request.message || "No message provided") + '</div><div class="small text-secondary mt-2">' + new Date(request.created_at).toLocaleDateString() + '</div>' + (canManageTeam ? '<div class="d-flex gap-2 mt-3"><button class="btn btn-sm btn-brand approve-access" data-request-id="' + escapeHtml(request.id) + '">Approve as staff</button><button class="btn btn-sm btn-light border reject-access" data-request-id="' + escapeHtml(request.id) + '">Decline</button></div>' : '') + '</article>'
   ).join("") : '<div class="empty border rounded-3"><i class="bi bi-person-check"></i>No pending access requests.</div>';
 
   templatesForStart = templates.data || [];
-  byId("templateRows").innerHTML = templates.data.length ? templates.data.map((template) =>
+  setHTML("templateRows", templates.data.length ? templates.data.map((template) =>
     '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="fw-semibold small">' + escapeHtml(template.name) + '</div><div class="small text-secondary text-capitalize mt-1">' + escapeHtml(template.frequency) + ' · ' + (template.items || []).length + ' tasks</div></div><button class="btn btn-sm btn-light border start-checklist" data-template-id="' + escapeHtml(template.id) + '">Start</button></div>' + (template.description ? '<div class="small text-secondary mt-2">' + escapeHtml(template.description) + '</div>' : '') + '</article>'
   ).join("") : '<div class="empty border rounded-3"><i class="bi bi-check2-square"></i>No templates yet. Create your first shift checklist.</div>';
-  byId("checklistRunRows").innerHTML = checklistRuns.data.length ? checklistRuns.data.map((run) => {
+  setHTML("checklistRunRows", checklistRuns.data.length ? checklistRuns.data.map((run) => {
     const items = Array.isArray(run.items) ? run.items : [];
     const done = items.filter((item) => item.done).length;
     const isComplete = run.status === "completed";
     return '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="fw-semibold small">' + escapeHtml(run.template_name) + '</div><div class="small text-secondary mt-1">' + done + ' of ' + items.length + ' complete · ' + new Date(run.started_at).toLocaleString() + '</div></div><span class="status text-capitalize">' + (isComplete ? 'completed' : 'in progress') + '</span></div>' + (isComplete ? '' : '<div class="d-grid gap-2 mt-3">' + items.map((item,index) => '<label class="d-flex gap-2 align-items-start small"><input class="form-check-input mt-1 checklist-item-toggle" type="checkbox" data-run-id="' + escapeHtml(run.id) + '" data-item-index="' + index + '" ' + (item.done ? 'checked' : '') + '><span>' + escapeHtml(item.label || item.name || 'Checklist item') + '</span></label>').join("") + '</div><button class="btn btn-sm btn-brand mt-3 complete-checklist" data-run-id="' + escapeHtml(run.id) + '" ' + (done !== items.length || !items.length ? 'disabled' : '') + '>Complete checklist</button>') + '</article>';
   }).join("") : '<div class="empty border rounded-3"><i class="bi bi-list-check"></i>No checklists started yet.</div>';
 
-  byId("orderRows").innerHTML = orders.data.length ? orders.data.map((order) => {
+  setHTML("orderRows", orders.data.length ? orders.data.map((order) => {
     const statuses = ["draft","submitted","part_received","cancelled"];
     const linesText = (order.purchase_order_lines || []).map((line) => escapeHtml(line.item_name) + " · " + Number(line.received_quantity || 0).toLocaleString() + "/" + Number(line.quantity).toLocaleString() + " " + escapeHtml(line.unit)).join(" · ");
     const canReceive = isManager && ["submitted","part_received"].includes(order.status);
@@ -468,14 +477,14 @@ async function loadDashboard() {
   stockItemsForOrders = movementStock.data || [];
   renderStockTable(stockItemsForOrders);
   const categories = [...new Set(stockItemsForOrders.map((item) => item.category || "Uncategorised"))].sort();
-  byId("stockCategoryFilter").innerHTML = '<option value="">All categories</option>' + categories.map((category) => '<option value="' + escapeHtml(category) + '">' + escapeHtml(category) + '</option>').join("");
+  setHTML("stockCategoryFilter", '<option value="">All categories</option>' + categories.map((category) => '<option value="' + escapeHtml(category) + '">' + escapeHtml(category) + '</option>').join("");
 
-  byId("handoverRows").innerHTML = handovers.data.length ? handovers.data.map((note) =>
+  setHTML("handoverRows", handovers.data.length ? handovers.data.map((note) =>
     '<article class="py-3 border-bottom"><div class="d-flex justify-content-between gap-2"><div class="fw-semibold small">' + escapeHtml(note.title) + '</div><span class="status">' + escapeHtml(note.priority) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(note.body.length > 130 ? note.body.slice(0,127) + "…" : note.body) + '</div><div class="small text-secondary mt-2">' + new Date(note.created_at).toLocaleString() + '</div></article>'
   ).join("") : '<div class="empty"><i class="bi bi-arrow-left-right"></i>No handover notes yet.</div>';
 
-  byId("movementStockItem").innerHTML = '<option value="">Choose an item…</option>' + movementStock.data.map((item) => '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) + ' · ' + escapeHtml(item.unit) + '</option>').join("");
-  byId("movementRows").innerHTML = movements.data.length ? movements.data.map((movement) => {
+  setHTML("movementStockItem", '<option value="">Choose an item…</option>' + movementStock.data.map((item) => '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) + ' · ' + escapeHtml(item.unit) + '</option>').join("");
+  setHTML("movementRows", movements.data.length ? movements.data.map((movement) => {
     const incoming = ["delivery","transfer_in"].includes(movement.movement_type);
     const direction = incoming ? "+" : "−";
     const label = movement.movement_type.replace("_"," ");
@@ -485,10 +494,10 @@ async function loadDashboard() {
   const complianceRows = complianceChecks.data || [];
   const resultLabels = {pass:"Pass",fail:"Fail",action_required:"Action required",not_applicable:"N/A"};
   const categoryLabels = {food_safety:"Food safety",cellar:"Cellar",fire_safety:"Fire safety",cleaning:"Cleaning",licensing:"Licensing",general:"General"};
-  byId("complianceRows").innerHTML = complianceRows.length ? complianceRows.map((record) => '<tr><td class="text-nowrap">' + new Date(record.checked_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}) + '</td><td><div class="fw-semibold">' + escapeHtml(record.check_name) + '</div><div class="small text-secondary">' + escapeHtml(categoryLabels[record.category] || record.category) + '</div></td><td>' + escapeHtml(record.measured_value || "—") + '</td><td><span class="status ' + (record.result === "fail" || record.result === "action_required" ? "text-danger" : "") + '">' + escapeHtml(resultLabels[record.result] || record.result) + '</span></td><td class="text-nowrap">' + (record.due_at ? new Date(record.due_at + "T12:00:00").toLocaleDateString("en-GB") : "—") + '</td><td class="small text-secondary">' + escapeHtml(record.notes || "—") + '</td></tr>').join("") : '<tr><td colspan="6" class="text-center text-secondary py-4">No compliance records yet. Add your first check above.</td></tr>';
-  byId("maintenanceAssignee").innerHTML = '<option value="">Unassigned</option>' + teamMembersForUI.filter((member) => member.status === "active").map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
+  setHTML("complianceRows", complianceRows.length ? complianceRows.map((record) => '<tr><td class="text-nowrap">' + new Date(record.checked_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}) + '</td><td><div class="fw-semibold">' + escapeHtml(record.check_name) + '</div><div class="small text-secondary">' + escapeHtml(categoryLabels[record.category] || record.category) + '</div></td><td>' + escapeHtml(record.measured_value || "—") + '</td><td><span class="status ' + (record.result === "fail" || record.result === "action_required" ? "text-danger" : "") + '">' + escapeHtml(resultLabels[record.result] || record.result) + '</span></td><td class="text-nowrap">' + (record.due_at ? new Date(record.due_at + "T12:00:00").toLocaleDateString("en-GB") : "—") + '</td><td class="small text-secondary">' + escapeHtml(record.notes || "—") + '</td></tr>').join("") : '<tr><td colspan="6" class="text-center text-secondary py-4">No compliance records yet. Add your first check above.</td></tr>';
+  setHTML("maintenanceAssignee", '<option value="">Unassigned</option>' + teamMembersForUI.filter((member) => member.status === "active").map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
   maintenanceTasksForUI = maintenance.data || [];
-  byId("maintenanceRows").innerHTML = maintenanceTasksForUI.length ? maintenanceTasksForUI.map((task) =>
+  setHTML("maintenanceRows", maintenanceTasksForUI.length ? maintenanceTasksForUI.map((task) =>
     '<div class="col-md-6"><article class="p-3 rounded-3 border h-100"><div class="d-flex justify-content-between align-items-start gap-2"><span class="fw-semibold small">' + escapeHtml(task.title) + '</span><span class="status text-capitalize">' + escapeHtml(task.priority) + '</span></div>' +
     (task.description ? '<p class="small text-secondary mt-2 mb-1">' + escapeHtml(task.description) + '</p>' : '') +
     '<div class="small text-secondary mt-2">' + escapeHtml(task.location || "Venue") + (task.due_at ? ' · Due ' + new Date(task.due_at).toLocaleDateString() : '') + '</div>' +
@@ -902,7 +911,7 @@ byId("orderForm").addEventListener("submit", async (event) => {
       throw lineError;
     }
     bootstrap.Modal.getOrCreateInstance(byId("orderModal")).hide();
-    form.reset(); byId("orderLineRows").innerHTML = "";
+    form.reset(); setHTML("orderLineRows", "";
     showAppMessage("Purchase order " + orderNumber + " saved as a draft.");
     await loadDashboard();
   } catch (error) {
@@ -939,7 +948,7 @@ byId("orderRows").addEventListener("click", async (event) => {
     }
     receivingOrderId = button.dataset.orderId;
     byId("receiveOrderTitle").textContent = "Receive delivery";
-    byId("receiveOrderLines").innerHTML = lines.map((line) => {
+    setHTML("receiveOrderLines", lines.map((line) => {
       const remaining = Math.max(0, Number(line.quantity) - Number(line.received_quantity || 0));
       return '<div class="row align-items-center g-2 border-bottom py-2"><div class="col"><div class="fw-semibold small">' + escapeHtml(line.item_name) + '</div><div class="small text-secondary">' + Number(line.received_quantity || 0).toLocaleString() + ' of ' + Number(line.quantity).toLocaleString() + ' ' + escapeHtml(line.unit) + ' received · ' + remaining.toLocaleString() + ' outstanding</div></div><div class="col-4 col-md-3"><label class="form-label small mb-1">Received now</label><input class="form-control form-control-sm receive-quantity" type="number" min="0" max="' + remaining + '" step="0.001" value="' + remaining + '" data-line-id="' + escapeHtml(line.id) + '" aria-label="Quantity received for ' + escapeHtml(line.item_name) + '"></div></div>';
     }).join("");

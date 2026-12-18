@@ -1,4 +1,4 @@
-# Deploy the static portfolio and BusinessOS management panel to GitHub Pages
+# Deploy the static portfolio and TavernStack management panel to GitHub Pages
 name: Deploy static content to Pages
 
 on:

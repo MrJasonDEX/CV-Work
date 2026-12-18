@@ -81,17 +81,19 @@ SELECT pg_temp.storage_case('owner SELECT companyA/venueA/file.pdf',
  $$SELECT count(*) FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1,true);
 SELECT pg_temp.storage_case('owner UPDATE companyA/venueA/file.pdf',
  $$UPDATE storage.objects SET metadata='{"updated_by":"owner"}'::jsonb WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1);
+SELECT pg_temp.storage_case('owner DELETE cleanup companyA/venueA/file.pdf',
+ $DELETE FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$,1);
 RESET ROLE;
 
 -- Manager A: all three operations succeed on the assigned venue.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims','{"sub":"51000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-SELECT pg_temp.storage_case('manager A INSERT companyA/venueA/manager-a.pdf',
- $$INSERT INTO storage.objects(bucket_id,name) VALUES ('tavernstack-documents','53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/manager-a.pdf')$$,1);
-SELECT pg_temp.storage_case('manager A SELECT companyA/venueA/manager-a.pdf',
- $$SELECT count(*) FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/manager-a.pdf'$$,1,true);
-SELECT pg_temp.storage_case('manager A UPDATE companyA/venueA/manager-a.pdf',
- $$UPDATE storage.objects SET metadata='{"updated_by":"manager-a"}'::jsonb WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/manager-a.pdf'$$,1);
+SELECT pg_temp.storage_case('manager A INSERT companyA/venueA/file.pdf',
+ $$INSERT INTO storage.objects(bucket_id,name) VALUES ('tavernstack-documents','53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf')$$,1);
+SELECT pg_temp.storage_case('manager A SELECT companyA/venueA/file.pdf',
+ $$SELECT count(*) FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1,true);
+SELECT pg_temp.storage_case('manager A UPDATE companyA/venueA/file.pdf',
+ $$UPDATE storage.objects SET metadata='{"updated_by":"manager-a"}'::jsonb WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1);
 RESET ROLE;
 
 -- Manager B is assigned to Venue B only: all access to Venue A is denied.

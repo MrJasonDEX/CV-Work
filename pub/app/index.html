@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#7956d8">
-  <meta name="description" content="BusinessOS pub operations management.">
-  <title>BusinessOS | Management</title>
+  <meta name="theme-color" content="#10100f">
+  <meta name="description" content="TavernStack pub operations management.">
+  <title>TavernStack | Management</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./businessos-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./pubos-icon.svg" type="image/svg+xml">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,15 +44,15 @@
   <div id="app" class="app-shell">
     <div class="app-loading" role="status" aria-live="polite">
       <span class="loading-mark">B</span>
-      <span>Preparing BusinessOS…</span>
+      <span>Preparing TavernStack…</span>
     </div>
   </div>
-  <noscript><p class="noscript-message">BusinessOS requires JavaScript to run.</p></noscript>
+  <noscript><p class="noscript-message">TavernStack requires JavaScript to run.</p></noscript>
   <script>
     (() => {
       const root = document.getElementById("app");
       const showFailure = (heading, detail) => {
-        if (window.__BUSINESSOS_STARTED__) return;
+        if (window.__TAVERNSTACK_STARTED__) return;
         const main = document.createElement("main");
         main.className = "boot-diagnostic";
         const card = document.createElement("section");
@@ -70,17 +70,17 @@
         main.append(card);
         root.replaceChildren(main);
       };
-      window.__BUSINESSOS_SHOW_BOOT_FAILURE__ = detail => showFailure("BusinessOS could not start", detail);
+      window.__TAVERNSTACK_SHOW_BOOT_FAILURE__ = detail => showFailure("TavernStack could not start", detail);
       window.addEventListener("error", event => {
-        if (!window.__BUSINESSOS_STARTED__ && event.target && event.target !== window) {
-          showFailure("A BusinessOS file failed to load", "The browser could not load " + (event.target.src || event.target.href || "one of the app files") + ". This usually indicates a missing file or a cached page.");
-        } else if (!window.__BUSINESSOS_STARTED__ && event.message) {
-          showFailure("BusinessOS hit a JavaScript error", event.message + (event.filename ? " — " + event.filename : "") + (event.lineno ? ":" + event.lineno + ":" + (event.colno || 0) : ""));
+        if (!window.__TAVERNSTACK_STARTED__ && event.target && event.target !== window) {
+          showFailure("A TavernStack file failed to load", "The browser could not load " + (event.target.src || event.target.href || "one of the app files") + ". This usually indicates a missing file or a cached page.");
+        } else if (!window.__TAVERNSTACK_STARTED__ && event.message) {
+          showFailure("TavernStack hit a JavaScript error", event.message + (event.filename ? " — " + event.filename : "") + (event.lineno ? ":" + event.lineno + ":" + (event.colno || 0) : ""));
         }
       }, true);
       window.setTimeout(() => {
-        if (!window.__BUSINESSOS_STARTED__) {
-          showFailure("BusinessOS's app script did not start", "The page arrived, but its JavaScript entry point did not run. This is a file delivery or browser cache problem, not a sign-in problem. Use the direct app address below to compare.");
+        if (!window.__TAVERNSTACK_STARTED__) {
+          showFailure("TavernStack's app script did not start", "The page arrived, but its JavaScript entry point did not run. This is a file delivery or browser cache problem, not a sign-in problem. Use the direct app address below to compare.");
         }
       }, 10000);
     })();

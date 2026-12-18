@@ -1,4 +1,4 @@
-const CACHE_NAME = "pubos-shell-p2-inventory";
+const CACHE_NAME = "tavernstack-shell-pub-v3";
 const APP_ROOT = new URL("./", self.location.href);
 const DEXIE_URL = "https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/dexie.min.js";
 const SUPABASE_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js";
@@ -10,7 +10,7 @@ const CORE_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./pubos-icon.svg",
+  "./tavernstack-icon.svg",
   "../assets/css/auth.css",
   "../assets/css/base.css",
   "../assets/css/components.css",
@@ -66,8 +66,6 @@ const CORE_FILES = [
   "./src/pages/platform/platform-admin-page.js",
   "./src/pages/menu/menu-admin-page.js",
   "./src/pages/dashboard/dashboard.js",
-  "./src/pages/pub-hub/pub-hub-page.js",
-  "./src/pages/pub-inventory/pub-inventory-page.js",
   "./src/pages/intelligence/invoices-waste-page.js",
   "./src/pages/onboarding/onboarding-page.js",
   "./src/pages/recipes/recipes-page.js",

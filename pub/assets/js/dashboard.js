@@ -96,7 +96,7 @@ async function loadDashboard() {
     supa.from("workspace_members").select("id,user_id,role,status,joined_at").eq("workspace_id", wid).order("joined_at"),
     supa.from("access_requests").select("id,user_id,message,created_at").eq("workspace_id", wid).eq("status", "pending").order("created_at"),
     supa.from("stocktakes").select("id,title,items,status,created_at,completed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(6),
-    supa.from("stock_movements").select("movement_type,quantity,unit_cost,stock_item_id,created_at,stock_items(name,category,unit)").eq("workspace_id", wid).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", {ascending:false}).limit(5000)
+    supa.from("stock_movements").select("movement_type,quantity,unit_cost,stock_item_id,created_at,undefined").eq("workspace_id", wid).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", {ascending:false}).limit(5000)
   ]);
   const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements].find((r) => r.error);
   if (firstError) {

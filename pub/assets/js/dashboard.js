@@ -7,6 +7,7 @@ let templatesForStart = [];
 let teamMembersForUI = [];
 let accessRequestsForUI = [];
 let stocktakesForUI = [];
+let stockItemsForOrders = [];
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -84,6 +85,7 @@ async function loadDashboard() {
   byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
   byId("orderCount").textContent = orderCount.count ?? 0;
   stocktakesForUI = stocktakes.data || [];
+  stockItemsForOrders = movementStock.data || [];
   byId("stocktakeRows").innerHTML = stocktakesForUI.length ? stocktakesForUI.map((session) => {
     const items = Array.isArray(session.items) ? session.items : [];
     const complete = session.status === "completed";
@@ -127,9 +129,10 @@ async function loadDashboard() {
   }).join("") : '<div class="empty border rounded-3"><i class="bi bi-list-check"></i>No checklists started yet.</div>';
 
   byId("orderRows").innerHTML = orders.data.length ? orders.data.map((order) => {
-    const statuses = ["draft","submitted","part_received","received","cancelled"];
+    const statuses = ["draft","submitted","part_received","cancelled"];
     const linesText = (order.purchase_order_lines || []).map((line) => escapeHtml(line.item_name) + " × " + Number(line.quantity).toLocaleString() + " " + escapeHtml(line.unit)).join(" · ");
-    return '<tr><td><div class="fw-semibold">' + escapeHtml(order.order_number) + '</div><div class="small text-secondary">' + (order.purchase_order_lines || []).length + ' line(s)</div></td><td>' + escapeHtml(order.supplier_name) + '<div class="small text-secondary text-truncate" style="max-width:260px">' + linesText + '</div></td><td class="text-secondary text-nowrap">' + new Date(order.created_at).toLocaleDateString() + '</td><td class="text-end fw-semibold">£' + Number(order.subtotal).toFixed(2) + '</td><td><select class="form-select form-select-sm order-status" data-order-id="' + escapeHtml(order.id) + '" style="min-width:125px" ' + (!isManager ? "disabled" : "") + '>' + statuses.map((status) => '<option value="' + status + '" ' + (order.status === status ? "selected" : "") + '>' + status.replace("_"," ") + '</option>').join("") + '</select></td></tr>';
+    const canReceive = isManager && ["submitted","part_received"].includes(order.status);
+    return '<tr><td><div class="fw-semibold">' + escapeHtml(order.order_number) + '</div><div class="small text-secondary">' + (order.purchase_order_lines || []).length + ' line(s)</div></td><td>' + escapeHtml(order.supplier_name) + '<div class="small text-secondary text-truncate" style="max-width:260px">' + linesText + '</div></td><td class="text-secondary text-nowrap">' + new Date(order.created_at).toLocaleDateString() + '</td><td class="text-end fw-semibold">£' + Number(order.subtotal).toFixed(2) + '</td><td><div class="d-flex align-items-center gap-2"><select class="form-select form-select-sm order-status" data-order-id="' + escapeHtml(order.id) + '" style="min-width:125px" ' + (!isManager || order.status === "received" || order.status === "cancelled" ? "disabled" : "") + '>' + statuses.map((status) => '<option value="' + status + '" ' + (order.status === status ? "selected" : "") + '>' + status.replace("_"," ") + '</option>').join("") + '</select>' + (order.status === "received" ? '<span class="status">Received</span>' : canReceive ? '<button class="btn btn-sm btn-brand receive-order" data-order-id="' + escapeHtml(order.id) + '">Receive</button>' : '') + '</div></td></tr>';
   }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-receipt"></i>No purchase orders yet. Create your first supplier order.</div></td></tr>';
 
   byId("stockRows").innerHTML = stock.data.length ? stock.data.map((item) => {
@@ -445,7 +448,8 @@ byId("stocktakeRows").addEventListener("click", async (event) => {
 function addOrderLineRow() {
   const row = document.createElement("div");
   row.className = "order-line-row border rounded-3 p-2";
-  row.innerHTML = '<div class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label small mb-1">Item</label><input class="form-control" name="item_name" required maxlength="160" placeholder="e.g. Tennents Lager"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Qty</label><input class="form-control" name="quantity" type="number" min="0.001" step="0.001" required value="1"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit</label><input class="form-control" name="unit" required maxlength="40" value="each"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit £</label><input class="form-control" name="unit_cost" type="number" min="0" step="0.01" value="0"></div><div class="col-md-1 text-end"><button type="button" class="btn btn-light border remove-order-line" aria-label="Remove line"><i class="bi bi-trash"></i></button></div></div>';
+  const itemOptions = '<option value="">Not linked to inventory</option>' + stockItemsForOrders.map((item) => '<option value="' + escapeHtml(item.id) + '" data-name="' + escapeHtml(item.name) + '" data-unit="' + escapeHtml(item.unit) + '">' + escapeHtml(item.name) + '</option>').join("");
+  row.innerHTML = '<div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label small mb-1">Inventory item</label><select class="form-select order-stock-link" name="stock_item_id">' + itemOptions + '</select></div><div class="col-md-4"><label class="form-label small mb-1">Order description</label><input class="form-control" name="item_name" required maxlength="160" placeholder="e.g. Tennents Lager"></div><div class="col-4 col-md-1"><label class="form-label small mb-1">Qty</label><input class="form-control" name="quantity" type="number" min="0.001" step="0.001" required value="1"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit</label><input class="form-control" name="unit" required maxlength="40" value="each"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit £</label><input class="form-control" name="unit_cost" type="number" min="0" step="0.01" value="0"></div><div class="col-md-1 text-end"><button type="button" class="btn btn-light border remove-order-line" aria-label="Remove line"><i class="bi bi-trash"></i></button></div></div>';
   byId("orderLineRows").appendChild(row);
 }
 byId("addOrderLineButton").addEventListener("click", addOrderLineRow);
@@ -461,6 +465,7 @@ byId("orderForm").addEventListener("submit", async (event) => {
   const form = event.currentTarget;
   const button = byId("saveOrderButton");
   const lines = [...byId("orderLineRows").querySelectorAll(".order-line-row")].map((row) => ({
+    stock_item_id: row.querySelector('[name="stock_item_id"]').value || null,
     item_name: row.querySelector('[name="item_name"]').value.trim(),
     quantity: Number(row.querySelector('[name="quantity"]').value),
     unit: row.querySelector('[name="unit"]').value.trim() || "each",
@@ -498,19 +503,38 @@ byId("orderRows").addEventListener("change", async (event) => {
   const select = event.target.closest(".order-status");
   if (!select || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
   select.disabled = true;
-  const status = select.value;
-  const updates = { status };
-  if (status === "submitted") updates.submitted_at = new Date().toISOString();
-  if (status === "received") updates.received_at = new Date().toISOString();
   try {
+    const status = select.value;
+    const updates = { status };
+    if (status === "submitted") updates.submitted_at = new Date().toISOString();
     const { error } = await supa.from("purchase_orders").update(updates).eq("id", select.dataset.orderId).eq("workspace_id", activeWorkspace.workspace_id);
     if (error) throw error;
     showAppMessage("Purchase order status updated.");
-    await loadDashboard();
   } catch (error) {
     showAppMessage(error.message || "Could not update the order status.", true);
-    await loadDashboard();
-  } finally { select.disabled = false; }
+  } finally { await loadDashboard(); }
+});
+byId("orderRows").addEventListener("click", async (event) => {
+  const button = event.target.closest(".receive-order");
+  if (!button || !activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
+  button.disabled = true;
+  try {
+    const { data: lines, error: lineError } = await supa.from("purchase_order_lines").select("id,item_name,quantity,unit,unit_cost,stock_item_id").eq("purchase_order_id", button.dataset.orderId);
+    if (lineError) throw lineError;
+    if (!lines.length || lines.some((line) => !line.stock_item_id)) throw new Error("Link every order line to an inventory item before receiving this order. Edit the draft line links first.");
+    const { error: movementError } = await supa.from("stock_movements").insert(lines.map((line) => ({
+      workspace_id: activeWorkspace.workspace_id, stock_item_id: line.stock_item_id,
+      movement_type: "delivery", quantity: line.quantity, unit_cost: line.unit_cost,
+      reason: "Purchase order delivery received", reference: button.dataset.orderId,
+      created_by: currentUser.id
+    })));
+    if (movementError) throw movementError;
+    const { error: orderError } = await supa.from("purchase_orders").update({status:"received",received_at:new Date().toISOString()}).eq("id",button.dataset.orderId).eq("workspace_id",activeWorkspace.workspace_id);
+    if (orderError) throw orderError;
+    showAppMessage("Delivery received and stock levels updated.");
+  } catch (error) {
+    showAppMessage(error.message || "Could not receive this delivery.", true);
+  } finally { await loadDashboard(); }
 });
 
 byId("maintenanceForm").addEventListener("submit", async (event) => {

@@ -28,3 +28,22 @@ grant select,insert,update on public.staff_time_entry_breaks to authenticated;
 create policy staff_time_breaks_select_participants on public.staff_time_entry_breaks for select to authenticated using(exists(select 1 from public.staff_time_entries e where e.id=time_entry_id and (e.user_id=(select auth.uid()) or private.has_workspace_role(e.workspace_id,array['owner','admin','manager']))));
 create policy staff_time_breaks_insert_own on public.staff_time_entry_breaks for insert to authenticated with check(exists(select 1 from public.staff_time_entries e where e.id=time_entry_id and e.user_id=(select auth.uid()) and e.clocked_out_at is null));
 create policy staff_time_breaks_update_own_or_managers on public.staff_time_entry_breaks for update to authenticated using(exists(select 1 from public.staff_time_entries e where e.id=time_entry_id and (e.user_id=(select auth.uid()) or private.has_workspace_role(e.workspace_id,array['owner','admin','manager'])))) with check(exists(select 1 from public.staff_time_entries e where e.id=time_entry_id and (e.user_id=(select auth.uid()) or private.has_workspace_role(e.workspace_id,array['owner','admin','manager']))));
+create or replace function public.guard_staff_time_entry_updates()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+ if (select auth.uid()) = old.user_id and not private.has_workspace_role(old.workspace_id,array['owner','admin','manager']) then
+  if new.workspace_id <> old.workspace_id or new.user_id <> old.user_id or new.shift_id is distinct from old.shift_id
+   or new.clocked_in_at <> old.clocked_in_at or new.break_minutes <> old.break_minutes
+   or new.notes is distinct from old.notes or new.manager_note is distinct from old.manager_note
+   or new.corrected_by is distinct from old.corrected_by or new.corrected_at is distinct from old.corrected_at
+   or new.created_at <> old.created_at then
+   raise exception 'Staff can only clock out and change their break status. Ask a manager to correct a timesheet.';
+  end if;
+  if old.clocked_out_at is not null then raise exception 'A completed time entry cannot be changed by staff.'; end if;
+  if new.clocked_out_at is not null and new.clocked_out_at <= old.clocked_in_at then raise exception 'Clock-out must be after clock-in.'; end if;
+  if new.status not in ('clocked_in','on_break','completed') then raise exception 'Invalid staff time entry status.'; end if;
+ end if;
+ return new;
+end;
+$$;
+create trigger guard_staff_time_entry_updates before update on public.staff_time_entries for each row execute function public.guard_staff_time_entry_updates();

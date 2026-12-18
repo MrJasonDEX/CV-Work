@@ -51,3 +51,29 @@ f("description",industryKey==="mobile_repair"?"Diagnosis / repair notes":"Descri
   content.addEventListener("change",async e=>{try{if(e.target.dataset.job){const id=e.target.dataset.job,status=e.target.value;const r=await client.from("business_jobs").update({status,completed_at:status==="completed"?new Date().toISOString():null}).eq("id",id).eq("company_id",companyId);if(r.error)throw r.error;await client.from("business_job_events").insert({company_id:companyId,job_id:id,actor_id:user.id,event_type:"status_changed",message:"Status changed to "+status});}if(e.target.dataset.task){const status=e.target.value,r=await client.from("business_tasks").update({status,completed_at:status==="done"?new Date().toISOString():null}).eq("id",e.target.dataset.task).eq("company_id",companyId);if(r.error)throw r.error;}await load();}catch(error){err(error.message||"Update failed.");await load();}});
   await load();
 }
+
+export async function renderBusinessOverviewPage(root, client, companyId, company, venue) {
+  root.innerHTML = `
+    <section class="business-overview">
+      <div class="page-heading"><div><span class="section-kicker">BUSINESSOS · OVERVIEW</span><h1>${esc(company?.name||"Your business")}</h1><p class="text-secondary">Your business at a glance. Keep track of customers, active work and team actions.</p></div></div>
+      <div class="row g-3 mt-2">
+        <div class="col-6 col-xl-4"><article class="card h-100"><div class="card-body"><div class="small text-secondary">Active jobs</div><div class="display-6 fw-bold" id="bo-jobs">—</div><a href="#/business-hub" class="small">Open business hub</a></div></article></div>
+        <div class="col-6 col-xl-4"><article class="card h-100"><div class="card-body"><div class="small text-secondary">Open tasks</div><div class="display-6 fw-bold" id="bo-tasks">—</div><a href="#/business-hub" class="small">Manage tasks</a></div></article></div>
+        <div class="col-6 col-xl-4"><article class="card h-100"><div class="card-body"><div class="small text-secondary">Contacts</div><div class="display-6 fw-bold" id="bo-contacts">—</div><a href="#/business-hub" class="small">View contacts</a></div></article></div>
+      </div>
+      <div class="card mt-3"><div class="card-body"><h2 class="h6 fw-bold">Your workspace</h2><p class="text-secondary small mb-2">${esc(venue?.name||"Company-wide workspace")} · ${esc(company?.industry_key||"other").replaceAll("_"," ")}</p><p class="small mb-0">Use the Business hub to manage customer and supplier records, jobs, repairs, service requests and tasks. More industry tools will appear as they are enabled.</p></div></div>
+    </section>`;
+  try {
+    const [jobs,tasks,contacts]=await Promise.all([
+      client.from("business_jobs").select("id",{count:"exact",head:true}).eq("company_id",companyId).not("status","in",'("completed","cancelled")'),
+      client.from("business_tasks").select("id",{count:"exact",head:true}).eq("company_id",companyId).not("status","in",'("done","cancelled")'),
+      client.from("business_contacts").select("id",{count:"exact",head:true}).eq("company_id",companyId).is("archived_at",null)
+    ]);
+    if(jobs.error||tasks.error||contacts.error)throw jobs.error||tasks.error||contacts.error;
+    root.querySelector("#bo-jobs").textContent=jobs.count??0;
+    root.querySelector("#bo-tasks").textContent=tasks.count??0;
+    root.querySelector("#bo-contacts").textContent=contacts.count??0;
+  } catch(error) {
+    const note=document.createElement("p");note.className="text-warning small mt-3";note.textContent=error.message||"Some overview figures could not be loaded.";root.querySelector(".business-overview").append(note);
+  }
+}

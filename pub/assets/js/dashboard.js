@@ -96,7 +96,7 @@ async function loadDashboard() {
     supa.from("workspace_members").select("id,user_id,role,status,joined_at").eq("workspace_id", wid).order("joined_at"),
     supa.from("access_requests").select("id,user_id,message,created_at").eq("workspace_id", wid).eq("status", "pending").order("created_at"),
     supa.from("stocktakes").select("id,title,items,status,created_at,completed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(6),
-    supa.from("stock_movements").select("movement_type,created_at").eq("workspace_id", wid).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).limit(2000)
+    supa.from("stock_movements").select("movement_type,quantity,unit_cost,stock_item_id,created_at,stock_items(name,category,unit)").eq("workspace_id", wid).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", {ascending:false}).limit(5000)
   ]);
   const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements].find((r) => r.error);
   if (firstError) {
@@ -108,9 +108,27 @@ async function loadDashboard() {
   byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
   byId("orderCount").textContent = orderCount.count ?? 0;
   const movementStats = reportMovements.data || [];
-  byId("reportDeliveries").textContent = movementStats.filter((movement) => movement.movement_type === "delivery").length;
-  byId("reportWaste").textContent = movementStats.filter((movement) => movement.movement_type === "waste").length;
-  byId("reportUsage").textContent = movementStats.filter((movement) => ["sale","transfer_out","stocktake_out"].includes(movement.movement_type)).length;
+  const stockRows = movementStock.data || [];
+  const money = (value) => "£" + Number(value || 0).toLocaleString("en-GB", {minimumFractionDigits:2,maximumFractionDigits:2});
+  const movementValue = (movement) => Number(movement.quantity || 0) * Number(movement.unit_cost ?? movement.stock_items?.unit_cost ?? 0);
+  const deliveryRows = movementStats.filter((movement) => movement.movement_type === "delivery");
+  const wasteRows = movementStats.filter((movement) => movement.movement_type === "waste");
+  const usageRows = movementStats.filter((movement) => ["sale","transfer_out","stocktake_out"].includes(movement.movement_type));
+  byId("reportDeliveries").textContent = money(deliveryRows.reduce((sum,movement) => sum + movementValue(movement),0));
+  byId("reportWaste").textContent = money(wasteRows.reduce((sum,movement) => sum + movementValue(movement),0));
+  byId("reportUsage").textContent = money(usageRows.reduce((sum,movement) => sum + movementValue(movement),0));
+  byId("reportStockValue").textContent = money(stockRows.reduce((sum,item) => sum + Number(item.current_quantity || 0) * Number(item.unit_cost || 0),0));
+  byId("reportLowStock").textContent = stockRows.filter((item) => Number(item.current_quantity || 0) <= Number(item.par_level || 0)).length;
+  const wasteByItem = new Map();
+  wasteRows.forEach((movement) => {
+    const key = movement.stock_item_id || movement.stock_items?.name || "Unknown item";
+    const current = wasteByItem.get(key) || {name:movement.stock_items?.name || "Archived item",quantity:0,value:0,unit:movement.stock_items?.unit || ""};
+    current.quantity += Number(movement.quantity || 0);
+    current.value += movementValue(movement);
+    wasteByItem.set(key,current);
+  });
+  const topWaste = [...wasteByItem.values()].sort((a,b) => b.value-a.value).slice(0,5);
+  byId("reportWasteRows").innerHTML = topWaste.length ? topWaste.map((item) => '<tr><td>' + escapeHtml(item.name) + '</td><td class="text-end">' + item.quantity.toLocaleString("en-GB",{maximumFractionDigits:3}) + ' ' + escapeHtml(item.unit) + '</td><td class="text-end fw-semibold">' + money(item.value) + '</td></tr>').join("") : '<tr><td colspan="3" class="text-center text-secondary py-3">No waste recorded in this period.</td></tr>';
 
   stocktakesForUI = stocktakes.data || [];
   stockItemsForOrders = movementStock.data || [];

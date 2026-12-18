@@ -30,6 +30,7 @@ FOR EACH ROW
 EXECUTE FUNCTION private.prevent_venue_company_id_change();
 
 -- Replace legacy workspace-scoped checks with company + venue scoped checks.
+DROP POLICY IF EXISTS tavernstack_documents_select ON storage.objects;
 DROP POLICY IF EXISTS tavernstack_documents_upload ON storage.objects;
 DROP POLICY IF EXISTS tavernstack_documents_update ON storage.objects;
 DROP POLICY IF EXISTS tavernstack_documents_delete ON storage.objects;
@@ -42,6 +43,118 @@ WITH CHECK (
   bucket_id = 'tavernstack-documents'
   AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
   AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND private.has_company_role(
+    ((storage.foldername(name))[1])::uuid,
+    ARRAY['owner','admin','manager']::text[]
+  )
+  AND private.can_access_venue(
+    ((storage.foldername(name))[1])::uuid,
+    ((storage.foldername(name))[2])::uuid
+  )
+);
+
+CREATE POLICY tavernstack_documents_select
+ON storage.objects
+FOR SELECT
+TO authenticated
+USING (
+  bucket_id = 'tavernstack-documents'
+  AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+FOR UPDATE
+TO authenticated
+USING (
+  bucket_id = 'tavernstack-documents'
+  AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND private.has_company_role(
+    ((storage.foldername(name))[1])::uuid,
+    ARRAY['owner','admin','manager']::text[]
+  )
+  AND private.can_access_venue(
+    ((storage.foldername(name))[1])::uuid,
+    ((storage.foldername(name))[2])::uuid
+  )
+)
+WITH CHECK (
+  bucket_id = 'tavernstack-documents'
+  AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND private.has_company_role(
+    ((storage.foldername(name))[1])::uuid,
+    ARRAY['owner','admin','manager']::text[]
+  )
+  AND private.can_access_venue(
+    ((storage.foldername(name))[1])::uuid,
+    ((storage.foldername(name))[2])::uuid
+  )
+);
+
+CREATE POLICY tavernstack_documents_delete
+ON storage.objects
+FOR DELETE
+TO authenticated
+USING (
+  bucket_id = 'tavernstack-documents'
+  AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND private.has_company_role(
+    ((storage.foldername(name))[1])::uuid,
+    ARRAY['owner','admin','manager']::text[]
+  )
+  AND private.can_access_venue(
+    ((storage.foldername(name))[1])::uuid,
+    ((storage.foldername(name))[2])::uuid
+  )
+);
+
+  AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+FOR UPDATE
+TO authenticated
+USING (
+  bucket_id = 'tavernstack-documents'
+  AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND private.has_company_role(
+    ((storage.foldername(name))[1])::uuid,
+    ARRAY['owner','admin','manager']::text[]
+  )
+  AND private.can_access_venue(
+    ((storage.foldername(name))[1])::uuid,
+    ((storage.foldername(name))[2])::uuid
+  )
+)
+WITH CHECK (
+  bucket_id = 'tavernstack-documents'
+  AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND private.has_company_role(
+    ((storage.foldername(name))[1])::uuid,
+    ARRAY['owner','admin','manager']::text[]
+  )
+  AND private.can_access_venue(
+    ((storage.foldername(name))[1])::uuid,
+    ((storage.foldername(name))[2])::uuid
+  )
+);
+
+CREATE POLICY tavernstack_documents_delete
+ON storage.objects
+FOR DELETE
+TO authenticated
+USING (
+  bucket_id = 'tavernstack-documents'
+  AND (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  AND private.has_company_role(
+    ((storage.foldername(name))[1])::uuid,
+    ARRAY['owner','admin','manager']::text[]
+  )
+  AND private.can_access_venue(
+    ((storage.foldername(name))[1])::uuid,
+    ((storage.foldername(name))[2])::uuid
+  )
+);
+
   AND private.has_company_role(
     ((storage.foldername(name))[1])::uuid,
     ARRAY['owner','admin','manager']::text[]

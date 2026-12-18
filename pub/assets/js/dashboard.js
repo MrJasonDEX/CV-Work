@@ -95,7 +95,7 @@ async function loadDashboard() {
     const isSelf = member.user_id === currentUser.id;
     const protectedTarget = activeWorkspace.role === "admin" && ["owner","admin"].includes(member.role);
     const canEdit = canManageTeam && !isSelf && !protectedTarget;
-    const roles = activeWorkspace.role === "owner" ? ["owner","admin","manager","staff"] : ["manager","staff"];
+    const roles = [...new Set([member.role, ...(activeWorkspace.role === "owner" ? ["owner","admin","manager","staff"] : ["manager","staff"])])];
     const roleControl = '<select class="form-select form-select-sm member-role" data-member-id="' + escapeHtml(member.id) + '" ' + (!canEdit ? "disabled" : "") + '>' + roles.map((role) => '<option value="' + role + '" ' + (member.role === role ? "selected" : "") + '>' + role + '</option>').join("") + '</select>';
     const removeControl = canEdit ? '<button class="btn btn-sm btn-light border text-danger remove-member" data-member-id="' + escapeHtml(member.id) + '" aria-label="Remove team member"><i class="bi bi-person-x"></i></button>' : '<span class="small text-secondary">' + (isSelf ? "You" : "—") + '</span>';
     return '<tr><td><div class="fw-semibold">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</div><div class="small text-secondary">' + escapeHtml(member.user_id.slice(0,8)) + '…</div></td><td>' + roleControl + '</td><td class="text-end">' + removeControl + '</td></tr>';

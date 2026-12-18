@@ -33,22 +33,33 @@ function setupPortalNavigation(){
  const content=document.querySelector("#appShell .content");
  if(!content||byId("portalViews"))return;
  const viewDefs={
-  overview:{title:"Overview",subtitle:"A live snapshot of your venue." ,ids:[]},
+  overview:{title:"Overview",subtitle:"A live snapshot of your venue.",ids:[]},
   inventory:{title:"Stock & inventory",subtitle:"Manage stock levels, stocktakes and movements.",ids:["stock","stocktake","movements"]},
-  orders:{title:"Orders",subtitle:"Create and track supplier orders.",ids:["orders"]},
+  orders:{title:"Orders",subtitle:"Create and track venue orders.",ids:["orders"]},
   operations:{title:"Operations",subtitle:"Run shifts, record handovers and keep the venue safe and maintained.",ids:["checklists","handovers","maintenance","compliance"]},
   people:{title:"People & rota",subtitle:"Manage your team, schedules, availability, leave and working hours.",ids:["rota","availability","shift-swaps","leave","timesheets","team"]},
   reports:{title:"Reports",subtitle:"Understand activity and performance across your venue.",ids:["reports"]},
   settings:{title:"Settings",subtitle:"Manage venue and personal workspace settings.",ids:["settings"]}
  };
- const host=document.createElement("div");host.id="portalViews";
+ const originalNodes=[...content.children];
  const welcome=content.querySelector(".welcome");
- const metrics=welcome?.nextElementSibling?.classList.contains("row")?welcome.nextElementSibling:null;
+ const metrics=welcome?.nextElementSibling?.nextElementSibling?.classList.contains("row")?welcome.nextElementSibling.nextElementSibling:null;
  const message=byId("appMessage");
  const views={};
+ const host=document.createElement("div");host.id="portalViews";
+ const makePanel=(section,wide=false)=>{
+  if(!section)return null;
+  const panel=document.createElement("div");
+  panel.className="portal-panel"+(wide?" span-2":"");
+  panel.appendChild(section);
+  return panel;
+ };
  for(const [key,def] of Object.entries(viewDefs)){
-  const view=document.createElement("section");view.className="portal-view"+(key==="overview"?" active":"");view.id="view-"+key;view.dataset.portalView=key;
-  const heading=document.createElement("div");heading.className="portal-view-heading";
+  const view=document.createElement("section");
+  view.className="portal-view"+(key==="overview"?" active":"");
+  view.id="view-"+key;view.dataset.portalView=key;
+  const heading=document.createElement("div");
+  heading.className="portal-view-heading";
   heading.innerHTML='<div><h1>'+def.title+'</h1><p>'+def.subtitle+'</p></div>';
   view.appendChild(heading);
   const grid=document.createElement("div");grid.className="portal-view-grid";view.appendChild(grid);
@@ -57,30 +68,37 @@ function setupPortalNavigation(){
    if(metrics)grid.appendChild(metrics);
   }else{
    for(const id of def.ids){
-    const section=byId(id);if(!section)continue;
-    const panel=document.createElement("div");panel.className="portal-panel"+(["stock","handovers","maintenance","compliance"].includes(id)?"":" span-2");
-    panel.appendChild(section);grid.appendChild(panel);
-    let parent=panel.parentElement;
-    while(parent&&parent!==content&&parent.children.length===0){const next=parent.parentElement;parent.remove();parent=next;}
+    const section=byId(id);
+    if(section)grid.appendChild(makePanel(section, !["stock","handovers","maintenance"].includes(id)));
    }
   }
   views[key]=view;host.appendChild(view);
  }
- if(message)content.insertBefore(message,content.firstChild);
+ // Remove the old dashboard's nested grid wrappers after moving their useful content.
+ originalNodes.forEach(node=>node.remove());
+ if(message)content.appendChild(message);
  content.appendChild(host);
  const show=(key,updateHash=true)=>{
   if(!views[key])key="overview";
   Object.entries(views).forEach(([name,view])=>view.classList.toggle("active",name===key));
-  document.querySelectorAll(".portal-bottom-nav .navitem[data-view]").forEach(link=>link.classList.toggle("active",link.dataset.view===key));
+  document.querySelectorAll(".portal-bottom-nav .navitem[data-view]").forEach(link=>{
+   const active=link.dataset.view===key;
+   link.classList.toggle("active",active);
+   if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+  });
   if(updateHash&&location.hash!=="#view-"+key)history.replaceState(null,"","#view-"+key);
   window.scrollTo({top:0,behavior:"instant"});
  };
- document.querySelectorAll(".portal-bottom-nav .navitem[data-view]").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();show(link.dataset.view);}));
- window.addEventListener("hashchange",()=>{const key=location.hash.replace("#view-","");if(views[key])show(key,false);});
+ document.querySelectorAll(".portal-bottom-nav .navitem[data-view]").forEach(link=>link.addEventListener("click",event=>{
+  event.preventDefault();show(link.dataset.view);
+ }));
+ window.addEventListener("hashchange",()=>{
+  const key=location.hash.replace("#view-","");
+  if(views[key])show(key,false);
+ });
  const initial=location.hash.startsWith("#view-")?location.hash.slice(6):"overview";
  show(initial,false);
 }
-
 async function loadMemberships() {
   const { data, error } = await supa.from("workspace_members")
     .select("workspace_id,role,status,workspaces(id,name,slug)")

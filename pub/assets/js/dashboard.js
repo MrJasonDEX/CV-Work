@@ -28,6 +28,59 @@ function slugify(value) {
 }
 function setLoadingDone() { byId("loading").classList.add("hidden"); }
 
+
+function setupPortalNavigation(){
+ const content=document.querySelector("#appShell .content");
+ if(!content||byId("portalViews"))return;
+ const viewDefs={
+  overview:{title:"Overview",subtitle:"A live snapshot of your venue." ,ids:[]},
+  inventory:{title:"Stock & inventory",subtitle:"Manage stock levels, stocktakes and movements.",ids:["stock","stocktake","movements"]},
+  orders:{title:"Orders",subtitle:"Create and track supplier orders.",ids:["orders"]},
+  operations:{title:"Operations",subtitle:"Run shifts, record handovers and keep the venue safe and maintained.",ids:["checklists","handovers","maintenance","compliance"]},
+  people:{title:"People & rota",subtitle:"Manage your team, schedules, availability, leave and working hours.",ids:["rota","availability","shift-swaps","leave","timesheets","team"]},
+  reports:{title:"Reports",subtitle:"Understand activity and performance across your venue.",ids:["reports"]},
+  settings:{title:"Settings",subtitle:"Manage venue and personal workspace settings.",ids:["settings"]}
+ };
+ const host=document.createElement("div");host.id="portalViews";
+ const welcome=content.querySelector(".welcome");
+ const metrics=welcome?.nextElementSibling?.classList.contains("row")?welcome.nextElementSibling:null;
+ const message=byId("appMessage");
+ const views={};
+ for(const [key,def] of Object.entries(viewDefs)){
+  const view=document.createElement("section");view.className="portal-view"+(key==="overview"?" active":"");view.id="view-"+key;view.dataset.portalView=key;
+  const heading=document.createElement("div");heading.className="portal-view-heading";
+  heading.innerHTML='<div><h1>'+def.title+'</h1><p>'+def.subtitle+'</p></div>';
+  view.appendChild(heading);
+  const grid=document.createElement("div");grid.className="portal-view-grid";view.appendChild(grid);
+  if(key==="overview"){
+   if(welcome)grid.appendChild(welcome);
+   if(metrics)grid.appendChild(metrics);
+  }else{
+   for(const id of def.ids){
+    const section=byId(id);if(!section)continue;
+    const panel=document.createElement("div");panel.className="portal-panel"+(["stock","handovers","maintenance","compliance"].includes(id)?"":" span-2");
+    panel.appendChild(section);grid.appendChild(panel);
+    let parent=panel.parentElement;
+    while(parent&&parent!==content&&parent.children.length===0){const next=parent.parentElement;parent.remove();parent=next;}
+   }
+  }
+  views[key]=view;host.appendChild(view);
+ }
+ if(message)content.insertBefore(message,content.firstChild);
+ content.appendChild(host);
+ const show=(key,updateHash=true)=>{
+  if(!views[key])key="overview";
+  Object.entries(views).forEach(([name,view])=>view.classList.toggle("active",name===key));
+  document.querySelectorAll(".sidebar .navitem[data-view]").forEach(link=>link.classList.toggle("active",link.dataset.view===key));
+  if(updateHash&&location.hash!=="#view-"+key)history.replaceState(null,"","#view-"+key);
+  content.scrollIntoView({block:"start",behavior:"instant"});
+ };
+ document.querySelectorAll(".sidebar .navitem[data-view]").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();show(link.dataset.view);}));
+ window.addEventListener("hashchange",()=>{const key=location.hash.replace("#view-","");if(views[key])show(key,false);});
+ const initial=location.hash.startsWith("#view-")?location.hash.slice(6):"overview";
+ show(initial,false);
+}
+
 async function loadMemberships() {
   const { data, error } = await supa.from("workspace_members")
     .select("workspace_id,role,status,workspaces(id,name,slug)")
@@ -1124,6 +1177,7 @@ byId("signOutButton").addEventListener("click", async () => {
     const { data, error } = await supa.auth.getUser();
     if (error || !data.user) return window.location.replace("../login.html");
     currentUser = data.user;
+    setupPortalNavigation();
     byId("userEmail").textContent = currentUser.email || "";
     byId("avatar").textContent = (currentUser.email || "U").slice(0,1).toUpperCase();
     await loadMemberships();

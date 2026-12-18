@@ -12,6 +12,7 @@ let editingStockItemId = null;
 let maintenanceTasksForUI = [];
 let editingMaintenanceTaskId = null;
 let payrollExportRows = [];
+let rotaWeekOffset = 0;
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -173,7 +174,7 @@ async function loadDashboard() {
     supa.from("stocktakes").select("id,title,items,status,created_at,completed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(6),
     supa.from("stock_movements").select("movement_type,quantity,unit_cost,stock_item_id,created_at,stock_items(name,unit,unit_cost)").eq("workspace_id", wid).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", {ascending:false}).limit(5000),
     supa.from("compliance_checks").select("id,category,check_name,result,measured_value,notes,checked_at,due_at").eq("workspace_id", wid).order("checked_at", {ascending:false}).limit(30),
-    supa.from("staff_shifts").select("id,staff_user_id,starts_at,ends_at,role_label,notes,status").eq("workspace_id", wid).gte("ends_at", new Date(Date.now() - 86400000).toISOString()).order("starts_at").limit(100),
+    supa.from("staff_shifts").select("id,staff_user_id,starts_at,ends_at,role_label,notes,status").eq("workspace_id", wid).order("starts_at").limit(500),
     supa.from("staff_leave_requests").select("id,user_id,starts_on,ends_on,reason,status,created_at,reviewed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(100),
     supa.from("staff_availability").select("id,user_id,day_of_week,starts_at,ends_at").eq("workspace_id",wid).order("day_of_week").order("starts_at"),
     supa.from("staff_shift_swap_requests").select("id,shift_id,requester_user_id,target_user_id,message,status,created_at").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(100),
@@ -236,11 +237,30 @@ async function loadDashboard() {
   const shiftRows = shifts.data || [];
   const shiftStaffOptions = members.data || [];
   byId("shiftStaff").innerHTML = '<option value="">Choose staff member</option>' + shiftStaffOptions.map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
-  byId("shiftRows").innerHTML = shiftRows.length ? shiftRows.map((shift) => {
-    const start = new Date(shift.starts_at), end = new Date(shift.ends_at);
-    const managerCanEdit = ["owner","admin","manager"].includes(activeWorkspace.role);
-    return '<tr><td class="text-nowrap"><div class="fw-semibold">' + start.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}) + '</div><div class="small text-secondary">' + start.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) + '–' + end.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) + '</div></td><td>' + escapeHtml(profileMap[shift.staff_user_id] || "Team member") + '</td><td>' + escapeHtml(shift.role_label || "—") + '</td><td><span class="status text-capitalize">' + escapeHtml(shift.status) + '</span></td><td class="text-end">' + (managerCanEdit ? '<button class="btn btn-sm btn-light border cancel-shift" data-shift-id="' + escapeHtml(shift.id) + '">Cancel</button>' : '—') + '</td></tr>';
-  }).join("") : '<tr><td colspan="5" class="text-center text-secondary py-4">No upcoming shifts scheduled.</td></tr>';
+  const today=new Date();today.setHours(0,0,0,0);
+  const monday=new Date(today);monday.setDate(today.getDate()-((today.getDay()+6)%7)+rotaWeekOffset*7);
+  const weekEnd=new Date(monday);weekEnd.setDate(monday.getDate()+7);
+  const weekEndInclusive=new Date(weekEnd);weekEndInclusive.setDate(weekEnd.getDate()-1);
+  const dateLabel=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  byId("rotaWeekLabel").textContent=dateLabel(monday)+" – "+dateLabel(weekEndInclusive);
+  const weekShifts=shiftRows.filter(s=>{const d=new Date(s.starts_at);return d>=monday&&d<weekEnd;});
+  byId("rotaWeekSummary").textContent=weekShifts.length+" shift"+(weekShifts.length===1?"":"s")+" scheduled this week";
+  if(weekShifts.length){
+    const managerCanEdit=["owner","admin","manager"].includes(activeWorkspace.role);
+    const days=new Map();
+    weekShifts.forEach(s=>{const d=new Date(s.starts_at);d.setHours(0,0,0,0);const key=d.toISOString().slice(0,10);if(!days.has(key))days.set(key,[]);days.get(key).push(s);});
+    byId("shiftRows").innerHTML=[...days.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,items])=>{
+      const day=new Date(key+"T12:00:00");
+      const dayHeader='<tr class="table-light"><th colspan="5" class="py-2">'+day.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+'</th></tr>';
+      const rows=items.sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).map(shift=>{
+        const start=new Date(shift.starts_at),end=new Date(shift.ends_at);
+        return '<tr><td class="text-nowrap"><div class="fw-semibold">'+start.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'–'+end.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'</div></td><td><div class="fw-semibold">'+escapeHtml(profileMap[shift.staff_user_id]||"Team member")+'</div></td><td>'+escapeHtml(shift.role_label||"—")+'</td><td><span class="status text-capitalize">'+escapeHtml(shift.status.replace("_"," "))+'</span></td><td class="text-end">'+(managerCanEdit&&shift.status!=="cancelled"?'<button class="btn btn-sm btn-light border cancel-shift" data-shift-id="'+escapeHtml(shift.id)+'">Cancel</button>':'—')+'</td></tr>';
+      }).join("");
+      return dayHeader+rows;
+    }).join("");
+  }else{
+    byId("shiftRows").innerHTML='<tr><td colspan="5" class="text-center py-5"><div class="fw-semibold mb-1">No shifts this week</div><div class="small text-secondary">Try another week, or add a shift if you manage the rota.</div></td></tr>';
+  }
   const timeRows = timeEntries.data || [];
   const ownOpenEntry = timeRows.find((entry) => entry.user_id === currentUser.id && !entry.clocked_out_at);
   byId("timeClockStatus").textContent = ownOpenEntry ? (ownOpenEntry.status === "on_break" ? "You're on a break" : "You're clocked in") : "Not clocked in";
@@ -1010,6 +1030,10 @@ byId("exportPayrollButton").addEventListener("click",()=>{
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="tavernstack-labour-"+byId("payrollStart").value+"-to-"+byId("payrollEnd").value+".csv";a.click();URL.revokeObjectURL(url);
 });
+["rotaPrevWeek","rotaNextWeek","rotaThisWeek"].forEach(id=>byId(id).addEventListener("click",()=>{
+ if(id==="rotaPrevWeek")rotaWeekOffset--;else if(id==="rotaNextWeek")rotaWeekOffset++;else rotaWeekOffset=0;
+ loadDashboard();
+}));
 byId("shiftForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;

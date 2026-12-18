@@ -12,7 +12,7 @@ function showStartupError(message) {
   main.className = "startup-error";
   const mark = document.createElement("div");
   mark.className = "startup-error__mark";
-  mark.textContent = "T";
+  mark.textContent = "B";
   const heading = document.createElement("h1");
   heading.textContent = "We couldn't load BusinessOS";
   const detail = document.createElement("p");

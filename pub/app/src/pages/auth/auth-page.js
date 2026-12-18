@@ -6,7 +6,7 @@ export function renderAuthPage(container, client, options = {}) {
     <main class="auth-layout">
       <section class="auth-brand">
         <a class="brand-lockup" href="../" aria-label="TavernStack"><span class="brand-symbol">T</span><span><strong>TavernStack</strong><small>PUB MANAGEMENT</small></span></a>
-        <div class="auth-brand__message"><span class="welcome-tag">RUN YOUR BUSINESS WITH CLARITY</span><h1>Everything behind a better pub.</h1><p>Customers, jobs, stock, people and daily operations, brought together in one organised workspace.</p></div>
+        <div class="auth-brand__message"><span class="welcome-tag">RUN YOUR PUB WITH CLARITY</span><h1>Everything behind a better pub.</h1><p>Stock, orders, people, shifts and pub operations, brought together in one organised workspace.</p></div>
         <span class="auth-brand__foot">TAVERNSTACK · PUB OPERATIONS</span>
       </section>
       <section class="auth-panel"><div class="auth-panel__inner">

@@ -1,9 +1,9 @@
 import { renderApp } from "./shell/app-shell.js";
 import { getRuntimeConfig } from "./core/config.js";
 
-window.__BUSINESSOS_STARTED__ = true;
+window.__TAVERNSTACK_STARTED__ = true;
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=businessos-p2").catch(error => console.warn("BusinessOS offline shell registration failed:", error)));
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js?v=pubos-p2").catch(error => console.warn("TavernStack offline shell registration failed:", error)));
 }
 const root = document.querySelector("#app");
 
@@ -14,7 +14,7 @@ function showStartupError(message) {
   mark.className = "startup-error__mark";
   mark.textContent = "B";
   const heading = document.createElement("h1");
-  heading.textContent = "We couldn't load BusinessOS";
+  heading.textContent = "We couldn't load TavernStack";
   const detail = document.createElement("p");
   detail.textContent = message;
   const retry = document.createElement("button");
@@ -34,6 +34,6 @@ try {
   });
   await Promise.race([startup, timeout]);
 } catch (error) {
-  console.error("BusinessOS failed to initialise:", error);
+  console.error("TavernStack failed to initialise:", error);
   showStartupError(error?.message || "An unexpected startup error occurred.");
 }

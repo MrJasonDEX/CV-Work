@@ -901,6 +901,84 @@ byId("orderLineRows").addEventListener("change", (event) => {
   if (option?.dataset.name) row.querySelector('[name="item_name"]').value = option.dataset.name;
   if (option?.dataset.unit) row.querySelector('[name="unit"]').value = option.dataset.unit;
 });
+
+// Product Catalogue Importer — CSV preview, duplicate detection and explicit approval.
+let catalogueImportRows = [];
+function parseCatalogueCsv(text) {
+  const rows=[]; let row=[],field="",quoted=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(ch==='"'&&quoted&&text[i+1]==='"'){field+='"';i++;}
+    else if(ch==='"') quoted=!quoted;
+    else if(ch===","&&!quoted){row.push(field.trim());field="";}
+    else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&text[i+1]==="\\n")i++;row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);row=[];field="";}
+    else field+=ch;
+  }
+  row.push(field.trim()); if(row.some(v=>v!==""))rows.push(row);
+  return rows;
+}
+function prepareCatalogue(text) {
+  const raw=parseCatalogueCsv(text);
+  if(!raw.length) throw new Error("The catalogue is empty.");
+  const header=raw[0].map(v=>v.toLowerCase().replace(/[^a-z0-9]+/g,""));
+  const hasHeader=header.some(v=>["name","item","product","productname"].includes(v));
+  const columns=hasHeader?header:null;
+  const data=hasHeader?raw.slice(1):raw;
+  const field=(row,names,index, fallback="")=>{const pos=columns?columns.findIndex(v=>names.includes(v)):index;return pos>=0?(row[pos]??fallback).trim():fallback;};
+  const seen=new Set();
+  catalogueImportRows=data.map((row)=>{
+    const name=field(row,["name","item","product","productname"],0);
+    const category=field(row,["category","group","department"],1,"Uncategorised")||"Uncategorised";
+    const unit=field(row,["unit","uom","pack"],2,"each")||"each";
+    const par=Number(field(row,["parlevel","par","targetstock","target"],3,"0")||0);
+    const cost=Number(field(row,["unitcost","cost","price","unitprice"],4,"0")||0);
+    if(!name||!Number.isFinite(par)||par<0||!Number.isFinite(cost)||cost<0) throw new Error("Check product names, par levels and costs. Par and cost must be zero or greater.");
+    const key=normaliseStockName(name);
+    const duplicate=seen.has(key); seen.add(key);
+    const exists=stockItemsForOrders.some(item=>normaliseStockName(item.name)===key);
+    return {name,category,unit,par_level:par,unit_cost:cost,exists,duplicate};
+  });
+  if(!catalogueImportRows.length) throw new Error("No product rows found below the header.");
+}
+function renderCatalogueReview() {
+  byId("catalogueRows").innerHTML=catalogueImportRows.map((row,index)=>'<tr><td class="fw-semibold">'+escapeHtml(row.name)+'</td><td>'+escapeHtml(row.category)+'</td><td>'+escapeHtml(row.unit)+'</td><td class="text-end">'+row.par_level+'</td><td class="text-end">'+money(row.unit_cost)+'</td><td>'+(row.duplicate?'<span class="status">Duplicate line</span>':row.exists?'<span class="status">Already in stock</span>':'<span class="status">New item</span>')+'</td></tr>').join("");
+  const addable=catalogueImportRows.filter(row=>!row.exists&&!row.duplicate).length;
+  byId("catalogueCount").textContent=addable+" new · "+(catalogueImportRows.length-addable)+" skipped";
+  byId("catalogueReview").classList.toggle("hidden",!catalogueImportRows.length);
+  byId("saveCatalogue").disabled=addable===0;
+}
+byId("catalogueFile").addEventListener("change",async event=>{
+  const file=event.target.files?.[0]; if(!file)return;
+  if(file.size>2*1024*1024){byId("catalogueStatus").textContent="CSV must be 2 MB or smaller.";event.target.value="";return;}
+  try{byId("catalogueInput").value=await file.text();byId("catalogueStatus").textContent=file.name+" loaded. Preview before importing.";}
+  catch(error){byId("catalogueStatus").textContent="Could not read this file.";}
+});
+byId("processCatalogue").addEventListener("click",()=>{
+  if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role))return;
+  try{prepareCatalogue(byId("catalogueInput").value);renderCatalogueReview();byId("catalogueStatus").textContent="Review the new products before saving.";}
+  catch(error){catalogueImportRows=[];renderCatalogueReview();byId("catalogueStatus").textContent=error.message;}
+});
+byId("saveCatalogue").addEventListener("click",async()=>{
+  if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role))return;
+  const rows=catalogueImportRows.filter(row=>!row.exists&&!row.duplicate);
+  if(!rows.length)return;
+  if(!window.confirm("Add "+rows.length+" new product(s) to this venue's inventory? Opening stock will remain zero."))return;
+  const button=byId("saveCatalogue");button.disabled=true;let saved=0;
+  try{
+    for(const row of rows){
+      const {data,error}=await supa.from("stock_items").insert({
+        workspace_id:activeWorkspace.workspace_id,name:row.name,category:row.category,unit:row.unit,
+        par_level:row.par_level,unit_cost:row.unit_cost,current_quantity:0,created_by:currentUser.id
+      }).select("id,name,category,unit,current_quantity,par_level,unit_cost,barcode,notes").single();
+      if(error)throw error;
+      stockItemsForOrders.push(data);saved++;
+    }
+    catalogueImportRows=[];byId("catalogueInput").value="";byId("catalogueFile").value="";renderCatalogueReview();
+    byId("catalogueStatus").textContent=saved+" new product(s) added. Opening stock is zero.";
+    showAppMessage(saved+" catalogue item(s) added to inventory.");await loadDashboard();
+  }catch(error){showAppMessage(saved+" product(s) added before an error: "+(error.message||"Catalogue import failed."),true);await loadDashboard();}
+  finally{button.disabled=false;}
+});
 byId("suggestRestockButton").addEventListener("click", () => {
   if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
   const suggestions = stockItemsForOrders.filter(item => Number(item.par_level || 0) > Number(item.current_quantity || 0))

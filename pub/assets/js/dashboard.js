@@ -67,7 +67,7 @@ async function loadDashboard() {
     supa.from("stock_items").select("id,name,category,current_quantity,par_level,unit,unit_cost,barcode,notes").eq("workspace_id", wid).eq("is_active", true).order("name").limit(8),
     supa.from("handover_notes").select("id,title,body,priority,status,created_at").eq("workspace_id", wid).in("status", ["open","in_progress"]).order("created_at", {ascending:false}).limit(5),
     supa.from("maintenance_tasks").select("id,title,description,location,priority,status,due_at,assigned_to,created_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(10),
-    supa.from("stock_items").select("id,name,unit").eq("workspace_id", wid).eq("is_active", true).order("name"),
+    supa.from("stock_items").select("id,name,category,current_quantity,par_level,unit,unit_cost,barcode,notes").eq("workspace_id", wid).eq("is_active", true).order("name"),
     supa.from("stock_movements").select("id,movement_type,quantity,reason,reference,created_at,stock_items(name,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(12),
     supa.from("purchase_orders").select("id,order_number,supplier_name,status,subtotal,created_at,purchase_order_lines(item_name,quantity,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(15),
     supa.from("checklist_templates").select("id,name,description,frequency,items").eq("workspace_id", wid).eq("is_active", true).order("name"),

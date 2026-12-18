@@ -248,7 +248,7 @@ async function loadDashboard() {
   if(weekShifts.length){
     const managerCanEdit=["owner","admin","manager"].includes(activeWorkspace.role);
     const days=new Map();
-    weekShifts.forEach(s=>{const d=new Date(s.starts_at);d.setHours(0,0,0,0);const key=d.toISOString().slice(0,10);if(!days.has(key))days.set(key,[]);days.get(key).push(s);});
+    weekShifts.forEach(s=>{const d=new Date(s.starts_at);d.setHours(0,0,0,0);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(!days.has(key))days.set(key,[]);days.get(key).push(s);});
     byId("shiftRows").innerHTML=[...days.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,items])=>{
       const day=new Date(key+"T12:00:00");
       const dayHeader='<tr class="table-light"><th colspan="5" class="py-2">'+day.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+'</th></tr>';

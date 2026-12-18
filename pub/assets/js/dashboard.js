@@ -83,7 +83,7 @@ async function loadDashboard() {
   byId("shiftForm").classList.toggle("hidden", !isManager);
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks, shifts, leaveRequests, availability, swapRequests] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks, shifts, leaveRequests, availability, swapRequests, timeEntries] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
@@ -104,9 +104,10 @@ async function loadDashboard() {
     supa.from("staff_shifts").select("id,staff_user_id,starts_at,ends_at,role_label,notes,status").eq("workspace_id", wid).gte("ends_at", new Date(Date.now() - 86400000).toISOString()).order("starts_at").limit(100),
     supa.from("staff_leave_requests").select("id,user_id,starts_on,ends_on,reason,status,created_at,reviewed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(100),
     supa.from("staff_availability").select("id,user_id,day_of_week,starts_at,ends_at").eq("workspace_id",wid).order("day_of_week").order("starts_at"),
-    supa.from("staff_shift_swap_requests").select("id,shift_id,requester_user_id,target_user_id,message,status,created_at").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(100)
+    supa.from("staff_shift_swap_requests").select("id,shift_id,requester_user_id,target_user_id,message,status,created_at").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(100),
+    supa.from("staff_time_entries").select("id,user_id,shift_id,clocked_in_at,clocked_out_at,status,break_minutes,manager_note,corrected_at,staff_time_entry_breaks(id,started_at,ended_at)").eq("workspace_id",wid).order("clocked_in_at",{ascending:false}).limit(150)
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements,complianceChecks,shifts,leaveRequests,availability,swapRequests].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements,complianceChecks,shifts,leaveRequests,availability,swapRequests,timeEntries].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -148,7 +149,7 @@ async function loadDashboard() {
     return '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2 mb-3"><div><div class="fw-semibold small">' + escapeHtml(session.title) + '</div><div class="small text-secondary mt-1">' + counted + ' / ' + items.length + ' items counted · ' + new Date(session.created_at).toLocaleString() + '</div></div><span class="status text-capitalize">' + escapeHtml(session.status.replace("_"," ")) + '</span></div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Item</th><th class="text-end">Expected</th><th class="text-end">Counted</th></tr></thead><tbody>' + items.map((item,index) => '<tr><td>' + escapeHtml(item.item_name) + '<div class="small text-secondary">' + escapeHtml(item.unit) + '</div></td><td class="text-end text-secondary">' + Number(item.expected_quantity).toLocaleString() + '</td><td class="text-end">' + (complete ? Number(item.counted_quantity).toLocaleString() : session.status === "in_progress" ? '<input class="form-control form-control-sm stocktake-count text-end" type="number" min="0" step="0.001" value="' + (item.counted_quantity ?? '') + '" data-stocktake-id="' + escapeHtml(session.id) + '" data-item-index="' + index + '" aria-label="Count for ' + escapeHtml(item.item_name) + '" style="width:110px;margin-left:auto">' : '—') + '</td></tr>').join("") + '</tbody></table></div>' + (session.status === "in_progress" && canComplete ? '<div class="d-flex justify-content-end mt-3"><button class="btn btn-sm btn-brand complete-stocktake" data-stocktake-id="' + escapeHtml(session.id) + '" ' + (counted !== items.length || !items.length ? 'disabled' : '') + '>Reconcile & complete</button></div>' : '') + '</article>';
   }).join("") : '<div class="empty border rounded-3"><i class="bi bi-clipboard-check"></i>No stocktakes yet. Start a count to reconcile your inventory.</div>';
 
-  const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id), ...maintenance.data.map((task) => task.assigned_to).filter(Boolean), ...shifts.data.map((shift) => shift.staff_user_id), ...leaveRequests.data.map((request) => request.user_id), ...availability.data.map((entry) => entry.user_id), ...swapRequests.data.flatMap((request) => [request.requester_user_id,request.target_user_id]).filter(Boolean)])];
+  const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id), ...maintenance.data.map((task) => task.assigned_to).filter(Boolean), ...shifts.data.map((shift) => shift.staff_user_id), ...leaveRequests.data.map((request) => request.user_id), ...availability.data.map((entry) => entry.user_id), ...swapRequests.data.flatMap((request) => [request.requester_user_id,request.target_user_id]).filter(Boolean), ...timeEntries.data.map((entry) => entry.user_id)])];
   let profileMap = {};
   if (profileIds.length) {
     const { data: profiles, error: profileError } = await supa.from("profiles").select("id,display_name").in("id", profileIds);
@@ -166,6 +167,27 @@ async function loadDashboard() {
     const managerCanEdit = ["owner","admin","manager"].includes(activeWorkspace.role);
     return '<tr><td class="text-nowrap"><div class="fw-semibold">' + start.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}) + '</div><div class="small text-secondary">' + start.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) + '–' + end.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) + '</div></td><td>' + escapeHtml(profileMap[shift.staff_user_id] || "Team member") + '</td><td>' + escapeHtml(shift.role_label || "—") + '</td><td><span class="status text-capitalize">' + escapeHtml(shift.status) + '</span></td><td class="text-end">' + (managerCanEdit ? '<button class="btn btn-sm btn-light border cancel-shift" data-shift-id="' + escapeHtml(shift.id) + '">Cancel</button>' : '—') + '</td></tr>';
   }).join("") : '<tr><td colspan="5" class="text-center text-secondary py-4">No upcoming shifts scheduled.</td></tr>';
+  const timeRows = timeEntries.data || [];
+  const ownOpenEntry = timeRows.find((entry) => entry.user_id === currentUser.id && !entry.clocked_out_at);
+  byId("timeClockStatus").textContent = ownOpenEntry ? (ownOpenEntry.status === "on_break" ? "You're on a break" : "You're clocked in") : "Not clocked in";
+  byId("timeClockDetail").textContent = ownOpenEntry ? "Started " + new Date(ownOpenEntry.clocked_in_at).toLocaleString("en-GB") : "Clock in when you start work.";
+  byId("clockInButton").disabled = Boolean(ownOpenEntry);
+  byId("breakButton").disabled = !ownOpenEntry;
+  byId("clockOutButton").disabled = !ownOpenEntry;
+  byId("breakButton").textContent = ownOpenEntry?.status === "on_break" ? "End break" : "Start break";
+  const managerTime = ["owner","admin","manager"].includes(activeWorkspace.role);
+  const minsForEntry = (entry) => (entry.staff_time_entry_breaks||[]).reduce((sum,br) => {
+    const end=br.ended_at?new Date(br.ended_at).getTime():(entry.status==="on_break"?Date.now():0);
+    return sum+(end>new Date(br.started_at).getTime()?Math.floor((end-new Date(br.started_at).getTime())/60000):0);
+  },Number(entry.break_minutes||0));
+  byId("timeEntryRows").innerHTML = timeRows.length ? timeRows.map((entry) => {
+    const breaks=minsForEntry(entry), end=entry.clocked_out_at?new Date(entry.clocked_out_at).getTime():Date.now();
+    const gross=Math.max(0,end-new Date(entry.clocked_in_at).getTime());
+    const net=Math.max(0,gross-breaks*60000);
+    const hours=(net/3600000).toFixed(2);
+    const editable=managerTime;
+    return '<tr><td class="fw-semibold">' + escapeHtml(profileMap[entry.user_id]||"Team member") + '</td><td class="text-nowrap">' + new Date(entry.clocked_in_at).toLocaleString("en-GB") + '</td><td class="text-nowrap">' + (entry.clocked_out_at?new Date(entry.clocked_out_at).toLocaleString("en-GB"):"—") + '</td><td>' + breaks + ' min</td><td class="fw-semibold">' + hours + '</td><td><span class="status text-capitalize">' + escapeHtml(entry.status.replace("_"," ")) + '</span></td><td>' + (editable ? '<button class="btn btn-sm btn-light border edit-time-entry" data-id="' + escapeHtml(entry.id) + '">Correct</button>' : (entry.manager_note?escapeHtml(entry.manager_note):"—")) + '</td></tr>';
+  }).join("") : '<tr><td colspan="7" class="text-center text-secondary py-3">No time entries recorded yet.</td></tr>';
   const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   const availabilityRows = availability.data || [];
   byId("availabilityRows").innerHTML = availabilityRows.length ? availabilityRows.map((entry) => {
@@ -737,6 +759,61 @@ byId("receiveOrderForm").addEventListener("submit", async (event) => {
   } finally { button.disabled = false; }
 });
 
+
+
+byId("clockInButton").addEventListener("click",async()=>{
+ const button=byId("clockInButton");button.disabled=true;
+ try{
+  const nextShift=(await supa.from("staff_shifts").select("id,starts_at").eq("workspace_id",activeWorkspace.workspace_id).eq("staff_user_id",currentUser.id).eq("status","scheduled").gte("ends_at",new Date().toISOString()).order("starts_at").limit(1)).data?.[0];
+  const {error}=await supa.from("staff_time_entries").insert({workspace_id:activeWorkspace.workspace_id,user_id:currentUser.id,shift_id:nextShift?.id||null});
+  if(error)throw error;showAppMessage("Clocked in. Have a good shift.");await loadDashboard();
+ }catch(error){showAppMessage(error.message||"Could not clock in.",true);button.disabled=false;}
+});
+byId("breakButton").addEventListener("click",async()=>{
+ const entry=(await supa.from("staff_time_entries").select("id,status,staff_time_entry_breaks(id,started_at,ended_at)").eq("workspace_id",activeWorkspace.workspace_id).eq("user_id",currentUser.id).is("clocked_out_at",null).maybeSingle()).data;
+ if(!entry)return;const button=byId("breakButton");button.disabled=true;
+ try{
+  if(entry.status==="on_break"){
+   const openBreak=(entry.staff_time_entry_breaks||[]).find((br)=>!br.ended_at);
+   if(!openBreak)throw new Error("No open break was found.");
+   const {error:breakError}=await supa.from("staff_time_entry_breaks").update({ended_at:new Date().toISOString()}).eq("id",openBreak.id);if(breakError)throw breakError;
+   const {error}=await supa.from("staff_time_entries").update({status:"clocked_in"}).eq("id",entry.id);if(error)throw error;
+   showAppMessage("Break ended. Welcome back.");
+  }else{
+   const {error:breakError}=await supa.from("staff_time_entry_breaks").insert({time_entry_id:entry.id});if(breakError)throw breakError;
+   const {error}=await supa.from("staff_time_entries").update({status:"on_break"}).eq("id",entry.id);if(error)throw error;
+   showAppMessage("Break started.");
+  }
+  await loadDashboard();
+ }catch(error){showAppMessage(error.message||"Could not update break.",true);button.disabled=false;}
+});
+byId("clockOutButton").addEventListener("click",async()=>{
+ const button=byId("clockOutButton");button.disabled=true;
+ try{
+  const {data:entry,error:findError}=await supa.from("staff_time_entries").select("id,status,staff_time_entry_breaks(id,ended_at)").eq("workspace_id",activeWorkspace.workspace_id).eq("user_id",currentUser.id).is("clocked_out_at",null).maybeSingle();
+  if(findError)throw findError;if(!entry)throw new Error("No active time entry was found.");
+  const openBreak=(entry.staff_time_entry_breaks||[]).find((br)=>!br.ended_at);
+  if(openBreak){const {error}=await supa.from("staff_time_entry_breaks").update({ended_at:new Date().toISOString()}).eq("id",openBreak.id);if(error)throw error;}
+  const {error}=await supa.from("staff_time_entries").update({clocked_out_at:new Date().toISOString(),status:"completed"}).eq("id",entry.id);if(error)throw error;
+  showAppMessage("Clocked out. Your hours have been recorded.");await loadDashboard();
+ }catch(error){showAppMessage(error.message||"Could not clock out.",true);button.disabled=false;}
+});
+byId("timeEntryRows").addEventListener("click",async(event)=>{
+ const button=event.target.closest(".edit-time-entry");if(!button)return;
+ const entry=(timeEntries.data||[]).find((item)=>item.id===button.dataset.id);if(!entry)return;
+ const startValue=new Date(entry.clocked_in_at).toISOString().slice(0,16);
+ const endValue=entry.clocked_out_at?new Date(entry.clocked_out_at).toISOString().slice(0,16):"";
+ const start=prompt("Correct clock-in time (YYYY-MM-DDTHH:MM)",startValue);if(start===null)return;
+ const end=prompt("Correct clock-out time (leave blank if still working)",endValue);if(end===null)return;
+ const breakMins=prompt("Total break minutes",String(minsForEntry(entry)));if(breakMins===null)return;
+ const note=prompt("Reason for correction (required)","");if(note===null)return;
+ if(!note.trim()){showAppMessage("A reason is required for timesheet corrections.",true);return;}
+ const startsAt=new Date(start),endsAt=end?new Date(end):null;
+ if(!Number.isFinite(startsAt.getTime())||(endsAt&&(!Number.isFinite(endsAt.getTime())||endsAt<=startsAt))||!Number.isInteger(Number(breakMins))||Number(breakMins)<0){showAppMessage("Check the corrected times and break minutes.",true);return;}
+ button.disabled=true;
+ try{const {error}=await supa.from("staff_time_entries").update({clocked_in_at:startsAt.toISOString(),clocked_out_at:endsAt?.toISOString()||null,break_minutes:Number(breakMins),status:endsAt?"corrected":"clocked_in",manager_note:note.trim(),corrected_by:currentUser.id,corrected_at:new Date().toISOString()}).eq("id",entry.id).eq("workspace_id",activeWorkspace.workspace_id);if(error)throw error;showAppMessage("Timesheet correction saved with an audit note.");await loadDashboard();}
+ catch(error){showAppMessage(error.message||"Could not correct this entry.",true);button.disabled=false;}
+});
 
 byId("availabilityForm").addEventListener("submit", async (event) => {
  event.preventDefault(); const form=event.currentTarget, button=byId("saveAvailabilityButton"); button.disabled=true;

@@ -9,6 +9,8 @@ let accessRequestsForUI = [];
 let stocktakesForUI = [];
 let stockItemsForOrders = [];
 let editingStockItemId = null;
+let maintenanceTasksForUI = [];
+let editingMaintenanceTaskId = null;
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -199,12 +201,13 @@ async function loadDashboard() {
   }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-arrow-down-up"></i>No stock movements recorded yet.</div></td></tr>';
 
   byId("maintenanceAssignee").innerHTML = '<option value="">Unassigned</option>' + teamMembersForUI.filter((member) => member.status === "active").map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
-  byId("maintenanceRows").innerHTML = maintenance.data.length ? maintenance.data.map((task) =>
+  maintenanceTasksForUI = maintenance.data || [];
+  byId("maintenanceRows").innerHTML = maintenanceTasksForUI.length ? maintenanceTasksForUI.map((task) =>
     '<div class="col-md-6"><article class="p-3 rounded-3 border h-100"><div class="d-flex justify-content-between align-items-start gap-2"><span class="fw-semibold small">' + escapeHtml(task.title) + '</span><span class="status text-capitalize">' + escapeHtml(task.priority) + '</span></div>' +
     (task.description ? '<p class="small text-secondary mt-2 mb-1">' + escapeHtml(task.description) + '</p>' : '') +
     '<div class="small text-secondary mt-2">' + escapeHtml(task.location || "Venue") + (task.due_at ? ' · Due ' + new Date(task.due_at).toLocaleDateString() : '') + '</div>' +
     '<div class="small text-secondary mt-1">' + (task.assigned_to ? 'Assigned to ' + escapeHtml(profileMap[task.assigned_to] || "Team member") : 'Unassigned') + '</div>' +
-    '<div class="d-flex align-items-center justify-content-between gap-2 mt-3"><span class="small text-secondary text-capitalize">' + escapeHtml(task.status.replace("_"," ")) + '</span><select class="form-select form-select-sm maintenance-status" data-task-id="' + escapeHtml(task.id) + '" aria-label="Update task status" style="max-width:145px"><option value="open" ' + (task.status === "open" ? "selected" : "") + '>Open</option><option value="in_progress" ' + (task.status === "in_progress" ? "selected" : "") + '>In progress</option><option value="waiting" ' + (task.status === "waiting" ? "selected" : "") + '>Waiting</option><option value="completed" ' + (task.status === "completed" ? "selected" : "") + '>Completed</option><option value="cancelled" ' + (task.status === "cancelled" ? "selected" : "") + '>Cancelled</option></select></div></article></div>'
+    '<div class="d-flex align-items-center justify-content-between gap-2 mt-3"><span class="small text-secondary text-capitalize">' + escapeHtml(task.status.replace("_"," ")) + '</span><div class="d-flex align-items-center gap-2"><button class="btn btn-sm btn-light border edit-maintenance" data-task-id="' + escapeHtml(task.id) + '" aria-label="Edit maintenance task"><i class="bi bi-pencil"></i></button><select class="form-select form-select-sm maintenance-status" data-task-id="' + escapeHtml(task.id) + '" aria-label="Update task status" style="max-width:145px"><option value="open" ' + (task.status === "open" ? "selected" : "") + '>Open</option><option value="in_progress" ' + (task.status === "in_progress" ? "selected" : "") + '>In progress</option><option value="waiting" ' + (task.status === "waiting" ? "selected" : "") + '>Waiting</option><option value="completed" ' + (task.status === "completed" ? "selected" : "") + '>Completed</option><option value="cancelled" ' + (task.status === "cancelled" ? "selected" : "") + '>Cancelled</option></select></div></article></div>'
   ).join("") : '<div class="empty w-100"><i class="bi bi-tools"></i>No maintenance tasks have been logged.</div>';
 }
 
@@ -689,26 +692,42 @@ byId("maintenanceForm").addEventListener("submit", async (event) => {
   const form = event.currentTarget;
   const button = byId("saveMaintenanceButton");
   button.disabled = true;
+  const isEditing = Boolean(editingMaintenanceTaskId);
   try {
     const dueAt = form.elements.due_date.value ? new Date(form.elements.due_date.value + "T12:00:00").toISOString() : null;
-    const { error } = await supa.from("maintenance_tasks").insert({
-      workspace_id: activeWorkspace.workspace_id,
-      title: form.elements.title.value.trim(),
-      description: form.elements.description.value.trim() || null,
-      location: form.elements.location.value.trim() || null,
-      priority: form.elements.priority.value,
-      due_at: dueAt,
-      assigned_to: form.elements.assigned_to.value || null,
-      reported_by: currentUser.id
-    });
-    if (error) throw error;
+    const values = {title:form.elements.title.value.trim(),description:form.elements.description.value.trim() || null,location:form.elements.location.value.trim() || null,priority:form.elements.priority.value,due_at:dueAt,assigned_to:form.elements.assigned_to.value || null};
+    const result = isEditing
+      ? await supa.from("maintenance_tasks").update(values).eq("id",editingMaintenanceTaskId).eq("workspace_id",activeWorkspace.workspace_id)
+      : await supa.from("maintenance_tasks").insert({...values,workspace_id:activeWorkspace.workspace_id,reported_by:currentUser.id});
+    if (result.error) throw result.error;
     bootstrap.Modal.getOrCreateInstance(byId("maintenanceModal")).hide();
     form.reset();
-    showAppMessage("Maintenance task logged.");
+    editingMaintenanceTaskId = null;
+    byId("saveMaintenanceButton").textContent = "Save task";
+    byId("maintenanceModal").querySelector(".modal-title").textContent = "Log maintenance task";
+    showAppMessage(isEditing ? "Maintenance task updated." : "Maintenance task logged.");
     await loadDashboard();
   } catch (error) {
     showAppMessage(error.message || "Could not save the maintenance task.", true);
   } finally { button.disabled = false; }
+});
+
+byId("maintenanceRows").addEventListener("click", (event) => {
+  const button = event.target.closest(".edit-maintenance");
+  if (!button) return;
+  const task = maintenanceTasksForUI.find((item) => item.id === button.dataset.taskId);
+  if (!task) return;
+  editingMaintenanceTaskId = task.id;
+  const form = byId("maintenanceForm");
+  form.elements.title.value = task.title || "";
+  form.elements.description.value = task.description || "";
+  form.elements.location.value = task.location || "";
+  form.elements.priority.value = task.priority || "normal";
+  form.elements.due_date.value = task.due_at ? new Date(task.due_at).toISOString().slice(0,10) : "";
+  form.elements.assigned_to.value = task.assigned_to || "";
+  byId("saveMaintenanceButton").textContent = "Save changes";
+  byId("maintenanceModal").querySelector(".modal-title").textContent = "Edit maintenance task";
+  bootstrap.Modal.getOrCreateInstance(byId("maintenanceModal")).show();
 });
 
 byId("maintenanceRows").addEventListener("change", async (event) => {

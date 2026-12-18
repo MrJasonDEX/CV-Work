@@ -2,8 +2,6 @@ import { renderSidebar } from "./sidebar.js";
 import { renderTopbar } from "./topbar.js";
 import { registerRoute, getRoute } from "../core/router.js";
 import { renderDashboard } from "../pages/dashboard/dashboard.js";
-import { renderBusinessHubPage, renderBusinessOverviewPage } from "../pages/business-hub/business-hub-page.js";
-import { renderBusinessInventoryPage } from "../pages/business-inventory/business-inventory-page.js";
 import { renderStockPage } from "../pages/stock/stock-page.js";
 import { renderRecipesPage } from "../pages/recipes/recipes-page.js";
 import { renderInvoicesWastePage } from "../pages/intelligence/invoices-waste-page.js";
@@ -28,7 +26,6 @@ import { clearOfflineStocktakeData } from "../modules/offline/stocktake-offline.
 
 const nav = [
   { path: "/dashboard", label: "Overview", icon: "bi-grid-1x2" },
-  { path: "/business-hub", label: "Business hub", icon: "bi-briefcase" },
   { path: "/stock", label: "Stock & orders", icon: "bi-box-seam" },
   { path: "/recipes", label: "Menu & costing", icon: "bi-calculator" },
   { path: "/invoices-waste", label: "Invoices & waste", icon: "bi-receipt" },
@@ -119,19 +116,11 @@ export async function renderApp(root, context) {
 
   const { data: platformAdmin, error: platformAdminError } = await client.from("platform_admins").select("user_id").eq("user_id",session.user.id).eq("active",true).maybeSingle();
   if (platformAdminError) throw platformAdminError;
-  const isHospitality = !company?.industry_key || company.industry_key === "hospitality";
-  const visibleNav = isHospitality ? [...nav] : [
-    { path: "/dashboard", label: "Overview", icon: "bi-grid-1x2" },
-    { path: "/business-hub", label: "Business hub", icon: "bi-briefcase" },
-    { path: "/team", label: "People & access", icon: "bi-people" },
-    { path: "/workspace", label: "Company & locations", icon: "bi-buildings" },
-    { path: "/notifications", label: "Notifications", icon: "bi-bell" }
-  ];
+  const visibleNav = [...nav];
   if (platformAdmin) visibleNav.push({ path: "/platform", label: "Platform admin", icon: "bi-shield-lock" });
   if (["owner","admin","manager"].includes(membership.role) && !visibleNav.some(item => item.path === "/workspace")) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
   const pages = [
-    ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: container => isHospitality ? renderDashboard(container, client, membership.company_id, venue, company, membership.role, session.user) : renderBusinessOverviewPage(container, client, membership.company_id, company, venue) }],
-    ["/business-hub", { title: "Business hub", description: "Manage contacts, jobs and tasks across your business.", render: container => renderBusinessHubPage(container, client, membership.company_id, venue, membership.role, session.user, company?.industry_key || "hospitality") }],\n    ["/business-inventory", { title: "Inventory", description: "Manage products, parts and stock movements.", render: container => renderBusinessInventoryPage(container, client, membership.company_id, venue, session.user) }],
+    ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: container => renderDashboard(container, client, membership.company_id, venue, company, membership.role, session.user) }],
     ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderStockPage(container, client, membership.company_id, venue, membership.role) }],
     ["/recipes", { title: "Menu & costing", description: "Recipes, ingredient costs and gross profit.", render: container => renderRecipesPage(container, client, membership.company_id, venue, membership.role) }],
     ["/invoices-waste", { title: "Invoices & waste", description: "Supplier invoice matching and stock wastage.", render: container => renderInvoicesWastePage(container, client, membership.company_id, venue, membership.role) }],
@@ -147,26 +136,25 @@ export async function renderApp(root, context) {
     ["/calendar", { title: "Events & briefings", description: "Plan events, supplier deliveries and public holidays.", render: container => renderCalendarPage(container, client, membership.company_id, venue, session.user) }],
     ["/notifications", { title: "Notifications", description: "Your venue alerts and personal preferences.", render: container => renderNotificationsPage(container, client, membership.company_id, venue, session.user) }],
     ["/menu-admin", { title: "QR menu", description: "Publish your guest-facing menu.", render: container => renderPublicMenuAdminPage(container, client, membership.company_id, venue, session.user, membership.role) }],
-    ["/platform", { title: "Platform admin", description: "Manage BusinessOS companies and access requests.", render: container => {
+    ["/platform", { title: "Platform admin", description: "Manage TavernStack companies and access requests.", render: container => {
       if (!platformAdmin) {
-        container.innerHTML = '<section class="ts-access-denied" role="alert"><h2>Access restricted</h2><p>This area is only available to authorised BusinessOS platform administrators.</p></section>';
+        container.innerHTML = '<section class="ts-access-denied" role="alert"><h2>Access restricted</h2><p>This area is only available to authorised TavernStack platform administrators.</p></section>';
         return;
       }
       renderPlatformAdminPage(container, client, session.user);
     } }]
   ];
-  const sharedPaths = new Set(["/dashboard","/business-hub","/business-inventory","/team","/workspace","/notifications","/platform"]);
-  (isHospitality ? pages : pages.filter(([path]) => sharedPaths.has(path))).forEach(([path, definition]) => registerRoute(path, definition));
+  pages.forEach(([path, definition]) => registerRoute(path, definition));
   let currentPath = location.hash.slice(1) || "/dashboard";
   if (!getRoute(currentPath)) currentPath = "/dashboard";
 
   function mobileTabbar() {
-    const primaryPaths = isHospitality ? ["/dashboard", "/stock", "/recipes", "/rota"] : ["/dashboard", "/business-hub", "/business-inventory"];
+    const primaryPaths = ["/dashboard", "/stock", "/recipes", "/rota"];
     const primary = visibleNav.filter(item => primaryPaths.includes(item.path));
     const secondary = visibleNav.filter(item => !primaryPaths.includes(item.path));
     const moreActive = secondary.some(item => item.path === currentPath);
     return '<nav class="mobile-tabbar" aria-label="Mobile navigation">' +
-      primary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + ({"/dashboard":"Home","/business-hub":"Work","/business-inventory":"Stock","/stock":"Stock","/recipes":"Menu","/rota":"Rota"}[item.path]) + '</span></a>').join("") +
+      primary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + ({"/dashboard":"Home","/stock":"Stock","/recipes":"Menu","/rota":"Rota"}[item.path]) + '</span></a>').join("") +
       '<button class="mobile-more-toggle ' + (moreActive ? 'is-active' : '') + '" id="mobile-more-toggle" type="button" aria-expanded="false" aria-controls="mobile-more-menu"><i class="bi bi-grid"></i><span>More</span></button>' +
       '<div class="mobile-more-menu" id="mobile-more-menu" hidden>' +
       secondary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + item.label + '</span></a>').join("") +
@@ -179,7 +167,7 @@ export async function renderApp(root, context) {
       dialog = document.createElement("dialog");
       dialog.id = "command-palette";
       dialog.className = "command-palette";
-      dialog.innerHTML = '<form method="dialog" class="command-palette__panel"><div class="command-palette__search"><i class="bi bi-search"></i><input id="command-search" type="search" placeholder="Search pages and actions…" autocomplete="off"><kbd>ESC</kbd></div><div id="command-results" class="command-palette__results"></div><p class="command-palette__hint">Navigate BusinessOS · Ctrl K</p></form>';
+      dialog.innerHTML = '<form method="dialog" class="command-palette__panel"><div class="command-palette__search"><i class="bi bi-search"></i><input id="command-search" type="search" placeholder="Search pages and actions…" autocomplete="off"><kbd>ESC</kbd></div><div id="command-results" class="command-palette__results"></div><p class="command-palette__hint">Navigate TavernStack · Ctrl K</p></form>';
       root.append(dialog);
       dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
     }

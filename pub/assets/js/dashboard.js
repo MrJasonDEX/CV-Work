@@ -1642,6 +1642,72 @@ byId("approveStockImport").addEventListener("click", async () => {
   } finally { button.disabled=false; }
 });
 
+
+// Smart Rota Importer — preview, staff matching, conflict checks and manager approval.
+let rotaImportRows=[];
+function prepareRotaImport(text){
+  const raw=parseCatalogueCsv(text);
+  if(!raw.length)throw new Error("The rota file is empty.");
+  const header=raw[0].map(v=>v.toLowerCase().replace(/[^a-z0-9]+/g,""));
+  const hasHeader=header.some(v=>["staff","staffname","team member","teammember","employee","name"].includes(v));
+  const cols=hasHeader?header:null, data=hasHeader?raw.slice(1):raw;
+  const get=(row,names,index)=>{const pos=cols?cols.findIndex(v=>names.includes(v)):index;return pos>=0?(row[pos]||"").trim():"";};
+  const options=[...byId("shiftStaff").options].filter(o=>o.value);
+  rotaImportRows=data.map((row)=>{
+    const staff=get(row,["staff","staffname","teammember","employee","name"],0);
+    const role=get(row,["role","position","job"],1);
+    const starts=get(row,["starts","start","startsat","starttime","from"],2);
+    const ends=get(row,["ends","end","endsat","endtime","to"],3);
+    const notes=get(row,["notes","note","details"],4);
+    const member=options.find(o=>o.textContent.trim().toLowerCase()===staff.toLowerCase());
+    const start=new Date(starts),finish=new Date(ends);
+    if(!staff||!member)throw new Error('Team member "'+staff+'" does not match an active member in this venue.');
+    if(!Number.isFinite(start.getTime())||!Number.isFinite(finish.getTime())||finish<=start)throw new Error("Enter valid start and finish dates for "+staff+". Use ISO dates such as 2026-12-19T17:00.");
+    return {staff_user_id:member.value,staff_name:member.textContent.trim(),role_label:role,starts_at:start.toISOString(),ends_at:finish.toISOString(),notes};
+  });
+  if(!rotaImportRows.length)throw new Error("No shift rows found.");
+  const seen=new Set();
+  for(const row of rotaImportRows){const key=row.staff_user_id+"|"+row.starts_at+"|"+row.ends_at;if(seen.has(key))throw new Error("The CSV contains a duplicate shift for "+row.staff_name+".");seen.add(key);}
+}
+function renderRotaImport(){
+  byId("rotaImportRows").innerHTML=rotaImportRows.map(row=>'<tr><td class="fw-semibold">'+escapeHtml(row.staff_name)+'</td><td>'+escapeHtml(row.role_label||"—")+'</td><td>'+new Date(row.starts_at).toLocaleString("en-GB")+'</td><td>'+new Date(row.ends_at).toLocaleString("en-GB")+'</td></tr>').join("");
+  byId("rotaImportCount").textContent=rotaImportRows.length+" shift(s) ready";
+  byId("rotaImportReview").classList.toggle("hidden",!rotaImportRows.length);
+  byId("publishRotaImport").disabled=!rotaImportRows.length;
+}
+byId("rotaImportFile").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  if(file.size>2*1024*1024){byId("rotaImportStatus").textContent="CSV must be 2 MB or smaller.";event.target.value="";return;}
+  try{byId("rotaImportInput").value=await file.text();byId("rotaImportStatus").textContent=file.name+" loaded. Preview before publishing.";}
+  catch(error){byId("rotaImportStatus").textContent="Could not read this file.";}
+});
+byId("previewRotaImport").addEventListener("click",()=>{
+  if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role))return;
+  try{prepareRotaImport(byId("rotaImportInput").value);renderRotaImport();byId("rotaImportStatus").textContent="Review every shift before publishing.";}
+  catch(error){rotaImportRows=[];renderRotaImport();byId("rotaImportStatus").textContent=error.message;}
+});
+byId("publishRotaImport").addEventListener("click",async()=>{
+  if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role)||!rotaImportRows.length)return;
+  if(!window.confirm("Publish "+rotaImportRows.length+" reviewed shift(s) to the venue rota?"))return;
+  const button=byId("publishRotaImport");button.disabled=true;let saved=0,conflicts=0;
+  try{
+    for(const row of rotaImportRows){
+      const {data:overlap,error:checkError}=await supa.from("staff_shifts").select("id").eq("workspace_id",activeWorkspace.workspace_id).eq("staff_user_id",row.staff_user_id).neq("status","cancelled").lt("starts_at",row.ends_at).gt("ends_at",row.starts_at).limit(1).maybeSingle();
+      if(checkError)throw checkError;
+      if(overlap){conflicts++;continue;}
+      const {error}=await supa.from("staff_shifts").insert({
+        workspace_id:activeWorkspace.workspace_id,staff_user_id:row.staff_user_id,role_label:row.role_label||null,
+        starts_at:row.starts_at,ends_at:row.ends_at,notes:row.notes||null,status:"scheduled",created_by:currentUser.id
+      });
+      if(error)throw error;saved++;
+    }
+    rotaImportRows=[];byId("rotaImportInput").value="";byId("rotaImportFile").value="";renderRotaImport();
+    byId("rotaImportStatus").textContent=saved+" shift(s) published; "+conflicts+" overlapping shift(s) skipped.";
+    showAppMessage(saved+" rota shift(s) published. "+conflicts+" overlapping shift(s) were skipped.",conflicts>0);
+    await loadDashboard();
+  }catch(error){showAppMessage(saved+" shift(s) published before an error: "+(error.message||"Rota import failed."),true);await loadDashboard();}
+  finally{button.disabled=false;}
+});
 byId("signOutButton").addEventListener("click", async () => {
   await supa.auth.signOut();
   window.location.replace("../login.html");

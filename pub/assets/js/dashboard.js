@@ -76,6 +76,33 @@ function setupPortalNavigation(){
     if(section)grid.appendChild(makePanel(section, !["stock","handovers","maintenance"].includes(id)));
    }
   }
+  if(grid.children.length>1){
+   grid.classList.add("is-tabbed");
+   const subnav=document.createElement("div");
+   subnav.className="portal-subnav";
+   subnav.setAttribute("role","tablist");
+   subnav.setAttribute("aria-label",def.title+" sections");
+   const panels=[...grid.children];
+   panels.forEach((panel,index)=>{
+    const section=panel.querySelector("section");
+    const label=section?.querySelector(".section-title")?.textContent?.trim()||"Section "+(index+1);
+    const tabId="tab-"+key+"-"+index,panelId="panel-"+key+"-"+index;
+    panel.classList.add("portal-subview");
+    panel.id=panelId;panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby",tabId);
+    panel.hidden=index!==0;
+    const tab=document.createElement("button");
+    tab.type="button";tab.className="portal-subnav-button"+(index===0?" active":"");
+    tab.id=tabId;tab.dataset.panelIndex=String(index);tab.setAttribute("role","tab");tab.setAttribute("aria-controls",panelId);tab.setAttribute("aria-selected",index===0?"true":"false");
+    tab.textContent=label;
+    tab.addEventListener("click",()=>{
+     panels.forEach((item,itemIndex)=>{item.hidden=itemIndex!==index;});
+     subnav.querySelectorAll('[role="tab"]').forEach((item,itemIndex)=>{const active=itemIndex===index;item.classList.toggle("active",active);item.setAttribute("aria-selected",active?"true":"false");});
+     window.scrollTo({top:0,behavior:"instant"});
+    });
+    subnav.appendChild(tab);
+   });
+   view.insertBefore(subnav,grid);
+  }
   views[key]=view;host.appendChild(view);
  }
  // Remove the old dashboard's nested grid wrappers after moving their useful content.

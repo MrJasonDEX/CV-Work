@@ -80,6 +80,7 @@ async function loadDashboard() {
   byId("roleLabel").textContent = activeWorkspace.role.toUpperCase();
   const isManager = ["owner","admin","manager"].includes(activeWorkspace.role);
   document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"],[data-bs-target="#templateModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
+  byId("shiftForm").classList.toggle("hidden", !isManager);
 
   const wid = activeWorkspace.workspace_id;
   const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks, shifts] = await Promise.all([

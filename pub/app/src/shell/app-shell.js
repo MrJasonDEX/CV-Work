@@ -2,6 +2,7 @@ import { renderSidebar } from "./sidebar.js";
 import { renderTopbar } from "./topbar.js";
 import { registerRoute, getRoute } from "../core/router.js";
 import { renderDashboard } from "../pages/dashboard/dashboard.js";
+import { renderBusinessHubPage } from "../pages/business-hub/business-hub-page.js";
 import { renderStockPage } from "../pages/stock/stock-page.js";
 import { renderRecipesPage } from "../pages/recipes/recipes-page.js";
 import { renderInvoicesWastePage } from "../pages/intelligence/invoices-waste-page.js";
@@ -26,6 +27,7 @@ import { clearOfflineStocktakeData } from "../modules/offline/stocktake-offline.
 
 const nav = [
   { path: "/dashboard", label: "Overview", icon: "bi-grid-1x2" },
+  { path: "/business-hub", label: "Business hub", icon: "bi-briefcase" },
   { path: "/stock", label: "Stock & orders", icon: "bi-box-seam" },
   { path: "/recipes", label: "Menu & costing", icon: "bi-calculator" },
   { path: "/invoices-waste", label: "Invoices & waste", icon: "bi-receipt" },
@@ -121,6 +123,7 @@ export async function renderApp(root, context) {
   if (["owner","admin","manager"].includes(membership.role)) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
   const pages = [
     ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: container => renderDashboard(container, client, membership.company_id, venue, company, membership.role, session.user) }],
+    ["/business-hub", { title: "Business hub", description: "Manage contacts, jobs and tasks across your business.", render: container => renderBusinessHubPage(container, client, membership.company_id, venue, membership.role, session.user) }],
     ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderStockPage(container, client, membership.company_id, venue, membership.role) }],
     ["/recipes", { title: "Menu & costing", description: "Recipes, ingredient costs and gross profit.", render: container => renderRecipesPage(container, client, membership.company_id, venue, membership.role) }],
     ["/invoices-waste", { title: "Invoices & waste", description: "Supplier invoice matching and stock wastage.", render: container => renderInvoicesWastePage(container, client, membership.company_id, venue, membership.role) }],
@@ -149,12 +152,12 @@ export async function renderApp(root, context) {
   if (!getRoute(currentPath)) currentPath = "/dashboard";
 
   function mobileTabbar() {
-    const primaryPaths = ["/dashboard", "/stock", "/recipes", "/rota"];
+    const primaryPaths = ["/dashboard", "/business-hub", "/stock", "/recipes", "/rota"];
     const primary = visibleNav.filter(item => primaryPaths.includes(item.path));
     const secondary = visibleNav.filter(item => !primaryPaths.includes(item.path));
     const moreActive = secondary.some(item => item.path === currentPath);
     return '<nav class="mobile-tabbar" aria-label="Mobile navigation">' +
-      primary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + ({"/dashboard":"Home","/stock":"Stock","/recipes":"Menu","/rota":"Rota"}[item.path]) + '</span></a>').join("") +
+      primary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + ({"/dashboard":"Home","/business-hub":"Work","/stock":"Stock","/recipes":"Menu","/rota":"Rota"}[item.path]) + '</span></a>').join("") +
       '<button class="mobile-more-toggle ' + (moreActive ? 'is-active' : '') + '" id="mobile-more-toggle" type="button" aria-expanded="false" aria-controls="mobile-more-menu"><i class="bi bi-grid"></i><span>More</span></button>' +
       '<div class="mobile-more-menu" id="mobile-more-menu" hidden>' +
       secondary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + item.label + '</span></a>').join("") +

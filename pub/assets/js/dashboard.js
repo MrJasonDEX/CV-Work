@@ -176,7 +176,7 @@ async function loadDashboard() {
   byId("clockOutButton").disabled = !ownOpenEntry;
   byId("breakButton").textContent = ownOpenEntry?.status === "on_break" ? "End break" : "Start break";
   const managerTime = ["owner","admin","manager"].includes(activeWorkspace.role);
-  const minsForEntry = (entry) => (entry.staff_time_entry_breaks||[]).reduce((sum,br) => {
+  const minsForEntry = (entry) => entry.status === "corrected" ? Number(entry.break_minutes||0) : (entry.staff_time_entry_breaks||[]).reduce((sum,br) => {
     const end=br.ended_at?new Date(br.ended_at).getTime():(entry.status==="on_break"?Date.now():0);
     return sum+(end>new Date(br.started_at).getTime()?Math.floor((end-new Date(br.started_at).getTime())/60000):0);
   },Number(entry.break_minutes||0));

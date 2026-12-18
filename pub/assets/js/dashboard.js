@@ -90,7 +90,7 @@ async function loadDashboard() {
     supa.from("maintenance_tasks").select("id,title,description,location,priority,status,due_at,assigned_to,created_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(10),
     supa.from("stock_items").select("id,name,category,current_quantity,par_level,unit,unit_cost,barcode,notes").eq("workspace_id", wid).eq("is_active", true).order("name"),
     supa.from("stock_movements").select("id,movement_type,quantity,reason,reference,created_at,stock_items(name,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(12),
-    supa.from("purchase_orders").select("id,order_number,supplier_name,status,subtotal,created_at,purchase_order_lines(item_name,quantity,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(15),
+    supa.from("purchase_orders").select("id,order_number,supplier_name,status,subtotal,created_at,purchase_order_lines(id,item_name,quantity,received_quantity,unit,stock_item_id,unit_cost)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(15),
     supa.from("checklist_templates").select("id,name,description,frequency,items").eq("workspace_id", wid).eq("is_active", true).order("name"),
     supa.from("checklist_runs").select("id,template_name,items,status,started_at,completed_at").eq("workspace_id", wid).order("started_at", {ascending:false}).limit(8),
     supa.from("workspace_members").select("id,user_id,role,status,joined_at").eq("workspace_id", wid).order("joined_at"),
@@ -158,9 +158,9 @@ async function loadDashboard() {
 
   byId("orderRows").innerHTML = orders.data.length ? orders.data.map((order) => {
     const statuses = ["draft","submitted","part_received","cancelled"];
-    const linesText = (order.purchase_order_lines || []).map((line) => escapeHtml(line.item_name) + " × " + Number(line.quantity).toLocaleString() + " " + escapeHtml(line.unit)).join(" · ");
+    const linesText = (order.purchase_order_lines || []).map((line) => escapeHtml(line.item_name) + " · " + Number(line.received_quantity || 0).toLocaleString() + "/" + Number(line.quantity).toLocaleString() + " " + escapeHtml(line.unit)).join(" · ");
     const canReceive = isManager && ["submitted","part_received"].includes(order.status);
-    return '<tr><td><div class="fw-semibold">' + escapeHtml(order.order_number) + '</div><div class="small text-secondary">' + (order.purchase_order_lines || []).length + ' line(s)</div></td><td>' + escapeHtml(order.supplier_name) + '<div class="small text-secondary text-truncate" style="max-width:260px">' + linesText + '</div></td><td class="text-secondary text-nowrap">' + new Date(order.created_at).toLocaleDateString() + '</td><td class="text-end fw-semibold">£' + Number(order.subtotal).toFixed(2) + '</td><td><div class="d-flex align-items-center gap-2"><select class="form-select form-select-sm order-status" data-order-id="' + escapeHtml(order.id) + '" style="min-width:125px" ' + (!isManager || order.status === "received" || order.status === "cancelled" ? "disabled" : "") + '>' + statuses.map((status) => '<option value="' + status + '" ' + (order.status === status ? "selected" : "") + '>' + status.replace("_"," ") + '</option>').join("") + '</select>' + (order.status === "received" ? '<span class="status">Received</span>' : canReceive ? '<button class="btn btn-sm btn-brand receive-order" data-order-id="' + escapeHtml(order.id) + '">Receive</button>' : '') + '</div></td></tr>';
+    return '<tr><td><div class="fw-semibold">' + escapeHtml(order.order_number) + '</div><div class="small text-secondary">' + (order.purchase_order_lines || []).length + ' line(s)</div></td><td>' + escapeHtml(order.supplier_name) + '<div class="small text-secondary text-truncate" style="max-width:260px">' + linesText + '</div></td><td class="text-secondary text-nowrap">' + new Date(order.created_at).toLocaleDateString() + '</td><td class="text-end fw-semibold">£' + Number(order.subtotal).toFixed(2) + '</td><td><div class="d-flex align-items-center gap-2"><select class="form-select form-select-sm order-status" data-order-id="' + escapeHtml(order.id) + '" style="min-width:125px" ' + (!isManager || order.status === "received" || order.status === "cancelled" ? "disabled" : "") + '>' + statuses.map((status) => '<option value="' + status + '" ' + (order.status === status ? "selected" : "") + '>' + status.replace("_"," ") + '</option>').join("") + '</select>' + (order.status === "received" ? '<span class="status">Received</span>' : canReceive ? '<button class="btn btn-sm btn-brand receive-order" data-order-id="' + escapeHtml(order.id) + '">Receive delivery</button>' : '') + '</div></td></tr>';
   }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-receipt"></i>No purchase orders yet. Create your first supplier order.</div></td></tr>';
 
   stockItemsForOrders = movementStock.data || [];
@@ -617,27 +617,52 @@ byId("orderRows").addEventListener("change", async (event) => {
     showAppMessage(error.message || "Could not update the order status.", true);
   } finally { await loadDashboard(); }
 });
+let receivingOrderId = null;
 byId("orderRows").addEventListener("click", async (event) => {
   const button = event.target.closest(".receive-order");
   if (!button || !activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
   button.disabled = true;
   try {
-    const { data: lines, error: lineError } = await supa.from("purchase_order_lines").select("id,item_name,quantity,unit,unit_cost,stock_item_id").eq("purchase_order_id", button.dataset.orderId);
-    if (lineError) throw lineError;
-    if (!lines.length || lines.some((line) => !line.stock_item_id)) throw new Error("Link every order line to an inventory item before receiving this order. Edit the draft line links first.");
-    const { error: movementError } = await supa.from("stock_movements").insert(lines.map((line) => ({
-      workspace_id: activeWorkspace.workspace_id, stock_item_id: line.stock_item_id,
-      movement_type: "delivery", quantity: line.quantity, unit_cost: line.unit_cost,
-      reason: "Purchase order delivery received", reference: button.dataset.orderId,
-      created_by: currentUser.id
-    })));
-    if (movementError) throw movementError;
-    const { error: orderError } = await supa.from("purchase_orders").update({status:"received",received_at:new Date().toISOString()}).eq("id",button.dataset.orderId).eq("workspace_id",activeWorkspace.workspace_id);
-    if (orderError) throw orderError;
-    showAppMessage("Delivery received and stock levels updated.");
+    const { data: lines, error } = await supa.from("purchase_order_lines")
+      .select("id,item_name,quantity,received_quantity,unit,stock_item_id")
+      .eq("purchase_order_id", button.dataset.orderId);
+    if (error) throw error;
+    if (!lines.length || lines.some((line) => !line.stock_item_id)) {
+      throw new Error("Link every order line to an inventory item before receiving this order.");
+    }
+    receivingOrderId = button.dataset.orderId;
+    byId("receiveOrderTitle").textContent = "Receive delivery";
+    byId("receiveOrderLines").innerHTML = lines.map((line) => {
+      const remaining = Math.max(0, Number(line.quantity) - Number(line.received_quantity || 0));
+      return '<div class="row align-items-center g-2 border-bottom py-2"><div class="col"><div class="fw-semibold small">' + escapeHtml(line.item_name) + '</div><div class="small text-secondary">' + Number(line.received_quantity || 0).toLocaleString() + ' of ' + Number(line.quantity).toLocaleString() + ' ' + escapeHtml(line.unit) + ' received · ' + remaining.toLocaleString() + ' outstanding</div></div><div class="col-4 col-md-3"><label class="form-label small mb-1">Received now</label><input class="form-control form-control-sm receive-quantity" type="number" min="0" max="' + remaining + '" step="0.001" value="' + remaining + '" data-line-id="' + escapeHtml(line.id) + '" aria-label="Quantity received for ' + escapeHtml(line.item_name) + '"></div></div>';
+    }).join("");
+    bootstrap.Modal.getOrCreateInstance(byId("receiveOrderModal")).show();
   } catch (error) {
-    showAppMessage(error.message || "Could not receive this delivery.", true);
-  } finally { await loadDashboard(); }
+    showAppMessage(error.message || "Could not load delivery lines.", true);
+  } finally { button.disabled = false; }
+});
+byId("receiveOrderForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!receivingOrderId || !activeWorkspace) return;
+  const button = byId("confirmReceiveOrder");
+  button.disabled = true;
+  try {
+    const receipts = [...byId("receiveOrderLines").querySelectorAll(".receive-quantity")]
+      .map((input) => ({line_id:input.dataset.lineId,quantity:Number(input.value)}))
+      .filter((entry) => Number.isFinite(entry.quantity) && entry.quantity > 0);
+    if (!receipts.length) throw new Error("Enter at least one quantity received.");
+    const { data, error } = await supa.rpc("receive_purchase_order", {
+      p_order_id: receivingOrderId,
+      p_receipts: receipts
+    });
+    if (error) throw error;
+    bootstrap.Modal.getOrCreateInstance(byId("receiveOrderModal")).hide();
+    receivingOrderId = null;
+    showAppMessage(data.status === "received" ? "Delivery completed. Stock levels and receipt history updated." : "Part delivery recorded. Outstanding quantities remain on the order.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not record this delivery.", true);
+  } finally { button.disabled = false; }
 });
 
 byId("maintenanceForm").addEventListener("submit", async (event) => {

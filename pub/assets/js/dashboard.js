@@ -100,6 +100,7 @@ function setupPortalNavigation(){
   const key=location.hash.replace("#view-","");
   if(views[key])show(key,false);
  });
+ content.querySelectorAll("[data-portal-target]").forEach(button=>button.addEventListener("click",()=>show(button.dataset.portalTarget)));
  const initial=location.hash.startsWith("#view-")?location.hash.slice(6):"overview";
  show(initial,false);
 }
@@ -237,6 +238,11 @@ async function loadDashboard() {
   accessRequestsForUI = requests.data || [];
   const canManageTeam = ["owner","admin"].includes(activeWorkspace.role);
   const shiftRows = shifts.data || [];
+  const upcomingMine=shiftRows.filter(s=>s.staff_user_id===currentUser.id&&["scheduled","confirmed"].includes(s.status)&&new Date(s.starts_at)>=new Date()).sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at))[0];
+  byId("nextShiftSummary").textContent=upcomingMine
+   ? "Your next shift: "+new Date(upcomingMine.starts_at).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+" · "+new Date(upcomingMine.starts_at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+"–"+new Date(upcomingMine.ends_at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+(upcomingMine.role_label?" · "+upcomingMine.role_label:"")
+   : "No upcoming shifts assigned to you.";
+
   const shiftStaffOptions = members.data || [];
   byId("shiftStaff").innerHTML = '<option value="">Choose staff member</option>' + shiftStaffOptions.map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
   const today=new Date();today.setHours(0,0,0,0);

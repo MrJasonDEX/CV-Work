@@ -10,6 +10,7 @@ const CORE_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./businessos-icon.svg",
   "../assets/css/auth.css",
   "../assets/css/base.css",
   "../assets/css/components.css",

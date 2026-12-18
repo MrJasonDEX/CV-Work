@@ -1,4 +1,4 @@
-const CACHE_NAME = "tavernstack-shell-p44-staff-rota-null-guard";
+const CACHE_NAME = "businessos-shell-p1-shared-hub";
 const APP_ROOT = new URL("./", self.location.href);
 const DEXIE_URL = "https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/dexie.min.js";
 const SUPABASE_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js";
@@ -65,6 +65,7 @@ const CORE_FILES = [
   "./src/pages/platform/platform-admin-page.js",
   "./src/pages/menu/menu-admin-page.js",
   "./src/pages/dashboard/dashboard.js",
+  "./src/pages/business-hub/business-hub-page.js",
   "./src/pages/intelligence/invoices-waste-page.js",
   "./src/pages/onboarding/onboarding-page.js",
   "./src/pages/recipes/recipes-page.js",

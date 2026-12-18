@@ -730,6 +730,13 @@ byId("maintenanceRows").addEventListener("click", (event) => {
   bootstrap.Modal.getOrCreateInstance(byId("maintenanceModal")).show();
 });
 
+byId("maintenanceModal").addEventListener("hidden.bs.modal", () => {
+  editingMaintenanceTaskId = null;
+  byId("maintenanceForm").reset();
+  byId("saveMaintenanceButton").textContent = "Save task";
+  byId("maintenanceModal").querySelector(".modal-title").textContent = "Log maintenance task";
+});
+
 byId("maintenanceRows").addEventListener("change", async (event) => {
   const select = event.target.closest(".maintenance-status");
   if (!select) return;

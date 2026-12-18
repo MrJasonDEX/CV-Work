@@ -18,7 +18,7 @@ if (window.tavernstack) {
     }
   });
   window.tavernstack.auth.getSession().then(({ data }) => {
-    if (data.session && (window.location.hash.includes("type=recovery") || recoveryReady)) {
+    if (data.session && (window.location.hash.includes("type=recovery") || new URLSearchParams(window.location.search).has("code") || recoveryReady)) {
       recoveryReady = true;
       notice("Reset link verified. Choose your new password.");
     }

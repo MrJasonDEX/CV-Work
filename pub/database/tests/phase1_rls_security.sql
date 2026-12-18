@@ -212,6 +212,11 @@ begin
  exception when others then
   insert into pg_temp.phase1_results values('manager_a','storage.tavernstack-documents','INSERT','Own venue upload allowed','DENIED:'||sqlstate,false,'documents INSERT policy');
  end;
+ update storage.objects set metadata='{"overwrite":true}'::jsonb
+  where bucket_id='tavernstack-documents'
+   and name='f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/upload.pdf';
+ get diagnostics affected=row_count;
+ insert into pg_temp.phase1_results values('manager_a','storage.tavernstack-documents','UPDATE','Own venue overwrite allowed','rows='||affected::text,affected=1,'documents UPDATE policy');
 
  uid:='f3000000-0000-4000-8000-000000000004';
  perform set_config('request.jwt.claim.sub',uid::text,true);
@@ -229,16 +234,38 @@ begin
   and name='f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/a.pdf';
  get diagnostics affected=row_count;
  insert into pg_temp.phase1_results values('manager_b','storage.tavernstack-documents','UPDATE','Cross-venue overwrite denied','rows='||affected::text,affected=0,'cross-venue update');
- delete from storage.objects where bucket_id='tavernstack-documents'
-  and name='f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/a.pdf';
- get diagnostics affected=row_count;
- insert into pg_temp.phase1_results values('manager_b','storage.tavernstack-documents','DELETE','Cross-venue delete denied','rows='||affected::text,affected=0,'cross-venue delete');
+ -- Storage protects direct SQL DELETE with storage.protect_delete(); test the
+ -- DELETE policy definition here. End-to-end delete requires the Storage API.
+ select count(*) into n from pg_policies
+  where schemaname='storage' and tablename='objects'
+   and policyname='tavernstack_documents_delete' and coalesce(qual,'') ilike '%can_access_venue%';
+ insert into pg_temp.phase1_results values('manager_b','storage.tavernstack-documents','DELETE',
+  'Venue-scoped DELETE policy exists','matching_policies='||n::text,n=1,
+  'policy metadata; Storage API DELETE not executable from SQL Editor');
 
  uid:='f3000000-0000-4000-8000-000000000006';
  perform set_config('request.jwt.claim.sub',uid::text,true);
  select count(*) into n from storage.objects where bucket_id='tavernstack-documents'
   and name like 'f3000000-0000-4000-8000-000000000100/%';
  insert into pg_temp.phase1_results values('other_company_staff','storage.tavernstack-documents','SELECT','Company A hidden','rows='||n::text,n=0,'cross-company storage read');
+ begin
+  insert into storage.objects(bucket_id,name,owner_id,metadata) values('tavernstack-documents',
+   'f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/other-company.pdf',uid::text,'{}');
+  insert into pg_temp.phase1_results values('other_company_staff','storage.tavernstack-documents','INSERT','Cross-company upload denied','INSERTED',false,'cross-company storage write');
+ exception when others then
+  insert into pg_temp.phase1_results values('other_company_staff','storage.tavernstack-documents','INSERT','Cross-company upload denied','DENIED:'||sqlstate,true,'cross-company storage write');
+ end;
+ update storage.objects set metadata='{"other_company":true}'::jsonb
+  where bucket_id='tavernstack-documents'
+   and name='f3000000-0000-4000-8000-000000000100/f3000000-0000-4000-8000-00000000000a/a.pdf';
+ get diagnostics affected=row_count;
+ insert into pg_temp.phase1_results values('other_company_staff','storage.tavernstack-documents','UPDATE','Cross-company overwrite denied','rows='||affected::text,affected=0,'cross-company storage write');
+ select count(*) into n from pg_policies
+  where schemaname='storage' and tablename='objects'
+   and policyname='tavernstack_documents_delete' and coalesce(qual,'') ilike '%can_access_venue%';
+ insert into pg_temp.phase1_results values('other_company_staff','storage.tavernstack-documents','DELETE',
+  'Venue-scoped DELETE policy exists','matching_policies='||n::text,n=1,
+  'policy metadata; Storage API DELETE not executable from SQL Editor');
 end
 $storage_tests$;
 reset role;

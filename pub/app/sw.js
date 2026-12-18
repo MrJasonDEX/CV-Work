@@ -1,4 +1,4 @@
-const CACHE_NAME = "businessos-shell-p2-inventory";
+const CACHE_NAME = "pubos-shell-p2-inventory";
 const APP_ROOT = new URL("./", self.location.href);
 const DEXIE_URL = "https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/dexie.min.js";
 const SUPABASE_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js";
@@ -10,7 +10,7 @@ const CORE_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./businessos-icon.svg",
+  "./pubos-icon.svg",
   "../assets/css/auth.css",
   "../assets/css/base.css",
   "../assets/css/components.css",
@@ -66,8 +66,8 @@ const CORE_FILES = [
   "./src/pages/platform/platform-admin-page.js",
   "./src/pages/menu/menu-admin-page.js",
   "./src/pages/dashboard/dashboard.js",
-  "./src/pages/business-hub/business-hub-page.js",
-  "./src/pages/business-inventory/business-inventory-page.js",
+  "./src/pages/pub-hub/pub-hub-page.js",
+  "./src/pages/pub-inventory/pub-inventory-page.js",
   "./src/pages/intelligence/invoices-waste-page.js",
   "./src/pages/onboarding/onboarding-page.js",
   "./src/pages/recipes/recipes-page.js",
@@ -88,7 +88,7 @@ self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith("tavernstack-shell-") || key.startsWith("businessos-shell-")) && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith("tavernstack-shell-") || key.startsWith("pubos-shell-")) && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", event => {
   const request = event.request;

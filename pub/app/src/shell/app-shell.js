@@ -152,7 +152,7 @@ export async function renderApp(root, context) {
   if (!getRoute(currentPath)) currentPath = "/dashboard";
 
   function mobileTabbar() {
-    const primaryPaths = ["/dashboard", "/business-hub", "/stock", "/recipes", "/rota"];
+    const primaryPaths = ["/dashboard", "/stock", "/recipes", "/rota"];
     const primary = visibleNav.filter(item => primaryPaths.includes(item.path));
     const secondary = visibleNav.filter(item => !primaryPaths.includes(item.path));
     const moreActive = secondary.some(item => item.path === currentPath);

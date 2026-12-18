@@ -115,7 +115,7 @@ function setupPortalNavigation(){
   views[key]=view;host.appendChild(view);
  }
  // Remove the old dashboard's nested grid wrappers after moving their useful content.
- originalNodes.forEach(node=>node.remove());
+ originalNodes.forEach(node=>{if(node.parentNode===content)node.remove();});
  if(message)content.appendChild(message);
  content.appendChild(host);
  const show=(key,updateHash=true)=>{
@@ -153,13 +153,18 @@ async function loadMemberships() {
   byId("workspaceSetup").classList.add("hidden");
   byId("appShell").classList.remove("hidden");
   const select = byId("workspaceSelect");
-  if (select) select.innerHTML = memberships.map((m) => '<option value="' + escapeHtml(m.workspace_id) + '">' + escapeHtml(m.workspaces.name) + '</option>').join("");
-  select.onchange = () => {
-    activeWorkspace = memberships.find((m) => m.workspace_id === select.value);
-    loadDashboard();
-  };
-  activeWorkspace = memberships[0];
-  select.value = activeWorkspace.workspace_id;
+  if (select) {
+    select.innerHTML = memberships.map((m) => '<option value="' + escapeHtml(m.workspace_id) + '">' + escapeHtml(m.workspaces.name) + '</option>').join("");
+    select.onchange = () => {
+      activeWorkspace = memberships.find((m) => m.workspace_id === select.value);
+      loadDashboard();
+    };
+    activeWorkspace = memberships[0];
+    select.value = activeWorkspace.workspace_id;
+  } else {
+    console.error("TavernStack UI is missing #workspaceSelect; using the first available workspace.");
+    activeWorkspace = memberships[0];
+  }
   loadDashboard();
 }
 

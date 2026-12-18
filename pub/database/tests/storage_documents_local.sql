@@ -42,7 +42,7 @@ INSERT INTO public.venue_memberships(company_id,venue_id,user_id) VALUES
  ('53000000-0000-4000-8000-000000000001','54000000-0000-4000-8000-000000000002','51000000-0000-4000-8000-000000000003');
 
 -- A temp assertion helper executes the tested statement as the current role.
-CREATE FUNCTION pg_temp.storage_case(
+CREATE FUNCTION public.storage_case(
   p_label text, p_sql text, p_expected_rows bigint,
   p_is_select boolean DEFAULT false, p_expect_error boolean DEFAULT false
 ) RETURNS void LANGUAGE plpgsql AS $case$
@@ -71,68 +71,69 @@ BEGIN
   END;
 END
 $case$;
+GRANT EXECUTE ON FUNCTION public.storage_case(text,text,bigint,boolean,boolean) TO authenticated, anon;
 
 -- Owner: all three operations succeed on company A / venue A / file.pdf.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims','{"sub":"51000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
-SELECT pg_temp.storage_case('owner INSERT companyA/venueA/file.pdf',
+SELECT public.storage_case('owner INSERT companyA/venueA/file.pdf',
  $$INSERT INTO storage.objects(bucket_id,name) VALUES ('tavernstack-documents','53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf')$$,1);
-SELECT pg_temp.storage_case('owner SELECT companyA/venueA/file.pdf',
+SELECT public.storage_case('owner SELECT companyA/venueA/file.pdf',
  $$SELECT count(*) FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1,true);
-SELECT pg_temp.storage_case('owner UPDATE companyA/venueA/file.pdf',
+SELECT public.storage_case('owner UPDATE companyA/venueA/file.pdf',
  $$UPDATE storage.objects SET metadata='{"updated_by":"owner"}'::jsonb WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1);
-SELECT pg_temp.storage_case('owner DELETE cleanup companyA/venueA/file.pdf',
+SELECT public.storage_case('owner DELETE cleanup companyA/venueA/file.pdf',
  $$DELETE FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1);
 RESET ROLE;
 
 -- Manager A: all three operations succeed on the assigned venue.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims','{"sub":"51000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-SELECT pg_temp.storage_case('manager A INSERT companyA/venueA/file.pdf',
+SELECT public.storage_case('manager A INSERT companyA/venueA/file.pdf',
  $$INSERT INTO storage.objects(bucket_id,name) VALUES ('tavernstack-documents','53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf')$$,1);
-SELECT pg_temp.storage_case('manager A SELECT companyA/venueA/file.pdf',
+SELECT public.storage_case('manager A SELECT companyA/venueA/file.pdf',
  $$SELECT count(*) FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1,true);
-SELECT pg_temp.storage_case('manager A UPDATE companyA/venueA/file.pdf',
+SELECT public.storage_case('manager A UPDATE companyA/venueA/file.pdf',
  $$UPDATE storage.objects SET metadata='{"updated_by":"manager-a"}'::jsonb WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1);
 RESET ROLE;
 
 -- Manager B is assigned to Venue B only: all access to Venue A is denied.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims','{"sub":"51000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
-SELECT pg_temp.storage_case('manager B SELECT denied companyA/venueA/file.pdf',
+SELECT public.storage_case('manager B SELECT denied companyA/venueA/file.pdf',
  $$SELECT count(*) FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,0,true);
-SELECT pg_temp.storage_case('manager B INSERT denied companyA/venueA/*',
+SELECT public.storage_case('manager B INSERT denied companyA/venueA/*',
  $$INSERT INTO storage.objects(bucket_id,name) VALUES ('tavernstack-documents','53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/manager-b-denied.pdf')$$,0,false,true);
-SELECT pg_temp.storage_case('manager B UPDATE denied companyA/venueA/file.pdf',
+SELECT public.storage_case('manager B UPDATE denied companyA/venueA/file.pdf',
  $$UPDATE storage.objects SET metadata='{"attempt":"manager-b"}'::jsonb WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,0);
-SELECT pg_temp.storage_case('manager B DELETE denied companyA/venueA/file.pdf',
+SELECT public.storage_case('manager B DELETE denied companyA/venueA/file.pdf',
  $$DELETE FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,0);
 RESET ROLE;
 
 -- Outsider belongs to Company B: all access under Company A is denied.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims','{"sub":"52000000-0000-4000-8000-000000000004","role":"authenticated"}',true);
-SELECT pg_temp.storage_case('outsider SELECT denied companyA/*',
+SELECT public.storage_case('outsider SELECT denied companyA/*',
  $$SELECT count(*) FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name LIKE '53000000-0000-4000-8000-000000000001/%'$$,0,true);
-SELECT pg_temp.storage_case('outsider INSERT denied companyA/*',
+SELECT public.storage_case('outsider INSERT denied companyA/*',
  $$INSERT INTO storage.objects(bucket_id,name) VALUES ('tavernstack-documents','53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/outsider-denied.pdf')$$,0,false,true);
-SELECT pg_temp.storage_case('outsider UPDATE denied companyA/*',
+SELECT public.storage_case('outsider UPDATE denied companyA/*',
  $$UPDATE storage.objects SET metadata='{"attempt":"outsider"}'::jsonb WHERE bucket_id='tavernstack-documents' AND name LIKE '53000000-0000-4000-8000-000000000001/%'$$,0);
-SELECT pg_temp.storage_case('outsider DELETE denied companyA/*',
+SELECT public.storage_case('outsider DELETE denied companyA/*',
  $$DELETE FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name LIKE '53000000-0000-4000-8000-000000000001/%'$$,0);
 RESET ROLE;
 
 -- Manager A is permitted to delete the file.pdf object in Venue A.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims','{"sub":"51000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-SELECT pg_temp.storage_case('manager A DELETE companyA/venueA/file.pdf',
+SELECT public.storage_case('manager A DELETE companyA/venueA/file.pdf',
  $$DELETE FROM storage.objects WHERE bucket_id='tavernstack-documents' AND name='53000000-0000-4000-8000-000000000001/54000000-0000-4000-8000-000000000001/file.pdf'$$,1);
 RESET ROLE;
 
 -- Anonymous role has no documents SELECT policy.
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims','{"role":"anon"}',true);
-SELECT pg_temp.storage_case('anon SELECT denied tavernstack-documents/*',
+SELECT public.storage_case('anon SELECT denied tavernstack-documents/*',
  $$SELECT count(*) FROM storage.objects WHERE bucket_id='tavernstack-documents'$$,0,true);
 RESET ROLE;
 

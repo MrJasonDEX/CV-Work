@@ -901,6 +901,31 @@ byId("orderLineRows").addEventListener("change", (event) => {
   if (option?.dataset.name) row.querySelector('[name="item_name"]').value = option.dataset.name;
   if (option?.dataset.unit) row.querySelector('[name="unit"]').value = option.dataset.unit;
 });
+byId("suggestRestockButton").addEventListener("click", () => {
+  if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
+  const suggestions = stockItemsForOrders.filter(item => Number(item.par_level || 0) > Number(item.current_quantity || 0))
+    .map(item => ({ item, quantity: Number(item.par_level) - Number(item.current_quantity || 0) }))
+    .filter(row => row.quantity > 0)
+    .sort((a,b) => a.item.category.localeCompare(b.item.category) || a.item.name.localeCompare(b.item.name));
+  if (!suggestions.length) {
+    showAppMessage("Nothing needs replenishing against the par levels. Update par levels in inventory to enable restock suggestions.");
+    return;
+  }
+  byId("orderLineRows").innerHTML = "";
+  suggestions.forEach(({item,quantity}) => {
+    addOrderLineRow();
+    const row = byId("orderLineRows").lastElementChild;
+    row.querySelector('[name="stock_item_id"]').value = item.id;
+    row.querySelector('[name="item_name"]').value = item.name;
+    row.querySelector('[name="quantity"]').value = quantity;
+    row.querySelector('[name="unit"]').value = item.unit || "each";
+    row.querySelector('[name="unit_cost"]').value = Number(item.unit_cost || 0).toFixed(2);
+  });
+  byId("orderForm").elements.supplier_name.value = "";
+  byId("orderForm").elements.notes.value = "Suggested quantities based on current stock versus par levels. Review before sending.";
+  bootstrap.Modal.getOrCreateInstance(byId("orderModal")).show();
+  showAppMessage(suggestions.length + " restock suggestion(s) prepared. Check quantities, prices and supplier before saving.");
+});
 byId("addOrderLineButton").addEventListener("click", addOrderLineRow);
 byId("orderLineRows").addEventListener("click", (event) => {
   const remove = event.target.closest(".remove-order-line");

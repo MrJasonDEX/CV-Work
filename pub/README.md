@@ -1,10 +1,17 @@
 # TavernStack
 
-A modular pub operations platform. The management panel is built first; the public marketing site will be added only after the product and its workflows are established.
+A pub-only operating system for independent UK pubs and multi-venue pub groups.
+
+## Product scope
+
+TavernStack is focused exclusively on pub and hospitality operations within pubs. It is not a generic business-management platform and does not include unrelated industry products.
+
+Core areas include stock control and purchasing, stocktakes, cellar and keg tracking, menu costing, EPOS sales analysis, rotas and people, daily shift operations, compliance, reporting, events and multi-venue management.
 
 ## Structure
 
-- `app/` — authenticated management panel and page composition
+- `index.html` — public TavernStack website and demo request form
+- `app/` — authenticated pub management panel and page composition
 - `assets/` — styles, icons and static assets
 - `database/migrations/` — versioned database changes
 - `supabase/functions/` — server-side Edge Functions
@@ -12,13 +19,16 @@ A modular pub operations platform. The management panel is built first; the publ
 
 ## Development principles
 
-1. Keep pages, domain modules, data access and shared UI separate.
-2. Keep Supabase access behind the data layer; pages must not issue ad-hoc database queries.
+1. Build for real pub workflows, not generic business abstractions.
+2. Keep pages, pub domain modules, data access and shared UI separate.
 3. Enforce permissions in the database and server, not only by hiding interface controls.
-4. Design for multiple companies and venues from the start.
-5. Use accessible, responsive layouts with readable contrast and clear task hierarchy.
-6. Keep the public homepage separate from the signed-in panel.
+4. Support independent venues and multi-pub companies from the start.
+5. Use accessible, responsive layouts with clear task hierarchy and a dark, understated gold-accented interface.
+6. Keep the public website separate from the signed-in management panel.
 
-## Entry point
+## Entry points
 
-Open `app/index.html` through GitHub Pages. No build step is required for the initial vanilla JavaScript module architecture.
+- Public website: `/pub/`
+- Management panel: `/pub/app/`
+
+No build step is required for the vanilla JavaScript module architecture.

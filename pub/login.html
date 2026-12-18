@@ -16,14 +16,11 @@ a{color:inherit;text-decoration:none}.visual{background:#1b172b;color:#fff;posit
 <body>
 <aside class="visual"><a class="brand" href="./"><span class="symbol">T</span><span>TAVERNSTACK</span></a><div class="message"><div class="eyebrow">Your venue. One workspace.</div><h1>Good shifts start with <span>good systems.</span></h1><p>Bring stock, daily tasks, handovers and the jobs behind the bar into one organised place.</p></div><div class="quote">Built around the realities of running a pub.</div></aside>
 <main class="panel"><div class="formbox"><a class="back" href="./">← Back to TavernStack</a><h2>Welcome back</h2><p class="intro">Sign in to access your venue workspace.</p>
-<div class="notice"><strong>Early access setup</strong><br>Account sign-in is being connected. This screen is the front door to the workspace; live account access will be enabled once the secure database connection is configured.</div>
+<div class="notice" id="authMessage" role="status" aria-live="polite">Sign in securely to your TavernStack workspace. Your venue data is separated by workspace permissions.</div>
 <form id="loginForm"><label class="field"><span>Email address</span><input type="email" name="email" autocomplete="username" placeholder="you@yourpub.co.uk" required></label><label class="field"><span>Password</span><div class="password"><input id="password" type="password" name="password" autocomplete="current-password" placeholder="Your password" required><button class="toggle" type="button" id="toggle">Show</button></div></label>
-<div class="row"><label class="remember"><input type="checkbox" name="remember"> Remember me</label><a href="mailto:jasongillam6@gmail.com?subject=TavernStack%20account%20help">Forgot password?</a></div>
-<button class="submit" type="submit" disabled>Sign in · coming soon</button></form>
-<div class="help">Need access? <a href="mailto:jasongillam6@gmail.com?subject=TavernStack%20early%20access">Request early access</a></div><div class="foot">© <span id="year"></span> TavernStack · Secure venue access</div></div></main>
-<script>
-document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('toggle').addEventListener('click',()=>{const p=document.getElementById('password');const show=p.type==='password';p.type=show?'text':'password';document.getElementById('toggle').textContent=show?'Hide':'Show'});
-document.getElementById('loginForm').addEventListener('submit',e=>e.preventDefault());
-</script>
+<div class="row"><label class="remember"><input type="checkbox" name="remember"> Remember me</label><a href="forgot-password.html">Forgot password?</a></div>
+<button class="submit" type="submit" id="submitButton">Sign in</button></form>
+<div class="help">New to TavernStack? <a href="register.html">Create an account</a></div><div class="foot">© <span id="year"></span> TavernStack · Secure venue access</div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script src="assets/js/supabase-client.js"></script><script src="assets/js/client.js"></script><script src="assets/js/login.js"></script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();document.getElementById('toggle').addEventListener('click',()=>{const p=document.getElementById('password');const show=p.type==='password';p.type=show?'text':'password';document.getElementById('toggle').textContent=show?'Hide':'Show'});</script>
 </body></html>

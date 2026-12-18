@@ -259,10 +259,10 @@ async function loadDashboard() {
     weekShifts.forEach(s=>{const d=new Date(s.starts_at);d.setHours(0,0,0,0);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(!days.has(key))days.set(key,[]);days.get(key).push(s);});
     byId("shiftRows").innerHTML=[...days.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,items])=>{
       const day=new Date(key+"T12:00:00");
-      const dayHeader='<tr class="table-light"><th colspan="5" class="py-2">'+day.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+'</th></tr>';
+      const dayHeader='<tr class="table-light rota-day-header"><th colspan="5" class="py-2">'+day.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+'</th></tr>';
       const rows=items.sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).map(shift=>{
         const start=new Date(shift.starts_at),end=new Date(shift.ends_at);
-        return '<tr><td class="text-nowrap"><div class="fw-semibold">'+start.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'–'+end.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'</div></td><td><div class="fw-semibold">'+escapeHtml(profileMap[shift.staff_user_id]||"Team member")+'</div></td><td>'+escapeHtml(shift.role_label||"—")+'</td><td><span class="status text-capitalize">'+escapeHtml(shift.status.replace("_"," "))+'</span></td><td class="text-end">'+(managerCanEdit&&shift.status!=="cancelled"?'<button class="btn btn-sm btn-light border cancel-shift" data-shift-id="'+escapeHtml(shift.id)+'">Cancel</button>':'—')+'</td></tr>';
+        return '<tr><td data-label="Time" class="text-nowrap"><div class="fw-semibold">'+start.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'–'+end.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'</div></td><td data-label="Team member"><div class="fw-semibold">'+escapeHtml(profileMap[shift.staff_user_id]||"Team member")+'</div></td><td data-label="Role">'+escapeHtml(shift.role_label||"—")+'</td><td data-label="Status"><span class="status text-capitalize">'+escapeHtml(shift.status.replace("_"," "))+'</span></td><td data-label="Action" class="text-end">'+(managerCanEdit&&shift.status!=="cancelled"?'<button class="btn btn-sm btn-light border cancel-shift" data-shift-id="'+escapeHtml(shift.id)+'">Cancel</button>':'—')+'</td></tr>';
       }).join("");
       return dayHeader+rows;
     }).join("");

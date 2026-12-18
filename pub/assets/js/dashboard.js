@@ -371,6 +371,33 @@ async function loadDashboard() {
   byId("timesheetPeriodHours").textContent=periodHours.toFixed(2);
   byId("timesheetOpenCount").textContent=String(visibleTimeRows.filter(e=>!e.clocked_out_at).length);
   byId("timesheetAttentionCount").textContent=String(attentionRows.length);
+  const netHoursForEntry = (entry) => {
+    const end=entry.clocked_out_at?new Date(entry.clocked_out_at).getTime():Date.now();
+    return Math.max(0,end-new Date(entry.clocked_in_at).getTime()-minsForEntry(entry)*60000)/3600000;
+  };
+  const nowForTimesheet=new Date(),todayStart=new Date(nowForTimesheet);todayStart.setHours(0,0,0,0);
+  const summaryWeekStart=new Date(todayStart);summaryWeekStart.setDate(todayStart.getDate()-((todayStart.getDay()+6)%7));
+  const summaryWeekEnd=new Date(summaryWeekStart);summaryWeekEnd.setDate(summaryWeekStart.getDate()+7);
+  const hoursBetween=(start,end)=>timeRows.filter(e=>{const t=new Date(e.clocked_in_at);return t>=start&&t<end;}).reduce((sum,e)=>sum+netHoursForEntry(e),0);
+  byId("timesheetTodayHours").textContent=hoursBetween(todayStart,new Date(todayStart.getTime()+86400000)).toFixed(2)+" h";
+  byId("timesheetWeekHours").textContent=hoursBetween(summaryWeekStart,summaryWeekEnd).toFixed(2)+" h";
+  const dailyMap=new Map();
+  visibleTimeRows.forEach(entry=>{
+    const d=new Date(entry.clocked_in_at),key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    dailyMap.set(key,(dailyMap.get(key)||0)+netHoursForEntry(entry));
+  });
+  const dailyRows=[...dailyMap.entries()].sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7);
+  byId("timesheetDailyBreakdown").innerHTML=dailyRows.length?dailyRows.map(([key,hours])=>{
+    const date=new Date(key+"T12:00:00");
+    return '<div class="d-flex justify-content-between align-items-center gap-3"><span class="small">'+date.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+'</span><span class="small fw-semibold">'+hours.toFixed(2)+' h</span></div>';
+  }).join(""):'<div class="small text-secondary">No hours recorded in this date range.</div>';
+  const overdueShifts=timeRows.filter(e=>!e.clocked_out_at&&(Date.now()-new Date(e.clocked_in_at).getTime())>12*3600000);
+  byId("timesheetOverdueCount").textContent=String(overdueShifts.length);
+  byId("timesheetOverdueWarning").classList.toggle("hidden",overdueShifts.length===0);
+  byId("timesheetOverdueRows").innerHTML=overdueShifts.map(entry=>{
+    const elapsed=Math.floor((Date.now()-new Date(entry.clocked_in_at).getTime())/3600000);
+    return '<div class="small d-flex flex-wrap justify-content-between gap-2"><span class="fw-semibold">'+escapeHtml(profileMap[entry.user_id]||"Team member")+' · started '+new Date(entry.clocked_in_at).toLocaleString("en-GB")+'</span><span>'+elapsed+'h open</span></div>';
+  }).join("");
   byId("timeEntryRows").innerHTML = visibleTimeRows.length ? visibleTimeRows.map((entry) => {
     const breaks=minsForEntry(entry), end=entry.clocked_out_at?new Date(entry.clocked_out_at).getTime():Date.now();
     const gross=Math.max(0,end-new Date(entry.clocked_in_at).getTime());

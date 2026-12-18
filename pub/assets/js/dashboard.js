@@ -92,7 +92,7 @@ async function loadDashboard() {
   }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-arrow-down-up"></i>No stock movements recorded yet.</div></td></tr>';
 
   byId("maintenanceRows").innerHTML = maintenance.data.length ? maintenance.data.map((task) =>
-    '<div class="col-md-6"><div class="p-3 rounded-3 border"><div class="d-flex justify-content-between gap-2"><span class="fw-semibold small">' + escapeHtml(task.title) + '</span><span class="status">' + escapeHtml(task.priority) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(task.location || "Venue") + ' · ' + escapeHtml(task.status.replace("_"," ")) + '</div></div></div>'
+    '<div class="col-md-6"><article class="p-3 rounded-3 border h-100"><div class="d-flex justify-content-between align-items-start gap-2"><span class="fw-semibold small">' + escapeHtml(task.title) + '</span><span class="status text-capitalize">' + escapeHtml(task.priority) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(task.location || "Venue") + (task.due_at ? ' · Due ' + new Date(task.due_at).toLocaleDateString() : '') + '</div><div class="d-flex align-items-center justify-content-between gap-2 mt-3"><span class="small text-secondary text-capitalize">' + escapeHtml(task.status.replace("_"," ")) + '</span><select class="form-select form-select-sm maintenance-status" data-task-id="' + escapeHtml(task.id) + '" aria-label="Update task status" style="max-width:145px"><option value="open" ' + (task.status === "open" ? "selected" : "") + '>Open</option><option value="in_progress" ' + (task.status === "in_progress" ? "selected" : "") + '>In progress</option><option value="waiting" ' + (task.status === "waiting" ? "selected" : "") + '>Waiting</option><option value="completed" ' + (task.status === "completed" ? "selected" : "") + '>Completed</option><option value="cancelled" ' + (task.status === "cancelled" ? "selected" : "") + '>Cancelled</option></select></div></article></div>'
   ).join("") : '<div class="empty w-100"><i class="bi bi-tools"></i>No maintenance tasks have been logged.</div>';
 }
 
@@ -196,6 +196,51 @@ byId("handoverForm").addEventListener("submit", async (event) => {
   } catch (error) {
     showAppMessage(error.message || "Could not save the handover note.", true);
   } finally { button.disabled = false; }
+});
+
+byId("maintenanceForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeWorkspace) return;
+  const form = event.currentTarget;
+  const button = byId("saveMaintenanceButton");
+  button.disabled = true;
+  try {
+    const dueAt = form.elements.due_date.value ? new Date(form.elements.due_date.value + "T12:00:00").toISOString() : null;
+    const { error } = await supa.from("maintenance_tasks").insert({
+      workspace_id: activeWorkspace.workspace_id,
+      title: form.elements.title.value.trim(),
+      description: form.elements.description.value.trim() || null,
+      location: form.elements.location.value.trim() || null,
+      priority: form.elements.priority.value,
+      due_at: dueAt,
+      reported_by: currentUser.id
+    });
+    if (error) throw error;
+    bootstrap.Modal.getOrCreateInstance(byId("maintenanceModal")).hide();
+    form.reset();
+    showAppMessage("Maintenance task logged.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not save the maintenance task.", true);
+  } finally { button.disabled = false; }
+});
+
+byId("maintenanceRows").addEventListener("change", async (event) => {
+  const select = event.target.closest(".maintenance-status");
+  if (!select) return;
+  const previous = select.dataset.previous || "";
+  select.disabled = true;
+  try {
+    const status = select.value;
+    const updates = { status, completed_at: status === "completed" ? new Date().toISOString() : null };
+    const { error } = await supa.from("maintenance_tasks").update(updates).eq("id", select.dataset.taskId).eq("workspace_id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    showAppMessage("Maintenance task status updated.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not update this task. You may not have permission.", true);
+    await loadDashboard();
+  } finally { select.disabled = false; }
 });
 
 byId("signOutButton").addEventListener("click", async () => {

@@ -264,6 +264,7 @@ async function loadDashboard() {
   }).join("") : '<tr><td colspan="7" class="text-center text-secondary py-3">No time entries recorded yet.</td></tr>';
   // Payroll report: manager-only pay rates are returned by RLS; staff receive no wage data.
   const isPayrollManager = ["owner","admin","manager"].includes(activeWorkspace.role);
+  byId("payroll").classList.toggle("hidden", !isPayrollManager);
   byId("payrollManagerTools").classList.toggle("hidden", !isPayrollManager);
   byId("exportPayrollButton").classList.toggle("hidden", !isPayrollManager);
   if (!byId("payrollStart").value || !byId("payrollEnd").value) {
@@ -299,7 +300,7 @@ async function loadDashboard() {
     });
     const rates=payRates.data||[];
     payrollExportRows=[...grouped.values()].map(row=>{
-      const overtime=Object.values(row.weekly).reduce((sum,hours)=>sum+Math.max(0,hours-threshold),0);
+      const overtime=Object.entries(row.weekly).reduce((sum,[weekKey,hours])=>{const weekStart=new Date(weekKey+"T00:00:00");const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+6);const weekEndKey=weekEnd.getFullYear()+"-"+String(weekEnd.getMonth()+1).padStart(2,"0")+"-"+String(weekEnd.getDate()).padStart(2,"0");return sum+(startValue<=weekKey&&endValue>=weekEndKey?Math.max(0,hours-threshold):0);},0);
       const rateRecord=rates.filter(r=>r.user_id===row.user_id&&r.effective_from<=endValue).sort((a,b)=>b.effective_from.localeCompare(a.effective_from))[0];
       const rate=rateRecord?Number(rateRecord.hourly_rate):null;
       const cost=rate===null?null:(row.hours*rate+overtime*rate*(multiplier-1));

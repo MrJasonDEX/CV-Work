@@ -24,6 +24,7 @@ let payrollExportRows = [];
 let timeEntriesForUI = [];
 let editingTimeEntryId = null;
 let rotaWeekOffset = 0;
+let managementReportData = null;
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -258,6 +259,17 @@ async function loadDashboard() {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
   }
+  managementReportData = {
+    venue: activeWorkspace.workspaces.name,
+    stockItems: movementStock.data || [],
+    maintenance: maintenance.data || [],
+    compliance: complianceChecks.data || [],
+    shifts: shifts.data || [],
+    leaveRequests: leaveRequests.data || [],
+    timeEntries: timeEntries.data || [],
+    movements: reportMovements.data || [],
+    orders: orders.data || []
+  };
   byId("stockCount").textContent = stockCount.count ?? 0;
   byId("handoverCount").textContent = handoverCount.count ?? 0;
   byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
@@ -1760,6 +1772,59 @@ byId("publishRotaImport").addEventListener("click",async()=>{
     await loadDashboard();
   }catch(error){showAppMessage(saved+" shift(s) published before an error: "+(error.message||"Rota import failed."),true);await loadDashboard();}
   finally{button.disabled=false;}
+});
+
+// Deterministic weekly management report from saved workspace records.
+byId("generateManagementReport").addEventListener("click",()=>{
+  if(!managementReportData){showAppMessage("Workspace data is still loading.",true);return;}
+  const data=managementReportData,now=new Date(),weekStart=new Date(now);weekStart.setHours(0,0,0,0);weekStart.setDate(now.getDate()-((now.getDay()+6)%7));
+  const weekEnd=new Date(weekStart);weekEnd.setDate(weekStart.getDate()+7);
+  const inWeek=value=>{const d=new Date(value);return d>=weekStart&&d<weekEnd;};
+  const lowStock=data.stockItems.filter(item=>Number(item.current_quantity||0)<=Number(item.par_level||0)&&Number(item.par_level||0)>0);
+  const openMaintenance=data.maintenance.filter(task=>!["completed","cancelled"].includes(task.status));
+  const overdueMaintenance=openMaintenance.filter(task=>task.due_at&&new Date(task.due_at)<now);
+  const failedChecks=data.compliance.filter(check=>["fail","action_required"].includes(check.result));
+  const overdueChecks=data.compliance.filter(check=>check.due_at&&new Date(check.due_at)<now&&!["pass","not_applicable"].includes(check.result));
+  const upcomingShifts=data.shifts.filter(shift=>shift.status!=="cancelled"&&new Date(shift.starts_at)>=now&&new Date(shift.starts_at)<new Date(now.getTime()+7*86400000));
+  const pendingLeave=data.leaveRequests.filter(request=>request.status==="pending");
+  const openOrders=data.orders.filter(order=>["draft","submitted","part_received"].includes(order.status));
+  const recentMovements=data.movements.filter(movement=>inWeek(movement.created_at));
+  const deliveries=recentMovements.filter(m=>m.movement_type==="delivery").length;
+  const waste=recentMovements.filter(m=>m.movement_type==="waste").length;
+  const breakMinutes=entry=>entry.status==="corrected"?Number(entry.break_minutes||0):(entry.staff_time_entry_breaks||[]).reduce((sum,b)=>{const stop=b.ended_at?new Date(b.ended_at).getTime():(entry.status==="on_break"?Date.now():0);return sum+(stop>new Date(b.started_at).getTime()?Math.floor((stop-new Date(b.started_at).getTime())/60000):0);},Number(entry.break_minutes||0));
+  const hours=data.timeEntries.filter(e=>inWeek(e.clocked_in_at)).reduce((sum,e)=>{const end=e.clocked_out_at?new Date(e.clocked_out_at).getTime():Date.now();return sum+Math.max(0,end-new Date(e.clocked_in_at).getTime()-breakMinutes(e)*60000)/3600000;},0);
+  const dateLabel=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  const lines=[
+    "TAVERNSTACK · WEEKLY MANAGER REPORT",
+    data.venue+" · "+dateLabel(weekStart)+" to "+dateLabel(new Date(weekEnd.getTime()-86400000)),
+    "",
+    "OPERATIONAL SNAPSHOT",
+    "• Stock items below par: "+lowStock.length,
+    "• Deliveries recorded this week: "+deliveries,
+    "• Waste movements this week: "+waste,
+    "• Open purchase orders: "+openOrders.length,
+    "• Open maintenance tasks: "+openMaintenance.length,
+    "• Overdue maintenance tasks: "+overdueMaintenance.length,
+    "• Failed / action-required compliance records: "+failedChecks.length,
+    "• Overdue compliance records: "+overdueChecks.length,
+    "• Upcoming shifts in next 7 days: "+upcomingShifts.length,
+    "• Pending leave requests: "+pendingLeave.length,
+    "• Recorded staff hours this week: "+hours.toFixed(2),
+    "",
+    "ITEMS TO REVIEW",
+    ...(lowStock.length?lowStock.slice(0,10).map(item=>"• Low stock: "+item.name+" ("+item.current_quantity+" "+item.unit+" on hand; par "+item.par_level+")"):["• No below-par stock items in the loaded inventory."]),
+    ...(overdueMaintenance.length?overdueMaintenance.slice(0,8).map(task=>"• Overdue maintenance: "+task.title+(task.location?" — "+task.location:"")):["• No overdue maintenance tasks recorded."]),
+    ...(failedChecks.length?failedChecks.slice(0,8).map(check=>"• Compliance follow-up: "+check.check_name+" ("+check.result.replace("_"," ")+")"):["• No failed or action-required compliance checks in the loaded records."]),
+    "",
+    "This report is generated from recorded workspace data. It is not a substitute for checking the underlying records."
+  ];
+  byId("managementReportOutput").value=lines.join("\n");
+  byId("copyManagementReport").disabled=false;
+});
+byId("copyManagementReport").addEventListener("click",async()=>{
+  const reportText=byId("managementReportOutput").value;if(!reportText)return;
+  try{await navigator.clipboard.writeText(reportText);showAppMessage("Weekly manager report copied.");}
+  catch(error){byId("managementReportOutput").focus();byId("managementReportOutput").select();showAppMessage("Select the report text and copy it manually.",true);}
 });
 byId("signOutButton").addEventListener("click", async () => {
   await supa.auth.signOut();

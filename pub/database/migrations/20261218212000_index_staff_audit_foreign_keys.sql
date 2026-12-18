@@ -1,0 +1,2 @@
+create index if not exists staff_shift_swap_requester_user_idx on public.staff_shift_swap_requests(requester_user_id);
+create index if not exists staff_time_entries_corrected_by_idx on public.staff_time_entries(corrected_by);

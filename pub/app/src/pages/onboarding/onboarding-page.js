@@ -5,11 +5,11 @@ export function renderOnboardingPage(container, client, user) {
       <section class="onboarding-content">
         <span class="section-kicker">LET'S GET YOU SET UP</span>
         <h1>Create your workspace</h1>
-        <p class="onboarding-intro">Start with your company and pub type. You can add locations, choose tools and invite your team afterwards.</p>
+        <p class="onboarding-intro">Set up your pub company and first venue. You can add more pubs and invite your team afterwards.</p>
         <form id="workspace-form" class="workspace-form">
           <div class="auth-field"><label for="company-name">Company or pub name</label><input id="company-name" name="company" required minlength="2" maxlength="120" placeholder="e.g. The Smith Group"></div>
-          <div class="auth-field"><label for="industry-type">What type of pub do you run?</label><select id="industry-type" name="industry" required><option value="hospitality">Hospitality — pubs, bars, restaurants and cafés</option><option value="mobile_repair">Mobile & electronics repair</option><option value="retail">Retail and shops</option><option value="professional_services">Professional services</option><option value="health_beauty">Health and beauty</option><option value="automotive">Automotive and garages</option><option value="construction">Construction and trades</option><option value="other">Other pub</option></select></div>
-          <div class="auth-field"><label for="venue-name">First location / branch name</label><input id="venue-name" name="venue" required minlength="2" maxlength="120" placeholder="e.g. Mobile Solutions — The Forge"></div>
+          <input type="hidden" name="industry" value="hospitality"><p class="onboarding-note">TavernStack is purpose-built for pubs. Your workspace includes pub stock, cellar, rotas, daily operations and compliance tools.</p>
+          <div class="auth-field"><label for="venue-name">First pub / venue name</label><input id="venue-name" name="venue" required minlength="2" maxlength="120" placeholder="e.g. The Station Bar"></div>
           <div class="auth-field"><label for="venue-address">Pub address <span class="text-secondary fw-normal">(optional)</span></label><input id="venue-address" name="address" maxlength="300" placeholder="Street, town or postcode"></div>
           <p id="workspace-feedback" class="auth-feedback" role="status" aria-live="polite"></p>
           <button id="workspace-submit" class="auth-submit" type="submit">Create workspace <i class="bi bi-arrow-right"></i></button>

@@ -49,6 +49,21 @@ async function loadMemberships() {
   loadDashboard();
 }
 
+function renderStockTable(items) {
+  const query = byId("stockSearch").value.trim().toLowerCase();
+  const category = byId("stockCategoryFilter").value;
+  const level = byId("stockLevelFilter").value;
+  const filtered = items.filter((item) => {
+    const low = Number(item.current_quantity) <= Number(item.par_level);
+    return (!query || (item.name + " " + (item.barcode || "")).toLowerCase().includes(query)) &&
+      (!category || item.category === category) && (level !== "low" || low);
+  });
+  byId("stockRows").innerHTML = filtered.length ? filtered.map((item) => {
+    const low = Number(item.current_quantity) <= Number(item.par_level);
+    return '<tr><td class="fw-semibold">' + escapeHtml(item.name) + (low ? ' <span class="status ms-1">Low</span>' : '') + '</td><td class="text-secondary">' + escapeHtml(item.category) + '</td><td class="text-end">' + Number(item.current_quantity).toLocaleString() + ' ' + escapeHtml(item.unit) + '</td><td class="text-end text-secondary">' + Number(item.par_level).toLocaleString() + '</td><td class="text-end text-nowrap"><button class="btn btn-sm btn-light border edit-stock" data-item-id="' + escapeHtml(item.id) + '" title="Edit item"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-light border archive-stock" data-item-id="' + escapeHtml(item.id) + '" title="Archive item"><i class="bi bi-archive"></i></button></td></tr>';
+  }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-box-seam"></i>No matching stock items.</div></td></tr>';
+}
+["stockSearch","stockCategoryFilter","stockLevelFilter"].forEach((id) => byId(id).addEventListener("input", () => renderStockTable(stockItemsForOrders)));
 async function loadDashboard() {
   if (!activeWorkspace) return;
   const workspace = activeWorkspace.workspaces;
@@ -136,10 +151,10 @@ async function loadDashboard() {
     return '<tr><td><div class="fw-semibold">' + escapeHtml(order.order_number) + '</div><div class="small text-secondary">' + (order.purchase_order_lines || []).length + ' line(s)</div></td><td>' + escapeHtml(order.supplier_name) + '<div class="small text-secondary text-truncate" style="max-width:260px">' + linesText + '</div></td><td class="text-secondary text-nowrap">' + new Date(order.created_at).toLocaleDateString() + '</td><td class="text-end fw-semibold">£' + Number(order.subtotal).toFixed(2) + '</td><td><div class="d-flex align-items-center gap-2"><select class="form-select form-select-sm order-status" data-order-id="' + escapeHtml(order.id) + '" style="min-width:125px" ' + (!isManager || order.status === "received" || order.status === "cancelled" ? "disabled" : "") + '>' + statuses.map((status) => '<option value="' + status + '" ' + (order.status === status ? "selected" : "") + '>' + status.replace("_"," ") + '</option>').join("") + '</select>' + (order.status === "received" ? '<span class="status">Received</span>' : canReceive ? '<button class="btn btn-sm btn-brand receive-order" data-order-id="' + escapeHtml(order.id) + '">Receive</button>' : '') + '</div></td></tr>';
   }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-receipt"></i>No purchase orders yet. Create your first supplier order.</div></td></tr>';
 
-  byId("stockRows").innerHTML = stock.data.length ? stock.data.map((item) => {
-    const low = Number(item.current_quantity) <= Number(item.par_level);
-    return '<tr><td class="fw-semibold">' + escapeHtml(item.name) + (low ? ' <span class="status ms-1">Low</span>' : '') + '</td><td class="text-secondary">' + escapeHtml(item.category) + '</td><td class="text-end">' + Number(item.current_quantity).toLocaleString() + ' ' + escapeHtml(item.unit) + '</td><td class="text-end text-secondary">' + Number(item.par_level).toLocaleString() + '</td><td class="text-end text-nowrap"><button class="btn btn-sm btn-light border edit-stock" data-item-id="' + escapeHtml(item.id) + '" title="Edit item"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-light border archive-stock" data-item-id="' + escapeHtml(item.id) + '" title="Archive item"><i class="bi bi-archive"></i></button></td></tr>';
-  }).join("") : '<tr><td colspan="4"><div class="empty"><i class="bi bi-box-seam"></i>No stock items yet. Add your first item to get started.</div></td></tr>';
+  stockItemsForOrders = movementStock.data || [];
+  renderStockTable(stockItemsForOrders);
+  const categories = [...new Set(stockItemsForOrders.map((item) => item.category || "Uncategorised"))].sort();
+  byId("stockCategoryFilter").innerHTML = '<option value="">All categories</option>' + categories.map((category) => '<option value="' + escapeHtml(category) + '">' + escapeHtml(category) + '</option>').join("");
 
   byId("handoverRows").innerHTML = handovers.data.length ? handovers.data.map((note) =>
     '<article class="py-3 border-bottom"><div class="d-flex justify-content-between gap-2"><div class="fw-semibold small">' + escapeHtml(note.title) + '</div><span class="status">' + escapeHtml(note.priority) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(note.body.length > 130 ? note.body.slice(0,127) + "…" : note.body) + '</div><div class="small text-secondary mt-2">' + new Date(note.created_at).toLocaleString() + '</div></article>'

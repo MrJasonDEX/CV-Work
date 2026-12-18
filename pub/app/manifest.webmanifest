@@ -9,6 +9,6 @@
   "background_color": "#faf8ff",
   "theme_color": "#7956d8",
   "icons": [
-    { "src": "./tavernstack-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./businessos-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }

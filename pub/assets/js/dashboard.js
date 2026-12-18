@@ -68,6 +68,12 @@ async function loadDashboard() {
   if (!activeWorkspace) return;
   const workspace = activeWorkspace.workspaces;
   byId("topVenueName").textContent = workspace.name;
+  byId("venueSettingsForm").elements.name.value = workspace.name;
+  byId("venueSettingsForm").querySelector("button").disabled = !["owner","admin"].includes(activeWorkspace.role);
+  byId("venueSettingsHint").textContent = ["owner","admin"].includes(activeWorkspace.role) ? "Changes apply to everyone in this venue." : "Only venue owners and admins can change venue details.";
+  byId("profileEmail").value = currentUser.email || "";
+  const { data: ownProfile } = await supa.from("profiles").select("display_name").eq("id", currentUser.id).maybeSingle();
+  byId("profileSettingsForm").elements.display_name.value = ownProfile?.display_name || "";
   byId("footerVenue").textContent = workspace.name;
   byId("roleLabel").textContent = activeWorkspace.role.toUpperCase();
   const isManager = ["owner","admin","manager"].includes(activeWorkspace.role);
@@ -203,6 +209,37 @@ byId("workspaceForm").addEventListener("submit", async (event) => {
   }
 });
 
+byId("venueSettingsForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeWorkspace || !["owner","admin"].includes(activeWorkspace.role)) return;
+  const button = byId("saveVenueSettings");
+  const name = event.currentTarget.elements.name.value.trim();
+  if (!name) return;
+  button.disabled = true;
+  try {
+    const { error } = await supa.from("workspaces").update({name}).eq("id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    activeWorkspace.workspaces.name = name;
+    memberships = memberships.map((membership) => membership.workspace_id === activeWorkspace.workspace_id ? activeWorkspace : membership);
+    byId("topVenueName").textContent = name; byId("footerVenue").textContent = name;
+    showAppMessage("Venue details updated.");
+  } catch (error) { showAppMessage(error.message || "Could not update venue details.", true); }
+  finally { button.disabled = false; }
+});
+byId("profileSettingsForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = byId("saveProfileSettings");
+  button.disabled = true;
+  try {
+    const display_name = event.currentTarget.elements.display_name.value.trim();
+    const { error } = await supa.from("profiles").upsert({id:currentUser.id,display_name,updated_at:new Date().toISOString()});
+    if (error) throw error;
+    byId("avatar").textContent = (display_name || currentUser.email || "U").slice(0,1).toUpperCase();
+    showAppMessage("Your profile has been updated.");
+    await loadDashboard();
+  } catch (error) { showAppMessage(error.message || "Could not update your profile.", true); }
+  finally { button.disabled = false; }
+});
 byId("stockForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;

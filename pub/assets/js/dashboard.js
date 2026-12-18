@@ -53,7 +53,7 @@ async function loadDashboard() {
   document.querySelectorAll('[data-bs-target="#stockModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
@@ -62,9 +62,10 @@ async function loadDashboard() {
     supa.from("handover_notes").select("id,title,body,priority,status,created_at").eq("workspace_id", wid).in("status", ["open","in_progress"]).order("created_at", {ascending:false}).limit(5),
     supa.from("maintenance_tasks").select("id,title,location,priority,status,due_at").eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]).order("created_at", {ascending:false}).limit(4),
     supa.from("stock_items").select("id,name,unit").eq("workspace_id", wid).eq("is_active", true).order("name"),
-    supa.from("stock_movements").select("id,movement_type,quantity,reason,reference,created_at,stock_items(name,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(12)
+    supa.from("stock_movements").select("id,movement_type,quantity,reason,reference,created_at,stock_items(name,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(12),
+    supa.from("purchase_orders").select("id,order_number,supplier_name,status,subtotal,created_at,purchase_order_lines(item_name,quantity,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(15)
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -73,6 +74,11 @@ async function loadDashboard() {
   byId("handoverCount").textContent = handoverCount.count ?? 0;
   byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
   byId("orderCount").textContent = orderCount.count ?? 0;
+  byId("orderRows").innerHTML = orders.data.length ? orders.data.map((order) => {
+    const statuses = ["draft","submitted","part_received","received","cancelled"];
+    const linesText = (order.purchase_order_lines || []).map((line) => escapeHtml(line.item_name) + " × " + Number(line.quantity).toLocaleString() + " " + escapeHtml(line.unit)).join(" · ");
+    return '<tr><td><div class="fw-semibold">' + escapeHtml(order.order_number) + '</div><div class="small text-secondary">' + (order.purchase_order_lines || []).length + ' line(s)</div></td><td>' + escapeHtml(order.supplier_name) + '<div class="small text-secondary text-truncate" style="max-width:260px">' + linesText + '</div></td><td class="text-secondary text-nowrap">' + new Date(order.created_at).toLocaleDateString() + '</td><td class="text-end fw-semibold">£' + Number(order.subtotal).toFixed(2) + '</td><td><select class="form-select form-select-sm order-status" data-order-id="' + escapeHtml(order.id) + '" style="min-width:125px">' + statuses.map((status) => '<option value="' + status + '" ' + (order.status === status ? "selected" : "") + '>' + status.replace("_"," ") + '</option>').join("") + '</select></td></tr>';
+  }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-receipt"></i>No purchase orders yet. Create your first supplier order.</div></td></tr>';
 
   byId("stockRows").innerHTML = stock.data.length ? stock.data.map((item) => {
     const low = Number(item.current_quantity) <= Number(item.par_level);
@@ -196,6 +202,77 @@ byId("handoverForm").addEventListener("submit", async (event) => {
   } catch (error) {
     showAppMessage(error.message || "Could not save the handover note.", true);
   } finally { button.disabled = false; }
+});
+
+function addOrderLineRow() {
+  const row = document.createElement("div");
+  row.className = "order-line-row border rounded-3 p-2";
+  row.innerHTML = '<div class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label small mb-1">Item</label><input class="form-control" name="item_name" required maxlength="160" placeholder="e.g. Tennents Lager"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Qty</label><input class="form-control" name="quantity" type="number" min="0.001" step="0.001" required value="1"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit</label><input class="form-control" name="unit" required maxlength="40" value="each"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit £</label><input class="form-control" name="unit_cost" type="number" min="0" step="0.01" value="0"></div><div class="col-md-1 text-end"><button type="button" class="btn btn-light border remove-order-line" aria-label="Remove line"><i class="bi bi-trash"></i></button></div></div>';
+  byId("orderLineRows").appendChild(row);
+}
+byId("addOrderLineButton").addEventListener("click", addOrderLineRow);
+byId("orderLineRows").addEventListener("click", (event) => {
+  const remove = event.target.closest(".remove-order-line");
+  if (!remove) return;
+  if (byId("orderLineRows").querySelectorAll(".order-line-row").length > 1) remove.closest(".order-line-row").remove();
+});
+byId("orderModal").addEventListener("show.bs.modal", () => { if (!byId("orderLineRows").children.length) addOrderLineRow(); });
+byId("orderForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
+  const form = event.currentTarget;
+  const button = byId("saveOrderButton");
+  const lines = [...byId("orderLineRows").querySelectorAll(".order-line-row")].map((row) => ({
+    item_name: row.querySelector('[name="item_name"]').value.trim(),
+    quantity: Number(row.querySelector('[name="quantity"]').value),
+    unit: row.querySelector('[name="unit"]').value.trim() || "each",
+    unit_cost: Number(row.querySelector('[name="unit_cost"]').value || 0)
+  }));
+  if (!lines.length || lines.some((line) => !line.item_name || !(line.quantity > 0) || line.unit_cost < 0)) {
+    showAppMessage("Check each order line and enter a valid quantity.", true); return;
+  }
+  button.disabled = true;
+  try {
+    const subtotal = lines.reduce((sum, line) => sum + line.quantity * line.unit_cost, 0);
+    const orderNumber = "PO-" + Date.now().toString(36).toUpperCase();
+    const { data: order, error } = await supa.from("purchase_orders").insert({
+      workspace_id: activeWorkspace.workspace_id, order_number: orderNumber,
+      supplier_name: form.elements.supplier_name.value.trim(), notes: form.elements.notes.value.trim() || null,
+      subtotal, created_by: currentUser.id
+    }).select("id").single();
+    if (error) throw error;
+    const { error: lineError } = await supa.from("purchase_order_lines").insert(lines.map((line) => ({
+      purchase_order_id: order.id, ...line, line_total: line.quantity * line.unit_cost
+    })));
+    if (lineError) {
+      await supa.from("purchase_orders").delete().eq("id", order.id).eq("workspace_id", activeWorkspace.workspace_id);
+      throw lineError;
+    }
+    bootstrap.Modal.getOrCreateInstance(byId("orderModal")).hide();
+    form.reset(); byId("orderLineRows").innerHTML = "";
+    showAppMessage("Purchase order " + orderNumber + " saved as a draft.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not create the purchase order.", true);
+  } finally { button.disabled = false; }
+});
+byId("orderRows").addEventListener("change", async (event) => {
+  const select = event.target.closest(".order-status");
+  if (!select) return;
+  select.disabled = true;
+  const status = select.value;
+  const updates = { status };
+  if (status === "submitted") updates.submitted_at = new Date().toISOString();
+  if (status === "received") updates.received_at = new Date().toISOString();
+  try {
+    const { error } = await supa.from("purchase_orders").update(updates).eq("id", select.dataset.orderId).eq("workspace_id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    showAppMessage("Purchase order status updated.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not update the order status.", true);
+    await loadDashboard();
+  } finally { select.disabled = false; }
 });
 
 byId("maintenanceForm").addEventListener("submit", async (event) => {

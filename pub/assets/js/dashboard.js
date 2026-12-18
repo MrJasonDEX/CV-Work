@@ -1,0 +1,184 @@
+const supa = window.tavernstack;
+const byId = (id) => document.getElementById(id);
+let currentUser = null;
+let memberships = [];
+let activeWorkspace = null;
+
+function showAppMessage(text, isError = false) {
+  const el = byId("appMessage");
+  el.textContent = text;
+  el.classList.remove("hidden");
+  el.style.background = isError ? "#fff0f0" : "#effaf3";
+  el.style.borderColor = isError ? "#f4cccc" : "#ccebd5";
+  el.style.color = isError ? "#9b2929" : "#24663c";
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function slugify(value) {
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
+}
+function setLoadingDone() { byId("loading").classList.add("hidden"); }
+
+async function loadMemberships() {
+  const { data, error } = await supa.from("workspace_members")
+    .select("workspace_id,role,status,workspaces(id,name,slug)")
+    .eq("user_id", currentUser.id).eq("status", "active");
+  if (error) throw error;
+  memberships = (data || []).filter((m) => m.workspaces);
+  if (!memberships.length) {
+    byId("workspaceSetup").classList.remove("hidden");
+    return;
+  }
+  byId("workspaceSetup").classList.add("hidden");
+  byId("appShell").classList.remove("hidden");
+  const select = byId("workspaceSelect");
+  select.innerHTML = memberships.map((m) => '<option value="' + escapeHtml(m.workspace_id) + '">' + escapeHtml(m.workspaces.name) + '</option>').join("");
+  select.onchange = () => {
+    activeWorkspace = memberships.find((m) => m.workspace_id === select.value);
+    loadDashboard();
+  };
+  activeWorkspace = memberships[0];
+  select.value = activeWorkspace.workspace_id;
+  loadDashboard();
+}
+
+async function loadDashboard() {
+  if (!activeWorkspace) return;
+  const workspace = activeWorkspace.workspaces;
+  byId("topVenueName").textContent = workspace.name;
+  byId("footerVenue").textContent = workspace.name;
+  byId("roleLabel").textContent = activeWorkspace.role.toUpperCase();
+  const isManager = ["owner","admin","manager"].includes(activeWorkspace.role);
+  document.querySelectorAll('[data-bs-target="#stockModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
+
+  const wid = activeWorkspace.workspace_id;
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance] = await Promise.all([
+    supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
+    supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
+    supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
+    supa.from("purchase_orders").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["draft","submitted","part_received"]),
+    supa.from("stock_items").select("id,name,category,current_quantity,par_level,unit").eq("workspace_id", wid).eq("is_active", true).order("name").limit(8),
+    supa.from("handover_notes").select("id,title,body,priority,status,created_at").eq("workspace_id", wid).in("status", ["open","in_progress"]).order("created_at", {ascending:false}).limit(5),
+    supa.from("maintenance_tasks").select("id,title,location,priority,status,due_at").eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]).order("created_at", {ascending:false}).limit(4)
+  ]);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance].find((r) => r.error);
+  if (firstError) {
+    showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
+    return;
+  }
+  byId("stockCount").textContent = stockCount.count ?? 0;
+  byId("handoverCount").textContent = handoverCount.count ?? 0;
+  byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
+  byId("orderCount").textContent = orderCount.count ?? 0;
+
+  byId("stockRows").innerHTML = stock.data.length ? stock.data.map((item) => {
+    const low = Number(item.current_quantity) <= Number(item.par_level);
+    return '<tr><td class="fw-semibold">' + escapeHtml(item.name) + (low ? ' <span class="status ms-1">Low</span>' : '') + '</td><td class="text-secondary">' + escapeHtml(item.category) + '</td><td class="text-end">' + Number(item.current_quantity).toLocaleString() + ' ' + escapeHtml(item.unit) + '</td><td class="text-end text-secondary">' + Number(item.par_level).toLocaleString() + '</td></tr>';
+  }).join("") : '<tr><td colspan="4"><div class="empty"><i class="bi bi-box-seam"></i>No stock items yet. Add your first item to get started.</div></td></tr>';
+
+  byId("handoverRows").innerHTML = handovers.data.length ? handovers.data.map((note) =>
+    '<article class="py-3 border-bottom"><div class="d-flex justify-content-between gap-2"><div class="fw-semibold small">' + escapeHtml(note.title) + '</div><span class="status">' + escapeHtml(note.priority) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(note.body.length > 130 ? note.body.slice(0,127) + "…" : note.body) + '</div><div class="small text-secondary mt-2">' + new Date(note.created_at).toLocaleString() + '</div></article>'
+  ).join("") : '<div class="empty"><i class="bi bi-arrow-left-right"></i>No handover notes yet.</div>';
+
+  byId("maintenanceRows").innerHTML = maintenance.data.length ? maintenance.data.map((task) =>
+    '<div class="col-md-6"><div class="p-3 rounded-3 border"><div class="d-flex justify-content-between gap-2"><span class="fw-semibold small">' + escapeHtml(task.title) + '</span><span class="status">' + escapeHtml(task.priority) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(task.location || "Venue") + ' · ' + escapeHtml(task.status.replace("_"," ")) + '</div></div></div>'
+  ).join("") : '<div class="empty w-100"><i class="bi bi-tools"></i>No maintenance tasks have been logged.</div>';
+}
+
+byId("workspaceForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const name = form.elements.name.value.trim();
+  const base = slugify(name);
+  if (!base) return;
+  const button = byId("createWorkspaceButton");
+  button.disabled = true;
+  button.textContent = "Creating workspace…";
+  try {
+    const slug = base + "-" + crypto.randomUUID().slice(0,6);
+    const { error } = await supa.from("workspaces").insert({name,slug,created_by:currentUser.id});
+    if (error) throw error;
+    byId("setupMessage").textContent = "Your venue is ready. Opening your workspace…";
+    await loadMemberships();
+  } catch (error) {
+    byId("setupMessage").textContent = error.message || "We could not create your workspace.";
+    byId("setupMessage").style.background = "#fff0f0";
+    byId("setupMessage").style.color = "#9b2929";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create venue workspace";
+  }
+});
+
+byId("stockForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;
+  const form = event.currentTarget;
+  const button = byId("saveStockButton");
+  button.disabled = true;
+  try {
+    const { error } = await supa.from("stock_items").insert({
+      workspace_id: activeWorkspace.workspace_id,
+      name: form.elements.name.value.trim(),
+      category: form.elements.category.value.trim() || "Uncategorised",
+      unit: form.elements.unit.value.trim() || "each",
+      current_quantity: Number(form.elements.quantity.value || 0),
+      par_level: Number(form.elements.par.value || 0),
+      created_by: currentUser.id
+    });
+    if (error) throw error;
+    bootstrap.Modal.getOrCreateInstance(byId("stockModal")).hide();
+    form.reset();
+    form.elements.unit.value = "each";
+    form.elements.quantity.value = "0";
+    form.elements.par.value = "0";
+    showAppMessage("Stock item added.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not save the stock item.", true);
+  } finally { button.disabled = false; }
+});
+
+byId("handoverForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = byId("saveHandoverButton");
+  button.disabled = true;
+  try {
+    const { error } = await supa.from("handover_notes").insert({
+      workspace_id: activeWorkspace.workspace_id,
+      title: form.elements.title.value.trim(),
+      body: form.elements.body.value.trim(),
+      priority: form.elements.priority.value,
+      created_by: currentUser.id
+    });
+    if (error) throw error;
+    bootstrap.Modal.getOrCreateInstance(byId("handoverModal")).hide();
+    form.reset();
+    showAppMessage("Handover note saved.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not save the handover note.", true);
+  } finally { button.disabled = false; }
+});
+
+byId("signOutButton").addEventListener("click", async () => {
+  await supa.auth.signOut();
+  window.location.replace("../login.html");
+});
+
+(async function init() {
+  if (!supa) { setLoadingDone(); showAppMessage("The database client could not load. Please refresh.", true); return; }
+  try {
+    const { data, error } = await supa.auth.getUser();
+    if (error || !data.user) return window.location.replace("../login.html");
+    currentUser = data.user;
+    byId("userEmail").textContent = currentUser.email || "";
+    byId("avatar").textContent = (currentUser.email || "U").slice(0,1).toUpperCase();
+    await loadMemberships();
+  } catch (error) {
+    console.error(error);
+    showAppMessage(error.message || "Could not open your workspace.", true);
+  } finally { setLoadingDone(); }
+})();

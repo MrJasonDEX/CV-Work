@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7ff">
+  <meta name="description" content="The work and projects of Jason Gillan — professional portfolio and TavernStack, a pub management platform in development.">
+  <title>Jason Gillan — Portfolio & Products</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#171329;--muted:#706b82;--purple:#7655e8;--purple2:#a78bfa;--line:#e9e5f3;--paper:#fbfaff;--white:#fff}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}.shell{width:min(1160px,calc(100% - 44px));margin:auto}
+    .nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(233,229,243,.85)}
+    .brand{display:flex;align-items:center;gap:12px;font:800 16px Manrope,sans-serif;letter-spacing:-.04em}.mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#8d70f3,#6340d6);display:grid;place-items:center;color:#fff;font-weight:800;box-shadow:0 7px 18px #7655e833}
+    .nav-note{font-size:13px;color:var(--muted)}
+    .hero{padding:104px 0 78px;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;right:-260px;top:-310px;background:radial-gradient(circle,#e9e1ff 0,rgba(233,225,255,0) 68%);pointer-events:none}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #e7e0fa;background:#fff;border-radius:999px;color:#6949d1;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .pulse{width:7px;height:7px;background:#8b6cf0;border-radius:50%;box-shadow:0 0 0 4px #8b6cf01c}
+    h1,h2,h3,p{margin-top:0}.hero h1{font:800 clamp(48px,7.4vw,88px)/.99 Manrope,sans-serif;letter-spacing:-.075em;max-width:850px;margin:28px 0 24px}.hero h1 span{color:var(--purple)}
+    .intro{max-width:610px;color:var(--muted);font-size:18px;line-height:1.8;margin-bottom:34px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:15px 20px;border-radius:13px;font-weight:700;font-size:14px;transition:.2s transform,.2s box-shadow}.btn:hover{transform:translateY(-3px)}.primary{background:var(--purple);color:#fff;box-shadow:0 12px 28px #7655e833}.secondary{background:#fff;border:1px solid var(--line)}
+    .arrow{font-size:18px;line-height:1}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:22px}.section-head h2{font:800 27px Manrope,sans-serif;letter-spacing:-.05em;margin:0}.section-head p{margin:0;color:var(--muted);font-size:13px}
+    .destinations{padding:22px 0 100px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .card{position:relative;min-height:360px;padding:34px;border:1px solid var(--line);border-radius:25px;background:#fff;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 38px #21134d08;transition:.25s transform,.25s box-shadow}.card:hover{transform:translateY(-5px);box-shadow:0 24px 55px #21134d12}
+    .card:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:-105px;top:-125px;background:radial-gradient(circle,#eee8ff,transparent 70%);pointer-events:none}
+    .card.product:after{background:radial-gradient(circle,#e5ddff,transparent 70%)}
+    .card-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.iconbox{width:48px;height:48px;border-radius:15px;background:#f1edff;color:#704fe0;display:grid;place-items:center}.iconbox svg{width:23px;height:23px}.tag{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#7d64ce;background:#f5f1ff;padding:8px 10px;border-radius:999px}
+    .card h3{font:800 31px Manrope,sans-serif;letter-spacing:-.06em;margin:32px 0 12px;position:relative;z-index:1}.card p{color:var(--muted);font-size:15px;line-height:1.75;max-width:430px;margin-bottom:28px;position:relative;z-index:1}
+    .card-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}.card-link{font-size:14px;font-weight:700;color:var(--purple)}.round-arrow{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--purple);font-size:19px}
+    .footer{border-top:1px solid var(--line);padding:25px 0 34px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    @media(max-width:700px){.shell{width:min(100% - 32px,560px)}.nav{height:70px}.hero{padding:76px 0 58px}.hero h1{font-size:54px}.intro{font-size:16px}.cards{grid-template-columns:1fr}.card{min-height:320px;padding:27px}.destinations{padding-bottom:70px}.section-head{align-items:start;flex-direction:column;gap:8px}.nav-note{display:none}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="shell nav">
+    <a class="brand" href="./" aria-label="Jason Gillan home"><span class="mark">JG</span><span>JASON GILLAN</span></a>
+    <span class="nav-note">Independent work · Digital products · Hospitality technology</span>
+  </header>
+  <main>
+    <section class="shell hero">
+      <span class="eyebrow"><span class="pulse"></span> A little about what I do</span>
+      <h1>People first.<br><span>Ideas into action.</span></h1>
+      <p class="intro">I’m Jason — a hands-on operator with a background across hospitality, technology and customer experience. This is the home for my professional portfolio and the products I’m building.</p>
+      <div class="actions">
+        <a class="btn primary" href="portfolio/">Explore my portfolio <span class="arrow">↗</span></a>
+        <a class="btn secondary" href="pub/">Discover TavernStack <span class="arrow">↗</span></a>
+      </div>
+    </section>
+    <section class="shell destinations" aria-labelledby="destinations-title">
+      <div class="section-head"><h2 id="destinations-title">Choose your destination</h2><p>Two sides of the same journey.</p></div>
+      <div class="cards">
+        <a class="card" href="portfolio/">
+          <div class="card-top"><span class="iconbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8M8 11h6"/></svg></span><span class="tag">Professional profile</span></div>
+          <h3>My portfolio</h3>
+          <p>Experience, skills and the practical work behind my approach — from leading busy hospitality teams to building useful digital tools.</p>
+          <div class="card-foot"><span class="card-link">View portfolio</span><span class="round-arrow">↗</span></div>
+        </a>
+        <a class="card product" href="pub/">
+          <div class="card-top"><span class="iconbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V9h12v12M8 9V4h8v5M9 13h6M9 17h6"/><path d="M3 9h18"/></svg></span><span class="tag">Product in development</span></div>
+          <h3>TavernStack</h3>
+          <p>A modern operating platform for pubs — bringing stock, ordering, shifts, handovers, maintenance and day-to-day operations into one place.</p>
+          <div class="card-foot"><span class="card-link">Explore the platform</span><span class="round-arrow">↗</span></div>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><span>© <span id="year"></span> Jason Gillan. Built with purpose.</span><span>Glasgow, Scotland · <a href="mailto:jasongillam6@gmail.com">Get in touch</a></span></footer>
+  <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+</body>
+</html>

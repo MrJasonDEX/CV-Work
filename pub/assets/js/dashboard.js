@@ -11,6 +11,7 @@ let stockItemsForOrders = [];
 let editingStockItemId = null;
 let maintenanceTasksForUI = [];
 let editingMaintenanceTaskId = null;
+let payrollExportRows = [];
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -154,7 +155,7 @@ async function loadDashboard() {
   byId("shiftForm").classList.toggle("hidden", !isManager);
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks, shifts, leaveRequests, availability, swapRequests, timeEntries] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks, shifts, leaveRequests, availability, swapRequests, timeEntries, payRates, labourSettings] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
@@ -176,9 +177,11 @@ async function loadDashboard() {
     supa.from("staff_leave_requests").select("id,user_id,starts_on,ends_on,reason,status,created_at,reviewed_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(100),
     supa.from("staff_availability").select("id,user_id,day_of_week,starts_at,ends_at").eq("workspace_id",wid).order("day_of_week").order("starts_at"),
     supa.from("staff_shift_swap_requests").select("id,shift_id,requester_user_id,target_user_id,message,status,created_at").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(100),
-    supa.from("staff_time_entries").select("id,user_id,shift_id,clocked_in_at,clocked_out_at,status,break_minutes,manager_note,corrected_at,staff_time_entry_breaks(id,started_at,ended_at)").eq("workspace_id",wid).order("clocked_in_at",{ascending:false}).limit(150)
+    supa.from("staff_time_entries").select("id,user_id,shift_id,clocked_in_at,clocked_out_at,status,break_minutes,manager_note,corrected_at,staff_time_entry_breaks(id,started_at,ended_at)").eq("workspace_id",wid).order("clocked_in_at",{ascending:false}).limit(150),
+    supa.from("staff_pay_rates").select("id,user_id,hourly_rate,effective_from").eq("workspace_id",wid).order("effective_from",{ascending:false}),
+    supa.from("workspace_labour_settings").select("weekly_overtime_after_hours,overtime_multiplier").eq("workspace_id",wid).maybeSingle()
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements,complianceChecks,shifts,leaveRequests,availability,swapRequests,timeEntries].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements,complianceChecks,shifts,leaveRequests,availability,swapRequests,timeEntries,payRates,labourSettings].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -220,7 +223,7 @@ async function loadDashboard() {
     return '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2 mb-3"><div><div class="fw-semibold small">' + escapeHtml(session.title) + '</div><div class="small text-secondary mt-1">' + counted + ' / ' + items.length + ' items counted · ' + new Date(session.created_at).toLocaleString() + '</div></div><span class="status text-capitalize">' + escapeHtml(session.status.replace("_"," ")) + '</span></div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Item</th><th class="text-end">Expected</th><th class="text-end">Counted</th></tr></thead><tbody>' + items.map((item,index) => '<tr><td>' + escapeHtml(item.item_name) + '<div class="small text-secondary">' + escapeHtml(item.unit) + '</div></td><td class="text-end text-secondary">' + Number(item.expected_quantity).toLocaleString() + '</td><td class="text-end">' + (complete ? Number(item.counted_quantity).toLocaleString() : session.status === "in_progress" ? '<input class="form-control form-control-sm stocktake-count text-end" type="number" min="0" step="0.001" value="' + (item.counted_quantity ?? '') + '" data-stocktake-id="' + escapeHtml(session.id) + '" data-item-index="' + index + '" aria-label="Count for ' + escapeHtml(item.item_name) + '" style="width:110px;margin-left:auto">' : '—') + '</td></tr>').join("") + '</tbody></table></div>' + (session.status === "in_progress" && canComplete ? '<div class="d-flex justify-content-end mt-3"><button class="btn btn-sm btn-brand complete-stocktake" data-stocktake-id="' + escapeHtml(session.id) + '" ' + (counted !== items.length || !items.length ? 'disabled' : '') + '>Reconcile & complete</button></div>' : '') + '</article>';
   }).join("") : '<div class="empty border rounded-3"><i class="bi bi-clipboard-check"></i>No stocktakes yet. Start a count to reconcile your inventory.</div>';
 
-  const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id), ...maintenance.data.map((task) => task.assigned_to).filter(Boolean), ...shifts.data.map((shift) => shift.staff_user_id), ...leaveRequests.data.map((request) => request.user_id), ...availability.data.map((entry) => entry.user_id), ...swapRequests.data.flatMap((request) => [request.requester_user_id,request.target_user_id]).filter(Boolean), ...timeEntries.data.map((entry) => entry.user_id)])];
+  const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id), ...maintenance.data.map((task) => task.assigned_to).filter(Boolean), ...shifts.data.map((shift) => shift.staff_user_id), ...leaveRequests.data.map((request) => request.user_id), ...availability.data.map((entry) => entry.user_id), ...swapRequests.data.flatMap((request) => [request.requester_user_id,request.target_user_id]).filter(Boolean), ...timeEntries.data.map((entry) => entry.user_id), ...payRates.data.map((rate) => rate.user_id)])];
   let profileMap = {};
   if (profileIds.length) {
     const { data: profiles, error: profileError } = await supa.from("profiles").select("id,display_name").in("id", profileIds);
@@ -259,6 +262,57 @@ async function loadDashboard() {
     const editable=managerTime;
     return '<tr><td class="fw-semibold">' + escapeHtml(profileMap[entry.user_id]||"Team member") + '</td><td class="text-nowrap">' + new Date(entry.clocked_in_at).toLocaleString("en-GB") + '</td><td class="text-nowrap">' + (entry.clocked_out_at?new Date(entry.clocked_out_at).toLocaleString("en-GB"):"—") + '</td><td>' + breaks + ' min</td><td class="fw-semibold">' + hours + '</td><td><span class="status text-capitalize">' + escapeHtml(entry.status.replace("_"," ")) + '</span></td><td>' + (editable ? '<button class="btn btn-sm btn-light border edit-time-entry" data-id="' + escapeHtml(entry.id) + '">Correct</button>' : (entry.manager_note?escapeHtml(entry.manager_note):"—")) + '</td></tr>';
   }).join("") : '<tr><td colspan="7" class="text-center text-secondary py-3">No time entries recorded yet.</td></tr>';
+  // Payroll report: manager-only pay rates are returned by RLS; staff receive no wage data.
+  const isPayrollManager = ["owner","admin","manager"].includes(activeWorkspace.role);
+  byId("payrollManagerTools").classList.toggle("hidden", !isPayrollManager);
+  byId("exportPayrollButton").classList.toggle("hidden", !isPayrollManager);
+  if (!byId("payrollStart").value || !byId("payrollEnd").value) {
+    const now = new Date(); const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay()+6)%7));
+    const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+    const dateValue = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    byId("payrollStart").value=dateValue(monday); byId("payrollEnd").value=dateValue(sunday);
+  }
+  const startValue=byId("payrollStart").value, endValue=byId("payrollEnd").value;
+  const rangeStart=new Date(startValue+"T00:00:00"), rangeEnd=new Date(endValue+"T23:59:59.999");
+  const threshold=Number(labourSettings.data?.weekly_overtime_after_hours ?? 40);
+  const multiplier=Number(labourSettings.data?.overtime_multiplier ?? 1.5);
+  if(isPayrollManager){
+    byId("overtimeThreshold").value=String(threshold); byId("overtimeMultiplier").value=String(multiplier);
+    byId("payRateStaff").innerHTML='<option value="">Choose team member</option>'+teamMembersForUI.map(m=>'<option value="'+escapeHtml(m.user_id)+'">'+escapeHtml(profileMap[m.user_id]||"Team member")+'</option>').join("");
+    byId("payRateRows").innerHTML=(payRates.data||[]).length?(payRates.data||[]).map(rate=>'<tr><td>'+escapeHtml(profileMap[rate.user_id]||"Team member")+'</td><td>£'+Number(rate.hourly_rate).toFixed(2)+'</td><td>'+new Date(rate.effective_from+"T12:00:00").toLocaleDateString("en-GB")+'</td></tr>').join(""):'<tr><td colspan="3" class="text-center text-secondary py-3">No pay rates configured. Add a rate to estimate labour cost.</td></tr>';
+    byId("payRateForm").elements.effective_from.value ||= new Date().toISOString().slice(0,10);
+  }
+  if(endValue<startValue){
+    showAppMessage("The payroll end date must be on or after the start date.",true);
+  } else {
+    const periodEntries=timeRows.filter(e=>new Date(e.clocked_in_at)>=rangeStart&&new Date(e.clocked_in_at)<=rangeEnd);
+    const grouped=new Map();
+    const breakMins=e=>e.status==="corrected"?Number(e.break_minutes||0):(e.staff_time_entry_breaks||[]).reduce((sum,b)=>{const stop=b.ended_at?new Date(b.ended_at).getTime():(e.status==="on_break"?Date.now():0);return sum+(stop>new Date(b.started_at).getTime()?Math.floor((stop-new Date(b.started_at).getTime())/60000):0);},Number(e.break_minutes||0));
+    periodEntries.forEach(e=>{
+      const end=e.clocked_out_at?new Date(e.clocked_out_at).getTime():Date.now();
+      const net=Math.max(0,end-new Date(e.clocked_in_at).getTime()-breakMins(e)*60000)/3600000;
+      const d=new Date(e.clocked_in_at); const week=new Date(d); week.setHours(0,0,0,0); week.setDate(d.getDate()-((d.getDay()+6)%7));
+      const weekKey=week.getFullYear()+"-"+String(week.getMonth()+1).padStart(2,"0")+"-"+String(week.getDate()).padStart(2,"0");
+      const row=grouped.get(e.user_id)||{user_id:e.user_id,hours:0,weekly:{},open:0};
+      row.hours+=net; row.weekly[weekKey]=(row.weekly[weekKey]||0)+net; if(!e.clocked_out_at)row.open++;
+      grouped.set(e.user_id,row);
+    });
+    const rates=payRates.data||[];
+    payrollExportRows=[...grouped.values()].map(row=>{
+      const overtime=Object.values(row.weekly).reduce((sum,hours)=>sum+Math.max(0,hours-threshold),0);
+      const rateRecord=rates.filter(r=>r.user_id===row.user_id&&r.effective_from<=endValue).sort((a,b)=>b.effective_from.localeCompare(a.effective_from))[0];
+      const rate=rateRecord?Number(rateRecord.hourly_rate):null;
+      const cost=rate===null?null:(row.hours*rate+overtime*rate*(multiplier-1));
+      return {...row,name:profileMap[row.user_id]||"Team member",overtime,rate,cost};
+    }).sort((a,b)=>a.name.localeCompare(b.name));
+    const totalHours=payrollExportRows.reduce((s,r)=>s+r.hours,0),totalOvertime=payrollExportRows.reduce((s,r)=>s+r.overtime,0);
+    const totalCost=payrollExportRows.reduce((s,r)=>s+(r.cost||0),0);
+    byId("payrollHours").textContent=totalHours.toFixed(2);
+    byId("payrollOvertime").textContent=totalOvertime.toFixed(2);
+    byId("payrollCost").textContent=payrollExportRows.some(r=>r.rate===null)?"Rates missing":"£"+totalCost.toFixed(2);
+    byId("payrollOpenEntries").textContent=String(periodEntries.filter(e=>!e.clocked_out_at).length);
+    byId("payrollRows").innerHTML=payrollExportRows.length?payrollExportRows.map(r=>'<tr><td class="fw-semibold">'+escapeHtml(r.name)+'</td><td class="text-end">'+r.hours.toFixed(2)+'</td><td class="text-end">'+r.overtime.toFixed(2)+'</td><td class="text-end">'+(r.rate===null?"Not set":"£"+r.rate.toFixed(2))+'</td><td class="text-end fw-semibold">'+(r.cost===null?"—":"£"+r.cost.toFixed(2))+'</td></tr>').join(""):'<tr><td colspan="5" class="text-center text-secondary py-4">No clocking entries in this period.</td></tr>';
+  }
   const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   const availabilityRows = availability.data || [];
   byId("availabilityRows").innerHTML = availabilityRows.length ? availabilityRows.map((entry) => {
@@ -929,6 +983,32 @@ byId("shiftSwapRows").addEventListener("click",async(event)=>{
  }catch(error){showAppMessage(error.message||"Could not update shift cover request.",true);button.disabled=false;}
 });
 
+byId("refreshPayrollButton").addEventListener("click",()=>loadDashboard());
+byId("payrollStart").addEventListener("change",()=>{if(byId("payrollEnd").value<byId("payrollStart").value)byId("payrollEnd").value=byId("payrollStart").value;});
+byId("payRateForm").addEventListener("submit",async event=>{
+ event.preventDefault(); if(!["owner","admin","manager"].includes(activeWorkspace?.role))return;
+ const form=event.currentTarget,button=byId("savePayRateButton");button.disabled=true;
+ try{
+  const values={workspace_id:activeWorkspace.workspace_id,user_id:form.elements.user_id.value,hourly_rate:Number(form.elements.hourly_rate.value),effective_from:form.elements.effective_from.value,created_by:currentUser.id};
+  const {error}=await supa.from("staff_pay_rates").upsert(values,{onConflict:"workspace_id,user_id,effective_from"});if(error)throw error;
+  form.reset();showAppMessage("Pay rate saved. Previous effective rates remain available for history.");await loadDashboard();
+ }catch(error){showAppMessage(error.message||"Could not save pay rate.",true);}finally{button.disabled=false;}
+});
+byId("saveLabourSettingsButton").addEventListener("click",async()=>{
+ if(!["owner","admin","manager"].includes(activeWorkspace?.role))return;
+ const threshold=Number(byId("overtimeThreshold").value),multiplier=Number(byId("overtimeMultiplier").value);
+ if(!(threshold>=1&&threshold<=168&&multiplier>=1&&multiplier<=5)){showAppMessage("Enter an overtime threshold from 1–168 hours and a multiplier from 1–5.",true);return;}
+ const button=byId("saveLabourSettingsButton");button.disabled=true;
+ try{const {error}=await supa.from("workspace_labour_settings").upsert({workspace_id:activeWorkspace.workspace_id,weekly_overtime_after_hours:threshold,overtime_multiplier:multiplier,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:"workspace_id"});if(error)throw error;showAppMessage("Overtime rules saved.");await loadDashboard();}
+ catch(error){showAppMessage(error.message||"Could not save overtime rules.",true);}finally{button.disabled=false;}
+});
+byId("exportPayrollButton").addEventListener("click",()=>{
+ if(!["owner","admin","manager"].includes(activeWorkspace?.role))return;
+ const rows=[["Team member","Hours","Overtime hours","Hourly rate GBP","Estimated cost GBP"],...payrollExportRows.map(r=>[r.name,r.hours.toFixed(2),r.overtime.toFixed(2),r.rate===null?"":r.rate.toFixed(2),r.cost===null?"":r.cost.toFixed(2)])];
+ const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="tavernstack-labour-"+byId("payrollStart").value+"-to-"+byId("payrollEnd").value+".csv";a.click();URL.revokeObjectURL(url);
+});
 byId("shiftForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) return;

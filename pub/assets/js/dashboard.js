@@ -760,13 +760,24 @@ byId("shiftSwapRows").addEventListener("click",async(event)=>{
  const button=event.target.closest(".accept-swap,.approve-swap,.reject-swap,.cancel-swap");if(!button)return;button.disabled=true;
  try{
   const decision=button.classList.contains("accept-swap")?"accepted":button.classList.contains("approve-swap")?"approved":button.classList.contains("reject-swap")?"rejected":"cancelled";
-  const updates={status:decision};
-  if(["approved","rejected"].includes(decision)){updates.reviewed_by=currentUser.id;updates.reviewed_at=new Date().toISOString();}
-  let query=supa.from("staff_shift_swap_requests").update(updates).eq("id",button.dataset.id).eq("workspace_id",activeWorkspace.workspace_id);
-  if(decision==="accepted"||decision==="cancelled")query=query.eq("status","pending");
-  if(decision==="approved")query=query.eq("status","accepted");
-  if(decision==="rejected")query=query.eq("status","pending");
-  const {error}=await query;if(error)throw error;showAppMessage(decision==="approved"?"Shift swap approved. Please update the rota assignment to reflect the agreed cover.":"Shift cover request "+decision+".");await loadDashboard();
+  const request=(swapRequests.data||[]).find((item)=>item.id===button.dataset.id);
+  if(!request)throw new Error("This shift cover request is no longer available.");
+  if(decision==="approved"){
+   if(!request.target_user_id)throw new Error("This request needs a named team member before it can be approved.");
+   const shift=shiftRows.find((item)=>item.id===request.shift_id);
+   if(!shift||shift.staff_user_id!==request.requester_user_id||shift.status!=="scheduled")throw new Error("The original shift has changed and can no longer be swapped.");
+   const {error:shiftError}=await supa.from("staff_shifts").update({staff_user_id:request.target_user_id}).eq("id",request.shift_id).eq("workspace_id",activeWorkspace.workspace_id).eq("staff_user_id",request.requester_user_id).eq("status","scheduled");
+   if(shiftError)throw shiftError;
+   const {error:requestError}=await supa.from("staff_shift_swap_requests").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",request.id).eq("workspace_id",activeWorkspace.workspace_id).eq("status","accepted");
+   if(requestError){await supa.from("staff_shifts").update({staff_user_id:request.requester_user_id}).eq("id",request.shift_id).eq("workspace_id",activeWorkspace.workspace_id);throw requestError;}
+  }else{
+   const updates={status:decision};
+   if(decision==="rejected"){updates.reviewed_by=currentUser.id;updates.reviewed_at=new Date().toISOString();}
+   let query=supa.from("staff_shift_swap_requests").update(updates).eq("id",button.dataset.id).eq("workspace_id",activeWorkspace.workspace_id);
+   if(["accepted","cancelled","rejected"].includes(decision))query=query.eq("status","pending");
+   const {error}=await query;if(error)throw error;
+  }
+  showAppMessage(decision==="approved"?"Shift swap approved and rota assignment updated.":"Shift cover request "+decision+".");await loadDashboard();
  }catch(error){showAppMessage(error.message||"Could not update shift cover request.",true);button.disabled=false;}
 });
 

@@ -41,6 +41,30 @@ function slugify(value) {
 }
 function setLoadingDone() { byId("loading").classList.add("hidden"); }
 
+let currentShiftClockTimer = null;
+function updateCurrentShiftClock(entry) {
+  if (currentShiftClockTimer) {
+    clearInterval(currentShiftClockTimer);
+    currentShiftClockTimer = null;
+  }
+  const detail = byId("timeClockDetail");
+  if (!detail) return;
+  if (!entry) {
+    detail.textContent = "Clock in when you start work.";
+    return;
+  }
+  const startedAt = new Date(entry.clocked_in_at);
+  const update = () => {
+    const elapsedMinutes = Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 60000));
+    const hours = Math.floor(elapsedMinutes / 60);
+    const minutes = elapsedMinutes % 60;
+    const duration = hours ? hours + "h " + String(minutes).padStart(2, "0") + "m" : minutes + "m";
+    detail.textContent = "Started " + startedAt.toLocaleString("en-GB") + " · " + duration + " elapsed" + (entry.status === "on_break" ? " · Break in progress" : "");
+  };
+  update();
+  currentShiftClockTimer = setInterval(update, 60000);
+}
+
 
 function setupPortalNavigation(){
  const content=document.querySelector("#appShell .content");
@@ -317,7 +341,7 @@ async function loadDashboard() {
   timeEntriesForUI = timeRows;
   const ownOpenEntry = timeRows.find((entry) => entry.user_id === currentUser.id && !entry.clocked_out_at);
   byId("timeClockStatus").textContent = ownOpenEntry ? (ownOpenEntry.status === "on_break" ? "You're on a break" : "You're clocked in") : "Not clocked in";
-  byId("timeClockDetail").textContent = ownOpenEntry ? "Started " + new Date(ownOpenEntry.clocked_in_at).toLocaleString("en-GB") : "Clock in when you start work.";
+  updateCurrentShiftClock(ownOpenEntry);
   byId("clockInButton").disabled = Boolean(ownOpenEntry);
   byId("breakButton").disabled = !ownOpenEntry;
   byId("clockOutButton").disabled = !ownOpenEntry;

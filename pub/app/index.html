@@ -41,6 +41,18 @@
  #rotaTable tbody tr td[colspan]{grid-column:1/-1;display:block;text-align:center}
  #rotaTable tbody tr td[colspan]:before{content:none}
 }
+
+/* Sub-navigation keeps busy portal areas focused instead of stacking every module. */
+.portal-view-grid.is-tabbed{display:block}
+.portal-subnav{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:4px 0 13px;margin:0 0 4px;scrollbar-width:none}
+.portal-subnav::-webkit-scrollbar{display:none}
+.portal-subnav-button{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);padding:9px 14px;font:600 12px "DM Sans",sans-serif;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.portal-subnav-button:hover{border-color:#cfc2fa;color:#6340d6;background:#faf8ff}
+.portal-subnav-button.active{border-color:#7655e8;background:#f1edff;color:#6340d6}
+.portal-subview[hidden]{display:none!important}
+.portal-subview>section{margin:0!important}
+@media(max-width:650px){.portal-subnav{margin:0 -2px 5px;padding-bottom:12px}.portal-subnav-button{padding:9px 12px;font-size:11px}}
+
 </style></head>
 <body>
 <div id="loading" class="min-vh-100 d-grid place-items-center text-center p-4"><div><div class="spinner-border text-secondary mb-3" role="status"></div><div class="small text-secondary">Opening your secure workspace…</div></div></div>

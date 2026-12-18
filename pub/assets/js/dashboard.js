@@ -4,6 +4,8 @@ let currentUser = null;
 let memberships = [];
 let activeWorkspace = null;
 let templatesForStart = [];
+let teamMembersForUI = [];
+let accessRequestsForUI = [];
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -54,7 +56,7 @@ async function loadDashboard() {
   document.querySelectorAll('[data-bs-target="#stockModal"],[data-bs-target="#orderModal"],[data-bs-target="#templateModal"]').forEach((el) => el.classList.toggle("hidden", !isManager));
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
@@ -66,9 +68,11 @@ async function loadDashboard() {
     supa.from("stock_movements").select("id,movement_type,quantity,reason,reference,created_at,stock_items(name,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(12),
     supa.from("purchase_orders").select("id,order_number,supplier_name,status,subtotal,created_at,purchase_order_lines(item_name,quantity,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(15),
     supa.from("checklist_templates").select("id,name,description,frequency,items").eq("workspace_id", wid).eq("is_active", true).order("name"),
-    supa.from("checklist_runs").select("id,template_name,items,status,started_at,completed_at").eq("workspace_id", wid).order("started_at", {ascending:false}).limit(8)
+    supa.from("checklist_runs").select("id,template_name,items,status,started_at,completed_at").eq("workspace_id", wid).order("started_at", {ascending:false}).limit(8),
+    supa.from("workspace_members").select("id,user_id,role,status,joined_at").eq("workspace_id", wid).order("joined_at"),
+    supa.from("access_requests").select("id,user_id,message,created_at").eq("workspace_id", wid).eq("status", "pending").order("created_at")
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -77,6 +81,29 @@ async function loadDashboard() {
   byId("handoverCount").textContent = handoverCount.count ?? 0;
   byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
   byId("orderCount").textContent = orderCount.count ?? 0;
+  const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id)])];
+  let profileMap = {};
+  if (profileIds.length) {
+    const { data: profiles, error: profileError } = await supa.from("profiles").select("id,display_name").in("id", profileIds);
+    if (profileError) { showAppMessage(profileError.message || "Could not load team profiles.", true); return; }
+    profileMap = Object.fromEntries((profiles || []).map((profile) => [profile.id, profile.display_name || "Team member"]));
+  }
+  teamMembersForUI = members.data || [];
+  accessRequestsForUI = requests.data || [];
+  const canManageTeam = ["owner","admin"].includes(activeWorkspace.role);
+  byId("teamRows").innerHTML = teamMembersForUI.length ? teamMembersForUI.map((member) => {
+    const isSelf = member.user_id === currentUser.id;
+    const protectedTarget = activeWorkspace.role === "admin" && ["owner","admin"].includes(member.role);
+    const canEdit = canManageTeam && !isSelf && !protectedTarget;
+    const roles = activeWorkspace.role === "owner" ? ["owner","admin","manager","staff"] : ["manager","staff"];
+    const roleControl = '<select class="form-select form-select-sm member-role" data-member-id="' + escapeHtml(member.id) + '" ' + (!canEdit ? "disabled" : "") + '>' + roles.map((role) => '<option value="' + role + '" ' + (member.role === role ? "selected" : "") + '>' + role + '</option>').join("") + '</select>';
+    const removeControl = canEdit ? '<button class="btn btn-sm btn-light border text-danger remove-member" data-member-id="' + escapeHtml(member.id) + '" aria-label="Remove team member"><i class="bi bi-person-x"></i></button>' : '<span class="small text-secondary">' + (isSelf ? "You" : "—") + '</span>';
+    return '<tr><td><div class="fw-semibold">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</div><div class="small text-secondary">' + escapeHtml(member.user_id.slice(0,8)) + '…</div></td><td>' + roleControl + '</td><td class="text-end">' + removeControl + '</td></tr>';
+  }).join("") : '<tr><td colspan="3" class="text-center text-secondary py-4">No team members yet.</td></tr>';
+  byId("accessRequestRows").innerHTML = accessRequestsForUI.length ? accessRequestsForUI.map((request) =>
+    '<article class="border rounded-3 p-3"><div class="fw-semibold small">' + escapeHtml(profileMap[request.user_id] || "New team member") + '</div><div class="small text-secondary mt-1">' + escapeHtml(request.message || "No message provided") + '</div><div class="small text-secondary mt-2">' + new Date(request.created_at).toLocaleDateString() + '</div>' + (canManageTeam ? '<div class="d-flex gap-2 mt-3"><button class="btn btn-sm btn-brand approve-access" data-request-id="' + escapeHtml(request.id) + '">Approve as staff</button><button class="btn btn-sm btn-light border reject-access" data-request-id="' + escapeHtml(request.id) + '">Decline</button></div>' : '') + '</article>'
+  ).join("") : '<div class="empty border rounded-3"><i class="bi bi-person-check"></i>No pending access requests.</div>';
+
   templatesForStart = templates.data || [];
   byId("templateRows").innerHTML = templates.data.length ? templates.data.map((template) =>
     '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2"><div><div class="fw-semibold small">' + escapeHtml(template.name) + '</div><div class="small text-secondary text-capitalize mt-1">' + escapeHtml(template.frequency) + ' · ' + (template.items || []).length + ' tasks</div></div><button class="btn btn-sm btn-light border start-checklist" data-template-id="' + escapeHtml(template.id) + '">Start</button></div>' + (template.description ? '<div class="small text-secondary mt-2">' + escapeHtml(template.description) + '</div>' : '') + '</article>'
@@ -422,6 +449,95 @@ byId("maintenanceRows").addEventListener("change", async (event) => {
     showAppMessage(error.message || "Could not update this task. You may not have permission.", true);
     await loadDashboard();
   } finally { select.disabled = false; }
+});
+
+byId("requestAccessForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = byId("requestAccessButton");
+  button.disabled = true;
+  try {
+    const workspaceId = form.elements.workspace_id.value.trim();
+    const { error } = await supa.from("access_requests").insert({
+      workspace_id: workspaceId,
+      user_id: currentUser.id,
+      message: form.elements.message.value.trim() || null
+    });
+    if (error) throw error;
+    byId("requestAccessMessage").textContent = "Request sent. The venue owner or administrator can now review it.";
+    form.reset();
+  } catch (error) {
+    byId("requestAccessMessage").textContent = error.message || "Could not send your access request.";
+  } finally { button.disabled = false; }
+});
+
+byId("copyWorkspaceCode").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(activeWorkspace.workspace_id);
+    showAppMessage("Workspace code copied. Share it with your team.");
+  } catch {
+    showAppMessage("Workspace code: " + activeWorkspace.workspace_id);
+  }
+});
+
+byId("teamRows").addEventListener("change", async (event) => {
+  const select = event.target.closest(".member-role");
+  if (!select || !["owner","admin"].includes(activeWorkspace.role)) return;
+  select.disabled = true;
+  try {
+    const { error } = await supa.from("workspace_members").update({ role: select.value }).eq("id", select.dataset.memberId).eq("workspace_id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    showAppMessage("Team member role updated.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not update this role.", true);
+    await loadDashboard();
+  }
+});
+
+byId("teamRows").addEventListener("click", async (event) => {
+  const button = event.target.closest(".remove-member");
+  if (!button || !["owner","admin"].includes(activeWorkspace.role)) return;
+  if (!window.confirm("Remove this person from the venue workspace?")) return;
+  button.disabled = true;
+  try {
+    const { error } = await supa.from("workspace_members").delete().eq("id", button.dataset.memberId).eq("workspace_id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    showAppMessage("Team member removed.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not remove this team member.", true);
+    await loadDashboard();
+  }
+});
+
+byId("accessRequestRows").addEventListener("click", async (event) => {
+  const approve = event.target.closest(".approve-access");
+  const reject = event.target.closest(".reject-access");
+  if ((!approve && !reject) || !["owner","admin"].includes(activeWorkspace.role)) return;
+  const request = accessRequestsForUI.find((item) => item.id === (approve || reject).dataset.requestId);
+  if (!request) return;
+  const button = approve || reject;
+  button.disabled = true;
+  try {
+    if (approve) {
+      const { error: memberError } = await supa.from("workspace_members").insert({
+        workspace_id: activeWorkspace.workspace_id, user_id: request.user_id, role: "staff", status: "active"
+      });
+      if (memberError) throw memberError;
+    }
+    const { error } = await supa.from("access_requests").update({
+      status: approve ? "approved" : "rejected",
+      reviewed_by: currentUser.id,
+      reviewed_at: new Date().toISOString()
+    }).eq("id", request.id).eq("workspace_id", activeWorkspace.workspace_id);
+    if (error) throw error;
+    showAppMessage(approve ? "Access approved. The new member can now sign in." : "Access request declined.");
+    await loadDashboard();
+  } catch (error) {
+    showAppMessage(error.message || "Could not process this access request.", true);
+    await loadDashboard();
+  }
 });
 
 byId("signOutButton").addEventListener("click", async () => {

@@ -3,6 +3,7 @@ import { renderTopbar } from "./topbar.js";
 import { registerRoute, getRoute } from "../core/router.js";
 import { renderDashboard } from "../pages/dashboard/dashboard.js";
 import { renderBusinessHubPage, renderBusinessOverviewPage } from "../pages/business-hub/business-hub-page.js";
+import { renderBusinessInventoryPage } from "../pages/business-inventory/business-inventory-page.js";
 import { renderStockPage } from "../pages/stock/stock-page.js";
 import { renderRecipesPage } from "../pages/recipes/recipes-page.js";
 import { renderInvoicesWastePage } from "../pages/intelligence/invoices-waste-page.js";
@@ -130,7 +131,7 @@ export async function renderApp(root, context) {
   if (["owner","admin","manager"].includes(membership.role) && !visibleNav.some(item => item.path === "/workspace")) visibleNav.splice(2,0,{path:"/workspace",label:"Company & venues",icon:"bi-buildings"});
   const pages = [
     ["/dashboard", { title: "Overview", description: "A clear view of what needs attention today.", render: container => isHospitality ? renderDashboard(container, client, membership.company_id, venue, company, membership.role, session.user) : renderBusinessOverviewPage(container, client, membership.company_id, company, venue) }],
-    ["/business-hub", { title: "Business hub", description: "Manage contacts, jobs and tasks across your business.", render: container => renderBusinessHubPage(container, client, membership.company_id, venue, membership.role, session.user, company?.industry_key || "hospitality") }],
+    ["/business-hub", { title: "Business hub", description: "Manage contacts, jobs and tasks across your business.", render: container => renderBusinessHubPage(container, client, membership.company_id, venue, membership.role, session.user, company?.industry_key || "hospitality") }],\n    ["/business-inventory", { title: "Inventory", description: "Manage products, parts and stock movements.", render: container => renderBusinessInventoryPage(container, client, membership.company_id, venue, session.user) }],
     ["/stock", { title: "Stock & orders", description: "Inventory, stocktakes, suppliers and purchasing.", render: container => renderStockPage(container, client, membership.company_id, venue, membership.role) }],
     ["/recipes", { title: "Menu & costing", description: "Recipes, ingredient costs and gross profit.", render: container => renderRecipesPage(container, client, membership.company_id, venue, membership.role) }],
     ["/invoices-waste", { title: "Invoices & waste", description: "Supplier invoice matching and stock wastage.", render: container => renderInvoicesWastePage(container, client, membership.company_id, venue, membership.role) }],
@@ -154,18 +155,18 @@ export async function renderApp(root, context) {
       renderPlatformAdminPage(container, client, session.user);
     } }]
   ];
-  const sharedPaths = new Set(["/dashboard","/business-hub","/team","/workspace","/notifications","/platform"]);
+  const sharedPaths = new Set(["/dashboard","/business-hub","/business-inventory","/team","/workspace","/notifications","/platform"]);
   (isHospitality ? pages : pages.filter(([path]) => sharedPaths.has(path))).forEach(([path, definition]) => registerRoute(path, definition));
   let currentPath = location.hash.slice(1) || "/dashboard";
   if (!getRoute(currentPath)) currentPath = "/dashboard";
 
   function mobileTabbar() {
-    const primaryPaths = isHospitality ? ["/dashboard", "/stock", "/recipes", "/rota"] : ["/dashboard", "/business-hub"];
+    const primaryPaths = isHospitality ? ["/dashboard", "/stock", "/recipes", "/rota"] : ["/dashboard", "/business-hub", "/business-inventory"];
     const primary = visibleNav.filter(item => primaryPaths.includes(item.path));
     const secondary = visibleNav.filter(item => !primaryPaths.includes(item.path));
     const moreActive = secondary.some(item => item.path === currentPath);
     return '<nav class="mobile-tabbar" aria-label="Mobile navigation">' +
-      primary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + ({"/dashboard":"Home","/business-hub":"Work","/stock":"Stock","/recipes":"Menu","/rota":"Rota"}[item.path]) + '</span></a>').join("") +
+      primary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + ({"/dashboard":"Home","/business-hub":"Work","/business-inventory":"Stock","/stock":"Stock","/recipes":"Menu","/rota":"Rota"}[item.path]) + '</span></a>').join("") +
       '<button class="mobile-more-toggle ' + (moreActive ? 'is-active' : '') + '" id="mobile-more-toggle" type="button" aria-expanded="false" aria-controls="mobile-more-menu"><i class="bi bi-grid"></i><span>More</span></button>' +
       '<div class="mobile-more-menu" id="mobile-more-menu" hidden>' +
       secondary.map(item => '<a href="#' + item.path + '" data-route="' + item.path + '" class="' + (currentPath === item.path ? 'is-active' : '') + '"><i class="bi ' + item.icon + '"></i><span>' + item.label + '</span></a>').join("") +

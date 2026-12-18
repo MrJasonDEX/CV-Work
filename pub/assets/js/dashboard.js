@@ -1105,6 +1105,10 @@ byId("shiftForm").addEventListener("submit", async (event) => {
   try {
     const startsAt = new Date(form.elements.starts_at.value), endsAt = new Date(form.elements.ends_at.value);
     if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) || endsAt <= startsAt) throw new Error("The finish time must be after the start time.");
+    const staffId=form.elements.staff_user_id.value;
+    const {data:overlaps,error:overlapError}=await supa.from("staff_shifts").select("id,starts_at,ends_at").eq("workspace_id",activeWorkspace.workspace_id).eq("staff_user_id",staffId).neq("status","cancelled").lt("starts_at",endsAt.toISOString()).gt("ends_at",startsAt.toISOString()).limit(1);
+    if(overlapError)throw overlapError;
+    if(overlaps?.length)throw new Error("This team member already has a shift overlapping that time. Check the rota before saving.");
     const { error } = await supa.from("staff_shifts").insert({
       workspace_id: activeWorkspace.workspace_id, staff_user_id: form.elements.staff_user_id.value,
       starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(),

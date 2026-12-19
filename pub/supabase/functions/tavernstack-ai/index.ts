@@ -1,11 +1,51 @@
-import { withSupabase } from "npm:@supabase/server";
+import { withSupabase } from "npm:@supabase/server@1.10.0";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json"
-};
+const DEFAULT_ALLOWED_ORIGINS = [
+  "https://alljason.co.uk",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000"
+];
+
+function getAllowedOrigins(): string[] {
+  const configuredOrigins = Deno.env.get("ALLOWED_ORIGINS");
+  if (configuredOrigins === undefined) return DEFAULT_ALLOWED_ORIGINS;
+  return configuredOrigins.split(",").map(origin => origin.trim()).filter(Boolean);
+}
+
+function corsHeaders(req: Request): Headers {
+  const headers = new Headers({
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Content-Type": "application/json",
+    "Vary": "Origin"
+  });
+  const origin = req.headers.get("Origin");
+  if (origin && getAllowedOrigins().includes(origin)) {
+    headers.set("Access-Control-Allow-Origin", origin);
+  }
+  return headers;
+}
+
+function applyCors(req: Request, response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.delete("Access-Control-Allow-Origin");
+  const requestHeaders = corsHeaders(req);
+  requestHeaders.forEach((value, key) => {
+    if (key.toLowerCase() === "vary") {
+      const existing = headers.get("Vary");
+      const values = existing ? existing.split(",").map(item => item.trim()).filter(Boolean) : [];
+      if (!values.some(item => item.toLowerCase() === "origin")) values.push("Origin");
+      headers.set("Vary", values.join(", "));
+    } else {
+      headers.set(key, value);
+    }
+  });
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
 
 const TASKS: Record<string, string> = {
   stock_delivery: "Extract delivered stock lines. Return {items:[{name,quantity,unit,category}],warnings:[]}. Quantities must be numbers. Do not invent missing values.",
@@ -19,7 +59,10 @@ const TASKS: Record<string, string> = {
 };
 
 function reply(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
 }
 
 const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
@@ -46,26 +89,25 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     if (!settings?.enabled) return reply({ error: "AI tools have not been enabled for this venue yet." }, 403);
 
     const limit = Math.max(1, Math.min(200, Number(settings.daily_task_limit || 30)));
-    const since = new Date(Date.now() - 86400000).toISOString();
-    const { count, error: countError } = await ctx.supabaseAdmin
-      .from("workspace_ai_task_runs").select("id", { count: "exact", head: true })
-      .eq("workspace_id", workspaceId).eq("user_id", userId).gte("created_at", since);
-    if (countError) throw countError;
-    if ((count || 0) >= limit) return reply({ error: "Your venue's daily AI task limit has been reached." }, 429);
-
     const provider = settings.provider === "gemini" ? "gemini" : "openai";
     const model = String(settings.model || (provider === "gemini"
       ? Deno.env.get("TAVERNSTACK_GEMINI_MODEL") || "gemini-2.5-flash"
       : Deno.env.get("TAVERNSTACK_OPENAI_MODEL") || "gpt-4.1-mini"));
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(inputText));
     const inputHash = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
-    const { data: run, error: insertError } = await ctx.supabaseAdmin
-      .from("workspace_ai_task_runs").insert({
-        workspace_id: workspaceId, user_id: userId, task_type: taskType,
-        provider, model, status: "processing", input_hash: inputHash
-      }).select("id").single();
-    if (insertError) throw insertError;
-    runId = run.id;
+    const { data: reservedRunId, error: reservationError } = await ctx.supabaseAdmin
+      .rpc("reserve_ai_task_run", {
+        p_workspace_id: workspaceId,
+        p_user_id: userId,
+        p_task_type: taskType,
+        p_provider: provider,
+        p_model: model,
+        p_input_hash: inputHash,
+        p_limit: limit
+      });
+    if (reservationError) throw reservationError;
+    if (!reservedRunId) return reply({ error: "Your venue's daily AI task limit has been reached." }, 429);
+    runId = String(reservedRunId);
 
     const systemPrompt = [
       "You are TavernStack's specialist pub operations extraction engine.",
@@ -89,21 +131,21 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
         })
       });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error?.message || "AI provider request failed.");
+      if (!response.ok) { console.error("AI provider request failed", runId, response.status); throw new Error("AI provider request failed."); }
       result = JSON.parse(payload.choices?.[0]?.message?.content || "{}");
     } else {
       const key = Deno.env.get("GEMINI_API_KEY");
       if (!key) throw new Error("The Gemini provider key is not configured in Edge Function secrets.");
-      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key), {
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: systemPrompt + "\n\nSOURCE TEXT:\n" + inputText }] }],
           generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
         })
       });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error?.message || "AI provider request failed.");
+      if (!response.ok) { console.error("AI provider request failed", runId, response.status); throw new Error("AI provider request failed."); }
       result = JSON.parse(payload.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
     }
     if (!result || typeof result !== "object" || Array.isArray(result)) throw new Error("The AI provider returned an invalid structured result.");
@@ -113,17 +155,25 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     if (updateError) throw updateError;
     return reply({ run_id: runId, task_type: taskType, status: "ready_for_review", result });
   } catch (error) {
+    console.error("tavernstack-ai failure", runId, error instanceof Error ? error.name : "UnknownError");
     if (runId) {
       await ctx.supabaseAdmin.from("workspace_ai_task_runs").update({
-        status: "failed", error_message: String(error?.message || "Task failed").slice(0, 500),
+        status: "failed", error_message: "The task could not be completed.",
         completed_at: new Date().toISOString()
       }).eq("id", runId);
     }
-    return reply({ error: String(error?.message || "AI task failed."), run_id: runId }, 500);
+    return reply({ error: "The AI task could not be completed. Please try again.", run_id: runId }, 500);
   }
 });
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  return handler(req);
+  if (req.method === "OPTIONS") {
+    return applyCors(req, new Response("ok", { status: 200 }));
+  }
+  try {
+    return applyCors(req, await handler(req));
+  } catch (error) {
+    console.error("tavernstack-ai wrapper failure", error instanceof Error ? error.name : "UnknownError");
+    return applyCors(req, reply({ error: "The AI task could not be completed. Please try again.", run_id: null }, 500));
+  }
 });

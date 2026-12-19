@@ -27,8 +27,12 @@ function response(req: Request, body: unknown, status = 200) {
 
 function addBillingPeriod(start: Date, interval: string) {
   const end = new Date(start);
+  const day = end.getUTCDate();
+  end.setUTCDate(1);
   if (interval === "year") end.setUTCFullYear(end.getUTCFullYear() + 1);
   else end.setUTCMonth(end.getUTCMonth() + 1);
+  const lastDay = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() + 1, 0)).getUTCDate();
+  end.setUTCDate(Math.min(day, lastDay));
   return end;
 }
 
@@ -175,6 +179,7 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
         })
         .select("id,amount_pence,currency,payment_reference,status,billing_period_end,created_at")
         .single();
+      if (insertError?.code === "23505") return response(req, { error: "A payment request was just created for this venue. Refresh the billing page to see its reference." }, 409);
       if (insertError) throw insertError;
 
       const { error: providerError } = await ctx.supabaseAdmin

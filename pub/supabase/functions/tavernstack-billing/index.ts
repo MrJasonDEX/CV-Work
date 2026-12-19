@@ -1,54 +1,219 @@
 import { withSupabase } from "npm:@supabase/server@1.10.0";
-const ORIGINS=["https://alljason.co.uk","https://www.alljason.co.uk","http://localhost:3000","http://127.0.0.1:3000"];
-function cors(req:Request){const h=new Headers({"Content-Type":"application/json","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"});const o=req.headers.get("Origin");const allow=(Deno.env.get("ALLOWED_ORIGINS")??ORIGINS.join(",")).split(",").map(x=>x.trim());if(o&&allow.includes(o))h.set("Access-Control-Allow-Origin",o);return h}
-function response(req:Request,body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:cors(req)})}
-async function stripeRequest(path:string,params?:URLSearchParams,method="POST"){const key=Deno.env.get("STRIPE_SECRET_KEY");if(!key)throw new Error("Stripe is not connected. Add STRIPE_SECRET_KEY in Supabase Edge Function secrets.");const res=await fetch("https://api.stripe.com/v1/"+path,{method,headers:{Authorization:"Bearer "+key,"Content-Type":"application/x-www-form-urlencoded"},body:method==="GET"?undefined:params});const data=await res.json();if(!res.ok){console.error("Stripe API error",res.status,data?.error?.type||"unknown");throw new Error("Stripe could not complete the billing request.");}return data}
-const handler=withSupabase({auth:"user"},async(req,ctx)=>{if(req.method!=="POST")return response(req,{error:"Method not allowed."},405);try{const body=await req.json(),action=String(body.action||""),userId=String(ctx.userClaims?.sub||"");if(!userId)return response(req,{error:"Sign in is required."},401);const {data:pa}=await ctx.supabase.from("platform_admins").select("is_active").eq("user_id",userId).maybeSingle();const isAdmin=!!pa?.is_active;
-if(action==="test-connection"){if(!isAdmin)return response(req,{error:"Platform owner access is required."},403);const account=await stripeRequest("account",undefined,"GET");return response(req,{success:true,account_id:account.id,country:account.country||null,business_name:account.business_profile?.name||account.settings?.dashboard?.display_name||null,livemode:String(Deno.env.get("STRIPE_SECRET_KEY")||"").startsWith("sk_live_")});}
-if(action==="invite-customer"){
- if(!isAdmin)return response(req,{error:"Platform owner access is required."},403);
- const email=String(body.email||"").trim().toLowerCase(),venueName=String(body.venue_name||"").trim(),planId=String(body.plan_id||"");
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||venueName.length<2||venueName.length>120||!planId)return response(req,{error:"Enter a valid customer email, venue name and plan."},400);
- let customer:any=null;
- for(let page=1;page<=100;page++){
-  const {data:listed,error:listError}=await ctx.supabaseAdmin.auth.admin.listUsers({page,perPage:1000});
-  if(listError)throw listError;
-  customer=listed.users.find((u:any)=>u.email?.toLowerCase()===email)||null;
-  if(customer||listed.users.length<1000)break;
- }
- let invited=false;
- if(!customer){
-  const {data:invite,error:inviteError}=await ctx.supabaseAdmin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://alljason.co.uk/pub/update-password.html",data:{display_name:venueName}});
-  if(inviteError)throw new Error("Could not send the customer invitation. Check whether the email is already registered.");
-  customer=invite.user;invited=true;
- }
- if(!customer?.id)throw new Error("Could not resolve the customer account.");
- const base=venueName.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80)||"venue";
- const slug=base+"-"+crypto.randomUUID().slice(0,6);
- const {data:workspaceId,error:createError}=await ctx.supabaseAdmin.rpc("create_platform_customer_workspace",{p_user_id:customer.id,p_name:venueName,p_slug:slug,p_plan_id:planId,p_billing_email:email,p_created_by:userId});
- if(createError)throw createError;
- return response(req,{success:true,workspace_id:workspaceId,email,invited,message:invited?"Invitation sent and trial workspace created.":"Existing account linked to a new trial workspace."});
+
+const ORIGINS = [
+  "https://alljason.co.uk",
+  "https://www.alljason.co.uk",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+];
+
+function cors(req: Request) {
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  });
+  const origin = req.headers.get("Origin");
+  const allowed = (Deno.env.get("ALLOWED_ORIGINS") ?? ORIGINS.join(","))
+    .split(",").map((value) => value.trim());
+  if (origin && allowed.includes(origin)) headers.set("Access-Control-Allow-Origin", origin);
+  return headers;
 }
-if(action==="sync-plan"){if(!isAdmin)return response(req,{error:"Platform owner access is required."},403);const {data:plan,error}=await ctx.supabase.from("subscription_plans").select("*").eq("id",body.plan_id).single();if(error||!plan)return response(req,{error:"Plan not found."},404);const previousPriceId=plan.stripe_price_id;let productId=plan.stripe_product_id;if(!productId){const p=new URLSearchParams({name:"TavernStack · "+plan.name,description:plan.description||"TavernStack venue subscription","metadata[tavernstack_plan_id]":plan.id});const product=await stripeRequest("products",p);productId=product.id;}const priceParams=new URLSearchParams({product:productId,currency:plan.currency||"gbp",unit_amount:String(plan.price_amount),"metadata[tavernstack_plan_id]":plan.id});if(plan.billing_interval==="month"||plan.billing_interval==="year")priceParams.set("recurring[interval]",plan.billing_interval);const price=await stripeRequest("prices",priceParams);await stripeRequest("products/"+productId,new URLSearchParams({default_price:price.id}));const {error:ue}=await ctx.supabase.from("subscription_plans").update({stripe_product_id:productId,stripe_price_id:price.id,updated_at:new Date().toISOString()}).eq("id",plan.id);if(ue)throw ue;if(previousPriceId&&previousPriceId!==price.id){try{await stripeRequest("prices/"+previousPriceId,new URLSearchParams({active:"false"}));}catch(error){console.error("Old Stripe price deactivation failed",error instanceof Error?error.name:"UnknownError");}}return response(req,{success:true,product_id:productId,price_id:price.id,previous_price_deactivated:!!previousPriceId&&previousPriceId!==price.id});}
-if(action==="create-portal"){
- const workspaceId=String(body.workspace_id||"");
- if(!workspaceId)return response(req,{error:"Choose a venue."},400);
- if(!isAdmin){const {data:m}=await ctx.supabase.from("workspace_members").select("role,status").eq("workspace_id",workspaceId).eq("user_id",userId).maybeSingle();if(!m||m.status!=="active"||!["owner","admin"].includes(m.role))return response(req,{error:"Only a venue owner or admin can manage billing."},403);}
- const {data:sub,error}=await ctx.supabase.from("workspace_subscriptions").select("stripe_customer_id").eq("workspace_id",workspaceId).maybeSingle();
- if(error||!sub?.stripe_customer_id)return response(req,{error:"This venue has no Stripe customer record yet."},404);
- const params=new URLSearchParams({customer:sub.stripe_customer_id,return_url:"https://alljason.co.uk/pub/app/"});
- const session=await stripeRequest("billing_portal/sessions",params);
- return response(req,{success:true,url:session.url});
+
+function response(req: Request, body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: cors(req) });
 }
-if(action==="extend-trial"){if(!isAdmin)return response(req,{error:"Platform owner access is required."},403);const workspaceId=String(body.workspace_id||""),dateValue=String(body.trial_end||"");const end=new Date(dateValue+"T23:59:59Z"),seconds=Math.floor(end.getTime()/1000),now=Math.floor(Date.now()/1000);if(!workspaceId||!dateValue||!Number.isFinite(seconds)||seconds<now+172800||seconds>now+31536000)return response(req,{error:"Choose a trial end date at least 48 hours from now and within the next year."},400);const {data:sub,error}=await ctx.supabase.from("workspace_subscriptions").select("stripe_subscription_id,status").eq("workspace_id",workspaceId).maybeSingle();if(error||!sub?.stripe_subscription_id||sub.status!=="trialing")return response(req,{error:"Only an active Stripe trial can be extended."},409);const updated=await stripeRequest("subscriptions/"+sub.stripe_subscription_id,new URLSearchParams({trial_end:String(seconds),proration_behavior:"none"}));return response(req,{success:true,trial_end:updated.trial_end?new Date(updated.trial_end*1000).toISOString():end.toISOString()});}
-if(action==="cancel-subscription"){
- if(!isAdmin)return response(req,{error:"Platform owner access is required."},403);
- const workspaceId=String(body.workspace_id||"");
- const {data:sub,error}=await ctx.supabase.from("workspace_subscriptions").select("stripe_subscription_id").eq("workspace_id",workspaceId).maybeSingle();
- if(error||!sub?.stripe_subscription_id)return response(req,{error:"No Stripe subscription is attached to this venue."},404);
- const result=await stripeRequest("subscriptions/"+sub.stripe_subscription_id,new URLSearchParams({cancel_at_period_end:"true"}));
- return response(req,{success:true,cancel_at_period_end:!!result.cancel_at_period_end});
+
+function addBillingPeriod(start: Date, interval: string) {
+  const end = new Date(start);
+  if (interval === "year") end.setUTCFullYear(end.getUTCFullYear() + 1);
+  else end.setUTCMonth(end.getUTCMonth() + 1);
+  return end;
 }
-if(action==="create-checkout"){const workspaceId=String(body.workspace_id||""),planId=String(body.plan_id||"");if(!workspaceId||!planId)return response(req,{error:"Choose a venue and plan."},400);if(!isAdmin){const {data:m}=await ctx.supabase.from("workspace_members").select("role,status").eq("workspace_id",workspaceId).eq("user_id",userId).maybeSingle();if(!m||m.status!=="active"||!["owner","admin"].includes(m.role))return response(req,{error:"Only a venue owner or admin can start billing."},403);}const [{data:plan,error:pe},{data:w,error:we},{data:s}]=await Promise.all([ctx.supabase.from("subscription_plans").select("*").eq("id",planId).eq("is_active",true).single(),ctx.supabase.from("workspaces").select("id,name").eq("id",workspaceId).single(),ctx.supabase.from("workspace_subscriptions").select("billing_email,status,trial_ends_at,stripe_subscription_id").eq("workspace_id",workspaceId).maybeSingle()]);if(pe||!plan||we||!w)return response(req,{error:"Venue or plan not found."},404);if(s?.stripe_subscription_id&&!["cancelled","expired"].includes(s.status))return response(req,{error:"This venue already has a Stripe subscription. Use its billing portal instead of creating another checkout."},409);if(!plan.stripe_price_id)return response(req,{error:"This plan has not been synced to Stripe by the platform owner yet."},409);const params=new URLSearchParams({mode:plan.billing_interval==="one_time"?"payment":"subscription",success_url:"https://alljason.co.uk/pub/app/?billing=success",cancel_url:"https://alljason.co.uk/pub/app/?billing=cancelled",client_reference_id:workspaceId,"line_items[0][price]":plan.stripe_price_id,"line_items[0][quantity]":"1","metadata[workspace_id]":workspaceId,"metadata[plan_id]":plan.id,"metadata[created_by]":userId});if(s?.billing_email)params.set("customer_email",s.billing_email);if(plan.billing_interval!=="one_time"){params.set("subscription_data[metadata][workspace_id]",workspaceId);params.set("subscription_data[metadata][plan_id]",plan.id);const existingTrialEnd=s?.status==="trialing"&&s.trial_ends_at?Math.floor(new Date(s.trial_ends_at).getTime()/1000):0;if(existingTrialEnd>Math.floor(Date.now()/1000)+172800)params.set("subscription_data[trial_end]",String(existingTrialEnd));else if(!s&&Number(plan.trial_days)>0)params.set("subscription_data[trial_period_days]",String(plan.trial_days));}const session=await stripeRequest("checkout/sessions",params);return response(req,{success:true,url:session.url,session_id:session.id});}
-return response(req,{error:"Unsupported billing action."},400);}catch(e){console.error("tavernstack-billing failure",e instanceof Error?e.name:"UnknownError");return response(req,{error:"Billing request failed. Check the venue, plan and Stripe configuration, then try again."},500)}});
-Deno.serve(async req=>{if(req.method==="OPTIONS")return response(req,{ok:true});try{return await handler(req)}catch(e){console.error("tavernstack-billing wrapper failure",e instanceof Error?e.name:"UnknownError");return response(req,{error:"Billing request failed."},500)}});
+
+const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
+  if (req.method !== "POST") return response(req, { error: "Method not allowed." }, 405);
+
+  try {
+    const body = await req.json();
+    const action = String(body.action || "");
+    const userId = String(ctx.userClaims?.sub || "");
+    if (!userId) return response(req, { error: "Sign in is required." }, 401);
+
+    const { data: platformAdmin } = await ctx.supabase
+      .from("platform_admins")
+      .select("is_active")
+      .eq("user_id", userId)
+      .maybeSingle();
+    const isPlatformAdmin = !!platformAdmin?.is_active;
+
+    if (action === "invite-customer") {
+      if (!isPlatformAdmin) return response(req, { error: "Platform owner access is required." }, 403);
+      const email = String(body.email || "").trim().toLowerCase();
+      const venueName = String(body.venue_name || "").trim();
+      const planId = String(body.plan_id || "");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || venueName.length < 2 || venueName.length > 120 || !planId) {
+        return response(req, { error: "Enter a valid customer email, venue name and plan." }, 400);
+      }
+
+      let customer: any = null;
+      for (let page = 1; page <= 100; page++) {
+        const { data, error } = await ctx.supabaseAdmin.auth.admin.listUsers({ page, perPage: 1000 });
+        if (error) throw error;
+        customer = data.users.find((u: any) => u.email?.toLowerCase() === email) || null;
+        if (customer || data.users.length < 1000) break;
+      }
+
+      let invited = false;
+      if (!customer) {
+        const { data, error } = await ctx.supabaseAdmin.auth.admin.inviteUserByEmail(email, {
+          redirectTo: "https://alljason.co.uk/pub/update-password.html",
+          data: { display_name: venueName },
+        });
+        if (error) throw new Error("Could not send the customer invitation. Check whether the email is already registered.");
+        customer = data.user;
+        invited = true;
+      }
+      if (!customer?.id) throw new Error("Could not resolve the customer account.");
+
+      const base = venueName.toLowerCase().normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "").slice(0, 80) || "venue";
+      const slug = base + "-" + crypto.randomUUID().slice(0, 6);
+      const { data: workspaceId, error } = await ctx.supabaseAdmin.rpc("create_platform_customer_workspace", {
+        p_user_id: customer.id,
+        p_name: venueName,
+        p_slug: slug,
+        p_plan_id: planId,
+        p_billing_email: email,
+        p_created_by: userId,
+      });
+      if (error) throw error;
+      return response(req, {
+        success: true,
+        workspace_id: workspaceId,
+        email,
+        invited,
+        message: invited ? "Invitation sent and trial workspace created." : "Existing account linked to a new trial workspace.",
+      });
+    }
+
+    if (action === "create-payment-request") {
+      const workspaceId = String(body.workspace_id || "");
+      const planId = String(body.plan_id || "");
+      if (!workspaceId || !planId) return response(req, { error: "Choose a venue and plan." }, 400);
+
+      const { data: membership } = await ctx.supabase
+        .from("workspace_members")
+        .select("role,status")
+        .eq("workspace_id", workspaceId)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!isPlatformAdmin && (!membership || membership.status !== "active" || !["owner", "admin"].includes(membership.role))) {
+        return response(req, { error: "Only a venue owner or admin can request a payment." }, 403);
+      }
+
+      const { data: plan, error: planError } = await ctx.supabase
+        .from("subscription_plans")
+        .select("id,name,price_amount,currency,billing_interval,is_active")
+        .eq("id", planId)
+        .eq("is_active", true)
+        .single();
+      if (planError || !plan) return response(req, { error: "The selected plan is unavailable." }, 404);
+      if (String(plan.currency).toLowerCase() !== "gbp" || !["month", "year"].includes(plan.billing_interval)) {
+        return response(req, { error: "Only monthly and annual GBP plans are currently supported." }, 400);
+      }
+
+      const { data: subscription } = await ctx.supabaseAdmin
+        .from("workspace_subscriptions")
+        .select("current_period_end")
+        .eq("workspace_id", workspaceId)
+        .maybeSingle();
+      const now = new Date();
+      const previousEnd = subscription?.current_period_end ? new Date(subscription.current_period_end) : null;
+      const periodStart = previousEnd && previousEnd > now ? previousEnd : now;
+      const periodEnd = addBillingPeriod(periodStart, plan.billing_interval);
+      const suffix = workspaceId.replace(/-/g, "").slice(-6).toUpperCase();
+      const reference = "TS-" + suffix + "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
+
+      const { data: requestRow, error: insertError } = await ctx.supabaseAdmin
+        .from("workspace_payment_requests")
+        .insert({
+          workspace_id: workspaceId,
+          plan_id: plan.id,
+          amount_pence: plan.price_amount,
+          currency: "gbp",
+          payment_reference: reference,
+          status: "pending",
+          billing_period_start: periodStart.toISOString(),
+          billing_period_end: periodEnd.toISOString(),
+          created_by: userId,
+        })
+        .select("id,amount_pence,currency,payment_reference,status,billing_period_end,created_at")
+        .single();
+      if (insertError) throw insertError;
+
+      const { error: providerError } = await ctx.supabaseAdmin
+        .from("workspace_subscriptions")
+        .update({ billing_provider: "revolut", updated_at: now.toISOString() })
+        .eq("workspace_id", workspaceId);
+      if (providerError) throw providerError;
+
+      return response(req, { success: true, payment: requestRow, plan_name: plan.name });
+    }
+
+    if (action === "confirm-payment") {
+      if (!isPlatformAdmin) return response(req, { error: "Platform owner access is required." }, 403);
+      const requestId = String(body.payment_request_id || "");
+      if (!requestId) return response(req, { error: "Payment request is required." }, 400);
+      const { data: workspaceId, error } = await ctx.supabaseAdmin.rpc("confirm_revolut_payment", {
+        p_request_id: requestId,
+        p_admin_id: userId,
+      });
+      if (error) {
+        console.error("Revolut payment confirmation failed", error.code || "unknown");
+        return response(req, { error: "Could not confirm this payment. It may already have been processed." }, 409);
+      }
+      return response(req, { success: true, workspace_id: workspaceId, message: "Transfer confirmed and subscription activated." });
+    }
+
+    if (action === "extend-trial") {
+      if (!isPlatformAdmin) return response(req, { error: "Platform owner access is required." }, 403);
+      const workspaceId = String(body.workspace_id || "");
+      const dateValue = String(body.trial_end || "");
+      const end = new Date(dateValue + "T23:59:59Z");
+      const now = Date.now();
+      if (!workspaceId || !/^\d{4}-\d{2}-\d{2}$/.test(dateValue) || Number.isNaN(end.getTime()) ||
+          end.getTime() < now + 48 * 60 * 60 * 1000 || end.getTime() > now + 366 * 24 * 60 * 60 * 1000) {
+        return response(req, { error: "Choose a trial end date at least 48 hours away and within the next year." }, 400);
+      }
+      const { data: subscription, error: readError } = await ctx.supabaseAdmin
+        .from("workspace_subscriptions").select("status").eq("workspace_id", workspaceId).maybeSingle();
+      if (readError || !subscription || subscription.status !== "trialing") {
+        return response(req, { error: "Only an existing trial can be extended." }, 409);
+      }
+      const { error } = await ctx.supabaseAdmin
+        .from("workspace_subscriptions")
+        .update({ trial_ends_at: end.toISOString(), updated_at: new Date().toISOString() })
+        .eq("workspace_id", workspaceId);
+      if (error) throw error;
+      return response(req, { success: true, trial_ends_at: end.toISOString() });
+    }
+
+    return response(req, { error: "Unsupported billing action." }, 400);
+  } catch (error) {
+    console.error("TavernStack Revolut billing failure", error instanceof Error ? error.name : "UnknownError");
+    return response(req, { error: "Billing request failed. Check the venue and payment details, then try again." }, 500);
+  }
+});
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return response(req, { ok: true });
+  try {
+    return await handler(req);
+  } catch (error) {
+    console.error("TavernStack billing wrapper failure", error instanceof Error ? error.name : "UnknownError");
+    return response(req, { error: "Billing request failed." }, 500);
+  }
+});

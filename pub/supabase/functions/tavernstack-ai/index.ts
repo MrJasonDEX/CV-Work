@@ -2,6 +2,7 @@ import { withSupabase } from "npm:@supabase/server@1.10.0";
 
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://alljason.co.uk",
+  "https://www.alljason.co.uk",
   "http://localhost:3000",
   "http://127.0.0.1:3000"
 ];
@@ -92,7 +93,14 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     const provider = settings.provider === "gemini" ? "gemini" : "openai";
     const model = String(settings.model || (provider === "gemini"
       ? Deno.env.get("TAVERNSTACK_GEMINI_MODEL") || "gemini-2.5-flash"
-      : Deno.env.get("TAVERNSTACK_OPENAI_MODEL") || "gpt-4.1-mini"));
+      : Deno.env.get("TAVERNSTACK_OPENAI_MODEL") || "gpt-4.1-mini")).trim();
+    const allowedModels: Record<string, string[]> = {
+      openai: ["gpt-4.1-mini", "gpt-4o-mini"],
+      gemini: ["gemini-2.5-flash", "gemini-2.5-pro"]
+    };
+    if (!allowedModels[provider].includes(model)) {
+      return reply({ error: "Choose a supported model in AI settings before running this task." }, 400);
+    }
     const { data: providerKey, error: credentialError } = await ctx.supabaseAdmin
       .rpc("get_workspace_ai_credential", {
         p_workspace_id: workspaceId,

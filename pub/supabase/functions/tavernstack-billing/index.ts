@@ -9,9 +9,13 @@ if(action==="invite-customer"){
  if(!isAdmin)return response(req,{error:"Platform owner access is required."},403);
  const email=String(body.email||"").trim().toLowerCase(),venueName=String(body.venue_name||"").trim(),planId=String(body.plan_id||"");
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||venueName.length<2||venueName.length>120||!planId)return response(req,{error:"Enter a valid customer email, venue name and plan."},400);
- const {data:listed,error:listError}=await ctx.supabaseAdmin.auth.admin.listUsers({page:1,perPage:1000});
- if(listError)throw listError;
- let customer=listed.users.find((u:any)=>u.email?.toLowerCase()===email);
+ let customer:any=null;
+ for(let page=1;page<=100;page++){
+  const {data:listed,error:listError}=await ctx.supabaseAdmin.auth.admin.listUsers({page,perPage:1000});
+  if(listError)throw listError;
+  customer=listed.users.find((u:any)=>u.email?.toLowerCase()===email)||null;
+  if(customer||listed.users.length<1000)break;
+ }
  let invited=false;
  if(!customer){
   const {data:invite,error:inviteError}=await ctx.supabaseAdmin.auth.admin.inviteUserByEmail(email,{redirectTo:"https://alljason.co.uk/pub/update-password.html",data:{display_name:venueName}});

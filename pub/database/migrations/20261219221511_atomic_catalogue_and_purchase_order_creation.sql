@@ -45,10 +45,9 @@ begin
   insert into public.purchase_orders(workspace_id,order_number,supplier_name,notes,subtotal,created_by)
   values(p_workspace_id,pg_catalog.btrim(p_order_number),pg_catalog.btrim(p_supplier_name),nullif(pg_catalog.btrim(p_notes),''),v_subtotal,auth.uid()) returning id into v_order_id;
   for v_line in select value from jsonb_array_elements(p_lines) loop
-    insert into public.purchase_order_lines(purchase_order_id,stock_item_id,item_name,quantity,unit,unit_cost,line_total)
+    insert into public.purchase_order_lines(purchase_order_id,stock_item_id,item_name,quantity,unit,unit_cost)
     values(v_order_id,nullif(v_line->>'stock_item_id','')::uuid,pg_catalog.btrim(v_line->>'item_name'),(v_line->>'quantity')::numeric,
-      coalesce(nullif(pg_catalog.btrim(v_line->>'unit'),''),'each'),coalesce(nullif(v_line->>'unit_cost','')::numeric,0),
-      (v_line->>'quantity')::numeric*coalesce(nullif(v_line->>'unit_cost','')::numeric,0));
+      coalesce(nullif(pg_catalog.btrim(v_line->>'unit'),''),'each'),coalesce(nullif(v_line->>'unit_cost','')::numeric,0));
   end loop;
   return v_order_id;
 end;

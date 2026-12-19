@@ -1,5 +1,5 @@
 import { withSupabase } from "npm:@supabase/server@1.10.0";
-const ORIGINS=["https://alljason.co.uk","http://localhost:3000","http://127.0.0.1:3000"];
+const ORIGINS=["https://alljason.co.uk","https://www.alljason.co.uk","http://localhost:3000","http://127.0.0.1:3000"];
 function cors(req:Request){const h=new Headers({"Content-Type":"application/json","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"});const o=req.headers.get("Origin");const allow=(Deno.env.get("ALLOWED_ORIGINS")??ORIGINS.join(",")).split(",").map(x=>x.trim());if(o&&allow.includes(o))h.set("Access-Control-Allow-Origin",o);return h}
 function response(req:Request,body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:cors(req)})}
 async function stripeRequest(path:string,params?:URLSearchParams,method="POST"){const key=Deno.env.get("STRIPE_SECRET_KEY");if(!key)throw new Error("Stripe is not connected. Add STRIPE_SECRET_KEY in Supabase Edge Function secrets.");const res=await fetch("https://api.stripe.com/v1/"+path,{method,headers:{Authorization:"Bearer "+key,"Content-Type":"application/x-www-form-urlencoded"},body:method==="GET"?undefined:params});const data=await res.json();if(!res.ok){console.error("Stripe API error",res.status,data?.error?.type||"unknown");throw new Error("Stripe could not complete the billing request.");}return data}
@@ -8,7 +8,7 @@ if(action==="test-connection"){if(!isAdmin)return response(req,{error:"Platform 
 if(action==="invite-customer"){
  if(!isAdmin)return response(req,{error:"Platform owner access is required."},403);
  const email=String(body.email||"").trim().toLowerCase(),venueName=String(body.venue_name||"").trim(),planId=String(body.plan_id||"");
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||venueName.length<2||venueName.length>120||!planId)return response(req,{error:"Enter a valid customer email, venue name and plan."},400);
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||venueName.length<2||venueName.length>120||!planId)return response(req,{error:"Enter a valid customer email, venue name and plan."},400);
  const {data:listed,error:listError}=await ctx.supabaseAdmin.auth.admin.listUsers({page:1,perPage:1000});
  if(listError)throw listError;
  let customer=listed.users.find((u:any)=>u.email?.toLowerCase()===email);
@@ -19,7 +19,7 @@ if(action==="invite-customer"){
   customer=invite.user;invited=true;
  }
  if(!customer?.id)throw new Error("Could not resolve the customer account.");
- const base=venueName.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80)||"venue";
+ const base=venueName.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80)||"venue";
  const slug=base+"-"+crypto.randomUUID().slice(0,6);
  const {data:workspaceId,error:createError}=await ctx.supabaseAdmin.rpc("create_platform_customer_workspace",{p_user_id:customer.id,p_name:venueName,p_slug:slug,p_plan_id:planId,p_billing_email:email,p_created_by:userId});
  if(createError)throw createError;

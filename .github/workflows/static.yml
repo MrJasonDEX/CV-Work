@@ -30,6 +30,9 @@ jobs:
           test -f portfolio/index.html
           test -f pub/index.html
 
+      - name: Run TavernStack static checks
+        run: node pub/tests/static-smoke.mjs
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

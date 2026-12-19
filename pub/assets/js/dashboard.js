@@ -79,6 +79,7 @@ function setupPortalNavigation(){
   operations:{title:"Operations",subtitle:"Run shifts, record handovers and keep the venue safe and maintained.",ids:["checklists","handovers","maintenance","compliance"]},
   people:{title:"People & rota",subtitle:"Manage your team, schedules, availability, leave and working hours.",ids:["rota","availability","shift-swaps","leave","timesheets","team"]},
   reports:{title:"Reports",subtitle:"Understand labour, stock activity and venue performance.",ids:["payroll","reports"]},
+  ai:{title:"AI tools",subtitle:"Prepare structured operational drafts for a manager to review.",ids:["aiTools"]},
   settings:{title:"Settings",subtitle:"Manage venue and personal workspace settings.",ids:["settings"]}
  };
  const originalNodes=[...content.children];
@@ -155,6 +156,7 @@ function setupPortalNavigation(){
   });
   if(updateHash&&location.hash!=="#view-"+key)history.replaceState(null,"","#view-"+key);
   window.scrollTo({top:0,behavior:"instant"});
+  if(key==="ai") loadAiTaskHistory();
  };
  document.querySelectorAll(".portal-bottom-nav .navitem[data-view]").forEach(link=>link.addEventListener("click",event=>{
   event.preventDefault();show(link.dataset.view);
@@ -1841,6 +1843,53 @@ byId("exportMovementsButton").addEventListener("click", () => {
   const rows=movementExportRows.map(m=>({item:m.stock_items?.name||"Archived item",movement:m.movement_type,quantity:m.quantity,unit:m.stock_items?.unit||"",reason:m.reason||"",reference:m.reference||"",date:m.created_at}));
   downloadCsv("tavernstack-stock-movements-"+new Date().toISOString().slice(0,10)+".csv",rows);
 });
+async function loadAiTaskHistory(){
+  const host=byId("aiTaskHistory");
+  if(!host||!activeWorkspace)return;
+  host.textContent="Loading recent tasks…";
+  const {data,error}=await supa.from("workspace_ai_task_runs")
+    .select("id,task_type,status,created_at,completed_at")
+    .eq("workspace_id",activeWorkspace.workspace_id)
+    .order("created_at",{ascending:false}).limit(8);
+  if(error){host.textContent="Task history is unavailable for this account.";return;}
+  if(!data?.length){host.textContent="No AI tasks have been run in this venue yet.";return;}
+  host.innerHTML=data.map(row=>'<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom py-2"><span class="fw-semibold">'+escapeHtml(row.task_type.replace(/_/g," "))+'</span><span class="text-secondary">'+escapeHtml(row.status.replace(/_/g," "))+' · '+new Date(row.created_at).toLocaleString("en-GB")+'</span></div>').join("");
+}
+byId("aiSourceText").addEventListener("input",()=>{byId("aiCharCount").textContent=String(byId("aiSourceText").value.length);});
+byId("runAiTask").addEventListener("click",async()=>{
+  if(!activeWorkspace){showAppMessage("Choose a venue before running an AI task.",true);return;}
+  const input=byId("aiSourceText").value.trim(),taskType=byId("aiTaskType").value;
+  if(!input){byId("aiTaskStatus").textContent="Paste the source information first.";return;}
+  if(input.length>30000){byId("aiTaskStatus").textContent="The source is too long. Maximum 30,000 characters.";return;}
+  const button=byId("runAiTask");button.disabled=true;button.innerHTML='<span class="spinner-border spinner-border-sm me-2"></span>Processing…';
+  byId("aiTaskStatus").textContent="Sending source text to your venue's configured AI provider…";
+  byId("aiResultPanel").classList.add("hidden");
+  try{
+    const {data,error}=await supa.functions.invoke("tavernstack-ai",{body:{
+      workspace_id:activeWorkspace.workspace_id,task_type:taskType,input_text:input
+    }});
+    if(error||data?.error)throw new Error(data?.error||error.message||"The AI task failed.");
+    if(data?.status!=="ready_for_review"||!data?.result)throw new Error("The AI provider did not return a reviewable result.");
+    byId("aiResultOutput").textContent=JSON.stringify(data.result,null,2);
+    byId("aiResultMeta").textContent=taskType.replace(/_/g," ")+" · Ready for review · No venue records changed.";
+    byId("aiResultPanel").classList.remove("hidden");
+    byId("aiTaskStatus").textContent="Draft prepared. Check every field before using it.";
+    await loadAiTaskHistory();
+  }catch(error){
+    byId("aiTaskStatus").textContent=error.message||"The AI task could not be completed.";
+  }finally{button.disabled=false;button.innerHTML='<i class="bi bi-stars me-1"></i> Process with AI';}
+});
+byId("clearAiTask").addEventListener("click",()=>{
+  byId("aiSourceText").value="";byId("aiCharCount").textContent="0";
+  byId("aiResultOutput").textContent="";byId("aiResultPanel").classList.add("hidden");
+  byId("aiTaskStatus").textContent="Cleared. Nothing was sent or saved.";
+});
+byId("copyAiResult").addEventListener("click",async()=>{
+  const value=byId("aiResultOutput").textContent;if(!value)return;
+  try{await navigator.clipboard.writeText(value);byId("aiTaskStatus").textContent="Draft copied to clipboard.";}
+  catch(error){byId("aiTaskStatus").textContent="Clipboard unavailable. Select the result and copy it manually.";}
+});
+
 byId("signOutButton").addEventListener("click", async () => {
   await supa.auth.signOut();
   window.location.replace("../login.html");

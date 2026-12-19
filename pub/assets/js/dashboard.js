@@ -1895,7 +1895,7 @@ byId("useAiDraft").addEventListener("click",()=>{
     if(aiLastTaskType==="stock_delivery"){
       const items=Array.isArray(aiLastDraft.items)?aiLastDraft.items:[];
       if(!items.length)throw new Error("The AI draft contains no stock lines.");
-      byId("stockImportInput").value=items.map(item=>[item.name,item.quantity,item.unit,item.category].map(aiCsvCell).join(",")).join("\n");
+      byId("stockImportInput").value=items.map(item=>[item.name,item.quantity,item.unit,item.category].map(value=>String(value??"").replace(/,/g," ").trim()).join(", ")).join("\n");
       byId("processStockImport").click();
       document.querySelector('.portal-bottom-nav [data-view="inventory"]')?.click();
     }else if(aiLastTaskType==="product_catalogue"){

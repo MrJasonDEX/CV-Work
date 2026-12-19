@@ -1,64 +1,56 @@
 # TavernStack platform administration
 
-Platform admin URL: https://alljason.co.uk/pub/admin.html
+Platform admin: https://alljason.co.uk/pub/admin.html  
+Customer billing: https://alljason.co.uk/pub/billing.html
 
 ## Add a customer venue
 
-1. Sign in to TavernStack with a platform-admin account.
+1. Sign in with a platform-admin account.
 2. Open **Customers & subscriptions**.
-3. Under **Add a customer**, enter the venue name and the owner's email address.
-4. Choose the starting plan and select **Create customer workspace**.
-5. TavernStack creates the workspace, assigns the nominated user as its workspace owner and creates the plan's trial subscription.
-6. If the email is new to TavernStack, Supabase sends an account invitation. The customer follows it to set their password. If the account already exists, it is linked to the new venue.
+3. Enter the venue name and owner's email.
+4. Choose a starting plan and create the customer workspace.
+5. TavernStack creates the workspace, makes the nominated user its owner and starts the plan trial.
+6. New customers receive an account invitation. Existing accounts are linked to the new venue.
 
-The customer is not charged by this step. It starts the trial defined by the selected plan.
+Creating a workspace does not collect payment.
+
+## Revolut Pro bank-transfer billing
+
+TavernStack uses manual GBP bank-transfer billing through the platform owner's Revolut Pro account. There is no Stripe checkout, automatic card billing or automatic Revolut transaction feed.
+
+1. The venue owner/admin opens **Billing** from the workspace.
+2. They create a payment request for the assigned plan.
+3. TavernStack displays the amount, billing period and unique payment reference alongside the Revolut bank details and Revolut payment link.
+4. The customer sends the transfer and includes the exact reference.
+5. The platform owner checks the incoming transaction in Revolut Pro.
+6. In **Platform admin → Billing setup**, the owner confirms the matching payment request.
+7. TavernStack atomically marks the request paid, activates the subscription period, records the platform audit event and issues an immutable payment receipt.
+8. The venue owner/admin can view and print the receipt from the Billing page. The print view can be saved as PDF.
+
+Never confirm a transfer from a screenshot, email notification or customer claim. Verify the funds have actually arrived and match the amount and reference.
+
+Payment requests are GBP only and support monthly or annual plans. A venue can have only one pending request at a time. Expired requests cannot activate a subscription. Bank transfers do not renew automatically; customers must make each payment manually.
+
+The current receipt is a payment receipt, not a VAT invoice. Do not describe it as a VAT invoice or add VAT until the platform's legal business identity, VAT status and invoice requirements have been confirmed.
 
 ## Manage subscriptions
 
-Use the **Manage** action beside a venue to assign a plan, set a manual status, update the billing email, set a period/trial end date and add an internal note.
-
-Manual subscription records do not take payment. Use this for complimentary access, negotiated/manual billing or temporary account administration.
-
-For a Stripe-managed subscription, the manual editor is intentionally blocked from overwriting Stripe state. Use the billing portal or the cancellation action instead.
-
-## Activate Stripe payments
-
-Stripe credentials are not stored in the repository or browser.
-
-1. Create or open the TavernStack Stripe account and start in test mode.
-2. In the Stripe Dashboard, copy the test-mode secret key.
-3. In Supabase, open **Edge Function Secrets** for the TavernStack project and add:
-   - `STRIPE_SECRET_KEY` — Stripe test-mode secret key (`sk_test_...`).
-   - `STRIPE_WEBHOOK_SECRET` — signing secret from the webhook endpoint (`whsec_...`).
-4. In Stripe, add this webhook endpoint:
-
-   `https://jtuujmfivkmwezwsckxm.supabase.co/functions/v1/tavernstack-stripe-webhook`
-
-5. Subscribe the endpoint to:
-   - `checkout.session.completed`
-   - `customer.subscription.updated`
-   - `customer.subscription.deleted`
-   - `invoice.payment_failed`
-   - `invoice.paid`
-6. Return to **Platform admin → Billing setup** and select **Test Stripe connection**.
-7. In **Plans & pricing**, select **Sync to Stripe** for each active plan. This creates the Stripe product/price for that plan.
-8. Open a venue under **Customers & subscriptions**, choose its plan and select **Generate customer checkout link**. Copy the link and send it to the customer. Do not pay through the link using the platform owner's own account.
-
-When the customer completes checkout, Stripe's signed webhook updates the venue subscription. Check the venue status in the admin console.
-
-When ready to take real payments, replace the test secret with the live secret and create/configure the live-mode webhook endpoint. Test-mode and live-mode products, prices and webhook secrets are separate.
+Use the venue's **Manage** action to assign a plan, set a manual status, update billing email, set a trial/period end date and add an internal note. Manual changes are for complimentary access, support and agreed exceptions; they do not prove that a bank transfer has arrived.
 
 ## Customer-owned AI keys
 
-Each venue manages its own AI provider key at:
+Each venue manages its own OpenAI or Gemini key at:
 
 https://alljason.co.uk/pub/ai-settings.html
 
-The venue owner or workspace admin chooses OpenAI or Gemini, saves the API key, selects a supported model and enables AI. Keys are encrypted in Supabase Vault. TavernStack stores only a secret reference and a four-character hint; the full key is not returned to the browser.
+Keys are encrypted in Supabase Vault. TavernStack stores a secret reference and a four-character hint; the full key is not returned to the browser. The venue pays its AI provider directly.
+
+The workspace **AI tools** screen supports stock delivery, product catalogue, supplier invoice, rota, compliance schedule, maintenance incident, management report and customer feedback tasks. AI output is a draft. Stock, catalogue and rota drafts can be transferred into the existing review screens; a human must correct and approve them before operational records change.
 
 ## Security notes
 
-- Never paste Stripe or AI secret keys into GitHub, chat, source files or browser storage.
-- Do not use a Stripe live key until test-mode checkout and webhook updates have been verified.
-- Do not manually edit Stripe-managed subscription records.
-- Platform actions are recorded in the platform audit log where the action is supported.
+- Never put service-role, Revolut, OpenAI or Gemini secrets in GitHub, chat, source files or browser storage.
+- Never confirm a bank transfer until it has been checked in Revolut Pro.
+- Do not treat a payment receipt as a VAT invoice.
+- AI source text may be sent to the venue's selected provider. Avoid unnecessary personal or sensitive staff/customer data.
+- Platform actions are recorded in the platform audit log where supported.

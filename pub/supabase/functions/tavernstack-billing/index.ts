@@ -40,6 +40,7 @@ if(action==="create-portal"){
  const session=await stripeRequest("billing_portal/sessions",params);
  return response(req,{success:true,url:session.url});
 }
+if(action==="extend-trial"){if(!isAdmin)return response(req,{error:"Platform owner access is required."},403);const workspaceId=String(body.workspace_id||""),dateValue=String(body.trial_end||"");const end=new Date(dateValue+"T23:59:59Z"),seconds=Math.floor(end.getTime()/1000),now=Math.floor(Date.now()/1000);if(!workspaceId||!dateValue||!Number.isFinite(seconds)||seconds<now+172800||seconds>now+31536000)return response(req,{error:"Choose a trial end date at least 48 hours from now and within the next year."},400);const {data:sub,error}=await ctx.supabase.from("workspace_subscriptions").select("stripe_subscription_id,status").eq("workspace_id",workspaceId).maybeSingle();if(error||!sub?.stripe_subscription_id||sub.status!=="trialing")return response(req,{error:"Only an active Stripe trial can be extended."},409);const updated=await stripeRequest("subscriptions/"+sub.stripe_subscription_id,new URLSearchParams({trial_end:String(seconds),proration_behavior:"none"}));return response(req,{success:true,trial_end:updated.trial_end?new Date(updated.trial_end*1000).toISOString():end.toISOString()});}
 if(action==="cancel-subscription"){
  if(!isAdmin)return response(req,{error:"Platform owner access is required."},403);
  const workspaceId=String(body.workspace_id||"");

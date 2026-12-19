@@ -1872,6 +1872,11 @@ byId("signOutButton").addEventListener("click", async () => {
     setupPortalNavigation();
     byId("userEmail").textContent = currentUser.email || "";
     byId("avatar").textContent = (currentUser.email || "U").slice(0,1).toUpperCase();
+    const aiSettingsLink = document.createElement("a");
+    aiSettingsLink.href = "../ai-settings.html";
+    aiSettingsLink.className = "btn btn-sm btn-light border";
+    aiSettingsLink.textContent = "AI settings";
+    byId("signOutButton").parentElement.insertBefore(aiSettingsLink, byId("signOutButton"));
     const { data: platformAdmin } = await supa.from("platform_admins").select("role,is_active").eq("user_id", currentUser.id).maybeSingle();
     if (platformAdmin?.is_active) {
       const adminLink = document.createElement("a");

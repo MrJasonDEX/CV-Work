@@ -1028,14 +1028,15 @@ byId("saveCatalogue").addEventListener("click",async()=>{
   const button=byId("saveCatalogue");button.disabled=true;
   try{
     const products=rows.map(row=>({
-      workspace_id:activeWorkspace.workspace_id,name:row.name,category:row.category,unit:row.unit,
-      par_level:row.par_level,unit_cost:row.unit_cost,current_quantity:0,created_by:currentUser.id
+      name:row.name,category:row.category,unit:row.unit,
+      par_level:row.par_level,unit_cost:row.unit_cost
     }));
-    const {data,error}=await supa.from("stock_items").insert(products)
-      .select("id,name,category,unit,current_quantity,par_level,unit_cost,barcode,notes");
+    const {data,error}=await supa.rpc("import_stock_catalogue",{
+      p_workspace_id:activeWorkspace.workspace_id,
+      p_products:products
+    });
     if(error)throw error;
-    stockItemsForOrders.push(...(data||[]));
-    const saved=(data||[]).length;
+    const saved=Number(data)||0;
     catalogueImportRows=[];byId("catalogueInput").value="";byId("catalogueFile").value="";renderCatalogueReview();
     byId("catalogueStatus").textContent=saved+" new product(s) added. Opening stock is zero.";
     showAppMessage(saved+" catalogue item(s) added to inventory.");await loadDashboard();
@@ -1095,19 +1096,15 @@ byId("orderForm").addEventListener("submit", async (event) => {
   try {
     const subtotal = lines.reduce((sum, line) => sum + line.quantity * line.unit_cost, 0);
     const orderNumber = "PO-" + Date.now().toString(36).toUpperCase();
-    const { data: order, error } = await supa.from("purchase_orders").insert({
-      workspace_id: activeWorkspace.workspace_id, order_number: orderNumber,
-      supplier_name: form.elements.supplier_name.value.trim(), notes: form.elements.notes.value.trim() || null,
-      subtotal, created_by: currentUser.id
-    }).select("id").single();
+    const { data: orderId, error } = await supa.rpc("create_purchase_order", {
+      p_workspace_id: activeWorkspace.workspace_id,
+      p_order_number: orderNumber,
+      p_supplier_name: form.elements.supplier_name.value.trim(),
+      p_notes: form.elements.notes.value.trim() || null,
+      p_lines: lines
+    });
     if (error) throw error;
-    const { error: lineError } = await supa.from("purchase_order_lines").insert(lines.map((line) => ({
-      purchase_order_id: order.id, ...line, line_total: line.quantity * line.unit_cost
-    })));
-    if (lineError) {
-      await supa.from("purchase_orders").delete().eq("id", order.id).eq("workspace_id", activeWorkspace.workspace_id);
-      throw lineError;
-    }
+    if (!orderId) throw new Error("The purchase order was not created.");
     bootstrap.Modal.getOrCreateInstance(byId("orderModal")).hide();
     form.reset(); byId("orderLineRows").innerHTML = "";
     showAppMessage("Purchase order " + orderNumber + " saved as a draft.");

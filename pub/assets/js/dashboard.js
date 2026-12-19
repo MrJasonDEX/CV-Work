@@ -1016,21 +1016,26 @@ byId("saveCatalogue").addEventListener("click",async()=>{
   if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role))return;
   const rows=catalogueImportRows.filter(row=>!row.exists&&!row.duplicate);
   if(!rows.length)return;
+  const invalidRow=rows.find(row=>!row.name||!Number.isFinite(row.par_level)||row.par_level<0||!Number.isFinite(row.unit_cost)||row.unit_cost<0);
+  if(invalidRow){showAppMessage("Catalogue import failed. No products were saved. Check the product details and try again.",true);return;}
   if(!window.confirm("Add "+rows.length+" new product(s) to this venue's inventory? Opening stock will remain zero."))return;
-  const button=byId("saveCatalogue");button.disabled=true;let saved=0;
+  const button=byId("saveCatalogue");button.disabled=true;
   try{
-    for(const row of rows){
-      const {data,error}=await supa.from("stock_items").insert({
-        workspace_id:activeWorkspace.workspace_id,name:row.name,category:row.category,unit:row.unit,
-        par_level:row.par_level,unit_cost:row.unit_cost,current_quantity:0,created_by:currentUser.id
-      }).select("id,name,category,unit,current_quantity,par_level,unit_cost,barcode,notes").single();
-      if(error)throw error;
-      stockItemsForOrders.push(data);saved++;
-    }
+    const products=rows.map(row=>({
+      workspace_id:activeWorkspace.workspace_id,name:row.name,category:row.category,unit:row.unit,
+      par_level:row.par_level,unit_cost:row.unit_cost,current_quantity:0,created_by:currentUser.id
+    }));
+    const {data,error}=await supa.from("stock_items").insert(products)
+      .select("id,name,category,unit,current_quantity,par_level,unit_cost,barcode,notes");
+    if(error)throw error;
+    stockItemsForOrders.push(...(data||[]));
+    const saved=(data||[]).length;
     catalogueImportRows=[];byId("catalogueInput").value="";byId("catalogueFile").value="";renderCatalogueReview();
     byId("catalogueStatus").textContent=saved+" new product(s) added. Opening stock is zero.";
     showAppMessage(saved+" catalogue item(s) added to inventory.");await loadDashboard();
-  }catch(error){showAppMessage(saved+" product(s) added before an error: "+(error.message||"Catalogue import failed."),true);await loadDashboard();}
+  }catch(error){
+    showAppMessage("Catalogue import failed. No products were saved. Check the product details and try again.",true);
+  }
   finally{button.disabled=false;}
 });
 byId("suggestRestockButton").addEventListener("click", () => {

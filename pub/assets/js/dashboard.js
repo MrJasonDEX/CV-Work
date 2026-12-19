@@ -27,6 +27,8 @@ let rotaWeekOffset = 0;
 let managementReportData = null;
 let inventoryExportRows = [];
 let movementExportRows = [];
+let aiLastDraft = null;
+let aiLastTaskType = null;
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -1870,6 +1872,8 @@ byId("runAiTask").addEventListener("click",async()=>{
     }});
     if(error||data?.error)throw new Error(data?.error||error.message||"The AI task failed.");
     if(data?.status!=="ready_for_review"||!data?.result)throw new Error("The AI provider did not return a reviewable result.");
+    aiLastDraft=data.result;aiLastTaskType=taskType;
+    byId("useAiDraft").disabled=!["stock_delivery","product_catalogue","rota"].includes(taskType);
     byId("aiResultOutput").textContent=JSON.stringify(data.result,null,2);
     byId("aiResultMeta").textContent=taskType.replace(/_/g," ")+" · Ready for review · No venue records changed.";
     byId("aiResultPanel").classList.remove("hidden");
@@ -1883,6 +1887,32 @@ byId("clearAiTask").addEventListener("click",()=>{
   byId("aiSourceText").value="";byId("aiCharCount").textContent="0";
   byId("aiResultOutput").textContent="";byId("aiResultPanel").classList.add("hidden");
   byId("aiTaskStatus").textContent="Cleared. Nothing was sent or saved.";
+});
+function aiCsvCell(value){const text=String(value??"");return '"'+text.replace(/"/g,'""')+'"';}
+byId("useAiDraft").addEventListener("click",()=>{
+  if(!aiLastDraft||!aiLastTaskType)return;
+  try{
+    if(aiLastTaskType==="stock_delivery"){
+      const items=Array.isArray(aiLastDraft.items)?aiLastDraft.items:[];
+      if(!items.length)throw new Error("The AI draft contains no stock lines.");
+      byId("stockImportInput").value=items.map(item=>[item.name,item.quantity,item.unit,item.category].map(aiCsvCell).join(",")).join("\n");
+      byId("processStockImport").click();
+      document.querySelector('.portal-bottom-nav [data-view="inventory"]')?.click();
+    }else if(aiLastTaskType==="product_catalogue"){
+      const items=Array.isArray(aiLastDraft.items)?aiLastDraft.items:[];
+      if(!items.length)throw new Error("The AI draft contains no catalogue products.");
+      byId("catalogueInput").value=[["name","category","unit","par_level","unit_cost"],...items.map(item=>[item.name,item.category,item.unit,item.par_level,item.unit_cost])].map(row=>row.map(aiCsvCell).join(",")).join("\n");
+      byId("processCatalogue").click();
+      document.querySelector('.portal-bottom-nav [data-view="inventory"]')?.click();
+    }else if(aiLastTaskType==="rota"){
+      const shifts=Array.isArray(aiLastDraft.shifts)?aiLastDraft.shifts:[];
+      if(!shifts.length)throw new Error("The AI draft contains no rota shifts.");
+      byId("rotaImportInput").value=[["staff","role","starts_at","ends_at","notes"],...shifts.map(shift=>[shift.staff_name,shift.role,shift.starts_at,shift.ends_at,shift.notes])].map(row=>row.map(aiCsvCell).join(",")).join("\n");
+      byId("previewRotaImport").click();
+      document.querySelector('.portal-bottom-nav [data-view="people"]')?.click();
+    }
+    byId("aiTaskStatus").textContent="Draft transferred to the existing review screen. Correct and approve it there; nothing has been saved yet.";
+  }catch(error){byId("aiTaskStatus").textContent=error.message||"Could not transfer this draft.";}
 });
 byId("copyAiResult").addEventListener("click",async()=>{
   const value=byId("aiResultOutput").textContent;if(!value)return;

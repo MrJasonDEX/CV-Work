@@ -29,7 +29,8 @@ create policy "Platform admins can read Revolut transfer payments"
     where pa.user_id = (select auth.uid()) and pa.is_active
   ));
 grant select on public.revolut_transfer_payments to authenticated;
-revoke insert, update, delete, truncate, references, trigger on public.revolut_transfer_payments from anon, authenticated;
+revoke all on public.revolut_transfer_payments from anon, authenticated;
+grant select on public.revolut_transfer_payments to authenticated;
 
 create or replace function public.record_revolut_transfer(
   p_workspace_id uuid,

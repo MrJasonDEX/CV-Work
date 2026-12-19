@@ -26,6 +26,7 @@ let editingTimeEntryId = null;
 let rotaWeekOffset = 0;
 let managementReportData = null;
 let inventoryExportRows = [];
+let movementExportRows = [];
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -270,6 +271,7 @@ async function loadDashboard() {
     return;
   }
   inventoryExportRows = movementStock.data || [];
+  movementExportRows = movements.data || [];
   managementReportData = {
     venue: activeWorkspace.workspaces.name,
     stockItems: movementStock.data || [],
@@ -1845,6 +1847,11 @@ byId("exportInventoryButton").addEventListener("click", () => {
     return (!query||(item.name+" "+(item.barcode||"")).toLowerCase().includes(query))&&(!category||item.category===category)&&(level!=="low"||low);
   }).map(item=>({item:item.name,category:item.category,on_hand:item.current_quantity,unit:item.unit,par_level:item.par_level,unit_cost:item.unit_cost,barcode:item.barcode||"",notes:item.notes||""}));
   downloadCsv("tavernstack-inventory-"+new Date().toISOString().slice(0,10)+".csv",rows);
+});
+byId("exportMovementsButton").addEventListener("click", () => {
+  if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) { showAppMessage("Only venue managers can export stock movements.", true); return; }
+  const rows=movementExportRows.map(m=>({item:m.stock_items?.name||"Archived item",movement:m.movement_type,quantity:m.quantity,unit:m.stock_items?.unit||"",reason:m.reason||"",reference:m.reference||"",date:m.created_at}));
+  downloadCsv("tavernstack-stock-movements-"+new Date().toISOString().slice(0,10)+".csv",rows);
 });
 byId("signOutButton").addEventListener("click", async () => {
   await supa.auth.signOut();

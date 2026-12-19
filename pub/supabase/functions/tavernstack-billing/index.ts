@@ -125,6 +125,22 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
         return response(req, { error: "Only monthly and annual GBP plans are currently supported." }, 400);
       }
 
+      const { data: existingPending, error: pendingError } = await ctx.supabaseAdmin
+        .from("workspace_payment_requests")
+        .select("id,plan_id,amount_pence,currency,payment_reference,status,billing_period_end,created_at")
+        .eq("workspace_id", workspaceId)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (pendingError) throw pendingError;
+      if (existingPending) {
+        if (existingPending.plan_id !== planId) {
+          return response(req, { error: "There is already an unpaid payment request for this venue. Pay or ask the platform administrator to cancel it before changing plans." }, 409);
+        }
+        return response(req, { success: true, payment: existingPending, plan_name: plan.name, reused: true });
+      }
+
       const { data: subscription } = await ctx.supabaseAdmin
         .from("workspace_subscriptions")
         .select("current_period_end")

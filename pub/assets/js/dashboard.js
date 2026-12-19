@@ -1691,40 +1691,26 @@ byId("clearStockImport").addEventListener("click", () => {
   smartStockImportRows=[]; byId("stockImportInput").value=""; byId("stockImportStatus").textContent="Cleared. Nothing was saved."; renderStockImportReview();
 });
 byId("approveStockImport").addEventListener("click", async () => {
-  if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role)||!smartStockImportRows.length) return;
+  if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role)||!smartStockImportRows.length)return;
   const invalid=smartStockImportRows.find(row=>!row.name.trim()||!Number.isFinite(Number(row.quantity))||Number(row.quantity)<=0||!row.unit.trim());
   if(invalid){showAppMessage("Correct every item name, positive quantity and unit before saving.",true);return;}
-  if(!window.confirm("Approve "+smartStockImportRows.length+" delivery line(s) and update live stock?")) return;
-  const button=byId("approveStockImport"); button.disabled=true;
-  let saved=0;
-  try {
-    for(const row of smartStockImportRows) {
-      let item=stockItemsForOrders.find(existing=>normaliseStockName(existing.name)===normaliseStockName(row.name));
-      if(!item) {
-        const {data,error}=await supa.from("stock_items").insert({
-          workspace_id:activeWorkspace.workspace_id,name:row.name.trim(),category:row.category.trim()||"Uncategorised",
-          unit:row.unit.trim(),par_level:0,current_quantity:0,created_by:currentUser.id
-        }).select("id,name,category,unit,current_quantity,par_level,unit_cost,barcode,notes").single();
-        if(error) throw error;
-        item=data; stockItemsForOrders.push(item);
-      }
-      const {error}=await supa.from("stock_movements").insert({
-        workspace_id:activeWorkspace.workspace_id,stock_item_id:item.id,movement_type:"delivery",
-        quantity:Number(row.quantity),reason:"Smart stock import",created_by:currentUser.id
-      });
-      if(error) throw error;
-      saved++;
-    }
-    smartStockImportRows=[]; byId("stockImportInput").value=""; renderStockImportReview();
-    byId("stockImportStatus").textContent=saved+" delivery line(s) saved.";
-    showAppMessage(saved+" delivery line(s) approved and recorded. Inventory has been refreshed.");
+  if(!window.confirm("Approve "+smartStockImportRows.length+" delivery line(s) and update live stock?"))return;
+  const button=byId("approveStockImport");button.disabled=true;
+  try{
+    const {data,error}=await supa.rpc("import_stock_delivery",{
+      p_workspace_id:activeWorkspace.workspace_id,
+      p_lines:smartStockImportRows.map(row=>({name:row.name.trim(),quantity:Number(row.quantity),unit:row.unit.trim(),category:row.category.trim()||"Uncategorised"}))
+    });
+    if(error)throw error;
+    const saved=Number(data||0);
+    smartStockImportRows=[];byId("stockImportInput").value="";renderStockImportReview();
+    byId("stockImportStatus").textContent=saved+" delivery line(s) saved atomically.";
+    showAppMessage(saved+" delivery line(s) approved. Inventory has been refreshed.");
     await loadDashboard();
-  } catch(error) {
-    showAppMessage(saved+" line(s) saved before an error: "+(error.message||"Could not complete import."),true);
-    await loadDashboard();
-  } finally { button.disabled=false; }
+  }catch(error){
+    showAppMessage("Nothing was imported. "+(error.message||"Check the lines and try again."),true);
+  }finally{button.disabled=false;}
 });
-
 
 // Smart Rota Importer — preview, staff matching, conflict checks and manager approval.
 let rotaImportRows=[];
@@ -1771,25 +1757,22 @@ byId("previewRotaImport").addEventListener("click",()=>{
 });
 byId("publishRotaImport").addEventListener("click",async()=>{
   if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role)||!rotaImportRows.length)return;
-  if(!window.confirm("Publish "+rotaImportRows.length+" reviewed shift(s) to the venue rota?"))return;
-  const button=byId("publishRotaImport");button.disabled=true;let saved=0,conflicts=0;
+  if(!window.confirm("Publish "+rotaImportRows.length+" reviewed shift(s) to the venue rota? All shifts will save together, or none will."))return;
+  const button=byId("publishRotaImport");button.disabled=true;
   try{
-    for(const row of rotaImportRows){
-      const {data:overlap,error:checkError}=await supa.from("staff_shifts").select("id").eq("workspace_id",activeWorkspace.workspace_id).eq("staff_user_id",row.staff_user_id).neq("status","cancelled").lt("starts_at",row.ends_at).gt("ends_at",row.starts_at).limit(1).maybeSingle();
-      if(checkError)throw checkError;
-      if(overlap){conflicts++;continue;}
-      const {error}=await supa.from("staff_shifts").insert({
-        workspace_id:activeWorkspace.workspace_id,staff_user_id:row.staff_user_id,role_label:row.role_label||null,
-        starts_at:row.starts_at,ends_at:row.ends_at,notes:row.notes||null,status:"scheduled",created_by:currentUser.id
-      });
-      if(error)throw error;saved++;
-    }
+    const {data,error}=await supa.rpc("import_rota_shifts",{
+      p_workspace_id:activeWorkspace.workspace_id,
+      p_shifts:rotaImportRows.map(row=>({staff_user_id:row.staff_user_id,starts_at:row.starts_at,ends_at:row.ends_at,role_label:row.role_label||null,notes:row.notes||null}))
+    });
+    if(error)throw error;
+    const saved=Number(data||0);
     rotaImportRows=[];byId("rotaImportInput").value="";byId("rotaImportFile").value="";renderRotaImport();
-    byId("rotaImportStatus").textContent=saved+" shift(s) published; "+conflicts+" overlapping shift(s) skipped.";
-    showAppMessage(saved+" rota shift(s) published. "+conflicts+" overlapping shift(s) were skipped.",conflicts>0);
+    byId("rotaImportStatus").textContent=saved+" shift(s) published atomically.";
+    showAppMessage(saved+" rota shift(s) published.");
     await loadDashboard();
-  }catch(error){showAppMessage(saved+" shift(s) published before an error: "+(error.message||"Rota import failed."),true);await loadDashboard();}
-  finally{button.disabled=false;}
+  }catch(error){
+    showAppMessage("No rota shifts were published. "+(error.message||"Resolve any overlaps and try again."),true);
+  }finally{button.disabled=false;}
 });
 
 // Deterministic weekly management report from saved workspace records.

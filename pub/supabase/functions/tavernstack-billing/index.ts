@@ -134,7 +134,14 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
         .limit(1)
         .maybeSingle();
       if (pendingError) throw pendingError;
-      if (existingPending) {
+      if (existingPending && existingPending.billing_period_end && new Date(existingPending.billing_period_end) <= new Date()) {
+        const { error: expireError } = await ctx.supabaseAdmin
+          .from("workspace_payment_requests")
+          .update({ status: "expired", updated_at: new Date().toISOString() })
+          .eq("id", existingPending.id)
+          .eq("status", "pending");
+        if (expireError) throw expireError;
+      } else if (existingPending) {
         if (existingPending.plan_id !== planId) {
           return response(req, { error: "There is already an unpaid payment request for this venue. Pay or ask the platform administrator to cancel it before changing plans." }, 409);
         }

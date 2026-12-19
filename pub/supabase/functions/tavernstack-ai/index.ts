@@ -93,6 +93,14 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     const model = String(settings.model || (provider === "gemini"
       ? Deno.env.get("TAVERNSTACK_GEMINI_MODEL") || "gemini-2.5-flash"
       : Deno.env.get("TAVERNSTACK_OPENAI_MODEL") || "gpt-4.1-mini"));
+    const { data: providerKey, error: credentialError } = await ctx.supabaseAdmin
+      .rpc("get_workspace_ai_credential", {
+        p_workspace_id: workspaceId,
+        p_provider: provider
+      });
+    if (credentialError) throw credentialError;
+    if (!providerKey) return reply({ error: "Add your own API key for this provider in AI settings before using AI tools." }, 403);
+
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(inputText));
     const inputHash = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
     const { data: reservedRunId, error: reservationError } = await ctx.supabaseAdmin
@@ -120,11 +128,9 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
 
     let result: any;
     if (provider === "openai") {
-      const key = Deno.env.get("OPENAI_API_KEY");
-      if (!key) throw new Error("The OpenAI provider key is not configured in Edge Function secrets.");
       const response = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
-        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+        headers: { "Authorization": "Bearer " + providerKey, "Content-Type": "application/json" },
         body: JSON.stringify({
           model, temperature: 0.1, response_format: { type: "json_object" },
           messages: [{ role: "system", content: systemPrompt }, { role: "user", content: inputText }]
@@ -134,11 +140,9 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
       if (!response.ok) { console.error("AI provider request failed", runId, response.status); throw new Error("AI provider request failed."); }
       result = JSON.parse(payload.choices?.[0]?.message?.content || "{}");
     } else {
-      const key = Deno.env.get("GEMINI_API_KEY");
-      if (!key) throw new Error("The Gemini provider key is not configured in Edge Function secrets.");
       const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": providerKey },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: systemPrompt + "\n\nSOURCE TEXT:\n" + inputText }] }],
           generationConfig: { temperature: 0.1, responseMimeType: "application/json" }

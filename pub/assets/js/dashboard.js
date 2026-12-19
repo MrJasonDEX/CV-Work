@@ -1872,6 +1872,14 @@ byId("signOutButton").addEventListener("click", async () => {
     setupPortalNavigation();
     byId("userEmail").textContent = currentUser.email || "";
     byId("avatar").textContent = (currentUser.email || "U").slice(0,1).toUpperCase();
+    const { data: platformAdmin } = await supa.from("platform_admins").select("role,is_active").eq("user_id", currentUser.id).maybeSingle();
+    if (platformAdmin?.is_active) {
+      const adminLink = document.createElement("a");
+      adminLink.href = "../admin.html";
+      adminLink.className = "btn btn-sm btn-light border";
+      adminLink.textContent = "Platform admin";
+      byId("signOutButton").parentElement.insertBefore(adminLink, byId("signOutButton"));
+    }
     await loadMemberships();
   } catch (error) {
     console.error(error);

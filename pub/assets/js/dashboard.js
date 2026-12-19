@@ -605,6 +605,11 @@ byId("workspaceForm").addEventListener("submit", async (event) => {
     if (error) throw error;
     byId("setupMessage").textContent = "Your venue is ready. Opening your workspace…";
     await loadMemberships();
+    const billingLink = document.createElement("a");
+    billingLink.href = "../billing.html";
+    billingLink.className = "btn btn-sm btn-light border";
+    billingLink.textContent = "Billing";
+    byId("signOutButton").parentElement.insertBefore(billingLink, byId("signOutButton"));
   } catch (error) {
     byId("setupMessage").textContent = error.message || "We could not create your workspace.";
     byId("setupMessage").style.background = "#fff0f0";

@@ -73,15 +73,34 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
     const body = await req.json();
     const workspaceId = String(body.workspace_id || "");
     const taskType = String(body.task_type || "");
+    const action = String(body.action || "");
     const inputText = String(body.input_text || "").trim();
     const userId = String(ctx.userClaims?.sub || "");
-    if (!workspaceId || !userId || !TASKS[taskType]) return reply({ error: "A valid workspace and supported task are required." }, 400);
-    if (!inputText || inputText.length > 30000) return reply({ error: "Provide source text between 1 and 30,000 characters." }, 400);
+    if (!workspaceId || !userId || (!TASKS[taskType] && action !== "test-connection")) return reply({ error: "A valid workspace and supported task are required." }, 400);
 
     const { data: membership, error: memberError } = await ctx.supabase
       .from("workspace_members").select("role,status")
       .eq("workspace_id", workspaceId).eq("user_id", userId).maybeSingle();
     if (memberError || !membership || membership.status !== "active") return reply({ error: "You do not have active access to this venue." }, 403);
+
+    if (action === "test-connection") {
+      if (!["owner", "admin"].includes(membership.role)) return reply({ error: "Only a venue owner or admin can test the saved API key." }, 403);
+      const provider = String(body.provider || "");
+      if (!["openai", "gemini"].includes(provider)) return reply({ error: "Choose OpenAI or Google Gemini." }, 400);
+      const { data: providerKey, error: credentialError } = await ctx.supabaseAdmin.rpc("get_workspace_ai_credential", { p_workspace_id: workspaceId, p_provider: provider });
+      if (credentialError) throw credentialError;
+      if (!providerKey) return reply({ error: "No saved API key was found for this provider." }, 404);
+      const testUrl = provider === "openai" ? "https://api.openai.com/v1/models" : "https://generativelanguage.googleapis.com/v1beta/models";
+      const headers = provider === "openai" ? { "Authorization": "Bearer " + providerKey } : { "x-goog-api-key": providerKey };
+      const response = await fetch(testUrl, { method: "GET", headers });
+      if (!response.ok) {
+        console.error("AI key test failed", provider, response.status);
+        return reply({ error: "The provider rejected this API key. Check the key and provider account, then try again." }, 400);
+      }
+      return reply({ success: true, provider, tested_at: new Date().toISOString() });
+    }
+
+    if (!inputText || inputText.length > 30000) return reply({ error: "Provide source text between 1 and 30,000 characters." }, 400);
 
     const { data: settings, error: settingsError } = await ctx.supabase
       .from("workspace_ai_settings").select("enabled,provider,model,daily_task_limit")

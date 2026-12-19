@@ -605,11 +605,6 @@ byId("workspaceForm").addEventListener("submit", async (event) => {
     if (error) throw error;
     byId("setupMessage").textContent = "Your venue is ready. Opening your workspace…";
     await loadMemberships();
-    const billingLink = document.createElement("a");
-    billingLink.href = "../billing.html";
-    billingLink.className = "btn btn-sm btn-light border";
-    billingLink.textContent = "Billing";
-    byId("signOutButton").parentElement.insertBefore(billingLink, byId("signOutButton"));
   } catch (error) {
     byId("setupMessage").textContent = error.message || "We could not create your workspace.";
     byId("setupMessage").style.background = "#fff0f0";
@@ -1882,6 +1877,12 @@ byId("signOutButton").addEventListener("click", async () => {
     aiSettingsLink.className = "btn btn-sm btn-light border";
     aiSettingsLink.textContent = "AI settings";
     byId("signOutButton").parentElement.insertBefore(aiSettingsLink, byId("signOutButton"));
+    const billingLink = document.createElement("a");
+    billingLink.id = "workspaceBillingLink";
+    billingLink.href = "../billing.html";
+    billingLink.className = "btn btn-sm btn-light border";
+    billingLink.textContent = "Billing";
+    byId("signOutButton").parentElement.insertBefore(billingLink, byId("signOutButton"));
     const { data: platformAdmin } = await supa.from("platform_admins").select("role,is_active").eq("user_id", currentUser.id).maybeSingle();
     if (platformAdmin?.is_active) {
       const adminLink = document.createElement("a");

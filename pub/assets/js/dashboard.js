@@ -189,6 +189,7 @@ async function loadMemberships() {
     select.onchange = () => {
       activeWorkspace = memberships.find((m) => m.workspace_id === select.value);
       loadDashboard();
+      if(location.hash==="#view-ai")loadAiTaskHistory();
     };
     activeWorkspace = memberships[0];
     select.value = activeWorkspace.workspace_id;
@@ -197,6 +198,7 @@ async function loadMemberships() {
     activeWorkspace = memberships[0];
   }
   loadDashboard();
+  if(location.hash==="#view-ai")loadAiTaskHistory();
 }
 
 function downloadCsv(filename, rows) {

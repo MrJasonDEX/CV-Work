@@ -34,7 +34,7 @@ const htmlFiles = [
 ];
 for (const file of htmlFiles) {
   const html = read(file);
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1]).filter((body) => body.trim());
   scripts.forEach((body, index) => {
     try { new Function(body); }
@@ -44,8 +44,8 @@ for (const file of htmlFiles) {
 
 const app = read("pub/app/index.html");
 const dashboard = read("pub/assets/js/dashboard.js");
-const ids = new Set([...app.matchAll(/\\bid=["']([^"']+)["']/g)].map((match) => match[1]));
-for (const [, id] of dashboard.matchAll(/byId\\(["']([^"']+)["']\\)/g)) {
+const ids = new Set([...app.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]));
+for (const [, id] of dashboard.matchAll(/byId\(["']([^"']+)["']\)/g)) {
   if (id !== "portalViews" && !ids.has(id)) failures.push("Dashboard references missing app element #" + id);
 }
 
@@ -58,7 +58,7 @@ check(read("pub/supabase/functions/tavernstack-stripe-webhook/index.ts").include
 check(!/SUPABASE_SERVICE_ROLE_KEY|sb_secret_|sk_live_[A-Za-z0-9]/.test(app + dashboard + read("pub/billing.html")), "A server-side secret pattern appears in frontend source");
 
 const migrationDir = path.join(root, "pub/database/migrations");
-const migrationFiles = fs.readdirSync(migrationDir).filter((name) => /^\\d{14}_.+\\.sql$/.test(name) && !name.endsWith(".rollback.sql"));
+const migrationFiles = fs.readdirSync(migrationDir).filter((name) => /^\d{14}_.+\.sql$/.test(name) && !name.endsWith(".rollback.sql"));
 const versions = migrationFiles.map((name) => name.slice(0, 14));
 check(new Set(versions).size === versions.length, "Duplicate forward migration version numbers found");
 for (const name of [

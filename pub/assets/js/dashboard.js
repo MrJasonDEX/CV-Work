@@ -25,6 +25,7 @@ let timeEntriesForUI = [];
 let editingTimeEntryId = null;
 let rotaWeekOffset = 0;
 let managementReportData = null;
+let inventoryExportRows = [];
 
 function showAppMessage(text, isError = false) {
   const el = byId("appMessage");
@@ -193,6 +194,15 @@ async function loadMemberships() {
   loadDashboard();
 }
 
+function downloadCsv(filename, rows) {
+  if (!rows.length) { showAppMessage("There is no data to export.", true); return; }
+  const columns = Object.keys(rows[0]);
+  const quote = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+  const csv = [columns.map(quote).join(","), ...rows.map(row => columns.map(key => quote(row[key])).join(","))].join("\r\n");
+  const blob = new Blob(["\\uFEFF", csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a"); link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+}
 function renderStockTable(items) {
   const query = byId("stockSearch").value.trim().toLowerCase();
   const category = byId("stockCategoryFilter").value;
@@ -259,6 +269,7 @@ async function loadDashboard() {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
   }
+  inventoryExportRows = movementStock.data || [];
   managementReportData = {
     venue: activeWorkspace.workspaces.name,
     stockItems: movementStock.data || [],
@@ -1825,6 +1836,15 @@ byId("copyManagementReport").addEventListener("click",async()=>{
   const reportText=byId("managementReportOutput").value;if(!reportText)return;
   try{await navigator.clipboard.writeText(reportText);showAppMessage("Weekly manager report copied.");}
   catch(error){byId("managementReportOutput").focus();byId("managementReportOutput").select();showAppMessage("Select the report text and copy it manually.",true);}
+});
+byId("exportInventoryButton").addEventListener("click", () => {
+  if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) { showAppMessage("Only venue managers can export inventory.", true); return; }
+  const query=byId("stockSearch").value.trim().toLowerCase(),category=byId("stockCategoryFilter").value,level=byId("stockLevelFilter").value;
+  const rows=inventoryExportRows.filter(item=>{
+    const low=Number(item.current_quantity)<=Number(item.par_level);
+    return (!query||(item.name+" "+(item.barcode||"")).toLowerCase().includes(query))&&(!category||item.category===category)&&(level!=="low"||low);
+  }).map(item=>({item:item.name,category:item.category,on_hand:item.current_quantity,unit:item.unit,par_level:item.par_level,unit_cost:item.unit_cost,barcode:item.barcode||"",notes:item.notes||""}));
+  downloadCsv("tavernstack-inventory-"+new Date().toISOString().slice(0,10)+".csv",rows);
 });
 byId("signOutButton").addEventListener("click", async () => {
   await supa.auth.signOut();

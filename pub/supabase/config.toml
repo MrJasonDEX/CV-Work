@@ -1,2 +1,8 @@
 [functions.tavernstack-ai]
 verify_jwt = false
+
+[functions.tavernstack-billing]
+verify_jwt = false
+
+[functions.tavernstack-stripe-webhook]
+verify_jwt = false

@@ -905,10 +905,11 @@ byId("stocktakeRows").addEventListener("change", async (event) => {
   }
   input.disabled = true;
   try {
-    const items = [...session.items];
-    const index = Number(input.dataset.itemIndex);
-    items[index] = { ...items[index], counted_quantity: value };
-    const { error } = await supa.from("stocktakes").update({ items }).eq("id", session.id).eq("workspace_id", activeWorkspace.workspace_id);
+    const { error } = await supa.rpc("set_stocktake_count", {
+      p_stocktake_id: session.id,
+      p_item_index: Number(input.dataset.itemIndex),
+      p_counted_quantity: value
+    });
     if (error) throw error;
     showAppMessage("Stock count saved.");
     await loadDashboard();
@@ -930,7 +931,7 @@ byId("stocktakeRows").addEventListener("click", async (event) => {
   }
   button.disabled = true;
   try {
-    const { error } = await supa.from("stocktakes").update({ status: "completed" }).eq("id", session.id).eq("workspace_id", activeWorkspace.workspace_id);
+    const { error } = await supa.rpc("complete_stocktake", { p_stocktake_id: session.id });
     if (error) throw error;
     showAppMessage("Stocktake reconciled. Inventory and movement history have been updated.");
     await loadDashboard();

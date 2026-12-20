@@ -60,6 +60,9 @@ check(!/SUPABASE_SERVICE_ROLE_KEY|sb_secret_|sk_live_[A-Za-z0-9]/.test(app + das
 check(dashboard.includes('receive-quantity:not(:disabled)') && dashboard.includes('Check each received quantity. Values must be between zero and the outstanding amount.'), "Delivery receipt quantities are not validated against outstanding amounts");
 check(dashboard.includes('badge text-bg-success ms-1') && dashboard.includes('const canChangeStatus = isManager && ["draft","submitted"].includes(order.status)'), "Purchase-order receipt completion or status controls are not protected");
 check(app.includes('dashboard.js?v=20261220-order-lifecycle-1'), "Purchase-order lifecycle asset cache key is stale");
+check(!app.includes("Black and warm-gold venue workspace theme") && !app.includes("--paper:#090a0c"), "Obsolete black-and-gold override is still present");
+check(app.includes("grid-template-columns:repeat(4,minmax(0,1fr))") && app.includes("grid-template-rows:repeat(2"), "Mobile navigation does not fit into a two-row phone layout");
+check(app.includes("#appShell{overflow-x:clip}") && app.includes("#userEmail{min-width:0;overflow:hidden"), "Mobile horizontal overflow or long account label is not constrained");
 const receiptGuard = read("pub/database/migrations/20261220190500_enforce_purchase_order_receipt_status.sql");
 check(receiptGuard.includes("purchase_order_receipt_status_guard") && receiptGuard.includes("v_line_received <> v_receipt_total") && receiptGuard.includes("A purchase order can only be marked received"), "Purchase-order receipt status integrity migration is incomplete");
 

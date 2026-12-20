@@ -1018,8 +1018,9 @@ function prepareCatalogue(text) {
     const category=field(row,["category","group","department"],1,"Uncategorised")||"Uncategorised";
     const unit=field(row,["unit","uom","pack"],2,"each")||"each";
     const par=Number(field(row,["parlevel","par","targetstock","target"],3,"0")||0);
-    const cost=Number(field(row,["unitcost","cost","price","unitprice"],4,"0")||0);
-    if(!name||!Number.isFinite(par)||par<0||!Number.isFinite(cost)||cost<0) throw new Error("Check product names, par levels and costs. Par and cost must be zero or greater.");
+    const rawCost=field(row,["unitcost","cost","price","unitprice"],4,"");
+    const cost=rawCost===""?null:Number(rawCost);
+    if(!name||!Number.isFinite(par)||par<0||(cost!==null&&(!Number.isFinite(cost)||cost<0))) throw new Error("Check product names, par levels and costs. Par must be zero or greater; leave cost blank if unknown.");
     const key=normaliseStockName(name);
     const duplicate=seen.has(key); seen.add(key);
     const exists=stockItemsForOrders.some(item=>normaliseStockName(item.name)===key);
@@ -1049,7 +1050,7 @@ byId("saveCatalogue").addEventListener("click",async()=>{
   if(!activeWorkspace||!["owner","admin","manager"].includes(activeWorkspace.role))return;
   const rows=catalogueImportRows.filter(row=>!row.exists&&!row.duplicate);
   if(!rows.length)return;
-  const invalidRow=rows.find(row=>!row.name||!Number.isFinite(row.par_level)||row.par_level<0||!Number.isFinite(row.unit_cost)||row.unit_cost<0);
+  const invalidRow=rows.find(row=>!row.name||!Number.isFinite(row.par_level)||row.par_level<0||(row.unit_cost!==null&&(!Number.isFinite(row.unit_cost)||row.unit_cost<0)));
   if(invalidRow){showAppMessage("Catalogue import failed. No products were saved. Check the product details and try again.",true);return;}
   if(!window.confirm("Add "+rows.length+" new product(s) to this venue's inventory? Opening stock will remain zero."))return;
   const button=byId("saveCatalogue");button.disabled=true;

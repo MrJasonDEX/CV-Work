@@ -57,6 +57,12 @@ check(!/stripe/i.test(read("pub/supabase/functions/tavernstack-billing/index.ts"
 check(read("pub/supabase/functions/tavernstack-stripe-webhook/index.ts").includes("status: 410"), "Legacy Stripe webhook is not retired");
 check(!/SUPABASE_SERVICE_ROLE_KEY|sb_secret_|sk_live_[A-Za-z0-9]/.test(app + dashboard + read("pub/billing.html")), "A server-side secret pattern appears in frontend source");
 
+check(dashboard.includes('receive-quantity:not(:disabled)') && dashboard.includes('Check each received quantity. Values must be between zero and the outstanding amount.'), "Delivery receipt quantities are not validated against outstanding amounts");
+check(dashboard.includes('badge text-bg-success ms-1') && dashboard.includes('const canChangeStatus = isManager && ["draft","submitted"].includes(order.status)'), "Purchase-order receipt completion or status controls are not protected");
+check(app.includes('dashboard.js?v=20261220-order-lifecycle-1'), "Purchase-order lifecycle asset cache key is stale");
+const receiptGuard = read("pub/database/migrations/20261220190500_enforce_purchase_order_receipt_status.sql");
+check(receiptGuard.includes("purchase_order_receipt_status_guard") && receiptGuard.includes("v_line_received <> v_receipt_total") && receiptGuard.includes("A purchase order can only be marked received"), "Purchase-order receipt status integrity migration is incomplete");
+
 const migrationDir = path.join(root, "pub/database/migrations");
 const migrationFiles = fs.readdirSync(migrationDir).filter((name) => /^\d{14}_.+\.sql$/.test(name) && !name.endsWith(".rollback.sql"));
 const versions = migrationFiles.map((name) => name.slice(0, 14));

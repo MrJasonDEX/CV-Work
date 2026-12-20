@@ -30,7 +30,9 @@ Recent live migrations add:
 - confidential incident reporting, manager status review and weekly-report inclusion;
 - maintenance and handover lifecycle protections;
 - append-only compliance checks;
-- consolidated profile and billing read policies.
+- consolidated profile and billing read policies;
+- workspace onboarding now creates the owner membership and default labour settings exactly once, with the Starter trial subscription created atomically;
+- access-request approval/rejection now runs as one transaction, with review rights limited to venue owners and admins.
 
 ## Rollback discipline
 

@@ -623,8 +623,12 @@ byId("workspaceForm").addEventListener("submit", async (event) => {
   button.textContent = "Creating workspace…";
   try {
     const slug = base + "-" + crypto.randomUUID().slice(0,6);
-    const { error } = await supa.from("workspaces").insert({name,slug,created_by:currentUser.id});
+    const { data: workspaceId, error } = await supa.rpc("create_workspace", {
+      p_name: name,
+      p_slug: slug
+    });
     if (error) throw error;
+    if (!workspaceId) throw new Error("The workspace was not created. Please try again.");
     byId("setupMessage").textContent = "Your venue is ready. Opening your workspace…";
     await loadMemberships();
   } catch (error) {

@@ -1830,6 +1830,8 @@ byId("generateManagementReport").addEventListener("click",()=>{
   const overdueChecks=data.compliance.filter(check=>check.due_at&&new Date(check.due_at)<now&&!["pass","not_applicable"].includes(check.result));
   const upcomingShifts=data.shifts.filter(shift=>shift.status!=="cancelled"&&new Date(shift.starts_at)>=now&&new Date(shift.starts_at)<new Date(now.getTime()+7*86400000));
   const pendingLeave=data.leaveRequests.filter(request=>request.status==="pending");
+  const openIncidents=data.incidents.filter(incident=>incident.status!=="resolved");
+  const seriousIncidents=openIncidents.filter(incident=>["high","critical"].includes(incident.severity));
   const openOrders=data.orders.filter(order=>["draft","submitted","part_received"].includes(order.status));
   const recentMovements=data.movements.filter(movement=>inWeek(movement.created_at));
   const deliveries=recentMovements.filter(m=>m.movement_type==="delivery").length;
@@ -1852,12 +1854,15 @@ byId("generateManagementReport").addEventListener("click",()=>{
     "• Overdue compliance records: "+overdueChecks.length,
     "• Upcoming shifts in next 7 days: "+upcomingShifts.length,
     "• Pending leave requests: "+pendingLeave.length,
+    "• Open incident reports: "+openIncidents.length,
+    "• High / critical open incidents: "+seriousIncidents.length,
     "• Recorded staff hours this week: "+hours.toFixed(2),
     "",
     "ITEMS TO REVIEW",
     ...(lowStock.length?lowStock.slice(0,10).map(item=>"• Low stock: "+item.name+" ("+item.current_quantity+" "+item.unit+" on hand; par "+item.par_level+")"):["• No below-par stock items in the loaded inventory."]),
     ...(overdueMaintenance.length?overdueMaintenance.slice(0,8).map(task=>"• Overdue maintenance: "+task.title+(task.location?" — "+task.location:"")):["• No overdue maintenance tasks recorded."]),
     ...(failedChecks.length?failedChecks.slice(0,8).map(check=>"• Compliance follow-up: "+check.check_name+" ("+check.result.replace("_"," ")+")"):["• No failed or action-required compliance checks in the loaded records."]),
+    ...(seriousIncidents.length?seriousIncidents.slice(0,8).map(incident=>"• Serious incident ("+incident.severity+"): "+incident.title):["• No high or critical open incidents in the loaded records."]),
     "",
     "This report is generated from recorded workspace data. It is not a substitute for checking the underlying records."
   ];

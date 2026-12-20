@@ -1179,41 +1179,43 @@ byId("receiveOrderForm").addEventListener("submit", async (event) => {
 
 
 byId("clockInButton").addEventListener("click",async()=>{
- const button=byId("clockInButton");button.disabled=true;
+ const button=byId("clockInButton");if(!activeWorkspace)return;button.disabled=true;
  try{
-  const nextShift=(await supa.from("staff_shifts").select("id,starts_at").eq("workspace_id",activeWorkspace.workspace_id).eq("staff_user_id",currentUser.id).eq("status","scheduled").gte("ends_at",new Date().toISOString()).order("starts_at").limit(1)).data?.[0];
-  const {error}=await supa.from("staff_time_entries").insert({workspace_id:activeWorkspace.workspace_id,user_id:currentUser.id,shift_id:nextShift?.id||null});
+  const {data:nextShift,error:shiftError}=await supa.from("staff_shifts").select("id,starts_at")
+   .eq("workspace_id",activeWorkspace.workspace_id).eq("staff_user_id",currentUser.id)
+   .eq("status","scheduled").gte("ends_at",new Date().toISOString()).order("starts_at").limit(1).maybeSingle();
+  if(shiftError)throw shiftError;
+  const {error}=await supa.rpc("staff_clock_in",{p_workspace_id:activeWorkspace.workspace_id,p_shift_id:nextShift?.id||null});
   if(error)throw error;showAppMessage("Clocked in. Have a good shift.");await loadDashboard();
- }catch(error){showAppMessage(error.message||"Could not clock in.",true);button.disabled=false;}
+ }catch(error){showAppMessage(error.message||"Could not clock in.",true);}
+ finally{button.disabled=false;}
 });
 byId("breakButton").addEventListener("click",async()=>{
- const entry=(await supa.from("staff_time_entries").select("id,status,staff_time_entry_breaks(id,started_at,ended_at)").eq("workspace_id",activeWorkspace.workspace_id).eq("user_id",currentUser.id).is("clocked_out_at",null).maybeSingle()).data;
- if(!entry)return;const button=byId("breakButton");button.disabled=true;
+ if(!activeWorkspace)return;const button=byId("breakButton");button.disabled=true;
  try{
-  if(entry.status==="on_break"){
-   const openBreak=(entry.staff_time_entry_breaks||[]).find((br)=>!br.ended_at);
-   if(!openBreak)throw new Error("No open break was found.");
-   const {error:breakError}=await supa.from("staff_time_entry_breaks").update({ended_at:new Date().toISOString()}).eq("id",openBreak.id);if(breakError)throw breakError;
-   const {error}=await supa.from("staff_time_entries").update({status:"clocked_in"}).eq("id",entry.id);if(error)throw error;
-   showAppMessage("Break ended. Welcome back.");
-  }else{
-   const {error:breakError}=await supa.from("staff_time_entry_breaks").insert({time_entry_id:entry.id});if(breakError)throw breakError;
-   const {error}=await supa.from("staff_time_entries").update({status:"on_break"}).eq("id",entry.id);if(error)throw error;
-   showAppMessage("Break started.");
-  }
-  await loadDashboard();
- }catch(error){showAppMessage(error.message||"Could not update break.",true);button.disabled=false;}
+  const {data:entry,error:findError}=await supa.from("staff_time_entries").select("id,status")
+   .eq("workspace_id",activeWorkspace.workspace_id).eq("user_id",currentUser.id)
+   .is("clocked_out_at",null).maybeSingle();
+  if(findError)throw findError;if(!entry)throw new Error("No active time entry was found.");
+  const action=entry.status==="on_break"?"end":"start";
+  const {error}=await supa.rpc("staff_set_break",{p_time_entry_id:entry.id,p_action:action});
+  if(error)throw error;
+  showAppMessage(action==="start"?"Break started.":"Break ended. Welcome back.");await loadDashboard();
+ }catch(error){showAppMessage(error.message||"Could not update break.",true);}
+ finally{button.disabled=false;}
 });
 byId("clockOutButton").addEventListener("click",async()=>{
- const button=byId("clockOutButton");button.disabled=true;
+ if(!activeWorkspace)return;const button=byId("clockOutButton");button.disabled=true;
  try{
-  const {data:entry,error:findError}=await supa.from("staff_time_entries").select("id,status,staff_time_entry_breaks(id,ended_at)").eq("workspace_id",activeWorkspace.workspace_id).eq("user_id",currentUser.id).is("clocked_out_at",null).maybeSingle();
+  const {data:entry,error:findError}=await supa.from("staff_time_entries").select("id")
+   .eq("workspace_id",activeWorkspace.workspace_id).eq("user_id",currentUser.id)
+   .is("clocked_out_at",null).maybeSingle();
   if(findError)throw findError;if(!entry)throw new Error("No active time entry was found.");
-  const openBreak=(entry.staff_time_entry_breaks||[]).find((br)=>!br.ended_at);
-  if(openBreak){const {error}=await supa.from("staff_time_entry_breaks").update({ended_at:new Date().toISOString()}).eq("id",openBreak.id);if(error)throw error;}
-  const {error}=await supa.from("staff_time_entries").update({clocked_out_at:new Date().toISOString(),status:"completed"}).eq("id",entry.id);if(error)throw error;
+  const {error}=await supa.rpc("staff_clock_out",{p_time_entry_id:entry.id});
+  if(error)throw error;
   showAppMessage("Clocked out. Your hours have been recorded.");await loadDashboard();
- }catch(error){showAppMessage(error.message||"Could not clock out.",true);button.disabled=false;}
+ }catch(error){showAppMessage(error.message||"Could not clock out.",true);}
+ finally{button.disabled=false;}
 });
 const toLocalDateTime=value=>{const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);};
 byId("timeEntryRows").addEventListener("click",event=>{

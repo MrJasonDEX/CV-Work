@@ -1389,15 +1389,11 @@ byId("leaveRequestForm").addEventListener("submit", async (event) => {
   }
   button.disabled = true;
   try {
-    const {data:overlaps,error:overlapError}=await supa.from("staff_leave_requests").select("id,status").eq("workspace_id",activeWorkspace.workspace_id).eq("user_id",currentUser.id).in("status",["pending","approved"]).lte("starts_on",endsOn).gte("ends_on",startsOn).limit(1);
-    if(overlapError)throw overlapError;
-    if(overlaps?.length)throw new Error("You already have a pending or approved request covering some of those dates.");
-    const { error } = await supa.from("staff_leave_requests").insert({
-      workspace_id: activeWorkspace.workspace_id,
-      user_id: currentUser.id,
-      starts_on: startsOn,
-      ends_on: endsOn,
-      reason: form.elements.reason.value.trim() || null
+    const { error } = await supa.rpc("submit_staff_leave_request", {
+      p_workspace_id: activeWorkspace.workspace_id,
+      p_starts_on: startsOn,
+      p_ends_on: endsOn,
+      p_reason: form.elements.reason.value.trim() || null
     });
     if (error) throw error;
     form.reset();
@@ -1413,6 +1409,7 @@ byId("leaveRequestRows").addEventListener("click", async (event) => {
   if (!button || !["owner","admin","manager"].includes(activeWorkspace?.role)) return;
   button.disabled = true;
   try {
+    let allowShiftConflicts = false;
     if (button.dataset.decision === "approved") {
       const { data: request, error: requestError } = await supa.from("staff_leave_requests")
         .select("user_id,starts_on,ends_on").eq("id", button.dataset.requestId)
@@ -1423,20 +1420,21 @@ byId("leaveRequestRows").addEventListener("click", async (event) => {
       leaveEnd.setDate(leaveEnd.getDate() + 1);
       const { data: conflicts, error: conflictError } = await supa.from("staff_shifts")
         .select("id,starts_at,ends_at,role_label").eq("workspace_id", activeWorkspace.workspace_id)
-        .eq("staff_user_id", request.user_id).neq("status", "cancelled")
+        .eq("staff_user_id", request.user_id).not("status", "in", '("cancelled","completed")')
         .lt("starts_at", leaveEnd.toISOString()).gt("ends_at", leaveStart.toISOString());
       if (conflictError) throw conflictError;
       if (conflicts?.length) {
         const detail = conflicts.slice(0, 3).map(shift => new Date(shift.starts_at).toLocaleString("en-GB")).join("\n");
         const more = conflicts.length > 3 ? "\n…and " + (conflicts.length - 3) + " more." : "";
         if (!window.confirm("This leave overlaps "+conflicts.length+" scheduled shift(s):\n"+detail+more+"\n\nApprove leave anyway? The rota will not be changed automatically.")) return;
+        allowShiftConflicts = true;
       }
     }
-    const { error } = await supa.from("staff_leave_requests").update({
-      status: button.dataset.decision,
-      reviewed_by: currentUser.id,
-      reviewed_at: new Date().toISOString()
-    }).eq("id", button.dataset.requestId).eq("workspace_id", activeWorkspace.workspace_id).eq("status", "pending");
+    const { error } = await supa.rpc("review_staff_leave_request", {
+      p_request_id: button.dataset.requestId,
+      p_decision: button.dataset.decision,
+      p_allow_shift_conflicts: allowShiftConflicts
+    });
     if (error) throw error;
     showAppMessage(button.dataset.decision === "approved" ? "Leave request approved." : "Leave request declined.");
     await loadDashboard();

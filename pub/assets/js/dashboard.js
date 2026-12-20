@@ -1673,17 +1673,10 @@ byId("accessRequestRows").addEventListener("click", async (event) => {
   const button = approve || reject;
   button.disabled = true;
   try {
-    if (approve) {
-      const { error: memberError } = await supa.from("workspace_members").insert({
-        workspace_id: activeWorkspace.workspace_id, user_id: request.user_id, role: "staff", status: "active"
-      });
-      if (memberError) throw memberError;
-    }
-    const { error } = await supa.from("access_requests").update({
-      status: approve ? "approved" : "rejected",
-      reviewed_by: currentUser.id,
-      reviewed_at: new Date().toISOString()
-    }).eq("id", request.id).eq("workspace_id", activeWorkspace.workspace_id);
+    const { error } = await supa.rpc("review_access_request", {
+      p_request_id: request.id,
+      p_decision: approve ? "approved" : "rejected"
+    });
     if (error) throw error;
     showAppMessage(approve ? "Access approved. The new member can now sign in." : "Access request declined.");
     await loadDashboard();

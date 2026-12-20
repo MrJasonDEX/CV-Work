@@ -1188,8 +1188,11 @@ byId("orderRows").addEventListener("click", async (event) => {
     receivingOrderId = button.dataset.orderId;
     byId("receiveOrderTitle").textContent = "Receive delivery";
     byId("receiveOrderLines").innerHTML = lines.map((line) => {
-      const remaining = Math.max(0, Number(line.quantity) - Number(line.received_quantity || 0));
-      return '<div class="row align-items-center g-2 border-bottom py-2"><div class="col"><div class="fw-semibold small">' + escapeHtml(line.item_name) + '</div><div class="small text-secondary">' + Number(line.received_quantity || 0).toLocaleString() + ' of ' + Number(line.quantity).toLocaleString() + ' ' + escapeHtml(line.unit) + ' received · ' + remaining.toLocaleString() + ' outstanding</div></div><div class="col-4 col-md-3"><label class="form-label small mb-1">Received now</label><input class="form-control form-control-sm receive-quantity" type="number" min="0" max="' + remaining + '" step="0.001" value="' + remaining + '" data-line-id="' + escapeHtml(line.id) + '" aria-label="Quantity received for ' + escapeHtml(line.item_name) + '"></div></div>';
+      const ordered = Number(line.quantity);
+      const received = Number(line.received_quantity || 0);
+      const remaining = Math.max(0, ordered - received);
+      const complete = remaining <= 0;
+      return '<div class="row align-items-center g-2 border-bottom py-2"><div class="col"><div class="fw-semibold small">' + escapeHtml(line.item_name) + (complete ? ' <span class="badge text-bg-success ms-1">Complete</span>' : '') + '</div><div class="small text-secondary">' + received.toLocaleString() + ' of ' + ordered.toLocaleString() + ' ' + escapeHtml(line.unit) + ' received · ' + remaining.toLocaleString() + ' outstanding</div></div><div class="col-4 col-md-3"><label class="form-label small mb-1">Received now</label><input class="form-control form-control-sm receive-quantity" type="number" min="0" max="' + remaining + '" step="0.001" value="' + remaining + '" data-line-id="' + escapeHtml(line.id) + '" aria-label="Quantity received for ' + escapeHtml(line.item_name) + '"' + (complete ? ' disabled' : '') + '></div></div>';
     }).join("");
     bootstrap.Modal.getOrCreateInstance(byId("receiveOrderModal")).show();
   } catch (error) {
@@ -1202,9 +1205,15 @@ byId("receiveOrderForm").addEventListener("submit", async (event) => {
   const button = byId("confirmReceiveOrder");
   button.disabled = true;
   try {
-    const receipts = [...byId("receiveOrderLines").querySelectorAll(".receive-quantity")]
-      .map((input) => ({line_id:input.dataset.lineId,quantity:Number(input.value)}))
-      .filter((entry) => Number.isFinite(entry.quantity) && entry.quantity > 0);
+    const inputs = [...byId("receiveOrderLines").querySelectorAll(".receive-quantity:not(:disabled)")];
+    const receipts = inputs.map((input) => {
+      const quantity = input.value.trim() === "" ? NaN : Number(input.value);
+      const maximum = Number(input.max);
+      if (!Number.isFinite(quantity) || quantity < 0 || quantity > maximum) {
+        throw new Error("Check each received quantity. Values must be between zero and the outstanding amount.");
+      }
+      return {line_id:input.dataset.lineId,quantity};
+    }).filter((entry) => entry.quantity > 0);
     if (!receipts.length) throw new Error("Enter at least one quantity received.");
     const { data, error } = await supa.rpc("receive_purchase_order", {
       p_order_id: receivingOrderId,

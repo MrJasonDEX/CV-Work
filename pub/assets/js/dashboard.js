@@ -220,7 +220,7 @@ function renderStockTable(items) {
       (!category || item.category === category) && (level !== "low" || low);
   });
   byId("stockRows").innerHTML = filtered.length ? filtered.map((item) => {
-    const low = Number(item.current_quantity) <= Number(item.par_level);
+    const low = Number(item.par_level) > 0 && Number(item.current_quantity) <= Number(item.par_level);
     return '<tr><td class="fw-semibold">' + escapeHtml(item.name) + (low ? ' <span class="status ms-1">Low</span>' : '') + '</td><td class="text-secondary">' + escapeHtml(item.category) + '</td><td class="text-end">' + Number(item.current_quantity).toLocaleString() + ' ' + escapeHtml(item.unit) + '</td><td class="text-end text-secondary">' + Number(item.par_level).toLocaleString() + '</td><td class="text-end text-nowrap"><button class="btn btn-sm btn-light border edit-stock" data-item-id="' + escapeHtml(item.id) + '" title="Edit item"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-light border archive-stock" data-item-id="' + escapeHtml(item.id) + '" title="Archive item"><i class="bi bi-archive"></i></button></td></tr>';
   }).join("") : '<tr><td colspan="5"><div class="empty"><i class="bi bi-box-seam"></i>No matching stock items.</div></td></tr>';
 }

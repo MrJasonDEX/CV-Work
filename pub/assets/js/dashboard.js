@@ -977,7 +977,7 @@ function addOrderLineRow() {
   const row = document.createElement("div");
   row.className = "order-line-row border rounded-3 p-2";
   const itemOptions = '<option value="">Not linked to inventory</option>' + stockItemsForOrders.map((item) => '<option value="' + escapeHtml(item.id) + '" data-name="' + escapeHtml(item.name) + '" data-unit="' + escapeHtml(item.unit) + '">' + escapeHtml(item.name) + '</option>').join("");
-  row.innerHTML = '<div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label small mb-1">Inventory item</label><select class="form-select order-stock-link" name="stock_item_id">' + itemOptions + '</select></div><div class="col-md-4"><label class="form-label small mb-1">Order description</label><input class="form-control" name="item_name" required maxlength="160" placeholder="e.g. Tennents Lager"></div><div class="col-4 col-md-1"><label class="form-label small mb-1">Qty</label><input class="form-control" name="quantity" type="number" min="0.001" step="0.001" required value="1"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit</label><input class="form-control" name="unit" required maxlength="40" value="each"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit £</label><input class="form-control" name="unit_cost" type="number" min="0" step="0.01" value="0"></div><div class="col-md-1 text-end"><button type="button" class="btn btn-light border remove-order-line" aria-label="Remove line"><i class="bi bi-trash"></i></button></div></div>';
+  row.innerHTML = '<div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label small mb-1">Inventory item</label><select class="form-select order-stock-link" name="stock_item_id">' + itemOptions + '</select></div><div class="col-md-4"><label class="form-label small mb-1">Order description</label><input class="form-control" name="item_name" required maxlength="160" placeholder="e.g. Tennents Lager"></div><div class="col-4 col-md-1"><label class="form-label small mb-1">Qty</label><input class="form-control" name="quantity" type="number" min="0.001" step="0.001" required value="1"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit</label><input class="form-control" name="unit" required maxlength="40" value="each"></div><div class="col-4 col-md-2"><label class="form-label small mb-1">Unit £</label><input class="form-control" name="unit_cost" type="number" min="0" step="0.01" placeholder="Required" value=""></div><div class="col-md-1 text-end"><button type="button" class="btn btn-light border remove-order-line" aria-label="Remove line"><i class="bi bi-trash"></i></button></div></div>';
   byId("orderLineRows").appendChild(row);
 }
 byId("orderLineRows").addEventListener("change", (event) => {
@@ -1107,7 +1107,7 @@ byId("suggestRestockButton").addEventListener("click", () => {
     row.querySelector('[name="item_name"]').value = item.name;
     row.querySelector('[name="quantity"]').value = quantity;
     row.querySelector('[name="unit"]').value = item.unit || "each";
-    row.querySelector('[name="unit_cost"]').value = Number(item.unit_cost || 0).toFixed(2);
+    row.querySelector('[name="unit_cost"]').value = item.unit_cost === null || item.unit_cost === undefined || item.unit_cost === "" ? "" : Number(item.unit_cost).toFixed(2);
   });
   byId("orderForm").elements.supplier_name.value = "";
   byId("orderForm").elements.notes.value = "Suggested quantities based on current stock versus par levels. Review before sending.";
@@ -1131,10 +1131,10 @@ byId("orderForm").addEventListener("submit", async (event) => {
     item_name: row.querySelector('[name="item_name"]').value.trim(),
     quantity: Number(row.querySelector('[name="quantity"]').value),
     unit: row.querySelector('[name="unit"]').value.trim() || "each",
-    unit_cost: Number(row.querySelector('[name="unit_cost"]').value || 0)
+    unit_cost: row.querySelector('[name="unit_cost"]').value.trim() === "" ? null : Number(row.querySelector('[name="unit_cost"]').value)
   }));
-  if (!lines.length || lines.some((line) => !line.item_name || !(line.quantity > 0) || line.unit_cost < 0)) {
-    showAppMessage("Check each order line and enter a valid quantity.", true); return;
+  if (!lines.length || lines.some((line) => !line.item_name || !(line.quantity > 0) || line.unit_cost === null || !Number.isFinite(line.unit_cost) || line.unit_cost < 0)) {
+    showAppMessage("Enter a unit cost for every order line. Use 0.00 only when the item is genuinely free.", true); return;
   }
   button.disabled = true;
   try {

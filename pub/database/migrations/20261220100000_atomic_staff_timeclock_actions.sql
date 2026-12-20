@@ -43,7 +43,7 @@ begin
   select id into v_break_id from public.staff_time_entry_breaks
   where time_entry_id=v_entry.id and ended_at is null for update;
   if v_break_id is null then raise exception 'open_break_not_found'; end if;
-  update public.staff_time_entry_breaks set ended_at=now() where id=v_break_id;
+  update public.staff_time_entry_breaks set ended_at=clock_timestamp() where id=v_break_id;
   update public.staff_time_entries set status='clocked_in' where id=v_entry.id;
   return 'clocked_in';
 end;
@@ -52,7 +52,7 @@ $$;
 create or replace function public.staff_clock_out(p_time_entry_id uuid)
 returns timestamptz language plpgsql security invoker set search_path = ''
 as $$
-declare v_entry public.staff_time_entries%rowtype; v_break_id uuid; v_clocked_out timestamptz:=now();
+declare v_entry public.staff_time_entries%rowtype; v_break_id uuid; v_clocked_out timestamptz:=clock_timestamp();
 begin
   if auth.uid() is null then raise exception 'not_authorized' using errcode='42501'; end if;
   select * into v_entry from public.staff_time_entries

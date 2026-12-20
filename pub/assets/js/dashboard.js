@@ -251,7 +251,7 @@ async function loadDashboard() {
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
     supa.from("purchase_orders").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["draft","submitted","part_received"]),
     supa.from("stock_items").select("id,name,category,current_quantity,par_level,unit,unit_cost,barcode,notes").eq("workspace_id", wid).eq("is_active", true).order("name").limit(8),
-    supa.from("handover_notes").select("id,title,body,priority,status,created_at").eq("workspace_id", wid).in("status", ["open","in_progress"]).order("created_at", {ascending:false}).limit(5),
+    supa.from("handover_notes").select("id,title,body,priority,status,created_by,created_at").eq("workspace_id", wid).in("status", ["open","in_progress"]).order("created_at", {ascending:false}).limit(5),
     supa.from("maintenance_tasks").select("id,title,description,location,priority,status,due_at,assigned_to,reported_by,created_at").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(10),
     supa.from("stock_items").select("id,name,category,current_quantity,par_level,unit,unit_cost,barcode,notes").eq("workspace_id", wid).eq("is_active", true).order("name"),
     supa.from("stock_movements").select("id,movement_type,quantity,reason,reference,created_at,stock_items(name,unit)").eq("workspace_id", wid).order("created_at", {ascending:false}).limit(12),
@@ -571,9 +571,14 @@ async function loadDashboard() {
   const categories = [...new Set(stockItemsForOrders.map((item) => item.category || "Uncategorised"))].sort();
   byId("stockCategoryFilter").innerHTML = '<option value="">All categories</option>' + categories.map((category) => '<option value="' + escapeHtml(category) + '">' + escapeHtml(category) + '</option>').join("");
 
-  byId("handoverRows").innerHTML = handovers.data.length ? handovers.data.map((note) =>
-    '<article class="py-3 border-bottom"><div class="d-flex justify-content-between gap-2"><div class="fw-semibold small">' + escapeHtml(note.title) + '</div><span class="status">' + escapeHtml(note.priority) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(note.body.length > 130 ? note.body.slice(0,127) + "…" : note.body) + '</div><div class="small text-secondary mt-2">' + new Date(note.created_at).toLocaleString() + '</div></article>'
-  ).join("") : '<div class="empty"><i class="bi bi-arrow-left-right"></i>No handover notes yet.</div>';
+  byId("handoverRows").innerHTML = handovers.data.length ? handovers.data.map((note) => {
+    const canUpdate = isManager || note.created_by === currentUser.id;
+    const nextStatus = note.status === "open" ? "in_progress" : note.status === "in_progress" ? "resolved" : "";
+    const action = canUpdate && nextStatus
+      ? '<button class="btn btn-sm btn-light border handover-status" data-note-id="' + escapeHtml(note.id) + '" data-next-status="' + nextStatus + '">' + (nextStatus === "in_progress" ? "Pick up" : "Resolve") + '</button>'
+      : '';
+    return '<article class="py-3 border-bottom"><div class="d-flex justify-content-between gap-2"><div class="fw-semibold small">' + escapeHtml(note.title) + '</div><span class="status">' + escapeHtml(note.priority) + ' · ' + escapeHtml(note.status.replace("_"," ")) + '</span></div><div class="small text-secondary mt-2">' + escapeHtml(note.body.length > 130 ? note.body.slice(0,127) + "…" : note.body) + '</div><div class="d-flex justify-content-between align-items-center gap-2 mt-2"><div class="small text-secondary">' + new Date(note.created_at).toLocaleString() + '</div>' + action + '</div></article>';
+  }).join("") : '<div class="empty"><i class="bi bi-arrow-left-right"></i>No handover notes yet.</div>';
 
   byId("movementStockItem").innerHTML = '<option value="">Choose an item…</option>' + movementStock.data.map((item) => '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) + ' · ' + escapeHtml(item.unit) + '</option>').join("");
   byId("movementRows").innerHTML = movements.data.length ? movements.data.map((movement) => {
@@ -789,6 +794,18 @@ byId("handoverForm").addEventListener("submit", async (event) => {
   } catch (error) {
     showAppMessage(error.message || "Could not save the handover note.", true);
   } finally { button.disabled = false; }
+});
+
+byId("handoverRows").addEventListener("click",async(event)=>{
+ const button=event.target.closest(".handover-status");if(!button)return;
+ button.disabled=true;
+ try{
+  const {error}=await supa.from("handover_notes").update({status:button.dataset.nextStatus})
+   .eq("id",button.dataset.noteId).eq("workspace_id",activeWorkspace.workspace_id);
+  if(error)throw error;
+  showAppMessage(button.dataset.nextStatus==="resolved"?"Handover note resolved.":"Handover note picked up.");await loadDashboard();
+ }catch(error){showAppMessage(error.message||"Could not update this handover note.",true);await loadDashboard();}
+ finally{button.disabled=false;}
 });
 
 byId("templateForm").addEventListener("submit", async (event) => {

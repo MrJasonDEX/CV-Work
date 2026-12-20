@@ -1909,7 +1909,7 @@ byId("exportInventoryButton").addEventListener("click", () => {
   if (!activeWorkspace || !["owner","admin","manager"].includes(activeWorkspace.role)) { showAppMessage("Only venue managers can export inventory.", true); return; }
   const query=byId("stockSearch").value.trim().toLowerCase(),category=byId("stockCategoryFilter").value,level=byId("stockLevelFilter").value;
   const rows=inventoryExportRows.filter(item=>{
-    const low=Number(item.current_quantity)<=Number(item.par_level);
+    const low=Number(item.par_level)>0&&Number(item.current_quantity)<=Number(item.par_level);
     return (!query||(item.name+" "+(item.barcode||"")).toLowerCase().includes(query))&&(!category||item.category===category)&&(level!=="low"||low);
   }).map(item=>({item:item.name,category:item.category,on_hand:item.current_quantity,unit:item.unit,par_level:item.par_level,unit_cost:item.unit_cost,barcode:item.barcode||"",notes:item.notes||""}));
   downloadCsv("tavernstack-inventory-"+new Date().toISOString().slice(0,10)+".csv",rows);

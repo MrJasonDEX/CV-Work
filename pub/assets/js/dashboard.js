@@ -1287,19 +1287,8 @@ byId("shiftSwapRows").addEventListener("click",async(event)=>{
   const request=(swapRequests.data||[]).find((item)=>item.id===button.dataset.id);
   if(!request)throw new Error("This shift cover request is no longer available.");
   if(decision==="approved"){
-   if(!request.target_user_id)throw new Error("This request needs a named team member before it can be approved.");
-   const shift=shiftRows.find((item)=>item.id===request.shift_id);
-   if(!shift||shift.staff_user_id!==request.requester_user_id||shift.status!=="scheduled")throw new Error("The original shift has changed and can no longer be swapped.");
-   const {data:targetMember,error:memberError}=await supa.from("workspace_members").select("user_id").eq("workspace_id",activeWorkspace.workspace_id).eq("user_id",request.target_user_id).eq("status","active").maybeSingle();
-   if(memberError)throw memberError;
-   if(!targetMember)throw new Error("The proposed cover person is no longer an active member of this venue.");
-   const {data:targetConflicts,error:conflictError}=await supa.from("staff_shifts").select("id").eq("workspace_id",activeWorkspace.workspace_id).eq("staff_user_id",request.target_user_id).neq("status","cancelled").lt("starts_at",shift.ends_at).gt("ends_at",shift.starts_at).limit(1);
-   if(conflictError)throw conflictError;
-   if(targetConflicts?.length)throw new Error("The proposed cover person already has a shift during this time. The swap was not approved.");
-   const {error:shiftError}=await supa.from("staff_shifts").update({staff_user_id:request.target_user_id}).eq("id",request.shift_id).eq("workspace_id",activeWorkspace.workspace_id).eq("staff_user_id",request.requester_user_id).eq("status","scheduled");
-   if(shiftError)throw shiftError;
-   const {error:requestError}=await supa.from("staff_shift_swap_requests").update({status:"approved",reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",request.id).eq("workspace_id",activeWorkspace.workspace_id).eq("status","accepted");
-   if(requestError){await supa.from("staff_shifts").update({staff_user_id:request.requester_user_id}).eq("id",request.shift_id).eq("workspace_id",activeWorkspace.workspace_id);throw requestError;}
+   const {error}=await supa.rpc("approve_staff_shift_swap",{p_request_id:request.id});
+   if(error)throw error;
   }else{
    const updates={status:decision};
    if(decision==="rejected"){updates.reviewed_by=currentUser.id;updates.reviewed_at=new Date().toISOString();}

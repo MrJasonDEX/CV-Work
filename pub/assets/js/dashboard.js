@@ -519,7 +519,7 @@ async function loadDashboard() {
     const target = request.target_user_id ? (profileMap[request.target_user_id] || "Team member") : "Open to team";
     const manager = ["owner","admin","manager"].includes(activeWorkspace.role);
     let action = "—";
-    if (request.status === "pending" && request.target_user_id === currentUser.id) action = '<button class="btn btn-sm btn-light border accept-swap" data-id="' + escapeHtml(request.id) + '">Accept</button>';
+    if (request.status === "pending" && (request.target_user_id === currentUser.id || (!request.target_user_id && request.requester_user_id !== currentUser.id))) action = '<button class="btn btn-sm btn-light border accept-swap" data-id="' + escapeHtml(request.id) + '">Accept</button>';
     else if (request.status === "accepted" && manager) action = '<button class="btn btn-sm btn-brand approve-swap" data-id="' + escapeHtml(request.id) + '">Approve</button>';
     else if (request.status === "pending" && manager) action = '<button class="btn btn-sm btn-light border reject-swap" data-id="' + escapeHtml(request.id) + '">Decline</button>';
     else if (request.status === "pending" && request.requester_user_id === currentUser.id) action = '<button class="btn btn-sm btn-light border cancel-swap" data-id="' + escapeHtml(request.id) + '">Cancel</button>';
@@ -1297,7 +1297,7 @@ byId("shiftSwapRows").addEventListener("click",async(event)=>{
    if(error)throw error;
   }else{
    const updates={status:decision};
-   if(decision==="rejected"){updates.reviewed_by=currentUser.id;updates.reviewed_at=new Date().toISOString();}
+   if(decision==="accepted"&&!request.target_user_id)updates.target_user_id=currentUser.id;
    let query=supa.from("staff_shift_swap_requests").update(updates).eq("id",button.dataset.id).eq("workspace_id",activeWorkspace.workspace_id);
    if(["accepted","cancelled","rejected"].includes(decision))query=query.eq("status","pending");
    const {error}=await query;if(error)throw error;

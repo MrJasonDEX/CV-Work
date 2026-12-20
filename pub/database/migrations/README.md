@@ -33,6 +33,7 @@ Recent live migrations add:
 - consolidated profile and billing read policies;
 - workspace onboarding now creates the owner membership and default labour settings exactly once, with the Starter trial subscription created atomically;
 - access-request approval/rejection now runs as one transaction, with review rights limited to venue owners and admins.
+- workspace membership identity is immutable, and a venue cannot lose or demote its final active owner.
 
 ## Rollback discipline
 

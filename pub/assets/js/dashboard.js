@@ -78,7 +78,7 @@ function setupPortalNavigation(){
   overview:{title:"Overview",subtitle:"A live snapshot of your venue.",ids:[]},
   inventory:{title:"Stock & inventory",subtitle:"Manage stock levels, stocktakes and movements.",ids:["stock","stocktake","movements"]},
   orders:{title:"Orders",subtitle:"Create and track venue orders.",ids:["orders"]},
-  operations:{title:"Operations",subtitle:"Run shifts, record handovers and keep the venue safe and maintained.",ids:["checklists","handovers","maintenance","compliance"]},
+  operations:{title:"Operations",subtitle:"Run shifts, record handovers and keep the venue safe and maintained.",ids:["checklists","handovers","maintenance","incidents","compliance"]},
   people:{title:"People & rota",subtitle:"Manage your team, schedules, availability, leave and working hours.",ids:["rota","availability","shift-swaps","leave","timesheets","team"]},
   reports:{title:"Reports",subtitle:"Understand labour, stock activity and venue performance.",ids:["payroll","reports"]},
   ai:{title:"AI tools",subtitle:"Prepare structured operational drafts for a manager to review.",ids:["aiTools"]},
@@ -245,7 +245,7 @@ async function loadDashboard() {
   byId("shiftForm").classList.toggle("hidden", !isManager);
 
   const wid = activeWorkspace.workspace_id;
-  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks, shifts, leaveRequests, availability, swapRequests, timeEntries, payRates, labourSettings] = await Promise.all([
+  const [stockCount, handoverCount, maintenanceCount, orderCount, stock, handovers, maintenance, movementStock, movements, orders, templates, checklistRuns, members, requests, stocktakes, reportMovements, complianceChecks, shifts, leaveRequests, availability, swapRequests, timeEntries, payRates, labourSettings, incidents] = await Promise.all([
     supa.from("stock_items").select("id", {count:"exact",head:true}).eq("workspace_id", wid).eq("is_active", true),
     supa.from("handover_notes").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress"]),
     supa.from("maintenance_tasks").select("id", {count:"exact",head:true}).eq("workspace_id", wid).in("status", ["open","in_progress","waiting"]),
@@ -269,9 +269,10 @@ async function loadDashboard() {
     supa.from("staff_shift_swap_requests").select("id,shift_id,requester_user_id,target_user_id,message,status,created_at").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(100),
     supa.from("staff_time_entries").select("id,user_id,shift_id,clocked_in_at,clocked_out_at,status,break_minutes,manager_note,corrected_at,staff_time_entry_breaks(id,started_at,ended_at)").eq("workspace_id",wid).order("clocked_in_at",{ascending:false}).limit(500),
     supa.from("staff_pay_rates").select("id,user_id,hourly_rate,effective_from").eq("workspace_id",wid).order("effective_from",{ascending:false}),
-    supa.from("workspace_labour_settings").select("weekly_overtime_after_hours,overtime_multiplier").eq("workspace_id",wid).maybeSingle()
+    supa.from("workspace_labour_settings").select("weekly_overtime_after_hours,overtime_multiplier").eq("workspace_id",wid).maybeSingle(),
+    supa.from("venue_incidents").select("id,category,severity,status,title,occurred_at,location,details,immediate_action,reported_by,assigned_to,created_at,updated_at").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(50)
   ]);
-  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements,complianceChecks,shifts,leaveRequests,availability,swapRequests,timeEntries,payRates,labourSettings].find((r) => r.error);
+  const firstError = [stockCount,handoverCount,maintenanceCount,orderCount,stock,handovers,maintenance,movementStock,movements,orders,templates,checklistRuns,members,requests,stocktakes,reportMovements,complianceChecks,shifts,leaveRequests,availability,swapRequests,timeEntries,payRates,labourSettings,incidents].find((r) => r.error);
   if (firstError) {
     showAppMessage(firstError.error.message || "Some workspace data could not be loaded.", true);
     return;
@@ -285,6 +286,7 @@ async function loadDashboard() {
     compliance: complianceChecks.data || [],
     shifts: shifts.data || [],
     leaveRequests: leaveRequests.data || [],
+    incidents: incidents.data || [],
     timeEntries: timeEntries.data || [],
     movements: reportMovements.data || [],
     orders: orders.data || []
@@ -328,7 +330,7 @@ async function loadDashboard() {
     return '<article class="border rounded-3 p-3"><div class="d-flex justify-content-between align-items-start gap-2 mb-3"><div><div class="fw-semibold small">' + escapeHtml(session.title) + '</div><div class="small text-secondary mt-1">' + counted + ' / ' + items.length + ' items counted · ' + new Date(session.created_at).toLocaleString() + '</div></div><span class="status text-capitalize">' + escapeHtml(session.status.replace("_"," ")) + '</span></div><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Item</th><th class="text-end">Expected</th><th class="text-end">Counted</th></tr></thead><tbody>' + items.map((item,index) => '<tr><td>' + escapeHtml(item.item_name) + '<div class="small text-secondary">' + escapeHtml(item.unit) + '</div></td><td class="text-end text-secondary">' + Number(item.expected_quantity).toLocaleString() + '</td><td class="text-end">' + (complete ? Number(item.counted_quantity).toLocaleString() : session.status === "in_progress" ? '<input class="form-control form-control-sm stocktake-count text-end" type="number" min="0" step="0.001" value="' + (item.counted_quantity ?? '') + '" data-stocktake-id="' + escapeHtml(session.id) + '" data-item-index="' + index + '" aria-label="Count for ' + escapeHtml(item.item_name) + '" style="width:110px;margin-left:auto">' : '—') + '</td></tr>').join("") + '</tbody></table></div>' + (session.status === "in_progress" && canComplete ? '<div class="d-flex justify-content-end mt-3"><button class="btn btn-sm btn-brand complete-stocktake" data-stocktake-id="' + escapeHtml(session.id) + '" ' + (counted !== items.length || !items.length ? 'disabled' : '') + '>Reconcile & complete</button></div>' : '') + '</article>';
   }).join("") : '<div class="empty border rounded-3"><i class="bi bi-clipboard-check"></i>No stocktakes yet. Start a count to reconcile your inventory.</div>';
 
-  const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id), ...maintenance.data.map((task) => task.assigned_to).filter(Boolean), ...shifts.data.map((shift) => shift.staff_user_id), ...leaveRequests.data.map((request) => request.user_id), ...availability.data.map((entry) => entry.user_id), ...swapRequests.data.flatMap((request) => [request.requester_user_id,request.target_user_id]).filter(Boolean), ...timeEntries.data.map((entry) => entry.user_id), ...payRates.data.map((rate) => rate.user_id)])];
+  const profileIds = [...new Set([...members.data.map((member) => member.user_id), ...requests.data.map((request) => request.user_id), ...maintenance.data.map((task) => task.assigned_to).filter(Boolean), ...shifts.data.map((shift) => shift.staff_user_id), ...leaveRequests.data.map((request) => request.user_id), ...availability.data.map((entry) => entry.user_id), ...swapRequests.data.flatMap((request) => [request.requester_user_id,request.target_user_id]).filter(Boolean), ...timeEntries.data.map((entry) => entry.user_id), ...payRates.data.map((rate) => rate.user_id), ...incidents.data.flatMap((incident) => [incident.reported_by,incident.assigned_to]).filter(Boolean)])];
   let profileMap = {};
   if (profileIds.length) {
     const { data: profiles, error: profileError } = await supa.from("profiles").select("id,display_name").in("id", profileIds);
@@ -585,6 +587,15 @@ async function loadDashboard() {
   const resultLabels = {pass:"Pass",fail:"Fail",action_required:"Action required",not_applicable:"N/A"};
   const categoryLabels = {food_safety:"Food safety",cellar:"Cellar",fire_safety:"Fire safety",cleaning:"Cleaning",licensing:"Licensing",general:"General"};
   byId("complianceRows").innerHTML = complianceRows.length ? complianceRows.map((record) => '<tr><td class="text-nowrap">' + new Date(record.checked_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}) + '</td><td><div class="fw-semibold">' + escapeHtml(record.check_name) + '</div><div class="small text-secondary">' + escapeHtml(categoryLabels[record.category] || record.category) + '</div></td><td>' + escapeHtml(record.measured_value || "—") + '</td><td><span class="status ' + (record.result === "fail" || record.result === "action_required" ? "text-danger" : "") + '">' + escapeHtml(resultLabels[record.result] || record.result) + '</span></td><td class="text-nowrap">' + (record.due_at ? new Date(record.due_at + "T12:00:00").toLocaleDateString("en-GB") : "—") + '</td><td class="small text-secondary">' + escapeHtml(record.notes || "—") + '</td></tr>').join("") : '<tr><td colspan="6" class="text-center text-secondary py-4">No compliance records yet. Add your first check above.</td></tr>';
+  const incidentRows = incidents.data || [];
+  byId("incidentRows").innerHTML = incidentRows.length ? incidentRows.map((incident) => {
+    const reporter = profileMap[incident.reported_by] || "Team member";
+    const statusControl = isManager
+      ? '<select class="form-select form-select-sm incident-status" data-incident-id="' + escapeHtml(incident.id) + '" aria-label="Incident status"><option value="open" ' + (incident.status==="open"?"selected":"") + '>Open</option><option value="investigating" ' + (incident.status==="investigating"?"selected":"") + '>Investigating</option><option value="resolved" ' + (incident.status==="resolved"?"selected":"") + '>Resolved</option></select>'
+      : '<span class="status text-capitalize">' + escapeHtml(incident.status) + '</span>';
+    return '<article class="border rounded-3 p-3"><div class="d-flex flex-wrap justify-content-between align-items-start gap-2"><div><div class="fw-semibold small">' + escapeHtml(incident.title) + '</div><div class="small text-secondary mt-1">' + new Date(incident.occurred_at).toLocaleString("en-GB") + ' · ' + escapeHtml(incident.location || "Location not specified") + '</div></div><div class="d-flex gap-2"><span class="status text-capitalize">' + escapeHtml(incident.severity) + '</span><span class="status text-capitalize">' + escapeHtml(incident.category.replace("_"," ")) + '</span></div></div><p class="small mb-2 mt-3">' + escapeHtml(incident.details) + '</p>' + (incident.immediate_action ? '<div class="small text-secondary"><strong>Immediate action:</strong> ' + escapeHtml(incident.immediate_action) + '</div>' : '') + '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"><span class="small text-secondary">Reported by ' + escapeHtml(reporter) + '</span>' + statusControl + '</div></article>';
+  }).join("") : '<div class="empty border rounded-3"><i class="bi bi-shield-exclamation"></i>No incidents reported.</div>';
+
   byId("maintenanceAssignee").innerHTML = '<option value="">Unassigned</option>' + teamMembersForUI.filter((member) => member.status === "active").map((member) => '<option value="' + escapeHtml(member.user_id) + '">' + escapeHtml(profileMap[member.user_id] || "Team member") + '</option>').join("");
   maintenanceTasksForUI = maintenance.data || [];
   byId("maintenanceRows").innerHTML = maintenanceTasksForUI.length ? maintenanceTasksForUI.map((task) =>
@@ -1436,6 +1447,50 @@ byId("leaveRequestRows").addEventListener("click", async (event) => {
   } catch (error) {
     showAppMessage(error.message || "Could not review this leave request.", true);
   } finally { button.disabled = false; }
+});
+
+byId("incidentForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeWorkspace || !currentUser) return;
+  const form=event.currentTarget,button=byId("saveIncidentButton");
+  button.disabled=true;
+  try {
+    const occurredValue=form.elements.occurred_at.value;
+    const occurredAt=occurredValue?new Date(occurredValue).toISOString():new Date().toISOString();
+    const {error}=await supa.from("venue_incidents").insert({
+      workspace_id:activeWorkspace.workspace_id,
+      category:form.elements.category.value,
+      severity:form.elements.severity.value,
+      title:form.elements.title.value.trim(),
+      occurred_at:occurredAt,
+      location:form.elements.location.value.trim()||null,
+      details:form.elements.details.value.trim(),
+      immediate_action:form.elements.immediate_action.value.trim()||null,
+      reported_by:currentUser.id
+    });
+    if(error)throw error;
+    form.reset();
+    showAppMessage("Incident report saved. Access is limited to you and venue management.");
+    await loadDashboard();
+  } catch(error) {
+    showAppMessage(error.message||"Could not save the incident report.",true);
+  } finally {button.disabled=false;}
+});
+
+byId("incidentRows").addEventListener("change", async (event) => {
+  const select=event.target.closest(".incident-status");
+  if(!select||!["owner","admin","manager"].includes(activeWorkspace?.role))return;
+  const previous=select.dataset.previousStatus||"open";
+  select.disabled=true;
+  try {
+    const {error}=await supa.from("venue_incidents").update({status:select.value}).eq("id",select.dataset.incidentId).eq("workspace_id",activeWorkspace.workspace_id);
+    if(error)throw error;
+    showAppMessage("Incident status updated.");
+    await loadDashboard();
+  } catch(error) {
+    showAppMessage(error.message||"Could not update incident status.",true);
+    select.value=previous;
+  } finally {select.disabled=false;}
 });
 
 byId("complianceForm").addEventListener("submit", async (event) => {

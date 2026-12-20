@@ -215,7 +215,7 @@ function renderStockTable(items) {
   const category = byId("stockCategoryFilter").value;
   const level = byId("stockLevelFilter").value;
   const filtered = items.filter((item) => {
-    const low = Number(item.current_quantity) <= Number(item.par_level);
+    const low = Number(item.par_level) > 0 && Number(item.current_quantity) <= Number(item.par_level);
     return (!query || (item.name + " " + (item.barcode || "")).toLowerCase().includes(query)) &&
       (!category || item.category === category) && (level !== "low" || low);
   });
@@ -295,7 +295,7 @@ async function loadDashboard() {
   byId("handoverCount").textContent = handoverCount.count ?? 0;
   byId("maintenanceCount").textContent = maintenanceCount.count ?? 0;
   byId("orderCount").textContent = orderCount.count ?? 0;
-  byId("lowStockCount").textContent = (movementStock.data||[]).filter(item=>Number(item.current_quantity||0)<=Number(item.par_level||0)).length;
+  byId("lowStockCount").textContent = (movementStock.data||[]).filter(item=>Number(item.par_level||0)>0&&Number(item.current_quantity||0)<=Number(item.par_level||0)).length;
   byId("pendingLeaveCount").textContent = (leaveRequests.data||[]).filter(request=>request.status==="pending").length;
   const movementStats = reportMovements.data || [];
   const stockRows = movementStock.data || [];
@@ -308,7 +308,7 @@ async function loadDashboard() {
   byId("reportWaste").textContent = money(wasteRows.reduce((sum,movement) => sum + movementValue(movement),0));
   byId("reportUsage").textContent = money(usageRows.reduce((sum,movement) => sum + movementValue(movement),0));
   byId("reportStockValue").textContent = money(stockRows.reduce((sum,item) => sum + Number(item.current_quantity || 0) * Number(item.unit_cost || 0),0));
-  byId("reportLowStock").textContent = stockRows.filter((item) => Number(item.current_quantity || 0) <= Number(item.par_level || 0)).length;
+  byId("reportLowStock").textContent = stockRows.filter((item) => Number(item.par_level || 0) > 0 && Number(item.current_quantity || 0) <= Number(item.par_level || 0)).length;
   const wasteByItem = new Map();
   wasteRows.forEach((movement) => {
     const key = movement.stock_item_id || movement.stock_items?.name || "Unknown item";

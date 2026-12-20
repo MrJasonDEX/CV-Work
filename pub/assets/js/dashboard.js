@@ -992,16 +992,32 @@ byId("orderLineRows").addEventListener("change", (event) => {
 // Product Catalogue Importer — CSV preview, duplicate detection and explicit approval.
 let catalogueImportRows = [];
 function parseCatalogueCsv(text) {
-  const rows=[]; let row=[],field="",quoted=false;
-  for(let i=0;i<text.length;i++){
-    const ch=text[i];
-    if(ch==='"'&&quoted&&text[i+1]==='"'){field+='"';i++;}
-    else if(ch==='"') quoted=!quoted;
-    else if(ch===","&&!quoted){row.push(field.trim());field="";}
-    else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);row=[];field="";}
-    else field+=ch;
+  const source=String(text??"").replace(/^\uFEFF/,"");
+  const rows=[]; let row=[],field="",quoted=false,closedQuote=false;
+  for(let i=0;i<source.length;i++){
+    const ch=source[i];
+    if(quoted){
+      if(ch==='"'&&source[i+1]==='"'){field+='"';i++;}
+      else if(ch==='"'){quoted=false;closedQuote=true;}
+      else field+=ch;
+      continue;
+    }
+    if(closedQuote&&ch!==","&&ch!=="\n"&&ch!=="\r"){
+      if(/\s/.test(ch))continue;
+      throw new Error("The CSV contains unexpected text after a quoted field.");
+    }
+    if(ch==='"'){
+      if(field.length)throw new Error("The CSV contains a quote inside an unquoted field.");
+      quoted=true;
+    }else if(ch===","){row.push(field.trim());field="";closedQuote=false;}
+    else if(ch==="\n"||ch==="\r"){
+      if(ch==="\r"&&source[i+1]==="\n")i++;
+      row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);
+      row=[];field="";closedQuote=false;
+    }else field+=ch;
   }
-  row.push(field.trim()); if(row.some(v=>v!==""))rows.push(row);
+  if(quoted)throw new Error("The CSV has an unclosed quotation mark.");
+  row.push(field.trim());if(row.some(v=>v!==""))rows.push(row);
   return rows;
 }
 function prepareCatalogue(text) {
@@ -1029,7 +1045,7 @@ function prepareCatalogue(text) {
   if(!catalogueImportRows.length) throw new Error("No product rows found below the header.");
 }
 function renderCatalogueReview() {
-  byId("catalogueRows").innerHTML=catalogueImportRows.map((row,index)=>'<tr><td class="fw-semibold">'+escapeHtml(row.name)+'</td><td>'+escapeHtml(row.category)+'</td><td>'+escapeHtml(row.unit)+'</td><td class="text-end">'+row.par_level+'</td><td class="text-end">'+money(row.unit_cost)+'</td><td>'+(row.duplicate?'<span class="status">Duplicate line</span>':row.exists?'<span class="status">Already in stock</span>':'<span class="status">New item</span>')+'</td></tr>').join("");
+  byId("catalogueRows").innerHTML=catalogueImportRows.map((row,index)=>'<tr><td class="fw-semibold">'+escapeHtml(row.name)+'</td><td>'+escapeHtml(row.category)+'</td><td>'+escapeHtml(row.unit)+'</td><td class="text-end">'+row.par_level+'</td><td class="text-end">'+(row.unit_cost===null?'Not set':'£'+Number(row.unit_cost).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</td><td>'+(row.duplicate?'<span class="status">Duplicate line</span>':row.exists?'<span class="status">Already in stock</span>':'<span class="status">New item</span>')+'</td></tr>').join("");
   const addable=catalogueImportRows.filter(row=>!row.exists&&!row.duplicate).length;
   byId("catalogueCount").textContent=addable+" new · "+(catalogueImportRows.length-addable)+" skipped";
   byId("catalogueReview").classList.toggle("hidden",!catalogueImportRows.length);

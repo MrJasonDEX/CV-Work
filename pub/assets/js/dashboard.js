@@ -836,13 +836,11 @@ byId("checklistRunRows").addEventListener("change", async (event) => {
   if (!checkbox) return;
   checkbox.disabled = true;
   try {
-    const { data: run, error: readError } = await supa.from("checklist_runs").select("items").eq("id", checkbox.dataset.runId).eq("workspace_id", activeWorkspace.workspace_id).single();
-    if (readError) throw readError;
-    const items = Array.isArray(run.items) ? run.items : [];
-    const index = Number(checkbox.dataset.itemIndex);
-    if (!items[index]) throw new Error("Checklist item no longer exists.");
-    items[index] = { ...items[index], done: checkbox.checked };
-    const { error } = await supa.from("checklist_runs").update({ items }).eq("id", checkbox.dataset.runId).eq("workspace_id", activeWorkspace.workspace_id);
+    const { error } = await supa.rpc("set_checklist_item", {
+      p_run_id: checkbox.dataset.runId,
+      p_item_index: Number(checkbox.dataset.itemIndex),
+      p_done: checkbox.checked
+    });
     if (error) throw error;
     await loadDashboard();
   } catch (error) {
@@ -856,11 +854,7 @@ byId("checklistRunRows").addEventListener("click", async (event) => {
   if (!button) return;
   button.disabled = true;
   try {
-    const { data: run, error: readError } = await supa.from("checklist_runs").select("items").eq("id", button.dataset.runId).eq("workspace_id", activeWorkspace.workspace_id).single();
-    if (readError) throw readError;
-    const items = Array.isArray(run.items) ? run.items : [];
-    if (!items.length || items.some((item) => !item.done)) throw new Error("Complete every task before closing this checklist.");
-    const { error } = await supa.from("checklist_runs").update({ status: "completed", completed_by: currentUser.id, completed_at: new Date().toISOString() }).eq("id", button.dataset.runId).eq("workspace_id", activeWorkspace.workspace_id);
+    const { error } = await supa.rpc("complete_checklist_run", { p_run_id: button.dataset.runId });
     if (error) throw error;
     showAppMessage("Checklist completed and recorded.");
     await loadDashboard();

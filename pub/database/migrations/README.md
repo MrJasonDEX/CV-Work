@@ -17,11 +17,24 @@ This drift does not mean the live database is missing those features. It means t
 ## Current additions
 
 Recent live migrations add:
-- Revolut Pro bank-transfer payment requests and manual confirmation;
-- an immutable payment receipt for each confirmed transfer;
+- Revolut Pro bank-transfer payment requests and manual confirmation, with immutable payment receipts;
 - trial subscriptions for self-service venue creation;
-- atomic stock-delivery and rota imports;
-- rota overlap, break-time and cross-venue order-line integrity checks.
+- atomic stock-catalogue, purchase-order, delivery and rota imports;
+- receipt-ledger enforcement: submitted order lines cannot be rewritten, receipts can only be recorded through the receiving workflow, and received quantities must match receipt history;
+- stock-on-hand enforcement: new items start at zero, opening stock is a movement, and direct quantity edits are blocked;
+- atomic stocktake counts and reconciliation, with the original snapshot protected;
+- atomic clock-in, break and clock-out actions, plus audited manager timesheet corrections;
+- leave submission and review, with approved leave checked by rota scheduling;
+- shift-swap claims and manager approval with active-member and overlap checks;
+- checklist template integrity, atomic item updates and completion;
+- confidential incident reporting, manager status review and weekly-report inclusion;
+- maintenance and handover lifecycle protections;
+- append-only compliance checks;
+- consolidated profile and billing read policies.
+
+## Rollback discipline
+
+New operational changes are applied as forward migrations. If a change needs reversing, use a reviewed corrective migration that restores the prior function, trigger or policy behaviour. Do not improvise a rollback by dropping triggers or disabling RLS. The full rollback script below is only for a deliberately approved, backed-up teardown of the entire TavernStack schema.
 
 ## Rollback
 

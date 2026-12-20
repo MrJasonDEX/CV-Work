@@ -45,7 +45,7 @@ begin
     raise exception 'checklist_items_cannot_be_added_or_removed';
   end if;
   for v_index in 0..jsonb_array_length(old.items)-1 loop
-    if (old.items->v_index - 'done') is distinct from (new.items->v_index - 'done') then
+    if ((old.items -> v_index) - 'done') is distinct from ((new.items -> v_index) - 'done') then
       raise exception 'checklist_item_labels_are_immutable';
     end if;
     if jsonb_typeof(new.items->v_index->'done')<>'boolean' then

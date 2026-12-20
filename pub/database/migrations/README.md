@@ -34,6 +34,7 @@ Recent live migrations add:
 - workspace onboarding now creates the owner membership and default labour settings exactly once, with the Starter trial subscription created atomically;
 - access-request approval/rejection now runs as one transaction, with review rights limited to venue owners and admins.
 - workspace membership identity is immutable, and a venue cannot lose or demote its final active owner.
+- membership inserts enforce the role hierarchy at database level, so only an existing owner can appoint an owner or administrator.
 
 ## Rollback discipline
 

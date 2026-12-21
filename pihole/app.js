@@ -27,6 +27,7 @@
     currentUser = user;
     authPanel.hidden = !!user;
     appPanel.hidden = !user;
+    $("#signOut").hidden = !user;
     status.textContent = user ? "SUPABASE CONNECTED" : "SIGN IN REQUIRED";
     status.classList.toggle("connected", !!user);
     $("#signedInAs").textContent = user ? user.email : "";

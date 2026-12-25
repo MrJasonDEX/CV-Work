@@ -11,7 +11,7 @@ function save(){
   saveQueue=saveQueue.then(()=>call("save",{progress:snapshot},token)).catch(e=>notify(e.message));
 }
 function notify(s){toast.textContent=s;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200)}
-function welcome(){app.innerHTML='<section class="gate-card"><div class="hero-art">🏡 🧸 🌷</div><h1>Welcome, Maci!</h1><p class="subtitle">Your own magical world of animal families, pets, creativity and sparkle.</p><button class="primary wide" id="go">'+(exists?"Come on in 💗":"Let's get started 💗")+'</button><div class="gate-footer">Made with love, just for Maci</div></section>';document.getElementById("go").onclick=()=>exists?(pinSet?login():question()):question()}
+function welcome(){app.innerHTML='<section class="gate-card welcome-gate"><div class="gate-orbit"><span>🌷</span><span>🐰</span><span>✨</span></div><div class="welcome-mascot">🧸</div><p class="gate-kicker">YOUR LITTLE WORLD</p><h1>Welcome, Maci!</h1><p class="subtitle">A magical place made just for you. Ready for a little adventure?</p><button class="primary wide gate-main-action" id="go">'+(exists?"Come on in 💗":"Let's get started 💗")+'</button><div class="gate-footer">💗 Made with love, just for you</div></section>';document.getElementById("go").onclick=()=>exists?(pinSet?login():question()):question()}
 function question(){
  let names=["Nevada","Olivia","Sophie"].sort(()=>Math.random()-.5);
  app.innerHTML='<section class="gate-card"><div class="hero-art">💗 👩‍👧 🌸</div><h2>What is your mum\'s name, Maci?</h2><p class="subtitle">Choose the right name!</p><div class="age-grid" style="grid-template-columns:1fr">'+names.map(n=>'<button class="age-choice" data-name="'+n+'">'+n+'</button>').join("")+'</div><p class="hint" id="hint">Pick one answer 💕</p></section>';
@@ -29,11 +29,11 @@ function ageScreen(){
 }
 function pinScreen(mode){
  let pin="",firstPin="",confirming=false;
- const heading=mode==="login"?"Enter your secret PIN": "Make your four-number PIN";
- const subtitle=mode==="login"?"Tap your four numbers to open your world.":"Choose four numbers that you can remember. You’ll enter them when you visit!";
+ const heading=mode==="login"?"Your secret code": "Choose your secret code";
+ const subtitle=mode==="login"?"Tap your four numbers to come inside.":"Pick four numbers that are easy for you to remember.";
  function render(message=""){
   const dots=Array.from({length:4},(_,i)=>'<span class="pin-dot '+(i<pin.length?"filled":"")+'"></span>').join("");
-  app.innerHTML='<section class="gate-card pin-gate"><div class="hero-art">🌸 🔐 💗</div><h1>'+(mode==="login"?"Welcome back, Maci!":(confirming?"One more time! 💗":heading))+'</h1><p class="subtitle">'+(mode==="login"?subtitle:(confirming?"Tap the same four numbers again to make sure they’re right.":subtitle))+'</p><div class="pin-dots" aria-label="'+pin.length+' of 4 numbers entered">'+dots+'</div><div class="pin-pad">'+[1,2,3,4,5,6,7,8,9,"clear",0,"back"].map(n=>'<button class="pin-key" data-key="'+n+'">'+(n==="clear"?"Clear":n==="back"?"⌫":n)+'</button>').join("")+'</div><p class="hint" id="pinHint">'+(message||"Four little numbers ✨")+'</p><button class="primary wide" id="pinGo" '+(pin.length!==4?"disabled":"")+'>'+(mode==="login"?"Open my world ✨":confirming?"Save my PIN 💗":"Next ✨")+'</button>'+(mode==="login"&&!pinSet?'<button class="text-link" id="setupPin">I haven’t made a PIN yet</button>':'')+'</section>';
+  app.innerHTML='<section class="gate-card pin-gate"><div class="pin-mascot">🐰</div><p class="gate-kicker">HELLO AGAIN, MACI</p><h1>'+(mode==="login"?"Welcome back, Maci!":(confirming?"One more time! 💗":heading))+'</h1><p class="subtitle">'+(mode==="login"?subtitle:(confirming?"Tap the same four numbers again to make sure they’re right.":subtitle))+'</p><div class="pin-dots" aria-label="'+pin.length+' of 4 numbers entered">'+dots+'</div><div class="pin-pad">'+[1,2,3,4,5,6,7,8,9,"clear",0,"back"].map(n=>'<button class="pin-key" data-key="'+n+'">'+(n==="clear"?"Clear":n==="back"?"⌫":n)+'</button>').join("")+'</div><p class="hint" id="pinHint">'+(message||"Four little numbers ✨")+'</p><button class="primary wide" id="pinGo" '+(pin.length!==4?"disabled":"")+'>'+(mode==="login"?"Open my world ✨":confirming?"Save my PIN 💗":"Next ✨")+'</button>'+(mode==="login"&&!pinSet?'<button class="text-link" id="setupPin">I haven’t made a PIN yet</button>':'')+'</section>';
   app.querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{
    const k=b.dataset.key;
    if(k==="clear")pin="";else if(k==="back")pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
@@ -52,7 +52,7 @@ function pinScreen(mode){
     if(mode==="create"){
      const d=await call("create",{age,code:pin,mum_answer:"Nevada"});token=d.token;profile=d.profile;profile.progress={...fresh(),...d.profile.progress};home();
     }else{
-     await call("set_pin",{code:pin},token);pinSet=true;home();
+     await call("set_pin",{code:pin,legacy_code:"nevada"},token);pinSet=true;home();
     }
    }catch(e){pin="";firstPin="";confirming=false;render(e.message);}
   };

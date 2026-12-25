@@ -11,3 +11,19 @@
 @media(orientation:landscape) and (max-height:560px){.gate-card{margin:12px auto;padding:20px}.hero-art{font-size:3rem;margin:0}.keypad{gap:6px;margin:10px auto}.key{height:48px}.code-dots{margin:12px}.bottom-nav{bottom:6px}}
 
 .parent-code{display:block;width:100%;max-width:360px;margin:20px auto 10px;padding:18px;border:2px solid #eadced;border-radius:18px;background:#fff;font:900 1.15rem ui-rounded,system-ui,sans-serif;letter-spacing:3px;text-align:center;color:#684d94;text-transform:uppercase}.parent-code:focus{outline:4px solid #f8d8ec;border-color:#d978b4}
+
+/* Star Dash: large, clear, tablet-friendly game controls */
+.dash-stats{display:flex;justify-content:space-around;gap:8px;margin:10px 0 14px;padding:12px;background:#fff6d9;border-radius:18px;font-size:1rem;font-weight:900}
+.dash-wrap{position:relative;overflow:hidden;border:4px solid #fff;border-radius:24px;background:#b8e9ff;box-shadow:0 8px 24px rgba(65,130,100,.14)}
+#dashCanvas{display:block;width:100%;height:340px;touch-action:pan-y}
+.dash-start,.dash-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:rgba(255,250,244,.91);backdrop-filter:blur(5px)}
+.dash-start[hidden],.dash-over[hidden]{display:none}
+.dash-start h3,.dash-over h3{font-size:1.45rem;margin:4px 0 8px}
+.dash-start p,.dash-over p{max-width:330px;line-height:1.5;color:#765f85;font-weight:700}
+.dash-mascot{font-size:4.5rem;line-height:1.2;margin-bottom:8px}
+.dash-controls{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;margin:14px 0 8px}
+.dash-control{min-height:68px;border:0;border-radius:20px;background:#eee7ff;color:#694bb2;font-size:1.35rem;font-weight:1000;box-shadow:0 5px 0 #d8c9f4}
+.dash-control:active{transform:translateY(3px);box-shadow:0 2px 0 #d8c9f4}
+.dash-control.jump{background:#ffdfef;color:#b74488;box-shadow:0 5px 0 #efbdd9}
+.dash-tip{text-align:center;color:#887494;font-size:.88rem;font-weight:800;margin:10px 0 0}
+@media(min-width:700px){#dashCanvas{height:420px}.dash-wrap{max-width:620px;margin:0 auto}.dash-stats{max-width:620px;margin:10px auto 14px}.dash-controls{max-width:620px;margin:14px auto}}

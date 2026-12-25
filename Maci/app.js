@@ -3,7 +3,7 @@ const app=document.getElementById("app"),toast=document.getElementById("toast");
 let exists=false,token="",age=0,profile={name:"Maci",progress:{}};
 const fresh=()=>({stars:0,village:[],scrapbook:[],clinicVisits:0,petsLoved:0,artSaved:0,dailyStamp:"",avatar:{hair:"🎀",outfit:"👗",pet:"🐰"},room:[]});
 const p=()=>profile.progress;
-async function call(action,data={},auth=""){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",...(auth?{Authorization:"Bearer "+auth}:{})},body:JSON.stringify({action,...data})});const j=await r.json();if(!r.ok)throw Error(j.error||"Please try again");return j}
+async function call(action,data={},auth=""){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",...(auth?{Authorization:"Bearer "+auth}:{})},body:JSON.stringify({action,...data}),signal:controller.signal});let j;try{j=await r.json()}catch{throw Error("The magical world sent an unexpected reply. Please try again.")}if(!r.ok)throw Error(j.error||"Please try again");return j}catch(e){if(e.name==="AbortError")throw Error("The connection is taking too long. Check your internet and try again.");throw e}finally{clearTimeout(timer)}}
 let saveQueue=Promise.resolve();
 function save(){
   if(!token)return;

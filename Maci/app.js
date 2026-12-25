@@ -2,6 +2,7 @@ const API = "https://jtuujmfivkmwezwsckxm.supabase.co/functions/v1/maci-profile"
 const app = document.getElementById("app");
 const toastEl = document.getElementById("toast");
 let profileExists = false;
+let setupKey = "";
 let selectedAge = null;
 let enteredCode = "";
 let firstCode = "";
@@ -42,7 +43,20 @@ function dots(step) {
 }
 function showWelcome() {
   app.innerHTML = '<section class="gate-card"><div class="eyebrow">A little world of your own</div><div class="hero-art">🏡 🧸 🌷</div><h1>Welcome, Maci!</h1><p class="subtitle">A magical little world full of tiny homes, cuddly patients, lovely pets and lots of sparkle. And guess what? <strong>It is made especially for you.</strong></p><button class="primary wide" id="startBtn">Come on in 💗</button><div class="gate-footer">Made with love, just for Maci</div></section>';
-  document.getElementById("startBtn").addEventListener("click", () => profileExists ? showLogin() : showAge());
+  document.getElementById("startBtn").textContent = profileExists ? "Come on in 💗" : "Grown-up: set up Maci's world";
+  document.getElementById("startBtn").addEventListener("click", () => profileExists ? showLogin() : showParentSetup());
+}
+function showParentSetup() {
+  app.innerHTML = '<section class="gate-card"><div class="eyebrow">A grown-up&#39;s little job</div><div class="hero-art">🔑 💗</div><h2>Let&#39;s make Maci&#39;s world hers</h2><p class="subtitle">Grown-up, enter the one-time setup code to create Maci&#39;s private profile. You only need this once.</p><input class="parent-code" id="setupKeyInput" type="text" maxlength="10" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="10-character setup code" aria-label="One-time grown-up setup code"><p class="hint" id="setupHint">This keeps someone else from claiming her page first.</p><button class="primary wide" id="setupContinue">Continue to Maci&#39;s profile</button><button class="back-button" id="setupBack">← Back</button></section>';
+  const input = document.getElementById("setupKeyInput");
+  input.addEventListener("input", () => { input.value = input.value.toUpperCase().replace(/[^A-F0-9]/g,"").slice(0,10); });
+  document.getElementById("setupContinue").addEventListener("click", () => {
+    const value = input.value.trim();
+    if (!/^[A-F0-9]{10}$/.test(value)) { document.getElementById("setupHint").textContent = "Please enter the full 10-character code."; return; }
+    setupKey = value;
+    showAge();
+  });
+  document.getElementById("setupBack").addEventListener("click", showWelcome);
 }
 function showAge() {
   selectedAge = null;
@@ -88,17 +102,19 @@ function showCreateCode(confirming = false) {
     button.disabled = true;
     button.textContent = "Making your world…";
     try {
-      const data = await api("create", { age: selectedAge, code: firstCode });
+      const data = await api("create", { age: selectedAge, code: firstCode, setup_key: setupKey });
       sessionToken = data.token;
       profile = data.profile;
       profile.progress = defaults();
       firstCode = "";
+      setupKey = "";
       enterWorld();
     } catch (error) {
       button.disabled = false;
       document.getElementById("codeHint").textContent = error.message;
       if (error.message.includes("already")) {
         profileExists = true;
+        setupKey = "";
         setTimeout(showLogin, 1000);
       }
     }

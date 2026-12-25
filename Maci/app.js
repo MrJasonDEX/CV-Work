@@ -1,102 +1,32 @@
-const API = "https://jtuujmfivkmwezwsckxm.supabase.co/functions/v1/maci-profile";
-const app = document.getElementById("app");
-const toastEl = document.getElementById("toast");
-let profileExists = false;
-let mumAnswer = "";
-let selectedAge = null;
-let enteredCode = "";
-let firstCode = "";
-let codeMode = "login";
-let sessionToken = "";
-let profile = { name: "Maci", age: null, progress: {} };
-let currentArea = "home";
-let clinicPatient = "🐰";
-let clinicTool = "";
-let petChoice = "🐶";
-let petMood = "happy";
-let beauty = { colour: "#f5a5d1", hair: "🎀", sparkle: "✨" };
-let artColour = "#e86aaa";
-let memory = { deck: [], opened: [], matched: [], moves: 0 };
-
-const defaults = () => ({
-  stars: 0, clinicVisits: 0, petsLoved: 0, village: [], artSaved: 0,
-  beauty: { colour: "#f5a5d1", hair: "🎀", sparkle: "✨" }
-});
-function say(message) {
-  toastEl.textContent = message;
-  toastEl.classList.add("show");
-  clearTimeout(say.timer);
-  say.timer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+const API="https://jtuujmfivkmwezwsckxm.supabase.co/functions/v1/maci-profile";
+const app=document.getElementById("app"),toast=document.getElementById("toast");
+let exists=false,token="",age=0,profile={name:"Maci",progress:{}};
+const fresh=()=>({stars:0,village:[],scrapbook:[],clinicVisits:0,petsLoved:0,artSaved:0,dailyStamp:""});
+const p=()=>profile.progress;
+async function call(action,data={},auth=""){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",...(auth?{Authorization:"Bearer "+auth}:{})},body:JSON.stringify({action,...data})});const j=await r.json();if(!r.ok)throw Error(j.error||"Please try again");return j}
+function save(){if(token)call("save",{progress:p()},token).catch(e=>notify(e.message))}
+function notify(s){toast.textContent=s;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200)}
+function welcome(){app.innerHTML='<section class="gate-card"><div class="hero-art">🏡 🧸 🌷</div><h1>Welcome, Maci!</h1><p class="subtitle">Your own magical world of animal families, pets, creativity and sparkle.</p><button class="primary wide" id="go">'+(exists?"Come on in 💗":"Let's get started 💗")+'</button><div class="gate-footer">Made with love, just for Maci</div></section>';document.getElementById("go").onclick=()=>exists?login():question()}
+function question(){let names=["Nevada","Olivia","Sophie"].sort(()=>Math.random()-.5);app.innerHTML='<section class="gate-card"><div class="hero-art">💗 👩‍👧 🌸</div><h2>What is your mum\'s name, Maci?</h2><p class="subtitle">Choose the right name!</p><div class="age-grid" style="grid-template-columns:1fr">'+names.map(n=>'<button class="age-choice" data-name="'+n+'">'+n+'</button>').join("")+'</div><p class="hint" id="hint">Pick one answer 💕</p></section>';app.querySelectorAll("[data-name]").forEach(b=>b.onclick=()=>{if(b.dataset.name!=="Nevada"){document.getElementById("hint").textContent="Try again, lovely! 💗";return}ageScreen()})}
+function ageScreen(){app.innerHTML='<section class="gate-card"><div class="hero-art">🎀 🦄 🐾</div><h2>How old are you, Maci?</h2><p class="subtitle">Tap your age below!</p><div class="age-grid">'+Array.from({length:9},(_,i)=>i+4).map(n=>'<button class="age-choice" data-age="'+n+'">'+n+'</button>').join("")+'</div><p class="hint" id="hint">Choose your number</p><button class="primary wide" id="next" disabled>Next ✨</button></section>';app.querySelectorAll("[data-age]").forEach(b=>b.onclick=()=>{age=+b.dataset.age;app.querySelectorAll("[data-age]").forEach(x=>x.classList.toggle("selected",x===b));document.getElementById("hint").textContent="Lovely! "+age+" it is 💗";document.getElementById("next").disabled=false});document.getElementById("next").onclick=async()=>{try{let d=await call("create",{age,code:"nevada",mum_answer:"Nevada"});token=d.token;profile=d.profile;profile.progress={...fresh(),...d.profile.progress};home()}catch(e){notify(e.message)}}}
+function login(){app.innerHTML='<section class="gate-card"><div class="hero-art">🌸 🏡 💗</div><h1>Welcome back, Maci!</h1><p class="subtitle">This is made just for you. Enter your secret word.</p><input class="parent-code" id="word" type="password" placeholder="Secret word"><p class="hint" id="hint">A special place name 💗</p><button class="primary wide" id="open">Open my world ✨</button></section>';document.getElementById("open").onclick=async()=>{try{let d=await call("login",{code:document.getElementById("word").value.trim().toLowerCase()});token=d.token;profile=d.profile;profile.progress={...fresh(),...d.profile.progress};home()}catch(e){document.getElementById("hint").textContent=e.message}}}
+const places=[["village","🏡","Sylvanian Village","Visit little animal families","pink"],["clinic","🩺","Toy Hospital","Help cuddly patients","mint"],["beauty","💄","Beauty Boutique","Make a sparkly look","pink"],["pets","🐾","Pet Adoption Centre","Choose a little pet","peach"],["dress","👗","Dress-up Wardrobe","Mix and match outfits","lilac"],["fairy","🧚","Fairy Garden","Grow a magical garden","mint"],["art","🎨","Art Studio","Draw a masterpiece","yellow"],["scrap","📔","My Scrapbook","See saved creations","blue"],["memory","🧠","Memory Match","Find matching pairs","lilac"],["chest","🎁","Surprise Chest","Open a daily surprise","yellow"]];
+function frame(html){app.innerHTML='<div class="world"><header class="topbar"><div class="brand"><div class="brand-mark">🌷</div><div><div class="brand-name">Maci\'s Magical World</div><div class="brand-sub">A little place made just for you</div></div></div><div class="star-pill">⭐ '+(p().stars||0)+'</div></header>'+html+'</div><nav class="bottom-nav"><button class="nav-button" id="homeNav"><span>🏡</span><span>Home</span></button><button class="nav-button" id="bookNav"><span>📔</span><span>Scrapbook</span></button><button class="nav-button" id="starNav"><span>🏆</span><span>My stars</span></button></nav>';document.getElementById("homeNav").onclick=home;document.getElementById("bookNav").onclick=scrapbook;document.getElementById("starNav").onclick=awards}
+function home(){frame('<section class="welcome-banner"><div><div class="eyebrow">Hello, lovely Maci!</div><h1>Your magical village</h1><p>Where shall we explore today?</p></div><div class="banner-characters">🦊 🐰 🐻</div></section><div class="section-head"><div><h2>Pick a place to visit</h2><p>Tap a little building to go inside.</p></div></div><div class="world-grid">'+places.map(x=>'<button class="tile '+x[4]+'" data-place="'+x[0]+'"><div class="tile-emoji">'+x[1]+'</div><div><h3>'+x[2]+'</h3><p>'+x[3]+'</p></div></button>').join("")+'</div><div class="area-panel" style="text-align:center;margin-top:18px">🌈 '+(p().stars||0)+' stars collected · '+(p().scrapbook||[]).length+' scrapbook memories</div>');app.querySelectorAll("[data-place]").forEach(b=>b.onclick=()=>visit(b.dataset.place))}
+function panel(icon,title,desc,html){frame('<button class="back-button" id="back">← Back to my village</button><section class="area-panel"><div class="area-hero"><div class="big-icon">'+icon+'</div><div><h2>'+title+'</h2><p>'+desc+'</p></div></div>'+html+'</section>');document.getElementById("back").onclick=home}
+function star(){p().stars=(p().stars||0)+1;save()}
+function memorySave(title,thing){p().scrapbook=p().scrapbook||[];p().scrapbook.unshift({title,thing});p().scrapbook=p().scrapbook.slice(0,20);save()}
+function visit(id){if(id==="village"){let f=["🐰 Bunny family","🦊 Fox family","🐻 Bear family","🐿️ Squirrel family","🦔 Hedgehog family","🐱 Kitty family"];panel("🏡","Sylvanian Village","Visit the tiny animal families.",'<div class="village-grid">'+f.map((x,i)=>'<button class="village-spot choice" data-family="'+i+'"><strong style="font-size:1.3rem">'+x+'</strong><small>Tap to visit</small></button>').join("")+'</div><p class="hint" id="result">Choose a family!</p>');app.querySelectorAll("[data-family]").forEach(b=>b.onclick=()=>{let i=+b.dataset.family;if(!p().village.includes(i)){p().village.push(i);star()}document.getElementById("result").textContent=f[i]+" are happy you visited! ⭐"})}
+else if(id==="clinic"){panel("🩺","Toy Hospital","Help your cuddly patient feel better.",'<div class="pet-stage" id="patient">🐰</div><div class="choice-row">'+["🩹 Plaster","🌡️ Check-up","💗 Cuddle","🧸 Teddy medicine"].map(x=>'<button class="choice" data-care="'+x+'">'+x+'</button>').join("")+'</div><p class="hint" id="result">What should Doctor Maci do?</p>');app.querySelectorAll("[data-care]").forEach(b=>b.onclick=()=>{document.getElementById("patient").textContent="🥰";document.getElementById("result").textContent="Your patient feels much better! ⭐";p().clinicVisits++;star()})}
+else if(id==="beauty"||id==="dress"){let title=id==="beauty"?"Beauty Boutique":"Dress-up Wardrobe";panel(id==="beauty"?"💄":"👗",title,"Create a fun pretend look.",'<div class="beauty-preview" id="look">🎀👗✨</div><div class="choice-row">'+["🎀","👑","🌸","🦋","💎","👗","🩰","👜","🕶️"].map(x=>'<button class="choice" data-style="'+x+'">'+x+'</button>').join("")+'</div><button class="primary wide" id="keep">Save my look</button>');let look="";app.querySelectorAll("[data-style]").forEach(b=>b.onclick=()=>{look+=b.dataset.style;document.getElementById("look").textContent=look});document.getElementById("keep").onclick=()=>{memorySave(title,look||"🎀✨");star();notify("Saved to your scrapbook!");home()}}
+else if(id==="pets"){panel("🐾","Pet Adoption Centre","Choose and care for your new little friend.",'<div class="pet-stage" id="pet">🐶</div><div class="choice-row">'+["🐶","🐱","🐰","🐹","🦄"].map(x=>'<button class="choice" data-pet="'+x+'">'+x+'</button>').join("")+'</div><input class="parent-code" id="petname" placeholder="Give your pet a name" maxlength="16"><div class="choice-row"><button class="choice" id="feed">🥕 Give a treat</button><button class="choice" id="hug">💗 Cuddle</button></div><p class="hint" id="result">Choose your pet!</p>');app.querySelectorAll("[data-pet]").forEach(b=>b.onclick=()=>document.getElementById("pet").textContent=b.dataset.pet);["feed","hug"].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById("result").textContent=(document.getElementById("petname").value||"Your pet")+" is so happy!";p().petsLoved++;star()})}
+else if(id==="fairy"){panel("🧚","Fairy Garden","Plant a little magical garden.",'<div class="pet-stage" id="garden">🌱</div><div class="choice-row">'+["🌷","🌻","🌼","🌸","🍄","🪻","🌳","🦋"].map(x=>'<button class="choice" data-flower="'+x+'">'+x+'</button>').join("")+'</div><button class="primary wide" id="keep">Save my garden</button>');let g="";app.querySelectorAll("[data-flower]").forEach(b=>b.onclick=()=>{g+=b.dataset.flower;document.getElementById("garden").textContent=g});document.getElementById("keep").onclick=()=>{memorySave("My fairy garden",g||"🌷");star();home()}}
+else if(id==="art"){panel("🎨","Art Studio","Draw with your finger and save your picture.",'<div class="colour-row">'+["#e86aaa","#8e6bd1","#55bda0","#f2a65a","#5b9bd5","#333333"].map(c=>'<button class="colour-dot" style="background:'+c+'" data-colour="'+c+'"></button>').join("")+'</div><div class="canvas-wrap"><canvas id="canvas" width="900" height="500"></canvas></div><div class="choice-row"><button class="choice" id="clear">Clear</button><button class="primary" id="saveArt">Save picture 💗</button></div>');let c=document.getElementById("canvas"),ctx=c.getContext("2d"),colour="#e86aaa",down=false,last=null;ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);let pt=e=>{let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};c.onpointerdown=e=>{down=true;last=pt(e);c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!down)return;let q=pt(e);ctx.strokeStyle=colour;ctx.lineWidth=12;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(q.x,q.y);ctx.stroke();last=q};c.onpointerup=c.onpointercancel=()=>down=false;app.querySelectorAll("[data-colour]").forEach(b=>b.onclick=()=>colour=b.dataset.colour);document.getElementById("clear").onclick=()=>{ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height)};document.getElementById("saveArt").onclick=()=>{memorySave("Maci's picture",c.toDataURL("image/png"));p().artSaved++;star();notify("Picture saved!");home()}}
+else if(id==="scrap")scrapbook();
+else if(id==="memory"){let deck=["🐰","🐻","🐱","🦊","🌸","🦋","🍓","🌈"].flatMap(x=>[x,x]).sort(()=>Math.random()-.5),open=[],done=[];panel("🧠","Memory Match","Find all the matching pairs.",'<p class="hint" id="hint">Find the matching pictures!</p><div class="memory-grid">'+deck.map((x,i)=>'<button class="memory-card" data-card="'+i+'">❔</button>').join("")+'</div>');app.querySelectorAll("[data-card]").forEach(b=>b.onclick=()=>{let i=+b.dataset.card;if(done.includes(i)||open.includes(i)||open.length===2)return;open.push(i);b.textContent=deck[i];b.classList.add("open");if(open.length===2){if(deck[open[0]]===deck[open[1]]){done.push(...open);open.forEach(n=>app.querySelector('[data-card="'+n+'"]').classList.add("matched"));open=[];if(done.length===16){p().stars+=3;save();document.getElementById("hint").textContent="You found every pair! Three stars! ⭐⭐⭐"}}else setTimeout(()=>{open.forEach(n=>{let el=app.querySelector('[data-card="'+n+'"]');el.textContent="❔";el.classList.remove("open")});open=[]},700)}})}
+else if(id==="chest"){let today=new Date().toLocaleDateString("en-CA"),claimed=p().dailyStamp===today;panel("🎁","Surprise Chest","A little daily treat!",'<div class="beauty-preview" id="chest">'+(claimed?"💝":"🎁")+'</div><p class="subtitle" id="gift">'+(claimed?"Come back tomorrow for another surprise!":"What could be inside?")+'</p><button class="primary wide" id="claim" '+(claimed?"disabled":"")+'>Open my surprise ✨</button>');document.getElementById("claim").onclick=()=>{let gifts=["🌈 Rainbow sparkle","🦋 A butterfly","🌸 A pretty flower","🧸 A tiny teddy","💎 A magic gem","🎀 A lovely bow"];p().dailyStamp=today;star();star();document.getElementById("chest").textContent="🎉";document.getElementById("gift").textContent="You found "+gifts[Math.floor(Math.random()*gifts.length)]+" and two stars!";document.getElementById("claim").disabled=true}}
 }
-async function api(action, payload = {}, token = "") {
-  const response = await fetch(API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
-    body: JSON.stringify({ action, ...payload })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Please try again.");
-  return data;
-}
-function dots(step) {
-  return '<div class="step-dots"><span class="' + (step >= 1 ? "active" : "") + '"></span><span class="' + (step >= 2 ? "active" : "") + '"></span><span class="' + (step >= 3 ? "active" : "") + '"></span></div>';
-}
-function showWelcome() {
-  app.innerHTML = '<section class="gate-card"><div class="eyebrow">A little world of your own</div><div class="hero-art">🏡 🧸 🌷</div><h1>Welcome, Maci!</h1><p class="subtitle">A magical little world full of tiny homes, cuddly patients, lovely pets and lots of sparkle. And guess what? <strong>It is made especially for you.</strong></p><button class="primary wide" id="startBtn">Come on in 💗</button><div class="gate-footer">Made with love, just for Maci</div></section>';
-  document.getElementById("startBtn").textContent = profileExists ? "Come on in 💗" : "Grown-up: set up Maci's world";
-  document.getElementById("startBtn").addEventListener("click", () => profileExists ? showLogin() : showParentSetup());
-}
-function showParentSetup() {
-  const choices = ["Nevada", "Olivia", "Sophie"].sort(() => Math.random() - 0.5);
-  app.innerHTML = '<section class="gate-card"><div class="eyebrow">A little question just for you</div><div class="hero-art">💗 👩‍👧 🌸</div><h2>What is your mum\'s name, Maci?</h2><p class="subtitle">Pick the right name below to continue!</p><div class="age-grid" style="grid-template-columns:1fr;max-width:340px;margin:22px auto">' +
-    choices.map(name => '<button class="age-choice mum-choice" data-mum="' + name + '">' + name + '</button>').join("") +
-    '</div><p class="hint" id="mumHint">Choose one answer 💕</p><div class="gate-footer">A little secret to help keep your world special.</div></section>';
-  app.querySelectorAll("[data-mum]").forEach(btn => btn.addEventListener("click", () => {
-    if (btn.dataset.mum !== "Nevada") {
-      document.getElementById("mumHint").textContent = "Not quite! Have another little think 💗";
-      btn.classList.add("wrong");
-      return;
-    }
-    mumAnswer = btn.dataset.mum;
-    btn.classList.add("selected");
-    document.getElementById("mumHint").textContent = "That's right! 💗";
-    setTimeout(showAge, 550);
-  }));
-}
-function showAge() {
-  selectedAge = null;
-  app.innerHTML = '<section class="gate-card"><div class="eyebrow">Your very own profile</div>' + dots(1) + '<div class="hero-art">🎀 🦄 🐾</div><h2>How old are you, Maci?</h2><p class="subtitle">Tap your age below!</p><div class="age-grid">' +
-    Array.from({length:9},(_,i)=>i+4).map(age=>'<button class="age-choice" data-age="'+age+'">'+age+'</button>').join("") +
-    '</div><p class="hint" id="ageHint">Choose your number to continue</p><button class="primary wide" id="ageNext" disabled>Next ✨</button><button class="back-button" id="ageBack">← Back</button><div class="gate-footer">Your little world is private and just for you.</div></section>';
-  app.querySelectorAll("[data-age]").forEach(btn => btn.addEventListener("click", () => {
-    selectedAge = Number(btn.dataset.age);
-    app.querySelectorAll("[data-age]").forEach(b => b.classList.toggle("selected", b === btn));
-    document.getElementById("ageHint").textContent = "Lovely! " + selectedAge + " it is 💗";
-    document.getElementById("ageNext").disabled = false;
-  }));
-  document.getElementById("ageNext").addEventListener("click", createMaciProfile);
-  document.getElementById("ageBack").addEventListener("click", showParentSetup);
-}
-function showLogin() {
-  app.innerHTML = '<section class="gate-card"><div class="eyebrow">Your special place is waiting</div><div class="hero-art">🌸 🏡 💗</div><h1>Welcome back, Maci!</h1><p class="subtitle">This is made just for you. What is your secret word?</p><input class="parent-code" id="loginWord" type="password" maxlength="20" autocomplete="off" placeholder="Type your secret word" aria-label="Secret word"><p class="hint" id="codeHint">Hint: it is a special place name 💗</p><button class="primary wide" id="loginBtn">Open my world ✨</button><div class="gate-footer">If you need help, ask your grown-up.</div></section>';
-  const input = document.getElementById("loginWord");
-  document.getElementById("loginBtn").addEventListener("click", async () => {
-    const button = document.getElementById("loginBtn");
-    button.disabled = true;
-    button.textContent = "Opening your world…";
-    try {
-      const data = await api("login", { code: input.value.trim().toLowerCase() });
-      sessionToken = data.token;
-      profile = data.profile;
-      profile.progress = { ...defaults(), ...(data.profile.progress || {}) };
-      enterWorld();
-    } catch (error) {
-      document.getElementById("codeHint").textContent = error.message;
-      input.value = "";
-      button.disabled = false;
-      button.textContent = "Open my world ✨";
-    }
-  });
-  input.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("loginBtn").click(); });
-}
-
+function scrapbook(){let items=p().scrapbook||[];panel("📔","My Scrapbook","All your saved little memories.",items.length?'<div class="village-grid">'+items.map(x=>'<div class="village-spot"><strong>'+x.title+'</strong>'+(String(x.thing).startsWith("data:image/")?'<img alt="My drawing" src="'+x.thing+'" style="width:100%;border-radius:12px;margin-top:8px">':'<p style="font-size:2rem">'+x.thing+'</p>')+'</div>').join("")+'</div>':'<p class="empty-note">Your scrapbook is waiting for its first creation. Visit the Art Studio!</p>')}
+function awards(){let s=p().stars||0;panel("🏆","My Star Wall","You have collected "+s+" shiny stars!",'<div class="village-grid">'+[["🌟","First star",s>=1],["🏡","Village explorer",(p().village||[]).length>=3],["🩺","Kind doctor",p().clinicVisits>=1],["🐾","Pet pal",p().petsLoved>=1],["🎨","Little artist",p().artSaved>=1],["💖","Super star",s>=10]].map(x=>'<div class="village-spot" style="opacity:'+(x[2]?1:.45)+'"><span style="font-size:2rem">'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+(x[2]?"You did it! ⭐":"Keep exploring!")+'</small></div>').join("")+'</div>')}
+async function start(){try{exists=(await call("status")).exists;welcome()}catch(e){app.innerHTML='<section class="gate-card"><h1>Oh dear!</h1><p class="subtitle">Maci\'s world could not connect just now.</p><button class="primary wide" onclick="location.reload()">Try again</button></section>'}}
+start();

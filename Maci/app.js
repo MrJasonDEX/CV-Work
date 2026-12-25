@@ -62,7 +62,7 @@ function showAge() {
   selectedAge = null;
   app.innerHTML = '<section class="gate-card"><div class="eyebrow">Your very own profile</div>' + dots(1) + '<div class="hero-art">🎀 🦄 🐾</div><h2>How old are you, Maci?</h2><p class="subtitle">Tap your age below!</p><div class="age-grid">' +
     Array.from({length:9},(_,i)=>i+4).map(age=>'<button class="age-choice" data-age="'+age+'">'+age+'</button>').join("") +
-    '</div><p class="hint" id="ageHint">Choose your number to continue</p><button class="primary wide" id="ageNext" disabled>Next ✨</button><div class="gate-footer">Your little world is private and just for you.</div></section>';
+    '</div><p class="hint" id="ageHint">Choose your number to continue</p><button class="primary wide" id="ageNext" disabled>Next ✨</button><button class="back-button" id="ageBack">← Back</button><div class="gate-footer">Your little world is private and just for you.</div></section>';
   app.querySelectorAll("[data-age]").forEach(btn => btn.addEventListener("click", () => {
     selectedAge = Number(btn.dataset.age);
     app.querySelectorAll("[data-age]").forEach(b => b.classList.toggle("selected", b === btn));
@@ -70,6 +70,7 @@ function showAge() {
     document.getElementById("ageNext").disabled = false;
   }));
   document.getElementById("ageNext").addEventListener("click", showCreateCode);
+  document.getElementById("ageBack").addEventListener("click", showParentSetup);
 }
 function codeDots() {
   return '<div class="code-dots">' + Array.from({length:6},(_,i)=>'<span class="code-dot '+(i<enteredCode.length?'filled':'')+'"></span>').join("") + '</div>';

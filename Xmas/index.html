@@ -88,7 +88,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
- const db=window.supabase.createClient("https://jtuujmfivkmwezwsckxm.supabase.co","sb_publishable_Wixr7BFnUBXISywf1kuElQ_a9UbXtoy");\n window.northPoleDb=db;
+ const db=window.supabase.createClient("https://jtuujmfivkmwezwsckxm.supabase.co","sb_publishable_Wixr7BFnUBXISywf1kuElQ_a9UbXtoy");
+ window.northPoleDb=db;
  let activeBoard="quiz";
  let activePeriod="all";
  async function loadBoard(game){activeBoard=game||activeBoard;document.querySelectorAll("[data-board]").forEach(b=>b.classList.toggle("active",b.dataset.board===activeBoard));document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b.dataset.period===activePeriod));const box=document.getElementById("leaderRows");box.textContent="Loading scores…";let q=db.from("xmas_arcade_scores").select("player_name,score,created_at").eq("game",activeBoard);if(activePeriod==="day"){const d=new Date();d.setHours(0,0,0,0);q=q.gte("created_at",d.toISOString())}else if(activePeriod==="week"){const d=new Date();d.setDate(d.getDate()-7);q=q.gte("created_at",d.toISOString())}const res=await q.order("score",{ascending:false}).order("created_at",{ascending:true}).limit(10);if(res.error){box.textContent="Leaderboard unavailable just now. Please refresh.";return}if(!res.data.length){box.textContent="No scores yet. Be the first on the board!";return}const table=document.createElement("table");table.className="leader-table";const head=document.createElement("thead");head.innerHTML="<tr><th>Rank</th><th>Player</th><th>Score</th></tr>";table.appendChild(head);const body=document.createElement("tbody");res.data.forEach((r,i)=>{const tr=document.createElement("tr");[String(i+1),r.player_name,String(r.score)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});table.appendChild(body);box.replaceChildren(table)}

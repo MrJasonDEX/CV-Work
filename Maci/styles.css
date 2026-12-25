@@ -56,3 +56,36 @@
 .pin-key:active{transform:translateY(2px);box-shadow:0 1px 0 #ead9eb;background:#fff2fa}
 .pin-key[data-key="clear"],.pin-key[data-key="back"]{font-size:.92rem}
 .text-link{display:block;margin:14px auto 0;padding:12px;border:0;background:transparent;color:#9462ad;font:800 .95rem ui-rounded,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+
+/* Maci's clubhouse refresh — playful, calm and iPad-first */
+body{background:radial-gradient(ellipse at 12% 8%,#ffe8f2 0,transparent 36%),radial-gradient(ellipse at 92% 12%,#e8e4ff 0,transparent 34%),linear-gradient(160deg,#fffaf5,#fff4f9 52%,#f4f0ff);color:#463354}
+.app-root{max-width:1080px}
+.gate-card{position:relative;overflow:hidden;max-width:510px;padding:clamp(28px,5vw,48px);border:3px solid rgba(255,255,255,.95);border-radius:38px;background:rgba(255,255,255,.96);box-shadow:0 22px 65px rgba(107,75,137,.14)}
+.gate-card:before{content:"";position:absolute;inset:0 0 auto;height:9px;background:linear-gradient(90deg,#f6b3d2,#c4b3f2,#b4e7d4)}
+.gate-orbit{display:flex;justify-content:center;gap:24px;font-size:2rem;margin:0 auto 5px}
+.gate-orbit span:nth-child(2){font-size:3rem;transform:translateY(-7px)}
+.welcome-mascot,.pin-mascot{display:grid;place-items:center;width:112px;height:112px;margin:4px auto 12px;border-radius:38px;background:linear-gradient(145deg,#fff0f7,#eee9ff);border:4px solid #fff;box-shadow:0 10px 26px rgba(129,91,164,.12);font-size:4.3rem}
+.gate-kicker{margin:8px 0 4px;color:#a17bb6;font-size:.72rem;letter-spacing:.18em;font-weight:1000}
+.gate-card h1{font-size:clamp(1.9rem,6vw,2.55rem);line-height:1.1;letter-spacing:-.035em}
+.gate-card .subtitle{max-width:360px;margin:12px auto 24px;font-size:1.08rem;line-height:1.55;color:#786985}
+.gate-main-action{min-height:72px;font-size:1.2rem;border-radius:23px;box-shadow:0 7px 0 #c95b9d}
+.pin-gate{max-width:480px}
+.pin-gate .pin-mascot{width:84px;height:84px;font-size:3.1rem;border-radius:28px;margin-bottom:8px}
+.pin-dots{gap:22px;margin:22px 0 24px}
+.pin-dot{width:22px;height:22px;border:3px solid #d9c8e6;background:#fff}
+.pin-dot.filled{background:#916fd0;border-color:#916fd0;box-shadow:0 0 0 6px #f1eaff}
+.pin-pad{grid-template-columns:repeat(3,minmax(78px,94px));gap:12px}
+.pin-key{min-height:76px;border:2px solid #eee4f4;border-radius:23px;background:#fff;color:#5b4776;font-size:1.65rem;box-shadow:0 5px 0 #e6d9ee;touch-action:manipulation}
+.pin-key:active{transform:translateY(3px);box-shadow:0 2px 0 #e6d9ee;background:#fff0f7}
+.pin-key[data-key="clear"],.pin-key[data-key="back"]{font-size:1rem}
+.pin-message{min-height:28px;font-size:.98rem;font-weight:800}
+#pinGo{min-height:66px;border-radius:22px;font-size:1.12rem}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:4px solid #9e80df;outline-offset:4px}
+.world{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.welcome-banner{border:3px solid white;box-shadow:0 12px 30px rgba(100,70,130,.09)}
+.tile{border:2px solid rgba(255,255,255,.96);box-shadow:0 8px 22px rgba(100,70,130,.08)}
+.bottom-nav{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 35px rgba(85,60,110,.16)}
+.nav-button{min-height:60px}
+@media(max-width:520px){.gate-card{margin:2vh auto;padding:28px 19px;border-radius:30px}.pin-pad{grid-template-columns:repeat(3,minmax(70px,1fr));max-width:300px;gap:10px}.pin-key{min-height:70px}.welcome-mascot{width:96px;height:96px;font-size:3.7rem}}
+@media(orientation:landscape) and (max-height:560px){.pin-gate{max-width:650px}.pin-mascot{display:none}.pin-pad{grid-template-columns:repeat(6,minmax(54px,1fr));max-width:520px}.pin-key{min-height:58px}.gate-card{margin:10px auto;padding:20px}}

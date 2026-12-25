@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Maci's Magical World",
+  "short_name": "Maci's World",
+  "description": "A little magical world made just for Maci.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff5fb",
+  "theme_color": "#fff5fb",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

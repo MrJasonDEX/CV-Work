@@ -11,7 +11,7 @@ function save(){
   saveQueue=saveQueue.then(()=>call("save",{progress:snapshot},token)).catch(e=>notify(e.message));
 }
 function notify(s){toast.textContent=s;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200)}
-function welcome(){app.innerHTML='<section class="gate-card"><div class="hero-art">🏡 🧸 🌷</div><h1>Welcome, Maci!</h1><p class="subtitle">Your own magical world of animal families, pets, creativity and sparkle.</p><button class="primary wide" id="go">'+(exists?"Come on in 💗":"Let's get started 💗")+'</button><div class="gate-footer">Made with love, just for Maci</div></section>';document.getElementById("go").onclick=()=>exists?login():question()}
+function welcome(){app.innerHTML='<section class="gate-card"><div class="hero-art">🏡 🧸 🌷</div><h1>Welcome, Maci!</h1><p class="subtitle">Your own magical world of animal families, pets, creativity and sparkle.</p><button class="primary wide" id="go">'+(exists?"Come on in 💗":"Let's get started 💗")+'</button><div class="gate-footer">Made with love, just for Maci</div></section>';document.getElementById("go").onclick=()=>exists?(pinSet?login():question()):question()}
 function question(){
  let names=["Nevada","Olivia","Sophie"].sort(()=>Math.random()-.5);
  app.innerHTML='<section class="gate-card"><div class="hero-art">💗 👩‍👧 🌸</div><h2>What is your mum\'s name, Maci?</h2><p class="subtitle">Choose the right name!</p><div class="age-grid" style="grid-template-columns:1fr">'+names.map(n=>'<button class="age-choice" data-name="'+n+'">'+n+'</button>').join("")+'</div><p class="hint" id="hint">Pick one answer 💕</p></section>';
@@ -52,7 +52,7 @@ function pinScreen(mode){
     if(mode==="create"){
      const d=await call("create",{age,code:pin,mum_answer:"Nevada"});token=d.token;profile=d.profile;profile.progress={...fresh(),...d.profile.progress};home();
     }else{
-     await call("set_pin",{code:pin},token);home();
+     await call("set_pin",{code:pin},token);pinSet=true;home();
     }
    }catch(e){pin="";firstPin="";confirming=false;render(e.message);}
   };

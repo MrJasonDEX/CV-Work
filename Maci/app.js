@@ -66,36 +66,76 @@ else if(id==="chest"){let today=new Date().toLocaleDateString("en-CA"),claimed=p
 }
 
 function starDash(){
-  panel("🏃","Star Dash!","Ready, set, RUN! Dodge the puddles and collect shiny stars.",'<div class="dash-stats"><span>⭐ <b id="dashScore">0</b></span><span>🏆 Best: <b id="dashBest">'+(p().runnerBest||0)+'</b></span><span>❤️ <b id="dashLives">3</b></span></div><div class="dash-wrap"><canvas id="dashCanvas" aria-label="Star Dash running game"></canvas><div class="dash-start" id="dashStart"><div class="dash-mascot">🐰</div><h3>Help Bunny collect stars!</h3><p>Swipe left or right to change lanes. Tap JUMP to leap over puddles.</p><button class="primary" id="dashGo">Let's run! ▶</button></div><div class="dash-over" id="dashOver" hidden><div class="dash-mascot">🏅</div><h3 id="dashMessage">Amazing running!</h3><p>You collected <b id="dashFinal">0</b> stars!</p><button class="primary" id="dashAgain">Play again ↻</button></div></div><div class="dash-controls"><button class="dash-control" id="dashLeft">⬅️</button><button class="dash-control jump" id="dashJump">⬆️ JUMP</button><button class="dash-control" id="dashRight">➡️</button></div><p class="dash-tip">💡 Three lanes. Dodge the muddy puddles. Grab the stars!</p>');
-  const canvas=document.getElementById("dashCanvas"),ctx=canvas.getContext("2d"),start=document.getElementById("dashStart"),over=document.getElementById("dashOver");
-  let w=0,h=0,raf=0,last=0,spawn=0,score=0,lives=3,lane=1,objects=[],jump=0,running=false,elapsed=0,downX=null,downY=null;
-  const resize=()=>{const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=Math.max(310,Math.min(460,w*.88));canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);canvas.style.height=h+"px";draw()};
-  const laneX=n=>w*(.22+n*.28);
-  function draw(){
-    if(!ctx||!w)return;
-    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#b8e9ff");g.addColorStop(.55,"#d8f6df");g.addColorStop(1,"#8dd4a8");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle="#fff3c8";ctx.beginPath();ctx.arc(w*.82,h*.15,25,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#7bc99a";ctx.fillRect(w*.08,h*.12,w*.84,h*.88);
-    ctx.fillStyle="#a8d9b0";ctx.beginPath();ctx.moveTo(w*.5,h*.12);ctx.lineTo(w*.08,h);ctx.lineTo(w*.92,h);ctx.closePath();ctx.fill();
-    ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3;ctx.setLineDash([12,12]);for(let i=1;i<=2;i++){ctx.beginPath();ctx.moveTo(w*.5+(i-1.5)*w*.14,h*.16);ctx.lineTo(w*.5+(i-1.5)*w*.42,h);ctx.stroke()}ctx.setLineDash([]);
-    objects.forEach(o=>{ctx.font="30px system-ui";ctx.textAlign="center";ctx.fillText(o.type==="star"?"⭐":o.type==="puddle"?"💦":"🪵",laneX(o.lane),o.y)});
-    const lift=jump>0?Math.sin((1-jump)*Math.PI)*42:0;ctx.font="54px system-ui";ctx.textAlign="center";ctx.fillText("🐰",laneX(lane),h-48-lift);
-    ctx.font="bold 13px system-ui";ctx.fillStyle="#37664d";ctx.fillText("START",w*.5,h-12);
-  }
-  function hud(){document.getElementById("dashScore").textContent=score;document.getElementById("dashLives").textContent=lives;document.getElementById("dashBest").textContent=p().runnerBest||0}
-  function spawnObj(){let n=Math.random();objects.push({lane:Math.floor(Math.random()*3),y:-25,type:n<.62?"star":"puddle"})}
-  function endGame(){running=false;cancelAnimationFrame(raf);over.hidden=false;document.getElementById("dashFinal").textContent=score;document.getElementById("dashMessage").textContent=lives===0?"Good try, superstar!":"Brilliant running, Maci!";if(score>(p().runnerBest||0)){p().runnerBest=score;save()}if(score>0){p().stars=(p().stars||0)+Math.max(1,Math.floor(score/5));save()}hud()}
-  function frameLoop(t){if(!running)return;let dt=Math.min((t-last)/1000,.05);last=t;elapsed+=dt;spawn+=dt;const speed=210+Math.min(elapsed*9,150);if(spawn>.85){spawn=0;spawnObj()}objects.forEach(o=>o.y+=speed*dt);objects=objects.filter(o=>{if(o.y>h-72&&o.y<h-28&&o.lane===lane&&!o.hit){o.hit=true;if(o.type==="star"){score++;}else if(jump<.25){lives--;}}return o.y<h+30});if(jump>0)jump=Math.max(0,jump-dt*1.9);hud();draw();if(lives<=0||elapsed>55){endGame();return}raf=requestAnimationFrame(frameLoop)}
-  function move(n){lane=Math.max(0,Math.min(2,lane+n));draw()}
-  function leap(){if(jump===0)jump=.99}
-  function begin(){cancelAnimationFrame(raf);score=0;lives=3;lane=1;jump=0;objects=[];spawn=0;elapsed=0;last=performance.now();running=true;start.hidden=true;over.hidden=true;hud();raf=requestAnimationFrame(frameLoop)}
-  document.getElementById("dashGo").onclick=begin;document.getElementById("dashAgain").onclick=begin;
-  document.getElementById("dashLeft").onclick=()=>move(-1);document.getElementById("dashRight").onclick=()=>move(1);document.getElementById("dashJump").onclick=leap;
-  canvas.addEventListener("pointerdown",e=>{downX=e.clientX;downY=e.clientY});
-  canvas.addEventListener("pointerup",e=>{if(downX===null)return;let dx=e.clientX-downX,dy=e.clientY-downY;if(Math.abs(dx)>28)move(dx>0?1:-1);else if(dy< -20)leap();downX=downY=null});
-  const key=e=>{if(!running)return;if(e.key==="ArrowLeft"){e.preventDefault();move(-1)}else if(e.key==="ArrowRight"){e.preventDefault();move(1)}else if(e.key===" "||e.key==="ArrowUp"){e.preventDefault();leap()}};
-  window.addEventListener("keydown",key);const cleanup=()=>{running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",key);window.removeEventListener("resize",resize)};document.getElementById("back").onclick=()=>{cleanup();home()};
-  requestAnimationFrame(()=>{resize();start.hidden=false});window.addEventListener("resize",resize);
+ const best=p().runnerBest||0;
+ panel("🏃","Star Dash!","Help Bunny collect shiny stars!",`
+  <div class="dash-stats"><span>⭐ <b id="dashScore">0</b></span><span>🏆 Best: <b id="dashBest">${best}</b></span><span>❤️ <b id="dashLives">3</b></span></div>
+  <div class="dash-wrap"><canvas id="dashCanvas" aria-label="Star Dash game"></canvas>
+   <div class="dash-start" id="dashStart"><div class="dash-mascot">🐰</div><h3>Ready, Bunny?</h3><p>Move left and right. Jump over puddles. Collect stars!</p><button class="primary" id="dashGo">Let's play! ▶</button></div>
+   <div class="dash-over" id="dashOver" hidden><div class="dash-mascot">🏅</div><h3 id="dashMessage">Amazing!</h3><p>You collected <b id="dashFinal">0</b> stars!</p><button class="primary" id="dashAgain">Play again ↻</button></div>
+  </div>
+  <div class="dash-controls"><button class="dash-control" id="dashLeft" aria-label="Move left">⬅️</button><button class="dash-control jump" id="dashJump">⬆️ JUMP</button><button class="dash-control" id="dashRight" aria-label="Move right">➡️</button></div>
+  <p class="dash-tip">Collect ⭐ and dodge 💦</p>`);
+ const canvas=document.getElementById("dashCanvas"),ctx=canvas.getContext("2d");
+ const start=document.getElementById("dashStart"),over=document.getElementById("dashOver");
+ let width=0,height=320,scale=1,raf=0,last=0,elapsed=0,spawn=0,score=0,lives=3,lane=1,jump=0,items=[],running=false,downX=null,downY=null;
+ const laneX=n=>width*(.22+n*.28);
+ function resize(){
+  const rect=canvas.getBoundingClientRect();scale=Math.min(window.devicePixelRatio||1,2);width=rect.width;height=Math.max(300,Math.min(440,width*.82));
+  canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);canvas.style.height=height+"px";ctx.setTransform(scale,0,0,scale,0,0);draw();
+ }
+ function draw(){
+  if(!width)return;
+  const sky=ctx.createLinearGradient(0,0,0,height);sky.addColorStop(0,"#b8e9ff");sky.addColorStop(1,"#d8f6df");ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
+  ctx.fillStyle="#fff3c8";ctx.beginPath();ctx.arc(width*.82,height*.15,24,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#7bc99a";ctx.fillRect(width*.08,height*.12,width*.84,height*.88);
+  ctx.fillStyle="#a8d9b0";ctx.beginPath();ctx.moveTo(width*.5,height*.12);ctx.lineTo(width*.08,height);ctx.lineTo(width*.92,height);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3;ctx.setLineDash([12,12]);
+  for(let i=1;i<=2;i++){ctx.beginPath();ctx.moveTo(width*.5+(i-1.5)*width*.14,height*.16);ctx.lineTo(width*.5+(i-1.5)*width*.42,height);ctx.stroke();}
+  ctx.setLineDash([]);
+  items.forEach(item=>{ctx.font="30px system-ui";ctx.textAlign="center";ctx.fillText(item.type==="star"?"⭐":"💦",laneX(item.lane),item.y);});
+  const lift=jump>0?Math.sin((1-jump)*Math.PI)*40:0;ctx.font="54px system-ui";ctx.textAlign="center";ctx.fillText("🐰",laneX(lane),height-48-lift);
+ }
+ function updateHud(){document.getElementById("dashScore").textContent=score;document.getElementById("dashLives").textContent=lives;document.getElementById("dashBest").textContent=p().runnerBest||0;}
+ function finish(){
+  running=false;cancelAnimationFrame(raf);over.hidden=false;document.getElementById("dashFinal").textContent=score;
+  document.getElementById("dashMessage").textContent=lives===0?"Good try, superstar!":"Brilliant running, Maci!";
+  if(score>(p().runnerBest||0))p().runnerBest=score;
+  if(score>0)p().stars=(p().stars||0)+Math.max(1,Math.floor(score/5));
+  save();updateHud();
+ }
+ function tick(time){
+  if(!running)return;const dt=Math.min((time-last)/1000,.05);last=time;elapsed+=dt;spawn+=dt;
+  const speed=210+Math.min(elapsed*8,140);if(spawn>.9){spawn=0;items.push({lane:Math.floor(Math.random()*3),y:-25,type:Math.random()<.65?"star":"puddle"});}
+  items.forEach(item=>item.y+=speed*dt);
+  items=items.filter(item=>{
+   if(item.y>height-72&&item.y<height-28&&item.lane===lane&&!item.hit){
+    item.hit=true;if(item.type==="star")score++;else if(jump<.25)lives--;
+   }
+   return item.y<height+30;
+  });
+  if(jump>0)jump=Math.max(0,jump-dt*1.9);updateHud();draw();
+  if(lives<=0||elapsed>45){finish();return;}raf=requestAnimationFrame(tick);
+ }
+ function move(amount){lane=Math.max(0,Math.min(2,lane+amount));draw();}
+ function leap(){if(jump===0)jump=.99;}
+ function begin(){cancelAnimationFrame(raf);score=0;lives=3;lane=1;jump=0;items=[];spawn=0;elapsed=0;last=performance.now();running=true;start.hidden=true;over.hidden=true;updateHud();raf=requestAnimationFrame(tick);}
+ function keyHandler(event){
+  if(!running)return;
+  if(event.key==="ArrowLeft"){event.preventDefault();move(-1);}
+  else if(event.key==="ArrowRight"){event.preventDefault();move(1);}
+  else if(event.key===" "||event.key==="ArrowUp"){event.preventDefault();leap();}
+ }
+ function cleanup(){running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",keyHandler);window.removeEventListener("resize",resize);}
+ document.getElementById("dashGo").onclick=begin;document.getElementById("dashAgain").onclick=begin;
+ document.getElementById("dashLeft").onclick=()=>move(-1);document.getElementById("dashRight").onclick=()=>move(1);document.getElementById("dashJump").onclick=leap;
+ canvas.addEventListener("pointerdown",event=>{downX=event.clientX;downY=event.clientY;});
+ canvas.addEventListener("pointerup",event=>{
+  if(downX===null)return;const dx=event.clientX-downX,dy=event.clientY-downY;
+  if(Math.abs(dx)>28)move(dx>0?1:-1);else if(dy< -20)leap();downX=null;downY=null;
+ });
+ window.addEventListener("keydown",keyHandler);window.addEventListener("resize",resize);
+ document.getElementById("back").onclick=()=>{cleanup();home();};
+ requestAnimationFrame(()=>{resize();start.hidden=false;});
 }
 
 function scrapbook(){let items=p().scrapbook||[];panel("📔","My Scrapbook","All your saved little memories.",items.length?'<div class="village-grid">'+items.map(x=>'<div class="village-spot"><strong>'+x.title+'</strong>'+(String(x.thing).startsWith("data:image/")?'<img alt="My drawing" src="'+x.thing+'" style="width:100%;border-radius:12px;margin-top:8px">':'<p style="font-size:2rem">'+x.thing+'</p>')+'</div>').join("")+'</div>':'<p class="empty-note">Your scrapbook is waiting for its first creation. Visit the Art Studio!</p>')}

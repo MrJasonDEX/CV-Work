@@ -44,3 +44,15 @@
 .bedroom-window{position:absolute;top:14px;left:18px;background:#fff9e8;border:6px solid #fff;border-radius:16px;padding:12px;font-size:1.25rem}
 .bedroom-bed{font-size:4.3rem;z-index:1}.bedroom-items{position:absolute;right:14px;top:18px;max-width:55%;font-size:1.7rem;line-height:1.6;text-align:right}
 @media(max-width:420px){.quick-action{min-height:78px}.quick-action span{font-size:1.6rem}.map-grid{gap:8px}.map-place{min-height:112px}}
+
+
+/* Four-digit PIN: simple, chunky and comfortable on an iPad */
+.pin-gate{max-width:440px}
+.pin-dots{display:flex;justify-content:center;gap:18px;margin:22px 0 20px}
+.pin-dot{width:19px;height:19px;border:3px solid #d9c3e7;border-radius:50%;background:#fff;box-shadow:inset 0 1px 2px rgba(80,40,100,.06)}
+.pin-dot.filled{background:#b779d1;border-color:#b779d1;box-shadow:0 0 0 5px #f7e8f7}
+.pin-pad{display:grid;grid-template-columns:repeat(3,minmax(68px,88px));justify-content:center;gap:10px;margin:0 auto 14px}
+.pin-key{min-height:62px;border:2px solid #f0dff0;border-radius:19px;background:#fff;color:#694d88;font:900 1.45rem ui-rounded,system-ui,sans-serif;box-shadow:0 3px 0 #ead9eb;touch-action:manipulation}
+.pin-key:active{transform:translateY(2px);box-shadow:0 1px 0 #ead9eb;background:#fff2fa}
+.pin-key[data-key="clear"],.pin-key[data-key="back"]{font-size:.92rem}
+.text-link{display:block;margin:14px auto 0;padding:12px;border:0;background:transparent;color:#9462ad;font:800 .95rem ui-rounded,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}

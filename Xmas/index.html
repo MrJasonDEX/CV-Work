@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101d32">\n<link rel="manifest" href="./manifest.webmanifest">\n<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101d32">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="The North Pole is closed for deliveries. Come in, play a few Christmas games and leave a little festive magic behind.">
 <title>North Pole After Hours ✦</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,7 +88,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
- const db=window.supabase.createClient("https://jtuujmfivkmwezwsckxm.supabase.co","sb_publishable_Wixr7BFnUBXISywf1kuElQ_a9UbXtoy");
+ const db=window.supabase.createClient("https://jtuujmfivkmwezwsckxm.supabase.co","sb_publishable_Wixr7BFnUBXISywf1kuElQ_a9UbXtoy");\n window.northPoleDb=db;
  let activeBoard="quiz";
  let activePeriod="all";
  async function loadBoard(game){activeBoard=game||activeBoard;document.querySelectorAll("[data-board]").forEach(b=>b.classList.toggle("active",b.dataset.board===activeBoard));document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b.dataset.period===activePeriod));const box=document.getElementById("leaderRows");box.textContent="Loading scores…";let q=db.from("xmas_arcade_scores").select("player_name,score,created_at").eq("game",activeBoard);if(activePeriod==="day"){const d=new Date();d.setHours(0,0,0,0);q=q.gte("created_at",d.toISOString())}else if(activePeriod==="week"){const d=new Date();d.setDate(d.getDate()-7);q=q.gte("created_at",d.toISOString())}const res=await q.order("score",{ascending:false}).order("created_at",{ascending:true}).limit(10);if(res.error){box.textContent="Leaderboard unavailable just now. Please refresh.";return}if(!res.data.length){box.textContent="No scores yet. Be the first on the board!";return}const table=document.createElement("table");table.className="leader-table";const head=document.createElement("thead");head.innerHTML="<tr><th>Rank</th><th>Player</th><th>Score</th></tr>";table.appendChild(head);const body=document.createElement("tbody");res.data.forEach((r,i)=>{const tr=document.createElement("tr");[String(i+1),r.player_name,String(r.score)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});table.appendChild(body);box.replaceChildren(table)}
@@ -191,7 +194,7 @@
 const $=id=>document.getElementById(id);
 const key='northPoleAfterHours';
 let data={};try{data=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
-const persist=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{}};
+const persist=()=>{try{let latest={};try{latest=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}data={...latest,...data,points:latest.points??data.points,gamesPlayed:latest.gamesPlayed??data.gamesPlayed,unlocked:latest.unlocked??data.unlocked};localStorage.setItem(key,JSON.stringify(data))}catch{}};
 const collected=new Set(Array.isArray(data.collectibles)?data.collectibles:[]);
 const collect=(id,label,emoji)=>{if(!collected.has(id)){collected.add(id);data.collectibles=[...collected];persist();renderCollection();const m=$('adventMessage');if(m)m.textContent=emoji+' '+label+' added to your collection!'}};
 const collectibles=[['star','North Star','⭐'],['bell','Sleigh Bell','🔔'],['candy','Candy Cane','🍬'],['snowglobe','Snow Globe','❄️'],['wreath','Winter Wreath','🎀'],['reindeer','Reindeer Pin','🦌'],['toy','Toy Maker Badge','🧸'],['cookie','Gingerbread Treat','🍪'],['moon','Moonlight Medal','🌙'],['present','Golden Present','🎁']];

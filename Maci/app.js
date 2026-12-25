@@ -4,7 +4,12 @@ let exists=false,token="",age=0,profile={name:"Maci",progress:{}};
 const fresh=()=>({stars:0,village:[],scrapbook:[],clinicVisits:0,petsLoved:0,artSaved:0,dailyStamp:""});
 const p=()=>profile.progress;
 async function call(action,data={},auth=""){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",...(auth?{Authorization:"Bearer "+auth}:{})},body:JSON.stringify({action,...data})});const j=await r.json();if(!r.ok)throw Error(j.error||"Please try again");return j}
-function save(){if(token)call("save",{progress:p()},token).catch(e=>notify(e.message))}
+let saveQueue=Promise.resolve();
+function save(){
+  if(!token)return;
+  const snapshot=JSON.parse(JSON.stringify(p()));
+  saveQueue=saveQueue.then(()=>call("save",{progress:snapshot},token)).catch(e=>notify(e.message));
+}
 function notify(s){toast.textContent=s;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200)}
 function welcome(){app.innerHTML='<section class="gate-card"><div class="hero-art">🏡 🧸 🌷</div><h1>Welcome, Maci!</h1><p class="subtitle">Your own magical world of animal families, pets, creativity and sparkle.</p><button class="primary wide" id="go">'+(exists?"Come on in 💗":"Let's get started 💗")+'</button><div class="gate-footer">Made with love, just for Maci</div></section>';document.getElementById("go").onclick=()=>exists?login():question()}
 function question(){let names=["Nevada","Olivia","Sophie"].sort(()=>Math.random()-.5);app.innerHTML='<section class="gate-card"><div class="hero-art">💗 👩‍👧 🌸</div><h2>What is your mum\'s name, Maci?</h2><p class="subtitle">Choose the right name!</p><div class="age-grid" style="grid-template-columns:1fr">'+names.map(n=>'<button class="age-choice" data-name="'+n+'">'+n+'</button>').join("")+'</div><p class="hint" id="hint">Pick one answer 💕</p></section>';app.querySelectorAll("[data-name]").forEach(b=>b.onclick=()=>{if(b.dataset.name!=="Nevada"){document.getElementById("hint").textContent="Try again, lovely! 💗";return}ageScreen()})}
@@ -56,8 +61,8 @@ function starDash(){
   canvas.addEventListener("pointerdown",e=>{downX=e.clientX;downY=e.clientY});
   canvas.addEventListener("pointerup",e=>{if(downX===null)return;let dx=e.clientX-downX,dy=e.clientY-downY;if(Math.abs(dx)>28)move(dx>0?1:-1);else if(dy< -20)leap();downX=downY=null});
   const key=e=>{if(!running)return;if(e.key==="ArrowLeft"){e.preventDefault();move(-1)}else if(e.key==="ArrowRight"){e.preventDefault();move(1)}else if(e.key===" "||e.key==="ArrowUp"){e.preventDefault();leap()}};
-  window.addEventListener("keydown",key);const cleanup=()=>{running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",key)};document.getElementById("back").onclick=()=>{cleanup();home()};
-  requestAnimationFrame(()=>{resize();start.hidden=false});window.addEventListener("resize",resize,{once:true});
+  window.addEventListener("keydown",key);const cleanup=()=>{running=false;cancelAnimationFrame(raf);window.removeEventListener("keydown",key);window.removeEventListener("resize",resize)};document.getElementById("back").onclick=()=>{cleanup();home()};
+  requestAnimationFrame(()=>{resize();start.hidden=false});window.addEventListener("resize",resize);
 }
 
 function scrapbook(){let items=p().scrapbook||[];panel("📔","My Scrapbook","All your saved little memories.",items.length?'<div class="village-grid">'+items.map(x=>'<div class="village-spot"><strong>'+x.title+'</strong>'+(String(x.thing).startsWith("data:image/")?'<img alt="My drawing" src="'+x.thing+'" style="width:100%;border-radius:12px;margin-top:8px">':'<p style="font-size:2rem">'+x.thing+'</p>')+'</div>').join("")+'</div>':'<p class="empty-note">Your scrapbook is waiting for its first creation. Visit the Art Studio!</p>')}

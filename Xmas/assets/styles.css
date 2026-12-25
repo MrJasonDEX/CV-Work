@@ -102,3 +102,16 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradi
 }
 @media(max-width:390px){.np-bottom-nav{width:calc(100% - 14px);bottom:calc(6px + env(safe-area-inset-bottom))}.np-bottom-nav button{min-height:52px}.np-bottom-nav button span:last-child{font-size:.65rem}.world-scene{gap:8px}.world-place{padding:12px}.achievement-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.np-bottom-nav *,.np-welcome *{transition:none!important}}
+
+.skip-link{position:absolute;left:12px;top:-60px;z-index:50;background:#fff;color:#20364a;padding:12px 16px;border-radius:10px}.skip-link:focus{top:8px}
+.np-quick-controls{display:flex;gap:8px;justify-content:flex-end;margin:0 0 10px}
+.np-utility{border:1px solid #dce7df;background:#fff;color:#476454;border-radius:999px;padding:8px 12px;min-height:40px;font:700 .75rem 'DM Sans',sans-serif;cursor:pointer}
+.np-dialog{width:min(440px,calc(100% - 28px));border:1px solid #dce7df;border-radius:24px;padding:0;background:#fff;color:#20364a;box-shadow:0 24px 90px #142a1e50}
+.np-dialog::backdrop{background:#102a20a6;backdrop-filter:blur(4px)}
+.np-dialog form{padding:24px}
+.np-dialog h2{font:600 1.8rem Fraunces,serif;margin:10px 0;color:#20364a}
+.np-dialog p{color:#627583;line-height:1.55}
+.np-dialog label{display:block;font-weight:800;font-size:.82rem;margin:14px 0 7px}
+.np-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px;flex-wrap:wrap}
+.np-offline{position:fixed;z-index:35;left:12px;right:12px;top:10px;margin:auto;width:min(620px,calc(100% - 24px));padding:12px 16px;border-radius:14px;background:#fff2d7;color:#684c16;border:1px solid #e8cf96;box-shadow:0 8px 30px #0002;text-align:center;font-size:.82rem;font-weight:700}
+@media(max-width:760px){.np-quick-controls{justify-content:center;margin:0 0 6px}.np-utility{min-height:42px;flex:1;max-width:180px}}

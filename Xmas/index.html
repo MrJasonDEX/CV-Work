@@ -19,6 +19,7 @@
 <div class="sky" id="sky" aria-hidden="true"></div><div class="snow" id="snow" aria-hidden="true"></div>
 <div class="wrap world-shell">
 <header class="topbar"><div class="brand"><span class="brand-mark">✦</span> NORTH POLE / AFTER HOURS</div><div class="status"><span class="dot"></span> Workshop closed · Good vibes open <button class="btn secondary" id="installApp" hidden>Install the North Pole app</button></div></header>
+<div class="np-quick-controls" aria-label="Appearance settings"><button type="button" id="skyToggle" class="np-utility">☀️ Morning sky</button><button type="button" id="snowToggle" class="np-utility">❄️ Pause snowfall</button></div>
 <a class="skip-link" href="#village">Skip to the village</a><nav class="world-nav" aria-label="Christmas world navigation"><a href="#village">🏘️ Village</a><a href="#delivery">🛷 Delivery run</a><a href="#advent">🎄 Advent</a><a href="#elfhq">🧝 Elf HQ</a><a href="#puzzlehut">🧩 Puzzle hut</a><a href="#arcade">🎮 Arcade</a><a href="#hall">🏆 Hall of Fame</a><button type="button" id="skyToggle">☀️ Morning sky</button><button type="button" id="snowToggle">❄️ Pause snowfall</button></nav>
 <main>
 <section class="hero">
@@ -104,6 +105,8 @@
 
 
 
+<dialog id="npDialog" class="np-dialog" aria-labelledby="npDialogTitle"><form method="dialog"><div class="kicker">North Pole message</div><h2 id="npDialogTitle">A little question</h2><p id="npDialogText"></p><label id="npDialogLabel" for="npDialogInput">Your answer</label><input id="npDialogInput" class="wrap-input" autocomplete="off" maxlength="80"><div class="np-dialog-actions"><button class="btn secondary" value="cancel">Not now</button><button class="btn primary" id="npDialogConfirm" type="button">Continue</button></div></form></dialog>
+<div id="npOffline" class="np-offline" role="status" hidden>You’re offline. Your local progress and games are still available; shared scores need a connection.</div>
 <script src="./assets/app.js" defer></script>
 </body>
 </html>

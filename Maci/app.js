@@ -113,7 +113,8 @@ function wireKeypad() {
     else if (enteredCode.length < 6) enteredCode += key;
     const old = app.querySelector(".code-dots");
     if (old) old.outerHTML = codeDots();
-    document.getElementById("codeNext").disabled = enteredCode.length !== 6;
+    const nextButton = document.getElementById("codeNext") || document.getElementById("loginBtn");
+    if (nextButton) nextButton.disabled = enteredCode.length !== 6;
     document.getElementById("codeHint").textContent = enteredCode.length === 6 ? "All six numbers entered!" : enteredCode.length + " of 6 numbers";
   }));
 }
@@ -140,9 +141,6 @@ function showLogin() {
       button.textContent = "Open my world ✨";
     }
   });
-  app.querySelectorAll("[data-key]").forEach(btn => btn.addEventListener("click", () => {
-    document.getElementById("loginBtn").disabled = enteredCode.length !== 6;
-  }));
 }
 function saveProgress() {
   if (!sessionToken) return;
@@ -198,7 +196,7 @@ function bindBack() { const b=document.querySelector("[data-home]"); if(b)b.addE
 function renderClinic() {
   const c=document.getElementById("worldContent");
   c.innerHTML='<section class="area-panel">'+areaHeader("🩺","Little Toy Clinic","Oh dear! Who needs a little helping hand today?")+'<h3>Choose your patient</h3><div class="choice-row">'+[["🐰","Bunny"],["🧸","Teddy"],["🐶","Puppy"],["🐱","Kitty"]].map(([e,n])=>'<button class="choice '+(clinicPatient===e?"selected":"")+'" data-patient="'+e+'"><span class="choice-emoji">'+e+'</span>'+n+'</button>').join("")+'</div><h3>What shall we use?</h3><div class="choice-row">'+[["🩹","Plaster"],["🩺","Stethoscope"],["🩷","Cuddle"],["🧴","Magic cream"]].map(([e,n])=>'<button class="choice" data-tool="'+e+'"><span class="choice-emoji">'+e+'</span>'+n+'</button>').join("")+'</div><button class="primary wide" id="treatBtn" disabled>Help my patient 💗</button><div id="clinicResult"></div></section>';
-  c.querySelectorAll("[data-patient]").forEach(b=>b.addEventListener("click",()=>{clinicPatient=b.dataset.patient;renderClinic();}));
+  c.querySelectorAll("[data-patient]").forEach(b=>b.addEventListener("click",()=>{clinicPatient=b.dataset.patient;clinicTool="";renderClinic();}));
   c.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>{clinicTool=b.dataset.tool;c.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("selected",x===b));document.getElementById("treatBtn").disabled=false;}));
   document.getElementById("treatBtn").addEventListener("click",()=>{profile.progress.clinicVisits=(profile.progress.clinicVisits||0)+1;addStar("You made "+clinicPatient+" feel better! ⭐");document.getElementById("clinicResult").innerHTML='<div class="play-result"><span class="result-emoji">'+clinicPatient+' '+clinicTool+' 💖</span><strong>Hooray! Your patient feels much better!</strong><p>You are a brilliant little doctor.</p></div>';});
   bindBack();
@@ -235,18 +233,19 @@ function renderArt() {
   bindBack();
   c.querySelectorAll("[data-ink]").forEach(b=>b.addEventListener("click",()=>{artColour=b.dataset.ink;c.querySelectorAll("[data-ink]").forEach(x=>x.classList.toggle("selected",x===b));}));
   const canvas=document.getElementById("drawing"),ctx=canvas.getContext("2d");
+  try { const saved = localStorage.getItem("maciDrawing"); if (saved) { const image = new Image(); image.onload = () => ctx.drawImage(image,0,0,canvas.width,canvas.height); image.src = saved; } } catch {}
   ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=12;let drawing=false;
   const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*canvas.width,y:(e.clientY-r.top)/r.height*canvas.height};};
   canvas.addEventListener("pointerdown",e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.strokeStyle=artColour;});
   canvas.addEventListener("pointermove",e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.strokeStyle=artColour;ctx.stroke();});
   canvas.addEventListener("pointerup",()=>drawing=false);canvas.addEventListener("pointercancel",()=>drawing=false);
-  document.getElementById("clearArt").addEventListener("click",()=>ctx.clearRect(0,0,canvas.width,canvas.height));
-  document.getElementById("saveArt").addEventListener("click",()=>{profile.progress.artSaved=(profile.progress.artSaved||0)+1;addStar("A masterpiece! Your picture is saved on this iPad.");});
+  document.getElementById("clearArt").addEventListener("click",()=>{ctx.clearRect(0,0,canvas.width,canvas.height);try{localStorage.removeItem("maciDrawing");}catch{}});
+  document.getElementById("saveArt").addEventListener("click",()=>{try{localStorage.setItem("maciDrawing",canvas.toDataURL("image/png"));}catch{}profile.progress.artSaved=(profile.progress.artSaved||0)+1;addStar("A masterpiece! Your picture is saved on this iPad.");});
 }
 function renderMemory() {
   const c=document.getElementById("worldContent");
   const symbols=["🐰","🌷","🧸","🦄","🍓","🐱","🎀","🌈"];
-  if(!memory.deck.length || memory.matched.length===8) {
+  if(!memory.deck.length || memory.matched.length===16) {
     memory.deck=[...symbols,...symbols].sort(()=>Math.random()-.5);
     memory.opened=[];memory.matched=[];memory.moves=0;
   }

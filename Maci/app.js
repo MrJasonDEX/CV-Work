@@ -64,18 +64,49 @@ function login(){pinScreen("login")}
 const places=[["runner","🏃","Star Dash","Run, dodge and collect stars!","yellow"],["village","🏡","Sylvanian Village","Visit little animal families","pink"],["clinic","🩺","Toy Hospital","Help cuddly patients","mint"],["beauty","💄","Beauty Boutique","Make a sparkly look","pink"],["pets","🐾","Pet Adoption Centre","Choose a little pet","peach"],["dress","👗","Dress-up Wardrobe","Mix and match outfits","lilac"],["fairy","🧚","Fairy Garden","Grow a magical garden","mint"],["art","🎨","Art Studio","Draw a masterpiece","yellow"],["scrap","📔","My Scrapbook","See saved creations","blue"],["memory","🧠","Memory Match","Find matching pairs","lilac"],["chest","🎁","Surprise Chest","Open a daily surprise","yellow"],["games","🕹️","Mini-game Club","Three little games to play","blue"],["quests","🌟","Today's Adventures","Little missions and star rewards","mint"]];
 function frame(html){app.innerHTML='<div class="world"><header class="topbar"><div class="brand"><div class="brand-mark">🌷</div><div><div class="brand-name">Maci\'s Magical World</div><div class="brand-sub">A little place made just for you</div></div></div><div class="star-pill">⭐ '+(p().stars||0)+'</div></header>'+html+'</div><nav class="bottom-nav"><button class="nav-button" id="homeNav"><span>🏡</span><span>Home</span></button><button class="nav-button" id="bookNav"><span>📔</span><span>Scrapbook</span></button><button class="nav-button" id="starNav"><span>🏆</span><span>My stars</span></button><button class="nav-button" id="meNav"><span>🧸</span><span>Me</span></button></nav>';document.getElementById("homeNav").onclick=home;document.getElementById("bookNav").onclick=scrapbook;document.getElementById("starNav").onclick=awards;document.getElementById("meNav").onclick=character}
 function home(){
- const featured=places.filter(x=>["runner","village","pets","art"].includes(x[0])),more=places.filter(x=>!["runner","village","pets","art"].includes(x[0]));
- const tiles=list=>list.map(x=>'<button class="tile '+x[4]+'" data-place="'+x[0]+'"><div class="tile-emoji">'+x[1]+'</div><div><h3>'+x[2]+'</h3><p>'+x[3]+'</p></div></button>').join("");
  const av=p().avatar||{hair:"🎀",outfit:"👗",pet:"🐰"};
- frame('<section class="welcome-banner"><div><div class="eyebrow">Hello, lovely Maci!</div><h1>Ready to play?</h1><p>Pick a big picture and off you go!</p><button class="primary" style="margin-top:16px;min-height:64px;font-size:1.15rem" id="playDash">🏃 Play Star Dash!</button></div><div class="banner-characters">'+av.hair+'<br>👧<br>'+av.outfit+'<br>'+av.pet+'</div></section>'+
- '<div class="quick-actions" style="grid-template-columns:repeat(4,minmax(0,1fr))"><button class="quick-action" id="myMap"><span>🗺️</span><b>Explore</b></button><button class="quick-action" id="myPet"><span>🐾</span><b>My pet</b></button><button class="quick-action" id="myRoom"><span>🛏️</span><b>My room</b></button><button class="quick-action" id="myStyle"><span>👧</span><b>My look</b></button></div>'+
- '<div class="section-head"><div><h2>Let\'s play!</h2><p>Tap a big picture to start.</p></div></div><div class="world-grid">'+tiles(featured)+'</div>'+
- '<button class="soft-button wide" id="morePlaces" aria-expanded="false">✨ See more fun places</button><div class="world-grid" id="extraPlaces" hidden>'+tiles(more)+'</div>'+
- '<div class="area-panel" style="text-align:center;margin-top:18px">⭐ '+(p().stars||0)+' stars collected · 📔 '+(p().scrapbook||[]).length+' saved memories</div>');
- app.querySelectorAll("[data-place]").forEach(b=>b.onclick=()=>visit(b.dataset.place));
- document.getElementById("playDash").onclick=()=>visit("runner");
- document.getElementById("myMap").onclick=map;document.getElementById("myPet").onclick=myPet;document.getElementById("myRoom").onclick=bedroom;document.getElementById("myStyle").onclick=character;
- document.getElementById("morePlaces").onclick=e=>{const box=document.getElementById("extraPlaces");box.hidden=!box.hidden;e.currentTarget.textContent=box.hidden?"✨ See more fun places":"🌷 Show fewer places";e.currentTarget.setAttribute("aria-expanded",String(!box.hidden))}
+ const companion=p().companion;
+ const safeText=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const tiles=places.map(x=>'<button class="tile '+x[4]+'" data-place="'+safeText(x[0])+'"><div class="tile-emoji">'+safeText(x[1])+'</div><div><h3>'+safeText(x[2])+'</h3><p>'+safeText(x[3])+'</p></div></button>').join("");
+ const character='<div class="home-character" aria-label="Maci’s character"><span class="home-hair">'+safeText(av.hair)+'</span><span class="home-face">👧</span><span class="home-outfit">'+safeText(av.outfit)+'</span><span class="home-avatar-pet">'+safeText(av.pet)+'</span></div>';
+ const buddy=companion
+  ? '<button class="home-companion" id="homeCompanion" aria-label="Visit '+safeText(companion.name||"your pet")+'"><span class="home-buddy-emoji">'+safeText(companion.emoji||av.pet||"🐰")+'</span><span class="home-buddy-label">'+safeText(companion.name||"My pet")+'</span></button>'
+  : '<button class="home-companion home-egg" id="homeCompanion" aria-label="Choose your pet"><span class="home-buddy-emoji">🥚</span><span class="home-buddy-label">Choose a friend</span></button>';
+ frame('<section class="home-intro"><div><div class="eyebrow">Welcome home, Maci!</div><h1>Your little world</h1><p>Your house, your garden and your favourite friends.</p></div><div class="star-pill home-stars">⭐ '+(p().stars||0)+' stars</div></section>'+
+ '<section class="home-scene" aria-label="Maci’s house and garden">'+
+  '<div class="home-sun" aria-hidden="true">☀️</div><div class="home-cloud home-cloud-one" aria-hidden="true">☁️</div><div class="home-cloud home-cloud-two" aria-hidden="true">☁️</div>'+
+  '<div class="home-house" aria-hidden="true"><div class="home-roof"></div><div class="home-house-wall"><div class="home-window"><span></span></div><div class="home-door"><span class="home-door-knob"></span></div></div></div>'+
+  '<div class="home-garden-tree" aria-hidden="true">🌳</div><div class="home-pond" aria-hidden="true">🪷</div><div class="home-mailbox" aria-hidden="true">📫</div>'+
+  '<div class="home-path" aria-hidden="true"></div><div class="home-flower flower-a" aria-hidden="true">🌷</div><div class="home-flower flower-b" aria-hidden="true">🌼</div><div class="home-flower flower-c" aria-hidden="true">🌸</div><div class="home-flower flower-d" aria-hidden="true">🌻</div><div class="home-flower flower-e" aria-hidden="true">🌷</div>'+
+  character+buddy+
+  '<button class="home-hotspot hotspot-bedroom" data-home-go="bedroom" aria-label="My room, open bedroom"><span class="hotspot-icon">🚪</span><span>My room</span></button>'+
+  '<button class="home-hotspot hotspot-village" data-home-go="village" aria-label="Village, explore the village"><span class="hotspot-icon">🗺️</span><span>Village</span></button>'+
+  '<button class="home-hotspot hotspot-runner" data-home-go="runner" aria-label="Star Dash, play Star Dash"><span class="hotspot-icon">🏃</span><span>Star Dash</span></button>'+
+  '<button class="home-hotspot hotspot-fairy" data-home-go="fairy" aria-label="Fairy garden, visit the garden"><span class="hotspot-icon">🧚</span><span>Fairy garden</span></button>'+
+  '<button class="home-hotspot hotspot-games" data-home-go="games" aria-label="Games, play mini games"><span class="hotspot-icon">🎮</span><span>Games</span></button>'+
+  '<div class="home-scene-caption">A happy little place that’s all yours 💗</div>'+
+ '</section>'+
+ '<button class="soft-button wide home-more-button" id="morePlaces" aria-expanded="false">✨ More fun places</button>'+
+ '<div class="world-grid home-extra-places" id="extraPlaces" hidden>'+tiles+'</div>'+
+ '<div class="home-memory-note">📔 '+(p().scrapbook||[]).length+' happy memories in your scrapbook</div>');
+ app.querySelectorAll("[data-home-go]").forEach(b=>b.onclick=()=>{
+  b.classList.add("is-pressed");
+  const destination=b.dataset.homeGo;
+  if(destination==="bedroom")bedroom();
+  else if(destination==="village")worldAdventure();
+  else if(destination==="runner")visit("runner");
+  else if(destination==="fairy")visit("fairy");
+  else if(destination==="games")gameHub();
+ });
+ const companionButton=document.getElementById("homeCompanion");
+ companionButton.onclick=()=>companion?myPet():myPet();
+ document.getElementById("morePlaces").onclick=e=>{
+  const box=document.getElementById("extraPlaces");
+  box.hidden=!box.hidden;
+  e.currentTarget.textContent=box.hidden?"✨ More fun places":"🌷 Hide extra places";
+  e.currentTarget.setAttribute("aria-expanded",String(!box.hidden));
+ };
+ app.querySelectorAll("#extraPlaces [data-place]").forEach(b=>b.onclick=()=>visit(b.dataset.place));
 }
 function panel(icon,title,desc,html){frame('<button class="back-button" id="back">← Back to my village</button><section class="area-panel"><div class="area-hero"><div class="big-icon">'+icon+'</div><div><h2>'+title+'</h2><p>'+desc+'</p></div></div>'+html+'</section>');document.getElementById("back").onclick=home}
 function star(){p().stars=(p().stars||0)+1;save()}

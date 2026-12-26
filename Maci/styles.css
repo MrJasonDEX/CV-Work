@@ -103,3 +103,84 @@ button:focus-visible{outline:4px solid #9e80df;outline-offset:4px}
 .world-action:disabled{opacity:.6;filter:grayscale(.2)}
 .world-game-tip{text-align:center;color:#806b8d;font-size:.88rem;font-weight:800;margin:10px 0 2px}
 @media(min-width:760px){#worldCanvas{height:520px}.world-game-controls{max-width:500px;margin:14px auto 6px}.world-action{grid-column:auto}.world-pad{min-height:68px}}
+
+
+/* Maci's home garden — scene-first, touch-friendly and responsive */
+.home-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 2px 14px}
+.home-intro h1{font-size:clamp(1.8rem,4vw,2.55rem);margin:0 0 5px}
+.home-intro p{margin:0;color:var(--muted);font-weight:700}
+.home-stars{flex:none;font-size:.95rem}
+.home-scene{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(500px,65svh,660px);min-height:500px;border:4px solid #fff;border-radius:30px;background:linear-gradient(180deg,#aee2ff 0%,#d9f1ff 43%,#c9edce 43%,#a8dfb4 100%);box-shadow:0 12px 32px rgba(80,115,100,.13)}
+.home-sun{position:absolute;top:5%;right:9%;font-size:clamp(2rem,5vw,3.4rem);filter:drop-shadow(0 4px 6px #e9b85a55)}
+.home-cloud{position:absolute;font-size:clamp(2.1rem,5vw,3.3rem);opacity:.88}
+.home-cloud-one{top:9%;left:9%}.home-cloud-two{top:19%;right:29%;font-size:2.2rem}
+.home-house{position:absolute;z-index:1;top:18%;left:34%;width:39%;height:43%;min-width:210px;max-width:410px}
+.home-roof{position:absolute;z-index:2;top:0;left:-5%;width:110%;height:38%;background:#d77f9e;clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 5px 2px #9f627c55)}
+.home-house-wall{position:absolute;left:5%;right:5%;top:29%;bottom:0;border:5px solid #fff4dc;border-radius:12px 12px 5px 5px;background:#ffe8c9;box-shadow:inset 0 -9px #f3d3aa,0 8px 15px #7f9c7950}
+.home-window{position:absolute;top:17%;left:15%;width:29%;height:35%;border:6px solid #fff;background:#a9e1f4;border-radius:8px;box-shadow:inset 0 0 0 3px #e9f8ff}
+.home-window:before,.home-window:after{content:"";position:absolute;background:#fff;z-index:1}
+.home-window:before{width:5px;top:0;bottom:0;left:50%;transform:translateX(-50%)}
+.home-window:after{height:5px;left:0;right:0;top:50%;transform:translateY(-50%)}
+.home-door{position:absolute;right:15%;bottom:0;width:29%;height:61%;border:5px solid #fff4dc;border-bottom:0;border-radius:13px 13px 0 0;background:#bd7b8a;box-shadow:inset 0 0 0 3px #d99aaa}
+.home-door-knob{position:absolute;right:12%;top:52%;width:9px;height:9px;border-radius:50%;background:#ffe58b}
+.home-garden-tree{position:absolute;z-index:1;right:7%;top:30%;font-size:clamp(3.3rem,8vw,6rem);filter:drop-shadow(0 5px 3px #547d5c44)}
+.home-pond{position:absolute;z-index:1;right:8%;bottom:19%;width:17%;height:12%;min-width:78px;min-height:55px;border:5px solid #fff;border-radius:50%;background:#8bd7ed;display:grid;place-items:center;font-size:2rem;box-shadow:inset 0 0 0 5px #b9eff8,0 5px 10px #658e8050}
+.home-mailbox{position:absolute;z-index:2;left:8%;bottom:29%;font-size:clamp(2rem,5vw,3.2rem)}
+.home-path{position:absolute;z-index:0;left:42%;bottom:-7%;width:24%;height:42%;background:#f4dfb9;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);border-radius:40% 40% 0 0}
+.home-flower{position:absolute;z-index:1;font-size:clamp(1.25rem,3vw,2rem)}
+.flower-a{left:8%;bottom:12%}.flower-b{left:22%;bottom:21%}.flower-c{left:29%;bottom:8%}.flower-d{right:27%;bottom:12%}.flower-e{right:6%;bottom:10%}
+.home-character{position:absolute;z-index:3;left:39%;bottom:13%;width:78px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;line-height:1.02;filter:drop-shadow(0 5px 3px #587d5d44)}
+.home-character span{display:block;text-align:center}
+.home-hair{font-size:2.25rem;min-height:34px}.home-face{font-size:3.1rem}.home-outfit{font-size:2.65rem;margin-top:-4px}.home-avatar-pet{font-size:1.5rem;margin-top:-3px}
+.home-companion{position:absolute;z-index:4;left:54%;bottom:15%;min-width:78px;min-height:82px;padding:5px 7px;border:2px solid #fff;border-radius:22px;background:#fffdf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 15px #5d846444}
+.home-buddy-emoji{font-size:2.7rem;line-height:1.05}
+.home-buddy-label{font-size:.72rem;font-weight:900;color:#735c83;max-width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-egg{background:#fff7d9;border-color:#fff1b5}
+.home-hotspot{position:absolute;z-index:5;min-width:78px;min-height:78px;padding:7px 5px;border:3px solid #fff;border-radius:22px;background:rgba(255,255,255,.96);color:#624c78;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.78rem;font-weight:1000;line-height:1.05;box-shadow:0 6px 15px #557b6240;touch-action:manipulation}
+.hotspot-icon{font-size:1.8rem;line-height:1.1}
+.hotspot-bedroom{left:58%;top:51%}.hotspot-village{left:42%;bottom:2%}.hotspot-runner{right:7%;top:14%}.hotspot-fairy{right:5%;bottom:32%}.hotspot-games{left:5%;bottom:40%}
+.home-scene-caption{position:absolute;z-index:2;left:50%;bottom:2%;transform:translateX(-50%);width:max-content;max-width:72%;padding:6px 12px;border-radius:99px;background:#ffffffc9;color:#6e5b7b;font-size:.75rem;font-weight:900;text-align:center}
+.home-more-button{min-height:64px;margin-top:18px}
+.home-extra-places{margin-top:14px}
+.home-memory-note{text-align:center;padding:14px 8px 4px;color:#806b8d;font-weight:800}
+.home-hotspot:focus-visible,.home-companion:focus-visible{outline:4px solid #8d70d0;outline-offset:3px}
+@media(orientation:landscape) and (min-width:700px){
+ .home-scene{height:clamp(410px,68svh,560px);min-height:410px}
+ .home-house{top:12%;left:34%;width:32%;height:49%}
+ .home-hotspot{min-width:82px;min-height:82px}
+ .hotspot-bedroom{left:55%;top:48%}.hotspot-village{left:43%;bottom:2%}.hotspot-runner{right:8%;top:12%}.hotspot-fairy{right:5%;bottom:30%}.hotspot-games{left:5%;bottom:38%}
+ .home-character{left:39%;bottom:11%}.home-companion{left:51%;bottom:13%}
+}
+@media(max-width:600px){
+ .home-intro{align-items:flex-start}.home-intro p{font-size:.86rem}.home-stars{font-size:.8rem;padding:9px 10px}
+ .home-scene{height:560px;min-height:560px;border-radius:24px}
+ .home-house{left:24%;width:52%;top:18%;height:39%;min-width:0}
+ .home-garden-tree{right:3%;top:34%}
+ .home-character{left:31%;bottom:14%;transform:scale(.9);transform-origin:bottom center}
+ .home-companion{left:48%;bottom:15%}
+ .hotspot-bedroom{left:52%;top:49%}.hotspot-village{left:40%;bottom:2%}.hotspot-runner{right:3%;top:12%}.hotspot-fairy{right:2%;bottom:31%}.hotspot-games{left:2%;bottom:39%}
+ .home-pond{right:4%;bottom:19%;width:18%}
+ .home-mailbox{left:5%;bottom:27%}
+ .home-scene-caption{display:none}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .world{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+ .home-scene{height:420px;min-height:420px}
+ .home-house{top:8%;height:50%}
+ .home-hotspot{min-width:70px;min-height:70px;padding:4px;font-size:.7rem}
+ .hotspot-bedroom{top:48%}.hotspot-runner{top:8%}
+ .home-character{bottom:10%}.home-companion{bottom:12%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .home-companion:not(.home-egg) .home-buddy-emoji{animation:home-buddy-bob 1.8s ease-in-out infinite}
+ .home-egg .home-buddy-emoji{animation:home-egg-glow 1.8s ease-in-out infinite}
+ .home-hotspot:active,.home-companion:active{animation:home-tap-bounce .28s ease-out}
+ .home-hotspot:active:after{content:"✦";position:absolute;top:-9px;right:-5px;color:#f2a9d1;font-size:1.2rem;animation:home-sparkle .28s ease-out}
+ @keyframes home-buddy-bob{50%{transform:translateY(-5px)}}
+ @keyframes home-egg-glow{50%{filter:drop-shadow(0 0 8px #ffe18c)}}
+ @keyframes home-tap-bounce{50%{transform:scale(1.07)}}
+ @keyframes home-sparkle{0%{opacity:0;transform:scale(.4) rotate(-20deg)}55%{opacity:1;transform:scale(1.2) rotate(12deg)}100%{opacity:0;transform:scale(.8) rotate(30deg)}}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-companion .home-buddy-emoji,.home-hotspot,.home-hotspot:after{animation:none!important;transition:none!important}
+}

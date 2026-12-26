@@ -105,7 +105,7 @@ function worldAdventure(){
  addEventListener("resize",resize);addEventListener("keydown",kd);addEventListener("keyup",ku);
  app.querySelectorAll("[data-dir]").forEach(b=>{let dir=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();keys[dir]=true};["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[dir]=false))});
  c.onpointerdown=e=>{let r=c.getBoundingClientRect();x=Math.max(35,Math.min(1285,Math.max(0,Math.min(1320-w,x-w/2))+e.clientX-r.left));y=Math.max(35,Math.min(785,Math.max(0,Math.min(820-h,y-h/2))+e.clientY-r.top))};
- document.getElementById("worldVisit").onclick=()=>{if(near){let id=near[0];stop();visit(id)}};resize();draw();raf=requestAnimationFrame(loop);
+ document.getElementById("worldVisit").onclick=()=>{if(near){let id=near[0];stop();visit(id)}};document.getElementById("back").onclick=()=>{stop();home()};resize();draw();raf=requestAnimationFrame(loop);
 }
 function character(){
  const av=p().avatar||(p().avatar={hair:"🎀",outfit:"👗",pet:"🐰"});

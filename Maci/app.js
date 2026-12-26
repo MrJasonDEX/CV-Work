@@ -1,6 +1,7 @@
 const API="https://jtuujmfivkmwezwsckxm.supabase.co/functions/v1/maci-profile";
 const app=document.getElementById("app"),toast=document.getElementById("toast");
 let exists=false,pinSet=false,token="",age=0,profile={name:"Maci",progress:{}};
+let activeSceneCleanup=null;
 const fresh=()=>({stars:0,village:[],scrapbook:[],clinicVisits:0,petsLoved:0,artSaved:0,dailyStamp:"",avatar:{hair:"🎀",outfit:"👗",pet:"🐰"},room:[]});
 const p=()=>profile.progress;
 async function call(action,data={},auth=""){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",...(auth?{Authorization:"Bearer "+auth}:{})},body:JSON.stringify({action,...data}),signal:controller.signal});let j;try{j=await r.json()}catch{throw Error("The magical world sent an unexpected reply. Please try again.")}if(!r.ok)throw Error(j.error||"Please try again");return j}catch(e){if(e.name==="AbortError")throw Error("The connection is taking too long. Check your internet and try again.");throw e}finally{clearTimeout(timer)}}
@@ -62,7 +63,7 @@ function pinScreen(mode){
 }
 function login(){pinScreen("login")}
 const places=[["runner","🏃","Star Dash","Run, dodge and collect stars!","yellow"],["village","🏡","Sylvanian Village","Visit little animal families","pink"],["clinic","🩺","Toy Hospital","Help cuddly patients","mint"],["beauty","💄","Beauty Boutique","Make a sparkly look","pink"],["pets","🐾","Pet Adoption Centre","Choose a little pet","peach"],["dress","👗","Dress-up Wardrobe","Mix and match outfits","lilac"],["fairy","🧚","Fairy Garden","Grow a magical garden","mint"],["art","🎨","Art Studio","Draw a masterpiece","yellow"],["scrap","📔","My Scrapbook","See saved creations","blue"],["memory","🧠","Memory Match","Find matching pairs","lilac"],["chest","🎁","Surprise Chest","Open a daily surprise","yellow"],["games","🕹️","Mini-game Club","Three little games to play","blue"],["quests","🌟","Today's Adventures","Little missions and star rewards","mint"]];
-function frame(html){app.innerHTML='<div class="world"><header class="topbar"><div class="brand"><div class="brand-mark">🌷</div><div><div class="brand-name">Maci\'s Magical World</div><div class="brand-sub">A little place made just for you</div></div></div><div class="star-pill">⭐ '+(p().stars||0)+'</div></header>'+html+'</div><nav class="bottom-nav"><button class="nav-button" id="homeNav"><span>🏡</span><span>Home</span></button><button class="nav-button" id="bookNav"><span>📔</span><span>Scrapbook</span></button><button class="nav-button" id="starNav"><span>🏆</span><span>My stars</span></button><button class="nav-button" id="meNav"><span>🧸</span><span>Me</span></button></nav>';document.getElementById("homeNav").onclick=home;document.getElementById("bookNav").onclick=scrapbook;document.getElementById("starNav").onclick=awards;document.getElementById("meNav").onclick=character}
+function frame(html){if(typeof activeSceneCleanup==="function"){const cleanup=activeSceneCleanup;activeSceneCleanup=null;cleanup();}app.innerHTML='<div class="world"><header class="topbar"><div class="brand"><div class="brand-mark">🌷</div><div><div class="brand-name">Maci\'s Magical World</div><div class="brand-sub">A little place made just for you</div></div></div><div class="star-pill">⭐ '+(p().stars||0)+'</div></header>'+html+'</div><nav class="bottom-nav"><button class="nav-button" id="homeNav"><span>🏡</span><span>Home</span></button><button class="nav-button" id="bookNav"><span>📔</span><span>Scrapbook</span></button><button class="nav-button" id="starNav"><span>🏆</span><span>My stars</span></button><button class="nav-button" id="meNav"><span>🧸</span><span>Me</span></button></nav>';document.getElementById("homeNav").onclick=home;document.getElementById("bookNav").onclick=scrapbook;document.getElementById("starNav").onclick=awards;document.getElementById("meNav").onclick=character}
 function home(){
  const av=p().avatar||{hair:"🎀",outfit:"👗",pet:"🐰"};
  const companion=p().companion;
@@ -114,29 +115,76 @@ function memorySave(title,thing){p().scrapbook=p().scrapbook||[];p().scrapbook.u
 function map(){worldAdventure()}
 function worldAdventure(){
  const spots=[["village","🏡","Animal Village",220,180,"#f6b8d8"],["clinic","🏥","Toy Hospital",600,170,"#b8e7d7"],["beauty","💄","Beauty Boutique",980,190,"#e8c7ff"],["fairy","🧚","Fairy Garden",260,570,"#c4e9b6"],["art","🎨","Art Studio",700,570,"#ffe1a9"],["pets","🐾","Pet Centre",1080,570,"#ffd2b8"]];
- panel("🗺️","Maci's Adventure World","Walk around, find sparkles and visit your favourite places!",'<div class="world-game-wrap"><div class="world-game-hud"><span>⭐ <b id="worldScore">'+(p().worldStars||0)+'</b></span><span id="worldHint">Find a place to explore!</span></div><canvas id="worldCanvas" aria-label="Interactive magical village"></canvas><div class="world-game-controls"><button class="world-pad" data-dir="up">⬆️</button><button class="world-pad" data-dir="left">⬅️</button><button class="world-pad" data-dir="down">⬇️</button><button class="world-pad" data-dir="right">➡️</button><button class="world-action" id="worldVisit" disabled>✨ EXPLORE</button></div><p class="world-game-tip">Use the arrows to walk. Find a building and tap VISIT!</p></div>');
- const c=document.getElementById("worldCanvas"),ctx=c.getContext("2d");let w=0,h=0,d=1,raf=0,last=0,keys={},x=80,y=390,near=null,frameNo=0,alive=true;
+ panel("🗺️","Maci's Adventure World","Walk around, find sparkles and visit your favourite places!",'<div class="world-game-wrap"><div class="world-game-hud"><span>⭐ <b id="worldScore">'+(p().worldStars||0)+'</b></span><span id="worldHint">Find a place to explore!</span></div><canvas id="worldCanvas" aria-label="Interactive magical village"></canvas><div class="world-game-controls"><button class="world-pad" data-dir="up">⬆️</button><button class="world-pad" data-dir="left">⬅️</button><button class="world-pad" data-dir="down">⬇️</button><button class="world-pad" data-dir="right">➡️</button><button class="world-action" id="worldVisit" disabled>✨ EXPLORE</button></div><p class="world-game-tip">Tap the grass to walk, or use the arrows. Find a building and tap VISIT!</p></div>');
+ const c=document.getElementById("worldCanvas"),ctx=c.getContext("2d");
+ let w=0,h=0,d=1,raf=0,last=0,keys={},x=80,y=390,near=null,frameNo=0,alive=true,target=null,controlBindings=[];
  const stars=Array.from({length:22},(_,i)=>({x:80+(i*173)%1160,y:70+(i*97)%690,got:(p().worldCollected||[]).includes(i),phase:i}));
- function resize(){const r=c.getBoundingClientRect();d=Math.min(devicePixelRatio||1,2);w=r.width;h=Math.max(340,Math.min(590,w*.62));c.style.height=h+"px";c.width=w*d;c.height=h*d;ctx.setTransform(d,0,0,d,0,0)}
+ function cameraOffset(){return{x:Math.max(0,Math.min(1320-w,x-w/2)),y:Math.max(0,Math.min(820-h,y-h/2))}}
+ function resize(){if(!alive)return;const r=c.getBoundingClientRect();d=Math.min(devicePixelRatio||1,2);w=r.width;h=Math.max(340,Math.min(590,w*.62));c.style.height=h+"px";c.width=Math.round(w*d);c.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
  function round(a,b,ww,hh,rr){ctx.beginPath();ctx.roundRect(a,b,ww,hh,rr);ctx.fill()}
- function draw(){ctx.clearRect(0,0,w,h);let ox=Math.max(0,Math.min(1320-w,x-w/2)),oy=Math.max(0,Math.min(820-h,y-h/2));ctx.save();ctx.translate(-ox,-oy);
- ctx.fillStyle="#bfe9cf";ctx.fillRect(0,0,1320,820);for(let i=0;i<90;i++){ctx.fillStyle=i%2?"#a9dfbb":"#c9edcf";ctx.beginPath();ctx.arc(i*173%1320,i*113%820,7+i%4*2,0,7);ctx.fill()}
- ctx.strokeStyle="#f8e5bd";ctx.lineWidth=82;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(0,390);ctx.bezierCurveTo(350,370,430,410,650,390);ctx.bezierCurveTo(900,370,1000,390,1320,390);ctx.moveTo(650,0);ctx.bezierCurveTo(630,230,680,300,650,390);ctx.bezierCurveTo(620,550,680,670,650,820);ctx.stroke();
- ctx.fillStyle="#9edaf0";ctx.beginPath();ctx.ellipse(1110,370,110,65,-.2,0,7);ctx.fill();ctx.font="30px sans-serif";ctx.fillText("🦆 🪷",1060,380);
- for(let i=0;i<34;i++){let tx=(i*311+70)%1320,ty=(i*197+45)%820;if(!spots.some(s=>Math.abs(s[3]-tx)<105&&Math.abs(s[4]-ty)<95)){ctx.font="34px sans-serif";ctx.fillText(i%3?"🌳":"🌷",tx,ty)}}
- spots.forEach(s=>{ctx.fillStyle="#fff";ctx.shadowColor="#659a7b44";ctx.shadowBlur=12;round(s[3]-78,s[4]-55,156,112,23);ctx.shadowBlur=0;ctx.fillStyle=s[5];round(s[3]-84,s[4]-75,168,64,22);ctx.font="43px sans-serif";ctx.textAlign="center";ctx.fillText(s[1],s[3],s[4]-29);ctx.fillStyle="#594965";ctx.font="bold 16px system-ui";ctx.fillText(s[2],s[3],s[4]+40)});
- stars.forEach((s,i)=>{if(!s.got){ctx.font="27px sans-serif";ctx.textAlign="center";ctx.fillText("⭐",s.x,s.y+Math.sin(frameNo/12+s.phase)*5)}});
- ctx.font="48px sans-serif";ctx.textAlign="center";ctx.fillText("👧🏻",x,y+18);ctx.font="22px sans-serif";ctx.fillText("🎀",x,y-28);ctx.restore();
- near=spots.find(s=>Math.hypot(s[3]-x,s[4]-y)<120)||null;let hint=document.getElementById("worldHint"),btn=document.getElementById("worldVisit");if(hint)hint.textContent=near?"✨ "+near[2]+" is nearby!":"Wander around and find sparkles!";if(btn){btn.disabled=!near;btn.textContent=near?"✨ VISIT "+near[2].toUpperCase():"✨ EXPLORE"}}
- function loop(t){if(!alive)return;let dt=Math.min(32,t-last||16);last=t;let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);if(dx||dy){let n=Math.hypot(dx,dy);x=Math.max(35,Math.min(1285,x+dx/n*dt*.22));y=Math.max(35,Math.min(785,y+dy/n*dt*.22))}
- stars.forEach((s,i)=>{if(!s.got&&Math.hypot(s.x-x,s.y-y)<34){s.got=true;p().worldCollected=[...new Set([...(p().worldCollected||[]),i])];p().worldStars=(p().worldStars||0)+1;if(p().worldStars%5===0)star();else save();let sc=document.getElementById("worldScore");if(sc)sc.textContent=p().worldStars;notify("You found a sparkle! ⭐")}});draw();frameNo++;raf=requestAnimationFrame(loop)}
- function stop(){alive=false;cancelAnimationFrame(raf);removeEventListener("resize",resize);removeEventListener("keydown",kd);removeEventListener("keyup",ku)}
- function kd(e){let k=e.key.toLowerCase(),dir={"arrowup":"up","w":"up","arrowdown":"down","s":"down","arrowleft":"left","a":"left","arrowright":"right","d":"right"}[k];if(dir){keys[dir]=true;e.preventDefault()}}
- function ku(e){let k=e.key.toLowerCase(),dir={"arrowup":"up","w":"up","arrowdown":"down","s":"down","arrowleft":"left","a":"left","arrowright":"right","d":"right"}[k];if(dir)keys[dir]=false}
+ function draw(){
+  ctx.clearRect(0,0,w,h);
+  const camera=cameraOffset();
+  ctx.save();ctx.translate(-camera.x,-camera.y);
+  ctx.fillStyle="#bfe9cf";ctx.fillRect(0,0,1320,820);
+  for(let i=0;i<90;i++){ctx.fillStyle=i%2?"#a9dfbb":"#c9edcf";ctx.beginPath();ctx.arc(i*173%1320,i*113%820,7+i%4*2,0,7);ctx.fill()}
+  ctx.strokeStyle="#f8e5bd";ctx.lineWidth=82;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(0,390);ctx.bezierCurveTo(350,370,430,410,650,390);ctx.bezierCurveTo(900,370,1000,390,1320,390);ctx.moveTo(650,0);ctx.bezierCurveTo(630,230,680,300,650,390);ctx.bezierCurveTo(620,550,680,670,650,820);ctx.stroke();
+  ctx.fillStyle="#9edaf0";ctx.beginPath();ctx.ellipse(1110,370,110,65,-.2,0,7);ctx.fill();ctx.font="30px sans-serif";ctx.fillText("🦆 🪷",1060,380);
+  for(let i=0;i<34;i++){let tx=(i*311+70)%1320,ty=(i*197+45)%820;if(!spots.some(s=>Math.abs(s[3]-tx)<105&&Math.abs(s[4]-ty)<95)){ctx.font="34px sans-serif";ctx.fillText(i%3?"🌳":"🌷",tx,ty)}}
+  spots.forEach(s=>{ctx.fillStyle="#fff";ctx.shadowColor="#659a7b44";ctx.shadowBlur=12;round(s[3]-78,s[4]-55,156,112,23);ctx.shadowBlur=0;ctx.fillStyle=s[5];round(s[3]-84,s[4]-75,168,64,22);ctx.font="43px sans-serif";ctx.textAlign="center";ctx.fillText(s[1],s[3],s[4]-29);ctx.fillStyle="#594965";ctx.font="bold 16px system-ui";ctx.fillText(s[2],s[3],s[4]+40)});
+  stars.forEach(s=>{if(!s.got){ctx.font="27px sans-serif";ctx.textAlign="center";ctx.fillText("⭐",s.x,s.y+Math.sin(frameNo/12+s.phase)*5)}});
+  ctx.font="48px sans-serif";ctx.textAlign="center";ctx.fillText("👧🏻",x,y+18);ctx.font="22px sans-serif";ctx.fillText("🎀",x,y-28);ctx.restore();
+  near=spots.find(s=>Math.hypot(s[3]-x,s[4]-y)<120)||null;
+  const hint=document.getElementById("worldHint"),btn=document.getElementById("worldVisit");
+  if(hint)hint.textContent=near?"✨ "+near[2]+" is nearby!":"Wander around and find sparkles!";
+  if(btn){btn.disabled=!near;btn.textContent=near?"✨ VISIT "+near[2].toUpperCase():"✨ EXPLORE"}
+ }
+ function loop(t){
+  if(!alive)return;
+  const dt=Math.min(32,t-last||16);last=t;
+  let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
+  if(dx||dy){target=null;const n=Math.hypot(dx,dy);x=Math.max(35,Math.min(1285,x+dx/n*dt*.22));y=Math.max(35,Math.min(785,y+dy/n*dt*.22))}
+  else if(target){
+   const tx=target.x-x,ty=target.y-y,distance=Math.hypot(tx,ty),step=dt*.22;
+   if(distance<=step){x=target.x;y=target.y;target=null}
+   else{x+=tx/distance*step;y+=ty/distance*step}
+  }
+  stars.forEach((s,i)=>{if(!s.got&&Math.hypot(s.x-x,s.y-y)<34){s.got=true;p().worldCollected=[...new Set([...(p().worldCollected||[]),i])];p().worldStars=(p().worldStars||0)+1;if(p().worldStars%5===0)star();else save();const sc=document.getElementById("worldScore");if(sc)sc.textContent=p().worldStars;notify("You found a sparkle! ⭐")}});
+  draw();frameNo++;raf=requestAnimationFrame(loop)
+ }
+ function stop(){
+  if(!alive)return;
+  alive=false;target=null;keys={};cancelAnimationFrame(raf);
+  removeEventListener("resize",resize);removeEventListener("keydown",kd);removeEventListener("keyup",ku);
+  c.removeEventListener("pointerdown",onCanvasTap);
+  controlBindings.forEach(binding=>binding.element.removeEventListener(binding.type,binding.handler));
+  controlBindings=[];
+  if(activeSceneCleanup===stop)activeSceneCleanup=null;
+ }
+ function kd(e){const k=e.key.toLowerCase(),dir={"arrowup":"up","w":"up","arrowdown":"down","s":"down","arrowleft":"left","a":"left","arrowright":"right","d":"right"}[k];if(dir){keys[dir]=true;target=null;e.preventDefault()}}
+ function ku(e){const k=e.key.toLowerCase(),dir={"arrowup":"up","w":"up","arrowdown":"down","s":"down","arrowleft":"left","a":"left","arrowright":"right","d":"right"}[k];if(dir)keys[dir]=false}
+ function onCanvasTap(e){
+  if(!alive)return;
+  e.preventDefault();
+  const rect=c.getBoundingClientRect(),camera=cameraOffset();
+  if(!rect.width||!rect.height)return;
+  const screenX=(e.clientX-rect.left)*(w/rect.width);
+  const screenY=(e.clientY-rect.top)*(h/rect.height);
+  target={x:Math.max(35,Math.min(1285,screenX+camera.x)),y:Math.max(35,Math.min(785,screenY+camera.y))};
+  keys={};
+ }
  addEventListener("resize",resize);addEventListener("keydown",kd);addEventListener("keyup",ku);
- app.querySelectorAll("[data-dir]").forEach(b=>{let dir=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();keys[dir]=true};["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[dir]=false))});
- c.onpointerdown=e=>{let r=c.getBoundingClientRect();x=Math.max(35,Math.min(1285,Math.max(0,Math.min(1320-w,x-w/2))+e.clientX-r.left));y=Math.max(35,Math.min(785,Math.max(0,Math.min(820-h,y-h/2))+e.clientY-r.top))};
- document.getElementById("worldVisit").onclick=()=>{if(near){let id=near[0];stop();visit(id)}};document.getElementById("back").onclick=()=>{stop();home()};resize();draw();raf=requestAnimationFrame(loop);
+ c.addEventListener("pointerdown",onCanvasTap);
+ app.querySelectorAll("[data-dir]").forEach(b=>{
+  const dir=b.dataset.dir;
+  const down=e=>{e.preventDefault();keys[dir]=true;target=null};
+  const up=()=>{keys[dir]=false};
+  [["pointerdown",down],["pointerup",up],["pointerleave",up],["pointercancel",up]].forEach(([type,handler])=>{b.addEventListener(type,handler);controlBindings.push({element:b,type,handler})});
+ });
+ activeSceneCleanup=stop;
+ document.getElementById("worldVisit").onclick=()=>{if(near){const id=near[0];stop();visit(id)}};
+ document.getElementById("back").onclick=()=>{stop();home()};
+ resize();draw();raf=requestAnimationFrame(loop);
 }
 function character(){
  const av=p().avatar||(p().avatar={hair:"🎀",outfit:"👗",pet:"🐰"});
